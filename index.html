@@ -1,57 +1,272 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sally Music Classes — دروس بيانو وغناء ونظريات موسيقى</title>
-<meta name="description" content="دروس بيانو وغناء ونظريات موسيقى مع سالي. تسجيل لموعد جمعة أسبوعي ثابت.">
-<link rel="stylesheet" href="css/styles.css"></head><body>
-<header><div class="logo" aria-label="Sally Music Classes logo"><div><span>♪</span><br><b>SALLY<br>MUSIC CLASSES</b></div></div>
-<h1>Sally Music Classes</h1><p>بيانو · غناء · نظريات موسيقى</p></header>
-<main>
-<section class="card"><h2>أهلًا بكم 🎹</h2>
-<p>دروس للطلاب الحاليين والجدد، بمتابعة شخصية وخطوات واضحة للتقدّم والتمرين.</p></section>
+<meta name="description" content="دروس بيانو وغناء ونظريات موسيقى مع سالي. تسجيل سنوي لموعد جمعة أسبوعي ثابت، وعالم ألعاب موسيقي للطلاب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-ar="تخطَّ إلى المحتوى" data-en="Skip to content">تخطَّ إلى المحتوى</a>
 
-<section class="card"><h2>عالم سالي الموسيقي 🎮</h2>
-<p>ألعاب موسيقية للطلاب: محقق النغمات ومستكشف السلالم، بالنقاط والعملات الافتراضية والشارات.</p>
-<p><a class="btn" href="games.html">العبوا في عالم سالي الموسيقي</a></p></section>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="Sally Music Classes">
+    <img class="brand-logo logo-img" alt="" width="44" height="44">
+    <span class="brand-name">Sally <em>Music Classes</em></span>
+  </a>
+  <nav class="mainnav" aria-label="التنقل الرئيسي" data-ar-aria="التنقل الرئيسي" data-en-aria="Main navigation">
+    <a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+    <a href="#about" data-ar="عن سالي" data-en="About Sally">عن سالي</a>
+    <a href="#programs" data-ar="البرامج" data-en="Programs">البرامج</a>
+    <a href="#register" data-ar="التسجيل" data-en="Registration">التسجيل</a>
+    <a href="#students" data-ar="منطقة الطلاب" data-en="Student Area">منطقة الطلاب</a>
+  </nav>
+  <button id="langToggle" type="button" class="lang-btn" aria-label="Switch to English">English</button>
+</header>
 
-<section class="card" id="register"><h2>التسجيل السنوي لدرس البيانو — أيام الجمعة</h2>
-<p><strong>التسجيل سنوي:</strong> يُسجَّل الطالب لمدة عام دراسي كامل، ويبقى موعده الأسبوعي ثابتًا طوال العام.</p>
-<p>يختار الطالب <strong>موعدًا واحدًا</strong> من أبكر موعدين متاحين يوم الجمعة (تُملأ المواعيد تدريجيًا من 11:45 دون فراغات)، ويصبح هذا موعده
-<strong>الأسبوعي الثابت طوال العام</strong> (ليس حجزًا لدرس واحد بتاريخ معيّن).
-تبدأ الدروس في <strong>بداية الشهر</strong>، والرسوم <strong>450 شيكل شهريًا</strong>
-تُستحق في الأول من كل شهر، والدفع عبر <strong>Bit</strong> فقط.</p>
-<p class="small"><strong>كيف يتم التسجيل؟</strong> ١) ترسلون طلب التسجيل وتوافقون على
-الشروط، فيُحجز الموعد مؤقتًا (48 ساعة). ٢) <strong>توافق سالي أولًا</strong> على الطلب.
-٣) فقط بعد موافقتها يظهر زر الدفع عبر Bit في رابط المتابعة الخاص بكم، بمهلة
-دفع 24 ساعة. ٤) تؤكّد سالي استلام الدفعة فيُثبَّت التسجيل نهائيًا.
-<strong>لا تدفعوا قبل موافقة سالي.</strong></p>
-<div id="setupWarn" class="msg warn hidden">نظام التسجيل المركزي قيد الإعداد. للاستفسار تواصلوا مع سالي عبر إنستغرام
-<a href="https://www.instagram.com/sally_music_classes/">@sally_music_classes</a>.</div>
-<form id="regForm" novalidate>
-<label for="fullName">اسم الطالب الكامل *</label><input id="fullName" required autocomplete="name">
-<label for="phone">رقم الهاتف *</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="05x-xxxxxxx">
-<label for="email">البريد الإلكتروني (اختياري)</label><input id="email" type="email" autocomplete="email">
-<label for="startMonth">شهر البدء *</label><select id="startMonth" required></select>
-<div id="paymentSummary" class="msg warn" aria-live="polite"></div>
-<label>موعد الجمعة الثابت *</label><div class="slots" id="slots" role="radiogroup" aria-label="مواعيد الجمعة"></div>
-<div class="msg warn"><strong>شروط ونظام التسجيل السنوي:</strong>
-يجب قراءة ملف الشروط والموافقة عليه قبل إتمام التسجيل.
-<a href="assets/Sally_Music_Classes.pdf" id="termsLink" target="_blank" rel="noopener">فتح ملف الشروط والتسجيل (PDF)</a></div>
-<label class="row" style="font-weight:normal"><input type="checkbox" id="termsAgreed" style="width:auto">
- قرأت <a href="assets/Sally_Music_Classes.pdf" class="terms-link" target="_blank" rel="noopener">شروط ونظام التسجيل السنوي</a> وأوافق عليه. *</label>
-<label class="row" style="font-weight:normal"><input type="checkbox" id="consent" style="width:auto">
- أوافق على حفظ بياناتي لغرض إدارة التسجيل والدروس.</label>
-<div id="formMsg" aria-live="polite"></div>
-<button id="submitBtn" type="submit">إرسال طلب التسجيل لموافقة سالي</button>
-</form>
-<div id="statusBox" class="hidden" aria-live="polite"></div>
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-notes" aria-hidden="true"><span>𝄞</span><span>♪</span><span>♩</span><span>♫</span><span>♪</span></div>
+  <div class="hero-inner">
+    <div class="hero-logo-wrap">
+      <img class="hero-logo logo-img" alt="Sally Music Classes" width="280" height="280">
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow" data-ar="أهلًا بكم في بيت الموسيقى" data-en="Welcome to our house of music">أهلًا بكم في بيت الموسيقى</p>
+      <h1 data-ar="نتعلّم الموسيقى… ونستمتع بكل نغمة" data-en="We learn music… and enjoy every note">نتعلّم الموسيقى… ونستمتع بكل نغمة</h1>
+      <p class="lede" data-ar="دروس بيانو وغناء ونظريات موسيقى مع سالي — للطلاب الحاليين والجدد، بمتابعة شخصية وخطوات واضحة، وألعاب موسيقية تجعل التمرين أخفّ وأحبّ."
+         data-en="Piano, singing and music theory lessons with Sally — for current and new students, with personal guidance, clear steps, and musical games that make practice lighter and lovelier.">دروس بيانو وغناء ونظريات موسيقى مع سالي — للطلاب الحاليين والجدد، بمتابعة شخصية وخطوات واضحة، وألعاب موسيقية تجعل التمرين أخفّ وأحبّ.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#register" data-ar="سجّلوا الآن ♪" data-en="Register now ♪">سجّلوا الآن ♪</a>
+        <a class="btn btn-ghost" href="#students" data-ar="منطقة الطلاب والألعاب" data-en="Student area &amp; games">منطقة الطلاب والألعاب</a>
+      </div>
+      <ul class="hero-points">
+        <li data-ar="موعد جمعة أسبوعي ثابت طوال العام" data-en="A fixed weekly Friday time, all year">موعد جمعة أسبوعي ثابت طوال العام</li>
+        <li data-ar="تسجيل سنوي واضح من البداية" data-en="Clear annual registration from day one">تسجيل سنوي واضح من البداية</li>
+        <li data-ar="تمرين ممتع بين الدروس" data-en="Joyful practice between lessons">تمرين ممتع بين الدروس</li>
+      </ul>
+    </div>
+  </div>
+  <div class="piano-keys" aria-hidden="true"></div>
 </section>
 
-<section class="card"><h2>أسئلة شائعة</h2>
-<p><strong>هل التسجيل سنوي؟</strong> نعم، التسجيل سنوي لعام دراسي كامل، والموافقة على ملف الشروط شرط لإتمام التسجيل.</p>
-<p><strong>هل الموعد ثابت؟</strong> نعم، الموعد المختار هو موعد الطالب الأسبوعي الثابت طوال العام.</p>
-<p><strong>متى يبدأ الطالب؟</strong> في بداية الشهر فقط.</p>
-<p><strong>كم الرسوم؟</strong> 450 شيكل شهريًا، تُستحق في الأول من كل شهر، عبر Bit فقط.</p>
-<p><a href="admin.html">دخول الإدارة</a></p></section>
-</main><footer>Sally Music Classes ♪</footer>
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="section-head">
+    <p class="eyebrow" data-ar="عن سالي" data-en="About Sally">عن سالي</p>
+    <h2 data-ar="معلّمة تؤمن أن الموسيقى تُتعلَّم بالقلب أولًا" data-en="A teacher who believes music is learned with the heart first">معلّمة تؤمن أن الموسيقى تُتعلَّم بالقلب أولًا</h2>
+  </div>
+  <div class="about-grid">
+    <img class="about-logo logo-img" alt="Sally Music Classes" width="220" height="220" loading="lazy">
+    <div>
+      <p data-ar="في Sally Music Classes تدرّس سالي البيانو والغناء ونظريات الموسيقى، وترافق كل طالب بخطوات واضحة ومتابعة شخصية — من أول نغمة، إلى قراءة النوتة بثقة، إلى الاستمتاع بالعزف والغناء."
+         data-en="At Sally Music Classes, Sally teaches piano, singing and music theory, guiding every student with clear steps and personal follow-up — from the very first note, to reading music with confidence, to truly enjoying playing and singing.">في Sally Music Classes تدرّس سالي البيانو والغناء ونظريات الموسيقى، وترافق كل طالب بخطوات واضحة ومتابعة شخصية — من أول نغمة، إلى قراءة النوتة بثقة، إلى الاستمتاع بالعزف والغناء.</p>
+      <p data-ar="الموقع هنا لطلابها الحاليين ولمن يفكّر بالانضمام: تجدون البرامج، وطريقة التسجيل، ومنطقة طلاب فيها ألعاب موسيقية للتمرين بين الدروس."
+         data-en="This site is for her current students and for anyone thinking of joining: explore the programs, how registration works, and a student area with musical games for practice between lessons.">الموقع هنا لطلابها الحاليين ولمن يفكّر بالانضمام: تجدون البرامج، وطريقة التسجيل، ومنطقة طلاب فيها ألعاب موسيقية للتمرين بين الدروس.</p>
+      <p class="signature" data-ar="— سالي ♪" data-en="— Sally ♪">— سالي ♪</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section class="section section-alt" id="programs">
+  <div class="section-head">
+    <p class="eyebrow" data-ar="البرامج" data-en="Programs">البرامج</p>
+    <h2 data-ar="ثلاثة أبواب إلى عالم الموسيقى" data-en="Three doors into the world of music">ثلاثة أبواب إلى عالم الموسيقى</h2>
+  </div>
+  <div class="cards">
+    <article class="program featured">
+      <div class="program-icon" aria-hidden="true">🎹</div>
+      <h3 data-ar="البيانو" data-en="Piano">البيانو</h3>
+      <p data-ar="درس أسبوعي ثابت أيام الجمعة (45 دقيقة)، ضمن تسجيل سنوي. نبني التقنية وقراءة النوتة والموسيقية خطوة بخطوة، بقطع يحبّها الطالب."
+         data-en="A fixed weekly Friday lesson (45 minutes) within annual registration. We build technique, note-reading and musicality step by step, with pieces the student loves.">درس أسبوعي ثابت أيام الجمعة (45 دقيقة)، ضمن تسجيل سنوي. نبني التقنية وقراءة النوتة والموسيقية خطوة بخطوة، بقطع يحبّها الطالب.</p>
+      <p class="program-meta" data-ar="450 شيكل شهريًا · بداية الشهر · موعد ثابت طوال العام" data-en="₪450/month · starts at the beginning of a month · fixed time all year">450 شيكل شهريًا · بداية الشهر · موعد ثابت طوال العام</p>
+      <a class="btn btn-primary" href="#register" data-ar="التسجيل لدرس البيانو" data-en="Register for piano">التسجيل لدرس البيانو</a>
+    </article>
+    <article class="program">
+      <div class="program-icon" aria-hidden="true">🎤</div>
+      <h3 data-ar="الغناء وتطوير الصوت" data-en="Singing &amp; Voice">الغناء وتطوير الصوت</h3>
+      <p data-ar="نعمل على التنفّس، وإخراج الصوت بثقة، والأداء — بأغانٍ قريبة من قلب الطالب، وبأجواء مشجّعة وآمنة."
+         data-en="We work on breathing, confident vocal production and performance — with songs close to the student's heart, in a warm, encouraging atmosphere.">نعمل على التنفّس، وإخراج الصوت بثقة، والأداء — بأغانٍ قريبة من قلب الطالب، وبأجواء مشجّعة وآمنة.</p>
+      <p class="program-meta" data-ar="للاستفسار عن المواعيد تواصلوا مع سالي" data-en="Contact Sally to ask about availability">للاستفسار عن المواعيد تواصلوا مع سالي</p>
+      <a class="btn btn-ghost" href="https://www.instagram.com/sally_music_classes/" target="_blank" rel="noopener" data-ar="اسألوا سالي" data-en="Ask Sally">اسألوا سالي</a>
+    </article>
+    <article class="program">
+      <div class="program-icon" aria-hidden="true">𝄞</div>
+      <h3 data-ar="نظريات الموسيقى" data-en="Music Theory">نظريات الموسيقى</h3>
+      <p data-ar="نفهم لغة الموسيقى: النوتات، الإيقاع، السلالم والمسافات — بطريقة حيّة تربط النظرية بالعزف والغناء، وتدعمها ألعابنا الموسيقية."
+         data-en="Understanding the language of music: notes, rhythm, scales and intervals — taught in a lively way that connects theory to playing and singing, supported by our musical games.">نفهم لغة الموسيقى: النوتات، الإيقاع، السلالم والمسافات — بطريقة حيّة تربط النظرية بالعزف والغناء، وتدعمها ألعابنا الموسيقية.</p>
+      <p class="program-meta" data-ar="للاستفسار عن المواعيد تواصلوا مع سالي" data-en="Contact Sally to ask about availability">للاستفسار عن المواعيد تواصلوا مع سالي</p>
+      <a class="btn btn-ghost" href="https://www.instagram.com/sally_music_classes/" target="_blank" rel="noopener" data-ar="اسألوا سالي" data-en="Ask Sally">اسألوا سالي</a>
+    </article>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-head">
+    <p class="eyebrow" data-ar="كيف يعمل التسجيل؟" data-en="How registration works">كيف يعمل التسجيل؟</p>
+    <h2 data-ar="أربع خطوات هادئة وواضحة" data-en="Four calm, clear steps">أربع خطوات هادئة وواضحة</h2>
+  </div>
+  <ol class="steps">
+    <li><span class="step-note" aria-hidden="true">♩</span>
+      <h3 data-ar="اختاروا موعدكم" data-en="Choose your time">اختاروا موعدكم</h3>
+      <p data-ar="يظهر لكم أبكر موعدين متاحين فقط يوم الجمعة — تُملأ المواعيد بالتسلسل دون فراغات، ويصبح الموعد المختار موعدكم الأسبوعي الثابت طوال العام."
+         data-en="You'll see only the two earliest available Friday times — times fill in order with no gaps, and your chosen time becomes your fixed weekly time all year.">يظهر لكم أبكر موعدين متاحين فقط يوم الجمعة — تُملأ المواعيد بالتسلسل دون فراغات، ويصبح الموعد المختار موعدكم الأسبوعي الثابت طوال العام.</p></li>
+    <li><span class="step-note" aria-hidden="true">♪</span>
+      <h3 data-ar="وافقوا على الشروط" data-en="Agree to the terms">وافقوا على الشروط</h3>
+      <p data-ar="اقرأوا ملف شروط ونظام التسجيل السنوي ووافقوا عليه، ثم أرسلوا طلب التسجيل — فيُحجز الموعد مؤقتًا باسمكم."
+         data-en="Read and agree to the annual registration terms, then send your request — your time is held for you temporarily.">اقرأوا ملف شروط ونظام التسجيل السنوي ووافقوا عليه، ثم أرسلوا طلب التسجيل — فيُحجز الموعد مؤقتًا باسمكم.</p></li>
+    <li><span class="step-note" aria-hidden="true">♫</span>
+      <h3 data-ar="سالي توافق أولًا" data-en="Sally approves first">سالي توافق أولًا</h3>
+      <p data-ar="تراجع سالي طلبكم وتوافق عليه قبل أي دفع. لا تدفعوا شيئًا قبل موافقتها."
+         data-en="Sally reviews and approves your request before any payment. Please don't pay anything before her approval.">تراجع سالي طلبكم وتوافق عليه قبل أي دفع. لا تدفعوا شيئًا قبل موافقتها.</p></li>
+    <li><span class="step-note" aria-hidden="true">𝄞</span>
+      <h3 data-ar="الدفع وتثبيت التسجيل" data-en="Payment &amp; confirmation">الدفع وتثبيت التسجيل</h3>
+      <p data-ar="بعد الموافقة يظهر زر الدفع عبر Bit في رابط المتابعة الخاص بكم: 450 شيكل عن شهر البدء، ثم 450 في الأول من كل شهر. تؤكّد سالي الاستلام فيُثبَّت التسجيل."
+         data-en="After approval, the Bit payment button appears in your private status link: ₪450 for your start month, then ₪450 on the 1st of each month. Sally confirms receipt and your registration is set.">بعد الموافقة يظهر زر الدفع عبر Bit في رابط المتابعة الخاص بكم: 450 شيكل عن شهر البدء، ثم 450 في الأول من كل شهر. تؤكّد سالي الاستلام فيُثبَّت التسجيل.</p></li>
+  </ol>
+</section>
+
+<!-- STUDENT AREA -->
+<section class="section section-alt" id="students">
+  <div class="section-head">
+    <p class="eyebrow" data-ar="منطقة الطلاب" data-en="Student Area">منطقة الطلاب</p>
+    <h2 data-ar="تمرين يبتسم له الطالب 🎶" data-en="Practice that makes students smile 🎶">تمرين يبتسم له الطالب 🎶</h2>
+    <p class="section-lede" data-ar="بين الدروس، العبوا وتدرّبوا في عالم سالي الموسيقي — نقاط وشارات وعملات افتراضية، دون أي شراء."
+       data-en="Between lessons, play and practice in Sally Music World — points, badges and virtual coins, with no purchases at all.">بين الدروس، العبوا وتدرّبوا في عالم سالي الموسيقي — نقاط وشارات وعملات افتراضية، دون أي شراء.</p>
+  </div>
+  <div class="cards">
+    <article class="program game-card">
+      <div class="program-icon" aria-hidden="true">🕵️</div>
+      <h3 data-ar="محقّق النغمات" data-en="Note Detective">محقّق النغمات</h3>
+      <p data-ar="اسمعوا النغمة وخمّنوا: دو، ري، مي…؟ لعبة سمع مرحة تقوّي الأذن الموسيقية."
+         data-en="Hear the note and guess: Do, Re, Mi…? A playful ear game that strengthens musical hearing.">اسمعوا النغمة وخمّنوا: دو، ري، مي…؟ لعبة سمع مرحة تقوّي الأذن الموسيقية.</p>
+    </article>
+    <article class="program game-card">
+      <div class="program-icon" aria-hidden="true">🪜</div>
+      <h3 data-ar="مستكشف السلالم" data-en="Scale Explorer">مستكشف السلالم</h3>
+      <p data-ar="ميّزوا السلم الكبير من الصغير، وابنوا السلالم خطوة خطوة — كأنكم تصعدون درجًا موسيقيًا."
+         data-en="Tell major from minor, and build scales step by step — like climbing a musical staircase.">ميّزوا السلم الكبير من الصغير، وابنوا السلالم خطوة خطوة — كأنكم تصعدون درجًا موسيقيًا.</p>
+    </article>
+    <article class="program game-card">
+      <div class="program-icon" aria-hidden="true">🏃</div>
+      <h3 data-ar="مغامرة عدّاء النغمات" data-en="Note Runner Adventure">مغامرة عدّاء النغمات</h3>
+      <p data-ar="اركضوا في ثلاث حارات، اجمعوا النغمات، واقفزوا فوق علامات السكوت في مغامرة موسيقية من ثلاث مراحل."
+         data-en="Run in three lanes, collect the notes, and leap over the rests in a three-stage musical adventure.">اركضوا في ثلاث حارات، اجمعوا النغمات، واقفزوا فوق علامات السكوت في مغامرة موسيقية من ثلاث مراحل.</p>
+    </article>
+    <article class="program game-card soon">
+      <div class="program-icon" aria-hidden="true">🏝️</div>
+      <h3 data-ar="جزر قادمة" data-en="Islands coming soon">جزر قادمة</h3>
+      <p data-ar="مغامرة الإيقاع، ومختبر المسافات، ومغامرة البيانو — جزر جديدة تُفتح قريبًا في عالم سالي الموسيقي."
+         data-en="Rhythm Quest, Interval Lab and Piano Adventure — new islands opening soon in Sally Music World.">مغامرة الإيقاع، ومختبر المسافات، ومغامرة البيانو — جزر جديدة تُفتح قريبًا في عالم سالي الموسيقي.</p>
+    </article>
+  </div>
+  <p class="center"><a class="btn btn-primary btn-big" href="games.html" data-ar="العبوا في عالم سالي الموسيقي 🎮" data-en="Play in Sally Music World 🎮">العبوا في عالم سالي الموسيقي 🎮</a></p>
+  <p class="small center" data-ar="تقدّم الضيف في الألعاب يُحفظ على الجهاز فقط. بيانات الطلاب الخاصة محمية ولا تظهر علنًا."
+     data-en="Guest game progress is saved on this device only. Students' private data is protected and never shown publicly.">تقدّم الضيف في الألعاب يُحفظ على الجهاز فقط. بيانات الطلاب الخاصة محمية ولا تظهر علنًا.</p>
+</section>
+
+<!-- REGISTRATION -->
+<section class="section" id="register">
+  <div class="register-card">
+    <div class="section-head">
+      <p class="eyebrow" data-ar="التسجيل" data-en="Registration">التسجيل</p>
+      <h2 data-ar="التسجيل السنوي لدرس البيانو — أيام الجمعة" data-en="Annual piano registration — Fridays">التسجيل السنوي لدرس البيانو — أيام الجمعة</h2>
+    </div>
+    <p><strong data-ar="التسجيل سنوي:" data-en="Registration is annual:">التسجيل سنوي:</strong>
+      <span data-ar="يُسجَّل الطالب لمدة عام دراسي كامل، ويبقى موعده الأسبوعي ثابتًا طوال العام."
+            data-en="the student registers for a full school year, keeping the same weekly time all year.">يُسجَّل الطالب لمدة عام دراسي كامل، ويبقى موعده الأسبوعي ثابتًا طوال العام.</span></p>
+    <p data-ar="يختار الطالب موعدًا واحدًا من أبكر موعدين متاحين يوم الجمعة (تُملأ المواعيد تدريجيًا من 11:45 دون فراغات)، ويصبح هذا موعده الأسبوعي الثابت طوال العام (ليس حجزًا لدرس واحد بتاريخ معيّن). تبدأ الدروس في بداية الشهر، والرسوم 450 شيكل شهريًا تُستحق في الأول من كل شهر، والدفع عبر Bit فقط — وبعد موافقة سالي فقط."
+       data-en="The student chooses one time from the two earliest available Friday times (times fill gradually from 11:45 with no gaps), and it becomes their fixed weekly time all year (not a one-off lesson booking). Lessons start at the beginning of a month; fees are ₪450 per month, due on the 1st of each month, paid by Bit only — and only after Sally approves.">يختار الطالب موعدًا واحدًا من أبكر موعدين متاحين يوم الجمعة (تُملأ المواعيد تدريجيًا من 11:45 دون فراغات)، ويصبح هذا موعده الأسبوعي الثابت طوال العام (ليس حجزًا لدرس واحد بتاريخ معيّن). تبدأ الدروس في بداية الشهر، والرسوم 450 شيكل شهريًا تُستحق في الأول من كل شهر، والدفع عبر Bit فقط — وبعد موافقة سالي فقط.</p>
+    <p class="small"><strong data-ar="كيف يتم التسجيل؟" data-en="How it works:">كيف يتم التسجيل؟</strong>
+      <span data-ar="١) ترسلون طلب التسجيل وتوافقون على الشروط، فيُحجز الموعد مؤقتًا (48 ساعة). ٢) توافق سالي أولًا على الطلب. ٣) فقط بعد موافقتها يظهر زر الدفع عبر Bit في رابط المتابعة الخاص بكم، بمهلة دفع 24 ساعة. ٤) تؤكّد سالي استلام الدفعة فيُثبَّت التسجيل نهائيًا. لا تدفعوا قبل موافقة سالي."
+            data-en="1) Send your request and agree to the terms; your time is held temporarily (48 hours). 2) Sally approves your request first. 3) Only after her approval does the Bit button appear in your private status link, with 24 hours to pay. 4) Sally confirms receipt and your registration is final. Please don't pay before Sally approves.">١) ترسلون طلب التسجيل وتوافقون على الشروط، فيُحجز الموعد مؤقتًا (48 ساعة). ٢) توافق سالي أولًا على الطلب. ٣) فقط بعد موافقتها يظهر زر الدفع عبر Bit في رابط المتابعة الخاص بكم، بمهلة دفع 24 ساعة. ٤) تؤكّد سالي استلام الدفعة فيُثبَّت التسجيل نهائيًا. لا تدفعوا قبل موافقة سالي.</span></p>
+    <div id="setupWarn" class="msg warn hidden"><span data-ar="نظام التسجيل المركزي قيد الإعداد. للاستفسار تواصلوا مع سالي عبر إنستغرام"
+      data-en="The central registration system is being set up. For questions, contact Sally on Instagram">نظام التسجيل المركزي قيد الإعداد. للاستفسار تواصلوا مع سالي عبر إنستغرام</span>
+      <a href="https://www.instagram.com/sally_music_classes/">@sally_music_classes</a>.</div>
+    <form id="regForm" novalidate>
+      <label for="fullName" data-ar="اسم الطالب الكامل *" data-en="Student's full name *">اسم الطالب الكامل *</label>
+      <input id="fullName" required autocomplete="name">
+      <label for="phone" data-ar="رقم الهاتف *" data-en="Phone number *">رقم الهاتف *</label>
+      <input id="phone" required inputmode="tel" autocomplete="tel" placeholder="05x-xxxxxxx">
+      <label for="email" data-ar="البريد الإلكتروني (اختياري)" data-en="Email (optional)">البريد الإلكتروني (اختياري)</label>
+      <input id="email" type="email" autocomplete="email">
+      <label for="startMonth" data-ar="شهر البدء *" data-en="Start month *">شهر البدء *</label>
+      <select id="startMonth" required></select>
+      <div id="paymentSummary" class="msg warn" aria-live="polite"></div>
+      <label id="slotsLabel" data-ar="موعد الجمعة الثابت *" data-en="Fixed Friday time *">موعد الجمعة الثابت *</label>
+      <div class="slots" id="slots" role="radiogroup" aria-labelledby="slotsLabel"></div>
+      <div class="msg warn"><strong data-ar="شروط ونظام التسجيل السنوي:" data-en="Annual registration terms:">شروط ونظام التسجيل السنوي:</strong>
+        <span data-ar="يجب قراءة ملف الشروط والموافقة عليه قبل إتمام التسجيل."
+              data-en="Please read the terms file and agree to it before completing registration.">يجب قراءة ملف الشروط والموافقة عليه قبل إتمام التسجيل.</span>
+        <a href="assets/Sally_Music_Classes.pdf" id="termsLink" target="_blank" rel="noopener"
+           data-ar="فتح ملف الشروط والتسجيل (PDF)" data-en="Open the terms &amp; registration file (PDF)">فتح ملف الشروط والتسجيل (PDF)</a></div>
+      <label class="row check"><input type="checkbox" id="termsAgreed">
+        <span><span data-ar="قرأت" data-en="I have read the">قرأت</span>
+        <a href="assets/Sally_Music_Classes.pdf" class="terms-link" target="_blank" rel="noopener"
+           data-ar="شروط ونظام التسجيل السنوي" data-en="annual registration terms">شروط ونظام التسجيل السنوي</a>
+        <span data-ar="وأوافق عليه. *" data-en="and I agree to them. *">وأوافق عليه. *</span></span></label>
+      <label class="row check"><input type="checkbox" id="consent">
+        <span data-ar="أوافق على حفظ بياناتي لغرض إدارة التسجيل والدروس."
+              data-en="I agree to my details being stored to manage registration and lessons.">أوافق على حفظ بياناتي لغرض إدارة التسجيل والدروس.</span></label>
+      <div id="formMsg" aria-live="polite"></div>
+      <button id="submitBtn" type="submit" class="btn btn-primary btn-big"
+        data-ar="إرسال طلب التسجيل لموافقة سالي" data-en="Send registration request for Sally's approval">إرسال طلب التسجيل لموافقة سالي</button>
+    </form>
+    <div id="statusBox" class="hidden" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section section-alt" id="faq">
+  <div class="section-head">
+    <p class="eyebrow" data-ar="أسئلة شائعة" data-en="FAQ">أسئلة شائعة</p>
+    <h2 data-ar="كل ما تريدون معرفته" data-en="Everything you'd like to know">كل ما تريدون معرفته</h2>
+  </div>
+  <div class="faq">
+    <details><summary data-ar="هل التسجيل سنوي؟" data-en="Is registration annual?">هل التسجيل سنوي؟</summary>
+      <p data-ar="نعم، التسجيل سنوي لعام دراسي كامل، والموافقة على ملف الشروط شرط لإتمام التسجيل."
+         data-en="Yes — registration is annual, for a full school year, and agreeing to the terms file is required to register.">نعم، التسجيل سنوي لعام دراسي كامل، والموافقة على ملف الشروط شرط لإتمام التسجيل.</p></details>
+    <details><summary data-ar="هل الموعد ثابت؟" data-en="Is the time fixed?">هل الموعد ثابت؟</summary>
+      <p data-ar="نعم، الموعد المختار هو موعد الطالب الأسبوعي الثابت طوال العام، في نفس اليوم والساعة."
+         data-en="Yes — the chosen time is the student's fixed weekly time all year, same day and hour.">نعم، الموعد المختار هو موعد الطالب الأسبوعي الثابت طوال العام، في نفس اليوم والساعة.</p></details>
+    <details><summary data-ar="لماذا أرى موعدين فقط؟" data-en="Why do I see only two times?">لماذا أرى موعدين فقط؟</summary>
+      <p data-ar="لأن المواعيد تُملأ بالتسلسل من 11:45 دون فراغات، فيظهر دائمًا أبكر موعدين متاحين فقط. وعند اكتمال المواعيد تفتح قائمة انتظار."
+         data-en="Because times fill in order from 11:45 with no gaps, so only the two earliest available times are shown. When all times are full, a waitlist opens.">لأن المواعيد تُملأ بالتسلسل من 11:45 دون فراغات، فيظهر دائمًا أبكر موعدين متاحين فقط. وعند اكتمال المواعيد تفتح قائمة انتظار.</p></details>
+    <details><summary data-ar="متى يبدأ الطالب؟" data-en="When does a student start?">متى يبدأ الطالب؟</summary>
+      <p data-ar="في بداية الشهر فقط، ويُحتسب الدفع ابتداءً من شهر البدء المختار."
+         data-en="Only at the beginning of a month, and payment is counted from the chosen start month.">في بداية الشهر فقط، ويُحتسب الدفع ابتداءً من شهر البدء المختار.</p></details>
+    <details><summary data-ar="كم الرسوم ومتى أدفع؟" data-en="How much, and when do I pay?">كم الرسوم ومتى أدفع؟</summary>
+      <p data-ar="450 شيكل شهريًا، تُستحق في الأول من كل شهر، عبر Bit فقط — وفقط بعد أن توافق سالي على طلب التسجيل. لا تدفعوا قبل موافقتها."
+         data-en="₪450 per month, due on the 1st of each month, by Bit only — and only after Sally approves your registration request. Please don't pay before her approval.">450 شيكل شهريًا، تُستحق في الأول من كل شهر، عبر Bit فقط — وفقط بعد أن توافق سالي على طلب التسجيل. لا تدفعوا قبل موافقتها.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <img class="footer-logo logo-img" alt="Sally Music Classes" width="110" height="110" loading="lazy">
+  <p class="footer-name">Sally Music Classes</p>
+  <p data-ar="بيانو · غناء · نظريات موسيقى" data-en="Piano · Singing · Music Theory">بيانو · غناء · نظريات موسيقى</p>
+  <p>
+    <a href="https://www.instagram.com/sally_music_classes/" target="_blank" rel="noopener">Instagram @sally_music_classes</a>
+    · <a href="mailto:sallyghcontact@gmail.com">sallyghcontact@gmail.com</a>
+  </p>
+  <nav class="footer-nav" aria-label="روابط سريعة" data-ar-aria="روابط سريعة" data-en-aria="Quick links">
+    <a href="#programs" data-ar="البرامج" data-en="Programs">البرامج</a>
+    <a href="#register" data-ar="التسجيل" data-en="Registration">التسجيل</a>
+    <a href="#students" data-ar="منطقة الطلاب" data-en="Student Area">منطقة الطلاب</a>
+    <a href="games.html" data-ar="الألعاب" data-en="Games">الألعاب</a>
+    <a href="admin.html" data-ar="دخول الإدارة" data-en="Admin login">دخول الإدارة</a>
+  </nav>
+  <div class="piano-keys" aria-hidden="true"></div>
+</footer>
 <script src="js/config.js"></script>
-<script type="module" src="js/booking.js"></script></body></html>
+<script src="js/site.js"></script>
+<script type="module" src="js/booking.js"></script>
+</body>
+</html>

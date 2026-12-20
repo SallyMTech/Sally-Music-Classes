@@ -1,16 +1,21 @@
 import {getSupabase} from "./supabase-client.js";
 import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,paymentSummary,TERMS_VERSION,TERMS_PDF_B64_PATH} from "./logic.mjs";
 const $=id=>document.getElementById(id);let selectedSlot=null;
-$("startMonth").innerHTML=nextStartMonths().map(v=>{
- const d=new Date(v+"T12:00:00");return `<option value="${v}">${d.toLocaleDateString("ar",{month:"long",year:"numeric"})}</option>`}).join("");
+const en=()=>document.documentElement.lang==="en";
+const L=(ar,enT)=>en()?enT:ar;
+const locale=()=>en()?"en":"ar";
+function renderStartMonths(){const cur=$("startMonth").value;
+ $("startMonth").innerHTML=nextStartMonths().map(v=>{
+ const d=new Date(v+"T12:00:00");return `<option value="${v}">${d.toLocaleDateString(locale(),{month:"long",year:"numeric"})}</option>`}).join("");
+ if(cur)$("startMonth").value=cur;}
+renderStartMonths();
 let waitlistMode=false;
-const monthName=v=>new Date(v+"T12:00:00").toLocaleDateString("ar",{month:"long",year:"numeric"});
+const monthName=v=>new Date(v+"T12:00:00").toLocaleDateString(locale(),{month:"long",year:"numeric"});
 function renderPaymentSummary(){
  const p=paymentSummary($("startMonth").value);if(!p)return;
- $("paymentSummary").innerHTML=`<strong>الدفع المطلوب:</strong> أول دفعة
-  <strong>450 شيكل</strong> عن شهر <strong>${monthName(p.firstDueMonth)}</strong>
-  (شهر البدء)، تُستحق في بداية الشهر (الأول منه). بعدها
-  <strong>450 شيكل في الأول من كل شهر</strong> تالٍ، ضمن التسجيل السنوي.`;}
+ $("paymentSummary").innerHTML=en()
+  ?`<strong>Required payment:</strong> first payment <strong>\u20aa450</strong> for <strong>${monthName(p.firstDueMonth)}</strong> (your start month), due at the beginning of that month (the 1st). Then <strong>\u20aa450 on the 1st of each following month</strong>, within the annual registration \u2014 by Bit only after Sally approves.`
+  :`<strong>الدفع المطلوب:</strong> أول دفعة <strong>450 شيكل</strong> عن شهر <strong>${monthName(p.firstDueMonth)}</strong> (شهر البدء)، تُستحق في بداية الشهر (الأول منه). بعدها <strong>450 شيكل في الأول من كل شهر</strong> تالٍ، ضمن التسجيل السنوي \u2014 والدفع عبر Bit فقط بعد موافقة سالي.`;}
 $("startMonth").addEventListener("change",renderPaymentSummary);
 renderPaymentSummary();
 function renderSlots(avail){
@@ -19,13 +24,13 @@ function renderSlots(avail){
  if(avail?.some(x=>x.waitlist_open)){waitlistMode=true;selectedSlot=null;
   $("slots").innerHTML=`<div class="msg warn">جميع مواعيد الجمعة محجوزة حاليًا.
    املأوا بياناتكم للانضمام إلى قائمة الانتظار — لا يُطلب أي دفع عبر Bit لقائمة الانتظار.</div>`;
-  $("submitBtn").textContent="الانضمام إلى قائمة الانتظار";return;}
- waitlistMode=false;$("submitBtn").textContent="إرسال طلب التسجيل لموافقة سالي";
+  $("submitBtn").textContent=L("الانضمام إلى قائمة الانتظار","Join the waitlist");return;}
+ waitlistMode=false;$("submitBtn").textContent=L("إرسال طلب التسجيل لموافقة سالي","Send registration request for Sally's approval");
  const visible=avail?avail.filter(x=>x.available):SLOTS.slice(0,2).map(s=>({slot_id:s.id,starts_at:s.start,ends_at:s.end}));
  $("slots").innerHTML=visible.map(a=>{const s=SLOTS.find(x=>x.id===a.slot_id);
   return `<button type="button" class="slot" role="radio" aria-checked="${selectedSlot===s.id}"
-   data-slot="${s.id}">الجمعة<br><strong>${s.start}–${s.end}</strong><br>
-   <span class="small">متاح</span></button>`}).join("");
+   data-slot="${s.id}">${L("الجمعة","Friday")}<br><strong>${s.start}–${s.end}</strong><br>
+   <span class="small">${L("متاح","Available")}</span></button>`}).join("");
  document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
   selectedSlot=Number(b.dataset.slot);renderSlots(avail);});}
 renderSlots(null);
@@ -52,7 +57,7 @@ else{sb.rpc("get_slot_availability").then(({data,error})=>{
 // Bit is rendered ONLY when the token-verified status RPC says Sally
 // approved (bit_allowed + canShowBit). No PII is returned by that RPC.
 let statusRef=null;
-const fmtDT=v=>new Date(v).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"});
+const fmtDT=v=>new Date(v).toLocaleString(locale(),{dateStyle:"medium",timeStyle:"short"});
 function statusUrl(reg){return `${location.origin}${location.pathname}?reg=${reg.registration_id}&token=${reg.status_token}#register`;}
 async function checkStatus(ref){
  if(!sb||!ref)return;
@@ -62,7 +67,7 @@ async function checkStatus(ref){
  const box=$("statusBox");box.classList.remove("hidden");
  if(error||!st){box.innerHTML=`<div class="msg err">تعذّر العثور على طلب التسجيل. تحققوا من الرابط الخاص بكم.</div>`;return;}
  statusRef=ref;
- const slot=`الجمعة ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
+ const slot=`${L("الجمعة","Friday")} ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
  if(st.status==="pending_approval"){
   box.innerHTML=`<div class="msg warn"><strong>طلبكم بانتظار موافقة سالي.</strong><br>
    الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}.
@@ -151,3 +156,8 @@ $("regForm").addEventListener("submit",async e=>{
  $("recheckBtn").onclick=()=>checkStatus(reg);
  box.scrollIntoView({behavior:"smooth"});
 });
+
+// Re-render dynamic booking text when the language toggles (site.js).
+let lastAvail=null;const _renderSlots=renderSlots;
+renderSlots=function(a){if(a!==undefined)lastAvail=a;_renderSlots(lastAvail);};
+document.addEventListener("sally-lang",()=>{renderStartMonths();renderPaymentSummary();renderSlots(lastAvail);});

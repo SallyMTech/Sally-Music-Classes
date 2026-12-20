@@ -72,3 +72,25 @@ after tap, RTL/LTR toggle, sound/volume, touch targets, offline behavior
 (guest progress persists in localStorage; page itself needs hosting).
 Playable preview: `games.html` in this repo (open via the deployed static
 site or any static server). Not launched publicly — Sally approves launch.
+
+## Professional academy UX (Issue #3) + Note Runner (2026-12-20)
+`npm test` now **35/35 passed** (18 registration + 8 games + 6 UX +
+3 runner): semantic bilingual nav/sections; piano/voice/theory programs
+with no invented claims/availability; Sally's real logo + cream/burgundy
+identity; registration/student/games separation with rules preserved
+(no static Bit, terms checkbox unchecked, approval wording); i18n RTL
+default + English LTR toggle persisted + dynamic booking re-render;
+skip link/focus-visible/aria-live/radiogroup/reduced-motion/responsive
+breakpoints. Runner: lane switching, note collection, jumping rests,
+heart loss/failure, quest stage unlocks, idempotent awards/badges,
+canvas + swipe + arrow keys, original branding only (no RuneScape/
+Temple Run strings or assets).
+`npm run check` passed (booking/admin/logic/games/site).
+Local static-serve smoke test: `index.html`, `games.html`,
+`assets/logo.jpg.b64` all 200; every static element ID referenced by
+booking/site/games JS resolves (recheck/paid buttons are created
+dynamically by the status flow).
+**Not yet done (honest):** screenshot/visual checks at 375/390/768/1440
+and real-device runner touch/audio — no browser available in this
+environment; do during manual acceptance before launch. Site remains
+unpublished as a final system until Supabase + Sally approval.

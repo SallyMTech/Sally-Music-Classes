@@ -1,6 +1,7 @@
 import {NOTES,ISLANDS,BADGES,noteFreq,scaleFreqs,scaleStepPattern,
  makeNoteQuestion,makeScaleQuestion,applyAnswer,emptyGuestProgress,
- levelForXp} from "./games-logic.mjs";
+ levelForXp,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
+ runnerStageUnlocked} from "./games-logic.mjs";
 const $=id=>document.getElementById(id);
 const LS_KEY="sally-music-world-guest-v1";
 let lang=localStorage.getItem("sally-music-world-lang")||"ar";
@@ -12,7 +13,7 @@ const T={
   langBtn:"English",soundOn:"الصوت يعمل",soundOff:"الصوت صامت",vol:"مستوى الصوت",
   guest:"وضع الضيف",guestNote:"تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.",
   avatar:"لون الشخصية:",map:"خريطة الجزر الموسيقية",
-  mapNote:"جزيرتان مفتوحتان الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.",
+  mapNote:"ثلاث جزر مفتوحة الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.",
   soon:"قريبًا 🔒",play:"العبوا",back:"← العودة إلى الخريطة",diff:"المستوى",
   diffs:["مبتدئ — مع نغمة مرجعية (دو)","متوسط — كل النغمات مع مرجع","متقدم — سمع مطلق، بدون مرجع"],
   mode:"النمط",modes:["تعرّف على السلم","ابنِ السلم"],
@@ -31,7 +32,7 @@ const T={
   langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Volume",
   guest:"Guest mode",guestNote:"Guest progress (XP, coins, badges) is saved on this device only — not a student account. Coins are virtual, for play only: no purchases, no real prizes.",
   avatar:"Avatar color:",map:"Music Islands Map",
-  mapNote:"Two islands are open now; the rest are coming soon. No chat, no public child profiles.",
+  mapNote:"Three islands are open now; the rest are coming soon. No chat, no public child profiles.",
   soon:"Coming soon 🔒",play:"Play",back:"← Back to the map",diff:"Difficulty",
   diffs:["Beginner — with reference note (Do)","Medium — all notes with reference","Advanced — absolute pitch, no reference"],
   mode:"Mode",modes:["Recognize the scale","Build the scale"],
@@ -101,7 +102,8 @@ function renderLang(){
  renderProfile();renderMap();
  if(currentGame&&question)renderQuestion(false);}
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";
- localStorage.setItem("sally-music-world-lang",lang);renderLang();};
+ localStorage.setItem("sally-music-world-lang",lang);renderLang();
+ if(currentGame==="note_runner"){renderQuestMap();drawRunner();}};
 $("soundBtn").onclick=()=>{muted=!muted;
  $("soundBtn").setAttribute("aria-pressed",String(!muted));renderLang();};
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{
@@ -112,12 +114,17 @@ $("accessory").onchange=e=>{progress.avatar={...progress.avatar,accessory:e.targ
 // --- Games ---
 let currentGame=null,question=null,answered=false,buildStep=0;
 function startGame(id){
+ if(id==="note_runner"){currentGame=id;$("gameCard").classList.add("hidden");
+  $("runnerCard").classList.remove("hidden");renderQuestMap();drawRunner();
+  $("runnerCard").scrollIntoView({behavior:"smooth"});return;}
+ $("runnerCard").classList.add("hidden");stopRunner();
  currentGame=id;$("gameCard").classList.remove("hidden");
  const isl=ISLANDS.find(i=>i.id===id);
  $("gameTitle").textContent=lang==="ar"?isl.ar:isl.en;
  $("modeWrap").classList.toggle("hidden",id!=="scale_explorer");
  newQuestion();$("gameCard").scrollIntoView({behavior:"smooth"});}
 $("backBtn").onclick=()=>{$("gameCard").classList.add("hidden");currentGame=null;};
+$("runnerBackBtn").onclick=()=>{stopRunner();$("runnerCard").classList.add("hidden");currentGame=null;};
 $("difficulty").onchange=()=>{if(currentGame)newQuestion();};
 $("scaleMode").onchange=()=>{if(currentGame==="scale_explorer")newQuestion();};
 function newQuestion(){
@@ -188,3 +195,120 @@ function buildAnswer(step,btn){
   finish(true,t()[question.kind],btn);}
  else renderQuestion();}
 renderLang();
+
+// --- Note Runner: original 3-lane musical adventure (canvas) ---
+let run=null,runStage=0,runRaf=null,runPaused=false,pendingMove=null,scaleClimb=0;
+const RT={
+ ar:{title:"مغامرة عدّاء النغمات 🏃♪",back:"← العودة إلى الخريطة",
+  how:"اركضوا في ثلاث حارات، اجمعوا النغمات لتسلّق السلم الموسيقي، واقفزوا فوق علامات السكوت! اسحبوا على الشاشة أو استخدموا الأسهم: يمين/يسار للتبديل، أعلى للقفز، أسفل للانزلاق.",
+  start:"▶ ابدأوا المغامرة",pause:"⏸ إيقاف مؤقت",resume:"▶ تابعوا",
+  hearts:h=>"❤️".repeat(h),score:s=>`النقاط: ${s}`,notes:n=>`النغمات: ♪ ${n}`,
+  locked:"🔒 أكملوا المرحلة السابقة",done:"✓ أُكملت",
+  win:(c,x)=>`وصلتم إلى نهاية المرحلة! 🎉 +${c} عملة افتراضية، +${x} نقطة خبرة.`,
+  lose:"انتهت القلوب هذه المرة — محاولة جميلة! العبوا مجددًا، فالموسيقى تحب المحاولة الثانية. ♪"},
+ en:{title:"Note Runner Adventure 🏃♪",back:"← Back to the map",
+  how:"Run in three lanes, collect notes to climb the musical scale, and leap over the rests! Swipe, or use arrow keys: left/right to switch lanes, up to jump, down to slide.",
+  start:"▶ Start the adventure",pause:"⏸ Pause",resume:"▶ Resume",
+  hearts:h=>"❤️".repeat(h),score:s=>`Score: ${s}`,notes:n=>`Notes: ♪ ${n}`,
+  locked:"🔒 Finish the previous stage",done:"✓ Completed",
+  win:(c,x)=>`You reached the end of the stage! 🎉 +${c} virtual coins, +${x} XP.`,
+  lose:"Out of hearts this time — lovely try! Play again; music loves a second attempt. ♪"}};
+const rt=()=>RT[lang];
+function renderQuestMap(){
+ $("runnerTitle").textContent=rt().title;$("runnerHow").textContent=rt().how;
+ $("runnerBackBtn").textContent=rt().back;$("runnerStartBtn").textContent=rt().start;
+ $("runnerPauseBtn").textContent=runPaused?rt().resume:rt().pause;
+ $("questMap").innerHTML=RUNNER_STAGES.map((s,i)=>{
+  const unlocked=runnerStageUnlocked(progress,i);
+  const done=(progress.runner?.completed||[]).includes(s.id);
+  return `<button type="button" class="quest-stage" data-stage="${i}"
+   aria-pressed="${runStage===i}" ${unlocked?"":"disabled"}>
+   ${i+1}. ${lang==="ar"?s.ar:s.en}<br><span class="small">${
+    done?rt().done:unlocked?"♪":rt().locked}</span></button>`;}).join("");
+ document.querySelectorAll("[data-stage]").forEach(b=>
+  b.onclick=()=>{runStage=Number(b.dataset.stage);run=null;renderQuestMap();drawRunner();});
+ updateRunnerHud();}
+function updateRunnerHud(){
+ $("runnerHearts").textContent=rt().hearts(run?run.hearts:3);
+ $("runnerScore").textContent=rt().score(run?run.score:0);
+ $("runnerNotes").textContent=rt().notes(run?run.notes:0);}
+function drawRunner(){
+ const cv=$("runnerCanvas"),g=cv.getContext("2d"),W=cv.width,H=cv.height;
+ g.clearRect(0,0,W,H);
+ // staff-line sky + hills (original art, Sally palette)
+ g.strokeStyle="rgba(92,31,46,.35)";g.lineWidth=2;
+ for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,36+i*22);g.lineTo(W,36+i*22);g.stroke();}
+ g.fillStyle="rgba(185,138,75,.35)";
+ g.beginPath();g.ellipse(120,H-70,260,90,0,Math.PI,0);g.fill();
+ g.beginPath();g.ellipse(620,H-60,300,110,0,Math.PI,0);g.fill();
+ // 3-lane musical path (perspective)
+ const horizon=150,laneX=(lane,z)=>W/2+lane*(40+z*150),laneY=z=>horizon+z*(H-horizon-30);
+ g.fillStyle="#fff6e3";g.beginPath();
+ g.moveTo(laneX(-1.6,0),laneY(0));g.lineTo(laneX(1.6,0),laneY(0));
+ g.lineTo(laneX(1.6,1),laneY(1));g.lineTo(laneX(-1.6,1),laneY(1));g.closePath();g.fill();
+ g.strokeStyle="#b98a4b";
+ [-0.5,0.5].forEach(l=>{g.beginPath();g.moveTo(laneX(l,0),laneY(0));
+  g.lineTo(laneX(l,1),laneY(1));g.stroke();});
+ const dist=run?run.distance:0;
+ if(run)for(const e of run.entities){
+  if(e.taken)continue;const ahead=e.at-dist;if(ahead<0||ahead>420)continue;
+  const z=1-ahead/420,x=laneX(e.lane,z),y=laneY(z),size=14+z*44;
+  g.font=`${size}px serif`;g.textAlign="center";
+  g.fillStyle=e.kind==="note"?"#7a2a3d":"#37261f";
+  g.fillText(e.kind==="note"?"♪":"𝄽",x,y);}
+ // avatar: original round musician with Sally's chosen color/accessory
+ const lane=run?run.lane:0,jump=run&&run.airborne>0?46:0,slide=run&&run.sliding>0?16:0;
+ const ax=laneX(lane,1),ay=laneY(1)-26-jump+slide;
+ g.fillStyle="rgba(55,38,31,.25)";g.beginPath();
+ g.ellipse(ax,laneY(1)+4,34,9,0,0,Math.PI*2);g.fill();
+ g.fillStyle=AVATAR_BG[progress.avatar?.color]||AVATAR_BG.burgundy;
+ g.beginPath();g.arc(ax,ay,30,0,Math.PI*2);g.fill();
+ g.lineWidth=3;g.strokeStyle="#b98a4b";g.stroke();
+ g.fillStyle="#fffaf1";g.font="30px serif";g.textAlign="center";
+ g.fillText(ACCESSORY[progress.avatar?.accessory]||"♪",ax,ay+10);
+ // progress ribbon to stage goal
+ if(run){g.fillStyle="rgba(92,31,46,.2)";g.fillRect(20,14,W-40,10);
+  g.fillStyle="#7a2a3d";g.fillRect(20,14,(W-40)*Math.min(1,run.distance/run.goal),10);}}
+function stopRunner(){if(runRaf)cancelAnimationFrame(runRaf);runRaf=null;
+ $("runnerPauseBtn").disabled=true;}
+function runnerLoop(){
+ if(!run||runPaused)return;
+ const step=stepRunner(run,pendingMove,5);pendingMove=null;run=step.run;
+ for(const ev of step.events){
+  if(ev.type==="note"){scaleClimb=(scaleClimb+1)%8;
+   tone(noteFreq(NOTES[scaleClimb%7].id,scaleClimb===7?5:4),0,0.5);}
+  if(ev.type==="hit")tone(160,0,0.35);
+  if(ev.type==="finished"||ev.type==="failed")return endRun();}
+ drawRunner();updateRunnerHud();
+ runRaf=requestAnimationFrame(runnerLoop);}
+function endRun(){
+ stopRunner();drawRunner();updateRunnerHud();
+ const r=applyRunnerRun(progress,run);progress=r.progress;save();
+ renderProfile();renderQuestMap();
+ const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
+  return `<div class="msg warn">${t().newBadge(lang==="ar"?b.ar:b.en)}</div>`;}).join("");
+ $("runnerFeedback").innerHTML=`<div class="msg ${run.finished?"ok":"warn"}">${
+  run.finished?rt().win(r.award.coins,r.award.xp):rt().lose}</div>${badgeMsg}`;}
+$("runnerStartBtn").onclick=()=>{audio(); // user gesture: audio allowed
+ run=makeRunnerRun(runStage);scaleClimb=0;runPaused=false;
+ $("runnerFeedback").innerHTML="";$("runnerPauseBtn").disabled=false;
+ renderQuestMap();$("runnerCanvas").focus();stopRunner();
+ $("runnerPauseBtn").disabled=false;runnerLoop();};
+$("runnerPauseBtn").onclick=()=>{runPaused=!runPaused;renderQuestMap();
+ if(!runPaused)runnerLoop();};
+document.querySelectorAll("[data-move]").forEach(b=>
+ b.onclick=()=>{pendingMove=b.dataset.move;});
+document.addEventListener("keydown",e=>{
+ if(currentGame!=="note_runner"||!run)return;
+ const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"jump",ArrowDown:"slide"};
+ if(map[e.key]){pendingMove=map[e.key];e.preventDefault();}});
+let touchStart=null;
+$("runnerCanvas").addEventListener("touchstart",e=>{
+ touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+$("runnerCanvas").addEventListener("touchend",e=>{
+ if(!touchStart)return;
+ const dx=e.changedTouches[0].clientX-touchStart.x;
+ const dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;
+ if(Math.abs(dx)<24&&Math.abs(dy)<24){pendingMove="jump";return;}
+ pendingMove=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy<0?"jump":"slide");
+},{passive:true});

@@ -1,0 +1,54 @@
+import {test} from "node:test";import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const css=readFileSync(new URL("../css/styles.css",import.meta.url),"utf8");
+const site=readFileSync(new URL("../js/site.js",import.meta.url),"utf8");
+const booking=readFileSync(new URL("../js/booking.js",import.meta.url),"utf8");
+
+test("Issue #3 IA: semantic bilingual nav + sections, Sally's name only",()=>{
+ assert.match(html,/<nav class="mainnav"/);
+ for(const id of ["home","about","programs","register","students","faq"])
+  assert.match(html,new RegExp(`id="${id}"`));
+ for(const en of ["Home","About Sally","Programs","Registration","Student Area"])
+  assert.match(html,new RegExp(`data-en="${en}"`));
+ assert.match(html,/Sally Music Classes/);
+ assert.doesNotMatch(html,/Juilliard|Royal Conservatory|Encore Music/i);});
+
+test("programs piano/voice/theory, no invented claims",()=>{
+ for(const ar of ["البيانو","الغناء وتطوير الصوت","نظريات الموسيقى"])
+  assert.match(html,new RegExp(ar));
+ assert.doesNotMatch(html,/سنوات خبرة|شهادة|testimonial|آراء الطلاب|years of experience/i);
+ // voice/theory availability not invented: ask Sally
+ assert.match(html,/للاستفسار عن المواعيد تواصلوا مع سالي/);});
+
+test("hero logo + identity, professional and fun not nerdy",()=>{
+ assert.match(html,/class="hero-logo logo-img"/);
+ assert.match(html,/assets\/logo\.jpg\.b64|logo-img/);
+ assert.match(site,/assets\/logo\.jpg\.b64/);
+ assert.match(css,/--burgundy:#5c1f2e/);assert.match(css,/--cream:#f8f1e5/);
+ assert.match(css,/piano-keys/);assert.match(css,/hero-notes/);
+ assert.doesNotMatch(html,/dashboard|console|terminal|developer/i);});
+
+test("registration/student/games separation; rules preserved",()=>{
+ assert.match(html,/href="games\.html"/);
+ assert.match(html,/id="regForm"/);assert.match(html,/id="termsAgreed"/);
+ assert.doesNotMatch(html,/id="termsAgreed" checked/);
+ assert.doesNotMatch(html,/id="bitBtn"|bitpay\.co\.il/);
+ assert.match(html,/توافق سالي أولًا/);assert.match(html,/التسجيل سنوي/);
+ assert.match(html,/450 شيكل/);assert.match(booking,/canShowBit/);
+ assert.match(booking,/get_registration_status/);});
+
+test("i18n: RTL default, EN LTR toggle persisted, dynamic booking text",()=>{
+ assert.match(html,/<html lang="ar" dir="rtl">/);
+ assert.match(html,/id="langToggle"/);
+ assert.match(site,/localStorage/);assert.match(site,/sally-lang/);
+ assert.match(site,/document\.documentElement\.dir/);
+ assert.match(booking,/sally-lang/);assert.match(booking,/Required payment/);});
+
+test("accessibility + responsive breakpoints",()=>{
+ assert.match(html,/class="skip"/);assert.match(html,/aria-live="polite"/);
+ assert.match(html,/role="radiogroup"/);assert.match(css,/:focus-visible/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.match(css,/@media\(max-width:820px\)/);
+ assert.match(css,/@media\(max-width:560px\)/);
+ assert.match(html,/name="viewport"/);});

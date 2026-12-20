@@ -77,11 +77,13 @@ export const BADGES=[
  {id:"note_star",ar:"نجم النغمات",en:"Note Star",test:p=>p.byGame.note_detective>=10},
  {id:"scale_explorer",ar:"مستكشف السلالم",en:"Scale Explorer",test:p=>p.byGame.scale_explorer>=10},
  {id:"coin_collector",ar:"جامع العملات",en:"Coin Collector",test:p=>p.coins>=100},
- {id:"level_3",ar:"المستوى الثالث",en:"Level 3",test:p=>levelForXp(p.xp)>=3}];
+ {id:"level_3",ar:"المستوى الثالث",en:"Level 3",test:p=>levelForXp(p.xp)>=3},
+ {id:"note_runner",ar:"عدّاء النغمات",en:"Note Runner",test:p=>(p.byGame.note_runner||0)>=1},
+ {id:"quest_complete",ar:"بطل المغامرة",en:"Quest Champion",test:p=>(p.runner?.completed||[]).length>=3}];
 
 export function emptyGuestProgress(){
  return {guest:true,xp:0,coins:0,correct:0,answered:0,
-  byGame:{note_detective:0,scale_explorer:0},badges:[],awardedIds:[],
+  byGame:{note_detective:0,scale_explorer:0,note_runner:0},badges:[],awardedIds:[],runner:{completed:[],bestNotes:0},
   avatar:{color:"burgundy",accessory:"none"}};}
 // Apply an answer to guest progress. Same question id twice = no double
 // award (mirrors the server coin-ledger idempotency key).
@@ -100,6 +102,75 @@ export function applyAnswer(progress,question,correct){
 export const ISLANDS=[
  {id:"note_detective",ar:"محقق النغمات",en:"Note Detective",playable:true},
  {id:"scale_explorer",ar:"مستكشف السلالم",en:"Scale Explorer",playable:true},
+ {id:"note_runner",ar:"مغامرة عدّاء النغمات",en:"Note Runner Adventure",playable:true},
  {id:"rhythm_quest",ar:"مغامرة الإيقاع",en:"Rhythm Quest",playable:false},
  {id:"interval_lab",ar:"مختبر المسافات",en:"Interval Lab",playable:false},
  {id:"piano_adventure",ar:"مغامرة البيانو",en:"Piano Adventure",playable:false}];
+
+// --- Note Runner: original 3-lane musical adventure runner ---
+// Inspired by the genre Sally asked for; entirely original name, art,
+// characters and mechanics. No copied assets/branding. Collect notes to
+// climb the scale, dodge "rest" obstacles, finish quest stages.
+export const RUNNER_STAGES=[
+ {id:"meadow",ar:"مرج النغمات",en:"Melody Meadow",goal:600,speed:1,coins:15,xp:30},
+ {id:"river",ar:"نهر الإيقاع",en:"Rhythm River",goal:900,speed:1.35,coins:25,xp:50},
+ {id:"castle",ar:"قلعة السلم الموسيقي",en:"Scale Castle",goal:1300,speed:1.7,coins:40,xp:80}];
+export const RUNNER_LANES=[-1,0,1];
+export function runnerStageUnlocked(progress,stageIndex){
+ if(stageIndex===0)return true;
+ return (progress?.runner?.completed||[]).includes(RUNNER_STAGES[stageIndex-1].id);}
+export function makeRunnerRun(stageIndex=0,rng=Math.random){
+ const stage=RUNNER_STAGES[stageIndex];if(!stage)throw new Error("invalid_stage");
+ const entities=[];let at=120;
+ while(at<stage.goal-40){
+  const lane=RUNNER_LANES[Math.floor(rng()*3)];
+  const kind=rng()<0.62?"note":"rest";
+  entities.push({at,lane,kind,note:NOTES[Math.floor(rng()*NOTES.length)].id,taken:false});
+  if(kind==="note"&&rng()<0.5) // a little trail of notes to chase
+   entities.push({at:at+45,lane,kind:"note",note:NOTES[Math.floor(rng()*NOTES.length)].id,taken:false});
+  at+=95+Math.floor(rng()*70);}
+ return {id:`runner-${Date.now()}-${++qCounter}`,game:"note_runner",stage:stage.id,
+  stageIndex,goal:stage.goal,speed:stage.speed,entities,
+  lane:0,distance:0,hearts:3,notes:0,score:0,airborne:0,sliding:0,finished:false,failed:false};}
+// Pure step: action in {left,right,jump,slide,null}; dt in distance units.
+// Returns events (note collected / hit / finished) for sound + feedback.
+export function stepRunner(run,action,dt=6){
+ if(run.finished||run.failed)return {run,events:[]};
+ const r={...run,entities:run.entities.map(e=>({...e}))};const events=[];
+ if(action==="left")r.lane=Math.max(-1,r.lane-1);
+ if(action==="right")r.lane=Math.min(1,r.lane+1);
+ if(action==="jump"&&r.airborne<=0)r.airborne=26;
+ if(action==="slide"&&r.airborne<=0)r.sliding=26;
+ const prev=r.distance;r.distance+=dt*r.speed;r.score=Math.floor(r.distance/10)+r.notes*25;
+ if(r.airborne>0)r.airborne-=dt;
+ if(r.sliding>0)r.sliding-=dt;
+ for(const e of r.entities){
+  if(e.taken||e.at<=prev||e.at>r.distance)continue;
+  if(e.lane!==r.lane)continue;
+  if(e.kind==="note"){e.taken=true;r.notes++;events.push({type:"note",note:e.note,notes:r.notes});}
+  else if(r.airborne>0){e.taken=true;events.push({type:"jumped_rest"});}
+  else{e.taken=true;r.hearts--;events.push({type:"hit",hearts:r.hearts});
+   if(r.hearts<=0){r.failed=true;events.push({type:"failed"});}}}
+ if(!r.failed&&r.distance>=r.goal){r.finished=true;events.push({type:"finished",notes:r.notes});}
+ return {run:r,events};}
+export function runnerAward(run){
+ if(!run.finished)return {coins:0,xp:0};
+ const s=RUNNER_STAGES[run.stageIndex];
+ return {coins:s.coins+run.notes,xp:s.xp+run.notes*2};}
+// Idempotent per run id (mirrors server ledger); unlocks next quest stage.
+export function applyRunnerRun(progress,run){
+ const p={...progress,byGame:{...progress.byGame},badges:[...progress.badges],
+  awardedIds:[...progress.awardedIds],
+  runner:{completed:[...(progress.runner?.completed||[])],
+          bestNotes:progress.runner?.bestNotes||0}};
+ if(p.awardedIds.includes(run.id))
+  return {progress:p,award:{coins:0,xp:0},duplicate:true,newBadges:[]};
+ p.awardedIds.push(run.id);
+ const award=runnerAward(run);
+ if(run.finished){p.coins+=award.coins;p.xp+=award.xp;p.correct++;
+  p.byGame.note_runner=(p.byGame.note_runner||0)+1;
+  if(!p.runner.completed.includes(run.stage))p.runner.completed.push(run.stage);
+  p.runner.bestNotes=Math.max(p.runner.bestNotes,run.notes);}
+ const newBadges=BADGES.filter(b=>!p.badges.includes(b.id)&&b.test(p)).map(b=>b.id);
+ p.badges.push(...newBadges);
+ return {progress:p,award,duplicate:false,newBadges};}

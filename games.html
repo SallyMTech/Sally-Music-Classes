@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sally Music World — عالم سالي الموسيقي</title>
-<meta name="description" content="ألعاب موسيقية أصلية: محقق النغمات ومستكشف السلالم.">
+<meta name="description" content="ألعاب موسيقية أصلية: محقق النغمات، مستكشف السلالم، ومغامرة عدّاء النغمات.">
 <link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/games.css"></head><body>
 <header><div class="logo" aria-label="Sally Music Classes logo"><div><span>♪</span><br><b>SALLY<br>MUSIC CLASSES</b></div></div>
 <h1 id="worldTitle">عالم سالي الموسيقي</h1><p id="worldSub">العبوا، اسمعوا، واجمعوا النجوم الموسيقية</p>
@@ -30,7 +30,7 @@
 
 <section class="card"><h2 id="mapTitle">خريطة الجزر الموسيقية</h2>
 <div class="map" id="map" role="list"></div>
-<p class="small" id="mapNote">جزيرتان مفتوحتان الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.</p>
+<p class="small" id="mapNote">ثلاث جزر مفتوحة الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.</p>
 </section>
 
 <section class="card hidden" id="gameCard">
@@ -50,6 +50,26 @@
 <button type="button" id="nextBtn" class="hidden">السؤال التالي ←</button></div>
 <div id="choices" class="choices" role="group" aria-label="Choices"></div>
 <div id="feedback" aria-live="polite"></div>
+</section>
+
+<section class="card hidden" id="runnerCard">
+<button type="button" id="runnerBackBtn">← العودة إلى الخريطة</button>
+<h2 id="runnerTitle">مغامرة عدّاء النغمات 🏃♪</h2>
+<p id="runnerHow">اركضوا في ثلاث حارات، اجمعوا النغمات لتسلّق السلم الموسيقي، واقفزوا فوق علامات السكوت! اسحبوا على الشاشة أو استخدموا الأسهم: يمين/يسار للتبديل، أعلى للقفز، أسفل للانزلاق.</p>
+<div id="questMap" class="quest-map" role="group" aria-label="Quest stages"></div>
+<div class="runner-hud" aria-live="polite"><span id="runnerHearts"></span>
+<span id="runnerScore"></span><span id="runnerNotes"></span></div>
+<canvas id="runnerCanvas" width="720" height="420" tabindex="0"
+ aria-label="Note Runner game area. Use arrow keys or swipe to move, jump and slide."></canvas>
+<div class="row runner-controls">
+<button type="button" id="runnerStartBtn">▶ ابدأوا المغامرة</button>
+<button type="button" id="runnerPauseBtn" disabled>⏸ إيقاف مؤقت</button>
+<button type="button" data-move="left" aria-label="Move left">⬅</button>
+<button type="button" data-move="jump" aria-label="Jump">⬆ قفز</button>
+<button type="button" data-move="slide" aria-label="Slide">⬇ انزلاق</button>
+<button type="button" data-move="right" aria-label="Move right">➡</button>
+</div>
+<div id="runnerFeedback" aria-live="polite"></div>
 </section>
 <p class="small"><a href="index.html" id="bookingLink">العودة إلى صفحة التسجيل والدروس</a></p>
 </main><footer>Sally Music Classes ♪</footer>

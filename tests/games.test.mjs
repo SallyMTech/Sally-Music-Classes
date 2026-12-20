@@ -1,7 +1,8 @@
 import test from "node:test";import assert from "node:assert/strict";
 import {NOTES,noteFreq,DIFFICULTIES,makeNoteQuestion,makeScaleQuestion,
  scaleStepPattern,scaleFreqs,awardFor,applyAnswer,emptyGuestProgress,
- levelForXp,ISLANDS} from "../js/games-logic.mjs";
+ levelForXp,ISLANDS,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
+ runnerStageUnlocked,runnerAward} from "../js/games-logic.mjs";
 import {readFileSync} from "node:fs";
 const rng=seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
 
@@ -45,10 +46,47 @@ test("guest progress: XP/coins/badges, idempotent per question (no double pay)",
  const r3=applyAnswer(p,q2,false);
  assert.equal(r3.progress.coins,5);assert.equal(r3.progress.answered,2);
  assert.equal(levelForXp(0),1);assert.ok(levelForXp(400)>=3);});
-test("world map: 2 playable islands, 3 locked coming soon",()=>{
+test("world map: 3 playable islands incl. Note Runner, 3 locked",()=>{
  assert.deepEqual(ISLANDS.filter(i=>i.playable).map(i=>i.id),
-  ["note_detective","scale_explorer"]);
+  ["note_detective","scale_explorer","note_runner"]);
  assert.equal(ISLANDS.filter(i=>!i.playable).length,3);});
+test("note runner: lanes, collect notes, jump rests, hearts, finish",()=>{
+ let run=makeRunnerRun(0,rng(4));
+ run.entities=[{at:10,lane:0,kind:"note",note:"C",taken:false},
+  {at:30,lane:0,kind:"rest",note:"C",taken:false},
+  {at:50,lane:1,kind:"note",note:"E",taken:false}];
+ let r=stepRunner(run,null,12);run=r.run;
+ assert.equal(run.notes,1);assert.equal(r.events[0].type,"note");
+ r=stepRunner(run,"jump",20);run=r.run; // airborne over the rest
+ assert.equal(run.hearts,3);
+ r=stepRunner(run,"right",25);run=r.run;
+ assert.equal(run.lane,1);assert.equal(run.notes,2);
+ // grounded hit loses a heart; three hits fail the run
+ run.entities=[{at:run.distance+5,lane:1,kind:"rest",note:"C",taken:false}];
+ run.airborne=0;r=stepRunner(run,null,10);run=r.run;
+ assert.equal(run.hearts,2);
+ run.hearts=1;run.entities=[{at:run.distance+5,lane:1,kind:"rest",note:"C",taken:false}];
+ r=stepRunner(run,null,10);assert.equal(r.run.failed,true);
+ assert.deepEqual(runnerAward(r.run),{coins:0,xp:0});});
+test("note runner quest: stage unlocks, idempotent award, badges",()=>{
+ let p=emptyGuestProgress();
+ assert.equal(runnerStageUnlocked(p,0),true);
+ assert.equal(runnerStageUnlocked(p,1),false);
+ let run=makeRunnerRun(0,rng(9));run.distance=run.goal-1;run.notes=4;
+ run=stepRunner(run,null,5).run;assert.equal(run.finished,true);
+ const r1=applyRunnerRun(p,run);p=r1.progress;
+ assert.ok(r1.award.coins>=15);assert.ok(p.coins===r1.award.coins);
+ assert.ok(r1.newBadges.includes("note_runner"));
+ assert.equal(runnerStageUnlocked(p,1),true);
+ const r2=applyRunnerRun(p,run);assert.equal(r2.duplicate,true);
+ assert.equal(r2.progress.coins,p.coins); // never pays twice
+ assert.equal(RUNNER_STAGES.length,3);});
+test("runner UI: canvas, swipe/keys, original branding only",()=>{
+ const html=readFileSync(new URL("../games.html",import.meta.url),"utf8");
+ const js=readFileSync(new URL("../js/games.js",import.meta.url),"utf8");
+ assert.match(html,/id="runnerCanvas"/);assert.match(html,/عدّاء النغمات/);
+ assert.match(js,/touchstart/);assert.match(js,/ArrowLeft/);
+ assert.doesNotMatch(html+js,/runescape|temple run/i);});
 test("games page: bilingual RTL, guest-local label, no static Bit/booking",()=>{
  const html=readFileSync(new URL("../games.html",import.meta.url),"utf8");
  const js=readFileSync(new URL("../js/games.js",import.meta.url),"utf8");

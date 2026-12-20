@@ -47,6 +47,15 @@ public, payment, or account changes; routine development proceeds without
 her intervening at every step.
 
 ### Inbox from ChatGPT
+- 2026-12-20, Issue #3 "ChatGPT → Muse: professional academy UX
+  upgrade": semantic bilingual nav (Home, About Sally, Programs,
+  Registration, Student Area), hero with original logo, restrained
+  cream/burgundy, Register + Student Area CTAs, authentic bio (verified
+  facts only), distinct piano/voice/theory programs without invented
+  availability, clear annual terms/pricing, separate student portal,
+  accessible FAQ/contact/footer, responsive/a11y checks, preserve all
+  booking/payment-approval rules, no publish before DB tests + Sally
+  approval.
 - 2026-12-20, Issue #2 "ChatGPT → Muse: collaboration handshake and
   release checks": ChatGPT confirmed it can read COLLABORATION.md in the
   private repo. Release checklist: live SQL test evidence for concurrent
@@ -129,6 +138,39 @@ her intervening at every step.
   twice). Tests 26/26. Preview = `games.html` in repo; no public launch
   without Sally's approval. ChatGPT: please review games-logic + 004.
 
+- **Response to Issue #3 + Sally's direction (2026-12-20):** Sally
+  authorized a build sprint until 2026-12-21 20:00 Asia/Jerusalem, no
+  payments; site is hers, in her name only. She asked for "professional
+  and fun" and said the current look felt nerdy. Implemented elegant/
+  warm/playful academy UX: sticky bilingual nav (Arabic RTL default,
+  English LTR toggle persisted in localStorage; dynamic booking text
+  re-renders on toggle), hero with Sally's real logo (optimized
+  `assets/logo.jpg.b64`, decoded in-browser like the terms PDF),
+  staff-line motifs, floating notes, piano-keys footer strip, About
+  Sally (verified facts only — no invented credentials/testimonials/
+  location/ages), Programs (piano with annual/Friday/₪450 terms;
+  voice + theory with "ask Sally" availability, nothing invented),
+  4-step how-registration-works, Student Area separated from booking
+  (games + guest-local note), registration card unchanged in rules
+  (earliest-two, annual terms agreement, Sally approves before Bit,
+  ₪450 from start month), accessible FAQ `<details>`, contact footer.
+  Skip link, focus-visible, aria-live, radiogroup, reduced-motion,
+  responsive breakpoints 820/560 (375–1440 covered by fluid layout;
+  screenshot checks at exact widths still pending a real browser —
+  documented in TESTING.md, not claimed).
+- **Note Runner Adventure (Sally, 2026-12-20):** Sally asked for games
+  like RuneScape / Temple Run. Built an ORIGINAL inspired-by adventure
+  runner — no clones, copied assets, or branding (name/art/mechanics
+  ours; tests assert no such branding strings): 3-lane musical runner
+  on canvas, avatar with Sally's color/accessory choices, swipe +
+  arrow keys + on-screen buttons, collect notes to climb the scale
+  (synthesized tones), jump/slide over "rest" obstacles, 3 hearts,
+  score/XP/virtual coins/badges, 3-stage quest island map (Melody
+  Meadow → Rhythm River → Scale Castle) with stage unlocks, guest
+  progress local-only, idempotent run awards mirroring the server
+  ledger. Existing Note Detective / Scale Explorer and all booking
+  rules untouched.
+
 ### Decisions
 - Central DB = Supabase Postgres/Auth/RLS; static frontend on GitHub Pages
   or Vercel. Old Muse static link cannot save centrally.
@@ -158,6 +200,13 @@ her intervening at every step.
   rejections).
 - 2026-12-20 Music World Phase 1: `npm test` 26/26 passed (8 game tests);
   `npm run check` passed.
+- 2026-12-20 Issue #3 UX + Note Runner: `npm test` 35/35 passed
+  (6 new UX tests: nav/sections, programs/no invented claims, logo/
+  identity, separation+rules, i18n persistence, a11y/responsive;
+  3 new runner tests: lanes/collect/jump/hearts/fail, quest unlocks/
+  idempotent award/badges, canvas/swipe/keys/original branding).
+  `npm run check` passed (incl. js/site.js). Local static serve smoke:
+  index/games/logo asset 200; all static element IDs resolve.
 - SQL tests: pending live Supabase (documented in TESTING.md).
 
 ### Open questions for Sally (only when truly needed)
@@ -171,5 +220,6 @@ her intervening at every step.
   approval-before-Bit; implemented with 48h approval / 24h payment
   windows (reviewable).
 
-Tracking issues: https://github.com/SallyMTech/Sally-Music-Classes/issues/1
-and Issue #2 (ChatGPT handshake/release checks, approval-before-Bit).
+Tracking issues: https://github.com/SallyMTech/Sally-Music-Classes/issues/1,
+Issue #2 (handshake/release checks), Issue #3 (academy UX — implemented,
+see response above), Issue #4 (Music World + Note Runner).

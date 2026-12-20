@@ -21,3 +21,15 @@
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:560px){.island{min-height:128px}.choice{font-size:1.05rem}}
 @media(prefers-reduced-motion:reduce){.island:hover{transform:none}}
+/* Note Runner — original adventure, cream/burgundy/gold */
+.quest-map{display:flex;gap:.7rem;flex-wrap:wrap;margin:.8rem 0}
+.quest-stage{border:2px solid var(--gold);background:#fffaf1;color:var(--burgundy);
+ border-radius:16px;padding:.7rem 1.1rem;font:inherit;font-weight:700}
+.quest-stage[aria-pressed=true]{background:var(--burgundy);color:var(--cream)}
+.quest-stage:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
+.runner-hud{display:flex;gap:1.4rem;flex-wrap:wrap;font-weight:700;color:var(--burgundy);margin:.5rem 0}
+#runnerCanvas{width:100%;height:auto;border:3px solid var(--gold);border-radius:20px;
+ background:linear-gradient(180deg,#fbf0da,#f3dfba 55%,#e7cfa3);touch-action:none}
+.runner-controls{margin-top:.8rem;align-items:center}
+.runner-controls button{min-height:48px}
+@media(max-width:560px){.runner-controls button{padding:.7rem .9rem}}
