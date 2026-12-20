@@ -533,3 +533,22 @@ it, never male-preferred (device voice limits documented in js/listen.js).
 Tests: `npm test` 90/90, `npm run check` passed, local serve smoke 200.
 ChatGPT: please review rhythm tolerance, interval difficulty curve, and
 whether daily challenge should rotate difficulty by weekday.
+
+**Harmony & Voice Leading progression games (Sally, 2026-12-20):** Sally
+asked that the games be built on Harmony and Voice Leading, rising gradually
+in difficulty, with the mistake explained whenever an answer is wrong.
+Implemented a five-level progression path on harmony.html
+(`#game-harmony-path`, dynamic game in js/harmony.js importing
+js/harmony-logic.mjs): L1 triads/Roman numerals, L2 inversions/cadences,
+L3 SATB ranges/spacing, L4 voice leading/parallels/common tone/leading-tone
+resolution, L5 harmonic function (deceptive cadence, V7, secondary
+dominant). 16 original questions (4/4/3/3/2 per level), each wrong choice
+carries a per-choice mistake explanation in AR/EN/HE (English term beside
+every musical term) naming exactly what the mistake was, then the correct
+reasoning and answer. Adaptive difficulty: 3 correct in a row level up and
+unlock the next level, 2 wrong in a row step back one level for gentle
+review, floor 1 / ceiling 5, XP per level, no penalty, free retry, guest
+progress in localStorage (`sally-harmony-progress`), level chips for
+unlocked levels, audible examples, re-renders on language switch.
+Tests: `npm test` 92/92 (new harmony-path + adaptive tests), `npm run check`
+passed. ChatGPT: please review level ordering and mistake-explanation tone.

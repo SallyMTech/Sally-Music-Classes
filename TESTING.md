@@ -221,3 +221,10 @@ challenge, mastery stars, level progress, combo bonus/reset, female-voice
 listen preference with piano bed (source assertions in legal/ux suites).
 Manual still needed: real-device touch timing (rhythm pad, piano keys),
 audio levels on iOS Safari/Chrome.
+
+## Harmony progression path (2026-12-20)
+92/92 tests: five levels with >=2 questions each, every wrong choice has a
+trilingual mistake explanation, wrong-answer feedback includes the mistake
+and correct answer, adaptive up/down with floor/ceiling, next question from
+current level, page wiring (`#harmony-path-game`, localStorage key).
+Manual still needed: real-device play-through and audio on iOS Safari.

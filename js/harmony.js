@@ -1,6 +1,7 @@
 // Sally Music Classes — harmony page: audible worked examples (Web Audio,
 // synthesized tones only, after a user gesture) and explained practice.
 // Explanations stay visible before practice and after answering.
+import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQuestion, explainHarmonyAnswer } from "./harmony-logic.mjs";
 (function () {
   var ctx = null;
   function audio() {
@@ -73,4 +74,86 @@
     h.addEventListener("click", function () { openModal(h.closest(".lesson, .harmony-game") || h.parentElement); });
     h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(h.closest(".lesson, .harmony-game") || h.parentElement); } });
   });
+
+  // --- Harmony & Voice Leading progression path ---------------------------
+  // Five gradually harder levels; difficulty adapts to answers (3 correct
+  // in a row level up, 2 wrong step back for review) and every wrong answer
+  // explains exactly what the mistake was. Guest progress in localStorage.
+  var pathEl = document.getElementById("harmony-path-game");
+  if (pathEl) {
+    var KEY = "sally-harmony-progress";
+    var progress;
+    try { progress = Object.assign(emptyHarmonyProgress(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
+    catch (e) { progress = emptyHarmonyProgress(); }
+    var current = null, answered = false;
+    var L = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
+    var T = {
+      level: { ar: "المستوى", en: "Level", he: "רמה" },
+      hear: { ar: "اسمعوا", en: "Hear it", he: "האזינו" },
+      next: { ar: "السؤال التالي ←", en: "Next question →", he: "השאלה הבאה ←" },
+      correct: { ar: "صحيح! ", en: "Correct! ", he: "נכון! " },
+      wrong: { ar: "ليس تمامًا — إليكم غلطكم بالضبط. ", en: "Not quite — here is exactly your mistake. ", he: "לא בדיוק — הנה הטעות המדויקת. " },
+      up: { ar: "🎉 صعدتم مستوى! الصعوبة ترتفع بالتدريج.", en: "🎉 Level up! Difficulty rises gradually.", he: "🎉 עליתם רמה! הקושי עולה בהדרגה." },
+      down: { ar: "نرجع مستوى للمراجعة بهدوء — الغلط يعلّم، لا يعاقب.", en: "Stepping back one level for gentle review — mistakes teach, never punish.", he: "חוזרים רמה אחת לחזרה רגועה — טעויות מלמדות, לא מענישות." },
+      score: { ar: "نقاط", en: "XP", he: "נקודות" },
+    };
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }
+    function render() {
+      var lang = L(), lvl = HARMONY_LEVELS[progress.level - 1];
+      if (!current) current = nextHarmonyQuestion(progress);
+      answered = false;
+      var chips = HARMONY_LEVELS.map(function (l) {
+        var state = l.level === progress.level ? " current" : l.level <= progress.unlocked ? " unlocked" : " locked";
+        return '<button type="button" class="harmony-level-chip' + state + '" data-level="' + l.level + '"' +
+          (l.level > progress.unlocked ? " disabled" : "") + '>' + (l.level > progress.unlocked ? "🔒 " : "") + l.level + "</button>";
+      }).join("");
+      pathEl.innerHTML =
+        '<div class="harmony-level-chips" role="group" aria-label="' + T.level[lang] + '">' + chips + "</div>" +
+        '<p class="lesson-meta">' + lvl.name[lang] + " · " + progress.xp + " " + T.score[lang] + "</p>" +
+        "<p>" + lvl.focus[lang] + "</p>" +
+        '<div class="harmony-q"><p>' + current.q[lang] + "</p>" +
+        '<p><button type="button" class="btn btn-ghost" data-path-play>' + T.hear[lang] + "</button></p>" +
+        '<div class="harmony-choices">' + current.choices.map(function (c, i) {
+          return '<button type="button" data-path-choice="' + i + '">' + c[lang] + "</button>";
+        }).join("") + "</div>" +
+        '<p class="harmony-feedback hidden" aria-live="polite" data-why-ar=""></p>' +
+        '<p><button type="button" class="btn btn-primary hidden" data-path-next>' + T.next[lang] + "</button></p></div>";
+      pathEl.querySelectorAll("[data-level]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          progress.level = Number(b.getAttribute("data-level")); current = null; save(); render();
+        });
+      });
+      pathEl.querySelector("[data-path-play]").addEventListener("click", function () {
+        var t = audio().currentTime + 0.05;
+        current.notes.forEach(function (group, i) {
+          group.forEach(function (n) { tone(n, t + i * 0.95, 0.9); });
+        });
+      });
+      pathEl.querySelectorAll("[data-path-choice]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (answered) return; answered = true;
+          var choice = Number(btn.getAttribute("data-path-choice"));
+          var result = explainHarmonyAnswer(current, choice, lang);
+          var applied = applyHarmonyAnswer(progress, current, result.correct);
+          progress = applied.progress; save();
+          pathEl.querySelectorAll("[data-path-choice]").forEach(function (b) {
+            var i = Number(b.getAttribute("data-path-choice"));
+            b.classList.toggle("choice-right", i === current.answer);
+            b.classList.toggle("choice-wrong", i === choice && !result.correct);
+          });
+          var fb = pathEl.querySelector(".harmony-feedback");
+          fb.textContent = (result.correct ? T.correct[lang] : T.wrong[lang]) + result.text +
+            (applied.moved === "up" ? " " + T.up[lang] : applied.moved === "down" ? " " + T.down[lang] : "");
+          fb.classList.remove("hidden");
+          pathEl.querySelector("[data-path-next]").classList.remove("hidden");
+        });
+      });
+      pathEl.querySelector("[data-path-next]").addEventListener("click", function () {
+        current = null; render();
+      });
+    }
+    render();
+    new MutationObserver(function () { render(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
 })();

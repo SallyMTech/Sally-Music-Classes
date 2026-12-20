@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   romanInMajor, triad, figuredBass, classifyCadence, findParallels,
-  checkVoicing, COVERAGE, HARMONY_QUESTIONS,
+  checkVoicing, COVERAGE, HARMONY_QUESTIONS, HARMONY_LEVELS, questionsForLevel,
+  emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQuestion, explainHarmonyAnswer,
 } from "../js/harmony-logic.mjs";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -93,4 +94,60 @@ test("harmony page: bilingual lessons, explanation before practice, games", () =
   assert.match(html, /قراءة اختيارية موصى بها فقط/);
   // No payment/booking interference on a learning page.
   assert.doesNotMatch(html, /bitpay\.co\.il|id="bitBtn"/);
+});
+
+test("harmony path: five gradual levels, every wrong choice explains the mistake", () => {
+  assert.equal(HARMONY_LEVELS.length, 5);
+  assert.deepEqual(HARMONY_LEVELS.map((l) => l.level), [1, 2, 3, 4, 5]);
+  for (const l of HARMONY_LEVELS) {
+    assert.ok(l.name.ar && l.name.en && l.name.he, l.id);
+    assert.ok(questionsForLevel(l.level).length >= 2, l.id);
+  }
+  for (const q of HARMONY_QUESTIONS) {
+    assert.ok(q.level >= 1 && q.level <= 5, q.id);
+    assert.equal(q.mistakes.length, q.choices.length, q.id);
+    q.choices.forEach((c, i) => {
+      if (i === q.answer) assert.equal(q.mistakes[i], null, q.id);
+      else for (const lang of ["ar", "en", "he"])
+        assert.ok(q.mistakes[i][lang].length > 20, `${q.id} choice ${i} ${lang}`);
+    });
+    // Wrong-answer feedback names the mistake and the correct answer.
+    const wrong = q.choices.findIndex((_, i) => i !== q.answer);
+    for (const lang of ["ar", "en", "he"]) {
+      const fb = explainHarmonyAnswer(q, wrong, lang);
+      assert.equal(fb.correct, false);
+      assert.ok(fb.text.includes(q.mistakes[wrong][lang]), `${q.id} ${lang}`);
+      assert.ok(fb.text.includes(q.choices[q.answer][lang]), `${q.id} ${lang}`);
+    }
+    assert.equal(explainHarmonyAnswer(q, q.answer, "ar").correct, true);
+  }
+});
+
+test("adaptive difficulty: streaks level up, mistakes step back, bounds held", () => {
+  let p = emptyHarmonyProgress();
+  const q1 = questionsForLevel(1)[0];
+  for (let i = 0; i < 3; i++) p = applyHarmonyAnswer(p, q1, true).progress;
+  assert.equal(p.level, 2); assert.equal(p.unlocked, 2); assert.ok(p.xp > 0);
+  const q2 = questionsForLevel(2)[0];
+  p = applyHarmonyAnswer(p, q2, false).progress;
+  assert.equal(p.level, 2); // one mistake: stay, explain, retry
+  const down = applyHarmonyAnswer(p, q2, false);
+  assert.equal(down.moved, "down"); assert.equal(down.progress.level, 1);
+  // Floor and ceiling.
+  let low = emptyHarmonyProgress();
+  low = applyHarmonyAnswer(low, q1, false).progress;
+  low = applyHarmonyAnswer(low, q1, false).progress;
+  assert.equal(low.level, 1);
+  let high = { ...emptyHarmonyProgress(), level: 5, unlocked: 5 };
+  const q5 = questionsForLevel(5)[0];
+  for (let i = 0; i < 3; i++) high = applyHarmonyAnswer(high, q5, true).progress;
+  assert.equal(high.level, 5);
+  // Next question comes from the current level, unseen first.
+  const fresh = nextHarmonyQuestion(emptyHarmonyProgress(), () => 0);
+  assert.equal(fresh.level, 1);
+  // Page wires the progression game in.
+  assert.match(html, /id="game-harmony-path"/);
+  assert.match(html, /id="harmony-path-game"/);
+  assert.match(read("js/harmony.js"), /explainHarmonyAnswer/);
+  assert.match(read("js/harmony.js"), /sally-harmony-progress/);
 });
