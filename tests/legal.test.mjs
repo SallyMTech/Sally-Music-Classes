@@ -26,3 +26,15 @@ test('minimalist classic design, pretty and calm',()=>{const css=read('css/style
  for(const p of ['index.html','games.html','harmony.html']){const s=read(p);assert.ok(s.includes('data-he'),p)}});
 
 test('TTS default speed 1.2x with speed control',()=>{const l=read('js/listen.js');assert.ok(l.includes('var rate = 1.2'));assert.ok(l.includes('u.rate = rate'));assert.ok(l.includes('data-listen-speed'));assert.ok(l.includes('<option value="1.2" selected>'));assert.ok(!l.includes('u.rate = 0.95'))});
+
+test('top headings restored on every public page, minimalist kept',()=>{
+ const pages=['index.html','arabic-music.html','classical-music.html','knowledge.html','harmony.html','bagrut.html','games.html','privacy.html'];
+ const titles=['الرئيسية','عن سالي','البرامج','التسجيل','منطقة الطلاب','الموسيقى العربية (Arabic Music)','الموسيقى الكلاسيكية (Classical Music)','موسوعة الموسيقى (Music Encyclopedia)','الهارموني (Harmony)','تحضير البجروت (Bagrut)','عالم سالي الموسيقي (Sally Music World)'];
+ for(const p of pages){const s=read(p);const nav=s.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)[0];
+  const labels=[...nav.matchAll(/data-ar="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(labels,titles,p);
+  assert.ok(s.indexOf('class="mainnav"')<s.indexOf('<main'),p+' nav at top');}
+ const css=read('css/styles.css');
+ assert.ok(css.includes('Top headings restored'));
+ assert.ok(css.includes('.topbar .mainnav{order:3;flex-basis:100%'));
+ assert.ok(css.includes('Minimalist classic design'));});

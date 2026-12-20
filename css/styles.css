@@ -385,3 +385,25 @@ footer{background:#4a1825;padding:2.2rem 1rem 0}
 
 .listen-speed{display:inline-flex;gap:.4rem;align-items:center;margin:0;font-weight:600;color:var(--muted)}
 .listen-speed select{width:auto;padding:.45rem .6rem;min-height:44px}
+
+/* Top headings restored (Sally, 2026-12-20): "رجع العناوين زي قبل" —
+   the full heading row is back at the top of every public page, prominent
+   burgundy titles like before, while the rest stays minimalist classic.
+   Never collapsed or hidden, including on mobile. */
+.topbar{row-gap:.35rem}
+.topbar .brand{order:1}
+.topbar .lang-switch{order:2;margin-inline-start:auto}
+.topbar .mainnav{order:3;flex-basis:100%;width:100%;justify-content:center;
+  border-top:1px solid var(--gold-soft);padding-top:.35rem}
+.mainnav{display:flex;flex-wrap:wrap;gap:.25rem;justify-content:center}
+.mainnav a{color:var(--burgundy);font-weight:700;font-size:1.02rem;
+  padding:.5rem .8rem;border-radius:999px;text-decoration:none}
+.mainnav a:hover,.mainnav a[aria-current="page"]{background:#f1e2cb;
+  color:var(--burgundy);text-decoration:none}
+body>nav.mainnav{position:sticky;top:0;z-index:40;
+  background:rgba(252,249,243,.97);border-bottom:1px solid var(--gold-soft);
+  padding:.45rem .8rem}
+@media(max-width:560px){
+  .mainnav{gap:.15rem}
+  .mainnav a{font-size:.98rem;padding:.45rem .6rem}
+}

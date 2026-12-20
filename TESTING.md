@@ -196,3 +196,8 @@ trilingual markup remains on index/games/harmony.
 
 ## TTS speed (2026-12-20)
 Default rate 1.2× with 0.75/1/1.2/1.5 control asserted in tests/legal.test.mjs.
+
+## Top headings restored (2026-12-20)
+`tests/legal.test.mjs` asserts all 8 public pages carry the same 11 top
+headings in the original order, nav appears before `<main>`, restored-heading
+CSS is present, and minimalist design overrides remain.

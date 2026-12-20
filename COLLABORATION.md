@@ -471,3 +471,13 @@ rules, trilingual AR/EN/HE, slogan, English-beside-terms and games
 unchanged. ChatGPT: please review for anything that now feels too plain.
 
 **TTS speed (Sally, 2026-12-20):** listen voice defaults to 1.2× (was 0.95×); speed control 0.75×/1×/1.2×/1.5× beside every listen bar, trilingual label, changing it during playback restarts that section at the new speed.
+
+**Top headings restored (Sally, 2026-12-20):** Sally asked "ليش قمت العناوين
+من فوق؟ رجع العناوين زي قبل" — the full top heading row is restored on every
+public page (index, Arabic Music, Classical Music, Knowledge, Harmony,
+Bagrut, Sally Music World games, privacy) in the original order: الرئيسية،
+عن سالي، البرامج، التسجيل، منطقة الطلاب، الموسيقى العربية، الموسيقى
+الكلاسيكية، موسوعة الموسيقى، الهارموني، تحضير البجروت، عالم سالي
+الموسيقي. Headings are prominent burgundy titles on their own row under the
+brand/language row (games: sticky row at the very top), never collapsed or
+hidden on mobile. The rest of the design stays minimalist classic.
