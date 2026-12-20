@@ -10,7 +10,9 @@ steps are done. Nothing here requires sharing passwords or secret keys.
    `supabase/migrations/202612200002_terms_agreement.sql`
    (annual-registration terms agreement enforcement), then
    `supabase/migrations/202612200003_approval_before_bit.sql`
-   (Sally approves before any Bit step; 48h approval hold, 24h pay window).
+   (Sally approves before any Bit step; 48h approval hold, 24h pay window),
+   then `supabase/migrations/202612200004_game_progress.sql`
+   (Music World student progress/coin ledger; guest games work without it).
 3. Supabase → Authentication → Users: create Sally's admin user
    (email + password). Copy her user UUID, then in SQL Editor run:
    `insert into public.profiles(id,role) values ('<UUID>','admin');`

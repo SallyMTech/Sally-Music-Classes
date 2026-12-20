@@ -58,3 +58,20 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
 ## Docs
 `SETUP.md` (Sally's activation steps) · `SECURITY.md` · `TESTING.md` ·
 `COLLABORATION.md` (brief + review questions for ChatGPT)
+
+## Sally Music World — Phase 1 games (`games.html`)
+Separate from booking (booking rules untouched). Original cream/burgundy/
+gold world map, Arabic RTL default + English LTR toggle, mobile-first.
+Playable: **Note Detective** (synthesized note, choose دو ري مي فا صول لا سي;
+beginner/medium play reference دو first, advanced = absolute pitch) and
+**Scale Explorer** (recognize major/minor by ear; build mode taps Whole/
+Half steps in order). Rhythm Quest, Interval Lab, Piano Adventure are
+locked "coming soon" islands. Web Audio synthesized tones only, started
+only after a user tap; sound on/off + volume; replay; clear feedback; no
+punitive streaks. Virtual coins/XP/levels/badges + avatar color/accessory.
+**Guest progress is local to the device and labeled as such.** Virtual
+only: no real-money purchases, gambling, loot boxes, chat, or public
+child profiles. Authenticated phase: migration
+`202612200004_game_progress.sql` (progress + append-only coin ledger +
+badges, RLS own-rows/admin-read, `award_game_answer` RPC with server-fixed
+amounts and unique idempotency key so repeats never pay twice).

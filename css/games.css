@@ -1,0 +1,23 @@
+/* Sally Music World — cream/burgundy/gold, mobile-first, RTL/LTR safe */
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}
+.island{border:2px solid var(--gold);border-radius:50% 50% 46% 46%/38% 38% 30% 30%;
+ background:radial-gradient(circle at 50% 30%,#fff6e3,#f3e2c7);color:var(--burgundy);
+ padding:1.6rem .8rem;min-height:150px;font-size:1.05rem}
+.island .icon{font-size:2rem;display:block;color:var(--gold)}
+.island.locked{opacity:.55;border-style:dashed;cursor:not-allowed}
+.island:not(.locked):hover{transform:translateY(-3px)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:.7rem;margin:1rem 0}
+.choice{background:#fff;color:var(--burgundy);border:2px solid #d9c3a5;border-radius:14px;
+ padding:1rem .5rem;font-size:1.15rem;min-height:56px}
+.choice:hover{background:#f3e2d3}.choice.right{background:#e6f4ea;border-color:var(--ok)}
+.choice.wrong{background:#fdecec;border-color:var(--bad)}
+#avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
+ font-size:2.2rem;color:#fff;background:var(--burgundy);border:3px double var(--gold);flex:none}
+.swatch{width:40px;height:40px;border-radius:50%;padding:0;border:2px solid #fff;outline:1px solid #d9c3a5}
+.badge{display:inline-block;background:#fff4d6;border:1px solid var(--gold);color:var(--burgundy);
+ border-radius:999px;padding:.15rem .8rem;margin:.2rem}
+.vol{color:var(--cream);display:flex;gap:.4rem;align-items:center}
+.vol input{width:110px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:560px){.island{min-height:128px}.choice{font-size:1.05rem}}
+@media(prefers-reduced-motion:reduce){.island:hover{transform:none}}

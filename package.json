@@ -1,2 +1,9 @@
-{"name":"sally-music-classes","private":true,"type":"module",
- "scripts":{"test":"node --test tests/logic.test.mjs","check":"node --check js/booking.js && node --check js/admin.js && node --check js/logic.mjs"}}
+{
+ "name": "sally-music-classes",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "test": "node --test tests/logic.test.mjs tests/games.test.mjs",
+  "check": "node --check js/booking.js && node --check js/admin.js && node --check js/logic.mjs && node --check js/games.js && node --check js/games-logic.mjs"
+ }
+}

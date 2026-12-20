@@ -58,3 +58,17 @@ must be run during SETUP and results recorded here.
 - [ ] Changing start month updates the required-payment summary (first
       ₪450 for that month, then ₪450 on each following 1st); first payment
       record in admin has period_month = chosen start month
+
+## Music World Phase 1 (2026-12-20)
+`npm test` now **26/26 passed** (18 registration + 8 games): note names/
+frequencies (دو..سي, A4=440); difficulty choices/reference rules (advanced
+= no reference); major/minor step patterns + octave; fixed awards, wrong
+answer earns 0; guest XP/coins/badges with idempotent repeat (same
+question pays once); 2 playable + 3 locked islands; games page RTL +
+guest-local label + no booking/Bit code; synthesized audio only (no audio
+files); ledger migration RLS/idempotency assertions.
+Manual checks still needed on a real device: mobile Safari/Chrome audio
+after tap, RTL/LTR toggle, sound/volume, touch targets, offline behavior
+(guest progress persists in localStorage; page itself needs hosting).
+Playable preview: `games.html` in this repo (open via the deployed static
+site or any static server). Not launched publicly — Sally approves launch.

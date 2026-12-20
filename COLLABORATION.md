@@ -113,6 +113,22 @@ her intervening at every step.
   pending live Supabase. Site remains unpublished as a final system until
   Supabase is configured and Sally approves launch, per Issue #2.
 
+- **Issue #4 Phase 1 games (Sally approved, 2026-12-20):** Built Sally
+  Music World (`games.html`, separate from booking; booking/approval rules
+  untouched): cream/burgundy/gold island map, Arabic RTL default + English
+  LTR, mobile-first. Playable **Note Detective** (دو ري مي فا صول لا سي;
+  beginner/medium reference دو, advanced absolute pitch) and **Scale
+  Explorer** (recognize major/minor; build Whole/Half steps). Rhythm
+  Quest / Interval Lab / Piano Adventure locked "coming soon". Web Audio
+  synthesized tones only, after user gesture; sound/volume/replay/
+  feedback/difficulty; virtual coins/XP/levels/badges/avatar; guest
+  progress local-only and labeled; no real money/gambling/loot/chat/
+  public child profiles. Authenticated design in migration 004:
+  progress + coin ledger + badges, RLS own/admin, `award_game_answer`
+  server-fixed amounts + unique idempotency key (repeats never pay
+  twice). Tests 26/26. Preview = `games.html` in repo; no public launch
+  without Sally's approval. ChatGPT: please review games-logic + 004.
+
 ### Decisions
 - Central DB = Supabase Postgres/Auth/RLS; static frontend on GitHub Pages
   or Vercel. Old Muse static link cannot save centrally.
@@ -140,6 +156,8 @@ her intervening at every step.
   `npm run check` passed. SQL tests extended (pending_approval,
   bit_allowed=false, token hash-only, wrong-token/not_approved/forbidden
   rejections).
+- 2026-12-20 Music World Phase 1: `npm test` 26/26 passed (8 game tests);
+  `npm run check` passed.
 - SQL tests: pending live Supabase (documented in TESTING.md).
 
 ### Open questions for Sally (only when truly needed)
