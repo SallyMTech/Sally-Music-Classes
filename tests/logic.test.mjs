@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {SLOTS,visibleBookableSlots,validateRegistration,validateWaitlist,canShowBit,canTransition,SlotBook,nextStartMonths,TERMS_VERSION,TERMS_SHA256,REGISTRATION_TERM} from "../js/logic.mjs";
+import {SLOTS,visibleBookableSlots,validateRegistration,validateWaitlist,canShowBit,canTransition,SlotBook,nextStartMonths,TERMS_VERSION,TERMS_SHA256,REGISTRATION_TERM,paymentSummary} from "../js/logic.mjs";
 import {readFileSync} from "node:fs";import {createHash} from "node:crypto";
 const ids=r=>r.slots.map(s=>s.id);
 test("five Friday slots 11:45-15:30, 45 min back-to-back",()=>{
@@ -71,3 +71,23 @@ test("double booking prevented in slot model; expired hold frees slot",()=>{
  b.confirm(1);assert.throws(()=>b.hold(1,reg,now),/slot_unavailable/);
  const b2=new SlotBook();b2.hold(2,{status:"pending_hold",hold_expires_at:"2026-12-20T11:00:00Z"},now);
  assert.doesNotThrow(()=>b2.hold(2,reg,now));});
+
+test("required payment starts in chosen start month, then monthly on the 1st",()=>{
+ const p=paymentSummary("2027-01-01");
+ assert.equal(p.amountIls,450);
+ assert.equal(p.firstDueMonth,"2027-01-01");
+ assert.equal(p.firstDueDate,"2027-01-01");
+ assert.equal(p.nextDueDate,"2027-02-01");
+ assert.equal(p.recurring,"monthly_on_1st");
+ assert.equal(p.registrationTerm,"annual");
+ assert.equal(paymentSummary("2027-12-01").nextDueDate,"2028-01-01");
+ assert.equal(paymentSummary("2027-01-15"),null);
+ assert.equal(paymentSummary(""),null);
+ // no invented school-year end / annual total
+ assert.equal("endMonth" in p,false);assert.equal("totalIls" in p,false);});
+test("payment summary UI is dynamic on start-month selection",()=>{
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const js=readFileSync(new URL("../js/booking.js",import.meta.url),"utf8");
+ assert.match(html,/id="paymentSummary"/);
+ assert.match(js,/addEventListener\("change",renderPaymentSummary\)/);
+ assert.match(js,/paymentSummary\(input\.startMonth\)/);});

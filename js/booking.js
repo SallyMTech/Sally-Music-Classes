@@ -1,9 +1,18 @@
 import {getSupabase} from "./supabase-client.js";
-import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,TERMS_VERSION,TERMS_PDF_B64_PATH} from "./logic.mjs";
+import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,paymentSummary,TERMS_VERSION,TERMS_PDF_B64_PATH} from "./logic.mjs";
 const $=id=>document.getElementById(id);let selectedSlot=null;
 $("startMonth").innerHTML=nextStartMonths().map(v=>{
  const d=new Date(v+"T12:00:00");return `<option value="${v}">${d.toLocaleDateString("ar",{month:"long",year:"numeric"})}</option>`}).join("");
 let waitlistMode=false;
+const monthName=v=>new Date(v+"T12:00:00").toLocaleDateString("ar",{month:"long",year:"numeric"});
+function renderPaymentSummary(){
+ const p=paymentSummary($("startMonth").value);if(!p)return;
+ $("paymentSummary").innerHTML=`<strong>الدفع المطلوب:</strong> أول دفعة
+  <strong>450 شيكل</strong> عن شهر <strong>${monthName(p.firstDueMonth)}</strong>
+  (شهر البدء)، تُستحق في بداية الشهر (الأول منه). بعدها
+  <strong>450 شيكل في الأول من كل شهر</strong> تالٍ، ضمن التسجيل السنوي.`;}
+$("startMonth").addEventListener("change",renderPaymentSummary);
+renderPaymentSummary();
 function renderSlots(avail){
  // DB returns ONLY earliest two bookable slots (contiguous filling), or a
  // waitlist flag when all five are full. Full Friday table is never shown.
@@ -77,6 +86,11 @@ $("regForm").addEventListener("submit",async e=>{
  if(canShowBit(reg)){
   const slot=SLOTS.find(s=>s.id===input.slotId);
   $("holdMsg").textContent=`تم تأكيد توفّر موعد الجمعة ${slot.start}–${slot.end} وحجزه مؤقتًا باسم ${input.fullName.trim()} حتى ${new Date(reg.hold_expires_at).toLocaleTimeString("ar")}.`;
+  const p=paymentSummary(input.startMonth);
+  $("firstPaymentLine").innerHTML=`الخطوة التالية: ادفعوا أول دفعة
+   <strong>450 شيكل عن شهر ${monthName(p.firstDueMonth)}</strong> (شهر البدء)
+   عبر Bit، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت.
+   بعدها 450 شيكل في الأول من كل شهر تالٍ، ضمن التسجيل السنوي.`;
   $("bitBtn").href=window.SALLY_CONFIG.bitPaymentUrl;
   $("paymentBox").classList.remove("hidden");$("regForm").classList.add("hidden");
   $("paymentBox").scrollIntoView({behavior:"smooth"});}

@@ -1,8 +1,8 @@
 # Testing
 
 ## Automated unit tests (run 2026-12-20)
-Command: `npm test` (`node --test tests/logic.test.mjs`) — **15/15 passed**
-(12 original + terms/annual additions below):
+Command: `npm test` (`node --test tests/logic.test.mjs`) — **17/17 passed**
+(12 original + terms/annual + payment-summary additions below):
 five Friday slots/times; initially only earliest two visible; second taken
 first → only gap remains (no third opens); first taken → next pair; gap
 refill (1+3 taken → only 2); contiguous progress; all full → waitlist;
@@ -10,6 +10,10 @@ start-month = month beginnings; registration validation; Bit shown only
 after DB hold/confirmed (not before/expired); state transitions; double
 booking prevented in slot model + expired hold frees slot.
 `npm run check` (node --check booking/admin/logic) — passed.
+Payment-summary additions: `paymentSummary(startMonth)` first due =
+chosen start month ₪450 on its 1st, next due the following 1st (incl.
+Dec→Jan), annual term, invalid month rejected, no invented end/total;
+UI summary re-renders on start-month change and in the Bit step.
 Terms/annual additions: registration invalid without terms agreement or with
 wrong terms version; waitlist requires agreement; Bit never shown without
 `terms_agreed_at` even with an active hold/confirmed status;
@@ -39,3 +43,6 @@ must be run during SETUP and results recorded here.
 - [ ] Terms PDF opens from the form; submit without ticking agreement is
       blocked with a clear Arabic message (registration and waitlist)
 - [ ] Admin shows terms agreement status/date/version per registration
+- [ ] Changing start month updates the required-payment summary (first
+      ₪450 for that month, then ₪450 on each following 1st); first payment
+      record in admin has period_month = chosen start month

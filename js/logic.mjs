@@ -15,6 +15,18 @@ export function nextStartMonths(from=new Date(),count=6){
  if(from.getDate()>1){m++;if(m>11){m=0;y++;}}
  for(let i=0;i<count;i++){out.push(`${y}-${String(m+1).padStart(2,"0")}-01`);m++;if(m>11){m=0;y++;}}
  return out;}
+export function paymentSummary(startMonth){
+ // Required payment starts in the month the student registers/starts:
+ // first ₪450 due on the 1st of the chosen start month, then ₪450 on the
+ // 1st of each following month, within the annual registration.
+ // No school-year end date or annual total is stated (not documented).
+ if(!/^\d{4}-\d{2}-01$/.test(startMonth||""))return null;
+ const [y,m]=startMonth.split("-").map(Number);
+ const next=new Date(Date.UTC(y,m,1)); // m is 1-based here -> next month
+ const nextMonth=`${next.getUTCFullYear()}-${String(next.getUTCMonth()+1).padStart(2,"0")}-01`;
+ return {registrationTerm:REGISTRATION_TERM,amountIls:MONTHLY_PRICE_ILS,
+  firstDueMonth:startMonth,firstDueDate:startMonth,nextDueDate:nextMonth,
+  recurring:"monthly_on_1st"};}
 export function isValidStartMonth(value,from=new Date()){
  return /^\d{4}-\d{2}-01$/.test(value||"")&&nextStartMonths(from,24).includes(value);}
 export function validateRegistration(input,from=new Date()){

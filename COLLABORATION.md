@@ -106,6 +106,12 @@ her intervening at every step.
 - 2026-12-20 terms/annual: `npm test` 15/15 passed (terms mandatory,
   no Bit without agreement, PDF hash, annual wording/checkbox);
   `npm run check` passed.
+- 2026-12-20 payment-from-start-month (Sally): form dynamically shows
+  first required ₪450 for the chosen start month (due its 1st), then
+  ₪450 on the 1st of each following month, annual registration; Bit step
+  repeats it; first payment record period_month = start month (already
+  in admin_confirm_registration), admin payments table labels it.
+  No school-year end/total invented. `npm test` 17/17 passed.
 - SQL tests: pending live Supabase (documented in TESTING.md).
 
 ### Open questions for Sally (only when truly needed)

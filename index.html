@@ -24,6 +24,7 @@
 <label for="phone">رقم الهاتف *</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="05x-xxxxxxx">
 <label for="email">البريد الإلكتروني (اختياري)</label><input id="email" type="email" autocomplete="email">
 <label for="startMonth">شهر البدء *</label><select id="startMonth" required></select>
+<div id="paymentSummary" class="msg warn" aria-live="polite"></div>
 <label>موعد الجمعة الثابت *</label><div class="slots" id="slots" role="radiogroup" aria-label="مواعيد الجمعة"></div>
 <div class="msg warn"><strong>شروط ونظام التسجيل السنوي:</strong>
 يجب قراءة ملف الشروط والموافقة عليه قبل إتمام التسجيل.
@@ -37,7 +38,7 @@
 </form>
 <div id="paymentBox" class="hidden">
 <div class="msg ok" id="holdMsg"></div>
-<p>الخطوة التالية: ادفعوا <strong>450 شيكل</strong> عبر Bit، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت.</p>
+<p id="firstPaymentLine">الخطوة التالية: ادفعوا <strong>450 شيكل</strong> عبر Bit، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت.</p>
 <a class="btn bit" id="bitBtn" target="_blank" rel="noopener">الدفع عبر Bit — ‏450 شيكل</a>
 <p class="small">الدفع عبر Bit لا يُخصم تلقائيًا كل شهر؛ يُدفع يدويًا في الأول من كل شهر،
 وتؤكّد سالي الاستلام وتثبيت التسجيل.</p></div>

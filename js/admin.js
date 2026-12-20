@@ -6,13 +6,14 @@ if(!sb)$("setupWarn").classList.remove("hidden");
 async function load(){
  const [{data:r,error:e1},{data:p},{data:st},{data:pr},{data:wl}]=await Promise.all([
   sb.from("registrations").select("*,students(full_name,phone,email),slots(starts_at,ends_at)").order("created_at",{ascending:false}),
-  sb.from("payments").select("*").order("period_month",{ascending:false}),
+  sb.from("payments").select("*,registrations(start_month)").order("period_month",{ascending:false}),
   sb.from("students").select("*").order("full_name"),
   sb.from("progress_entries").select("*,students(full_name)").order("lesson_date",{ascending:false}).limit(50),
   sb.from("waitlist").select("*").order("created_at",{ascending:true})]);
  if(e1){$("dashMsg").innerHTML=`<div class="msg err">لا صلاحية أو خطأ: ${esc(e1.message)}</div>`;return;}
  regs=r||[];students=st||[];renderRegs();
- $("payments").innerHTML=(p||[]).map(x=>`<tr><td>${esc(x.period_month)}</td><td>${x.amount_ils} ₪</td>
+ $("payments").innerHTML=(p||[]).map(x=>`<tr><td>${esc(x.period_month)}${x.period_month===x.registrations?.start_month?" (أول دفعة — شهر البدء)":""}</td>
+  <td>${esc(x.registrations?.start_month||"")}</td><td>${x.amount_ils} ₪</td>
   <td>${x.status==="received"?"تم الاستلام ✓":"مستحقة"}</td>
   <td>${x.status==="due"?`<button data-pay="${x.id}">تأكيد استلام Bit</button>`:""}</td></tr>`).join("");
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{

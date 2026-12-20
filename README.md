@@ -16,7 +16,12 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
 - Registration: student registers name/phone, chooses ONE of only the
   **earliest two available** Friday slots (contiguous filling from 11:45,
   no gaps; full table never shown), fixed weekly all year, starts at the
-  beginning of a month, ₪450/month due on the 1st, Bit only.
+  beginning of a month, ₪450/month due on the 1st, Bit only. The form
+  dynamically shows the required payment from the chosen start month:
+  first ₪450 for that start month (due its 1st), then ₪450 on the 1st of
+  each following month, within the annual registration. No school-year
+  end/total is stated (not documented). On confirmation the first payment
+  record's `period_month` is the chosen start month.
 - The DB creates a 60-minute pending hold and confirms availability
   **before** the Bit button is shown. Unique partial index + transactional
   RPC prevent double booking race-safely. Personal Bit cannot auto-deduct
