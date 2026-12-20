@@ -213,3 +213,11 @@ varies; manual check on Sally's iPhone still recommended.
 (pointerdown/touchstart/keydown), remembered toggle (`sally-bg-music`),
 duck to 12% (`ducked ? base * 0.12`), trilingual Bach labels, and
 listen.js duck(true/false) with no hard background stop. Suite: 84/84.
+
+## Games world expansion 2026-12-20
+90/90 tests: nine playable islands, interval choices/answer/range, rhythm
+perfect/sloppy/empty scoring, piano+memory sequences, deterministic daily
+challenge, mastery stars, level progress, combo bonus/reset, female-voice
+listen preference with piano bed (source assertions in legal/ux suites).
+Manual still needed: real-device touch timing (rhythm pad, piano keys),
+audio levels on iOS Safari/Chrome.

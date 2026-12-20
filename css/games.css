@@ -44,3 +44,22 @@
 .badge{background:transparent;border:1px solid var(--gold-soft,#e6d9bf)}
 .quest-stage{border:1px solid #ddd0b6;border-radius:999px;background:#fffdf8}
 #runnerCanvas{border:1px solid var(--gold-soft,#e6d9bf);border-radius:12px;background:linear-gradient(180deg,#fdf9f1,#f3ead8)}
+
+/* World-class expansion: piano keys, rhythm pad, XP bar, mastery stars */
+.xpbar{height:8px;border:1px solid var(--gold-soft,#e6d9bf);border-radius:999px;overflow:hidden;margin:.4rem 0;background:#fffdf8}
+.xpbar span{display:block;height:100%;width:0;background:var(--gold,#b98a4b);transition:width .5s ease}
+.island .stars{display:block;color:var(--gold,#b98a4b);min-height:1.2em;letter-spacing:.2em}
+.piano-keys{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:1rem 0;direction:ltr}
+.piano-key{background:#fffdf8;border:1px solid #d9c3a5;border-radius:0 0 8px 8px;min-height:130px;
+ color:var(--burgundy);font:inherit;font-size:.85rem;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.6rem;touch-action:manipulation}
+.piano-key:active,.piano-key.right{background:#f3e2c7}
+.piano-key.wrong{background:#fdecec}
+.rhythm-pad{display:block;width:100%;min-height:120px;margin-top:.8rem;border-radius:16px;
+ border:2px solid var(--gold,#b98a4b);background:#fffaf1;color:var(--burgundy);
+ font:inherit;font-size:1.3rem;font-weight:700;touch-action:manipulation}
+.rhythm-pad.tapped{background:var(--burgundy);color:#fffaf1}
+.rhythm-pad:disabled{opacity:.45}
+.rhythm-dots{display:flex;gap:.6rem;justify-content:center;color:var(--gold,#b98a4b);font-size:1.1rem;margin:.6rem 0}
+#dailyBtn{min-height:48px}
+@media(max-width:560px){.piano-key{min-height:104px;font-size:.72rem}.rhythm-pad{min-height:104px}}
+@media(prefers-reduced-motion:reduce){.xpbar span{transition:none}}

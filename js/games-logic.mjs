@@ -82,11 +82,17 @@ export const BADGES=[
  {id:"note_runner",ar: "عدّاء النغمات (Note Runner)", en: "Note Runner", he: "רץ הצלילים (Note Runner)",test:p=>(p.byGame.note_runner||0)>=1},
  {id:"quest_complete",ar: "بطل المغامرة (Quest Champion)", en: "Quest Champion", he: "אלוף ההרפתקה (Quest Champion)",test:p=>(p.runner?.completed||[]).length>=3},
  {id:"composer_detective",ar: "محقق الملحنين (Composer Detective)", en: "Composer Detective", he: "בלש המלחינים (Composer Detective)",test:p=>(p.byGame.composer_detective||0)>=5},
- {id:"logic_star",ar: "نجم المنطق الموسيقي (Music Logic Star)", en: "Music Logic Star", he: "כוכב ההיגיון המוזיקלי (Music Logic Star)",test:p=>(p.byGame.music_logic||0)>=5}];
+ {id:"logic_star",ar: "نجم المنطق الموسيقي (Music Logic Star)", en: "Music Logic Star", he: "כוכב ההיגיון המוזיקלי (Music Logic Star)",test:p=>(p.byGame.music_logic||0)>=5},
+ {id:"rhythm_star",ar: "نجم الإيقاع (Rhythm Star)", en: "Rhythm Star", he: "כוכב הקצב (Rhythm Star)",test:p=>(p.byGame.rhythm_quest||0)>=5},
+ {id:"interval_star",ar: "نجم المسافات (Interval Star)", en: "Interval Star", he: "כוכב המרווחים (Interval Star)",test:p=>(p.byGame.interval_lab||0)>=5},
+ {id:"piano_star",ar: "نجم البيانو (Piano Star)", en: "Piano Star", he: "כוכב הפסנתר (Piano Star)",test:p=>(p.byGame.piano_adventure||0)>=5},
+ {id:"memory_star",ar: "نجم الذاكرة اللحنية (Melodic Memory Star)", en: "Melodic Memory Star", he: "כוכב הזיכרון המלודי (Melodic Memory Star)",test:p=>(p.byGame.melodic_memory||0)>=5},
+ {id:"combo_5",ar: "سلسلة خمسة (Five Combo)", en: "Five Combo", he: "רצף חמישה (Five Combo)",test:p=>(p.bestStreak||0)>=5},
+ {id:"explorer",ar: "مستكشف الجزر (Island Explorer)", en: "Island Explorer", he: "חוקר האיים (Island Explorer)",test:p=>Object.values(p.byGame).filter(v=>v>0).length>=6}];
 
 export function emptyGuestProgress(){
  return {guest:true,xp:0,coins:0,correct:0,answered:0,
-  byGame:{note_detective:0,scale_explorer:0,note_runner:0,composer_detective:0,music_logic:0},badges:[],awardedIds:[],runner:{completed:[],bestNotes:0},
+  byGame:{note_detective:0,scale_explorer:0,note_runner:0,composer_detective:0,music_logic:0,rhythm_quest:0,interval_lab:0,piano_adventure:0,melodic_memory:0},badges:[],awardedIds:[],streak:0,bestStreak:0,dailyDone:[],runner:{completed:[],bestNotes:0},
   avatar:{color:"burgundy",accessory:"none"}};}
 // Apply an answer to guest progress. Same question id twice = no double
 // award (mirrors the server coin-ledger idempotency key).
@@ -97,7 +103,10 @@ export function applyAnswer(progress,question,correct){
  p.awardedIds.push(question.id);p.answered++;
  const award=awardFor(question,correct);
  if(correct){p.correct++;p.byGame[question.game]=(p.byGame[question.game]||0)+1;
+  p.streak=(p.streak||0)+1;p.bestStreak=Math.max(p.bestStreak||0,p.streak);
+  if(p.streak%5===0)award.coins+=10; // combo bonus every 5 in a row
   p.coins+=award.coins;p.xp+=award.xp;}
+ else p.streak=0;
  const newBadges=BADGES.filter(b=>!p.badges.includes(b.id)&&b.test(p)).map(b=>b.id);
  p.badges.push(...newBadges);
  return {progress:p,award,duplicate:false,newBadges};}
@@ -108,9 +117,10 @@ export const ISLANDS=[
  {id:"note_runner",ar: "مغامرة عدّاء النغمات (Note Runner Adventure)", en: "Note Runner Adventure", he: "הרפתקת רץ הצלילים (Note Runner Adventure)",playable:true},
  {id:"composer_detective",ar: "محقق الملحنين (Composer Detective)", en: "Composer Detective", he: "בלש המלחינים (Composer Detective)",playable:true},
  {id:"music_logic",ar: "تحديات المنطق الموسيقي (Music Logic Challenges)", en: "Music Logic Challenges", he: "אתגרי היגיון מוזיקלי (Music Logic Challenges)",playable:true},
- {id:"rhythm_quest",ar: "مغامرة الإيقاع (Rhythm Quest)", en: "Rhythm Quest", he: "הרפתקת הקצב (Rhythm Quest)",playable:false},
- {id:"interval_lab",ar: "مختبر المسافات (Interval Lab)", en: "Interval Lab", he: "מעבדת המרווחים (Interval Lab)",playable:false},
- {id:"piano_adventure",ar: "مغامرة البيانو (Piano Adventure)", en: "Piano Adventure", he: "הרפתקת הפסנתר (Piano Adventure)",playable:false}];
+ {id:"rhythm_quest",ar: "مغامرة الإيقاع (Rhythm Quest)", en: "Rhythm Quest", he: "הרפתקת הקצב (Rhythm Quest)",playable:true},
+ {id:"interval_lab",ar: "مختبر المسافات (Interval Lab)", en: "Interval Lab", he: "מעבדת המרווחים (Interval Lab)",playable:true},
+ {id:"piano_adventure",ar: "مغامرة البيانو (Piano Adventure)", en: "Piano Adventure", he: "הרפתקת הפסנתר (Piano Adventure)",playable:true},
+ {id:"melodic_memory",ar: "الذاكرة اللحنية (Melodic Memory)", en: "Melodic Memory", he: "זיכרון מלודי (Melodic Memory)",playable:true}];
 
 // --- Note Runner: original 3-lane musical adventure runner ---
 // Inspired by the genre Sally asked for; entirely original name, art,
@@ -343,3 +353,94 @@ export function makeLogicQuestion(difficulty="beginner",rng=Math.random){
  return {id:`logic-${Date.now()}-${++qCounter}`,game:"music_logic",
   difficulty,cat:q.cat,prompt:{ar:q.ar,en:q.en,he:q.he},
   choices:shuffle(rng,choices),answerId:String(q.answer),why:q.why};}
+
+// --- World-class expansion (Sally, 2026-12-20): four new playable islands ---
+// Rhythm Quest, Interval Lab, Piano Adventure, Melodic Memory + daily
+// challenge + mastery stars. All original synthesized exercises, no
+// recordings, no real money. English term beside every Arabic/Hebrew term.
+export const INTERVALS=[
+ {semitones:2,ar:"ثانية كبيرة (Major Second)",en:"Major Second",he:"סקונדה גדולה (Major Second)"},
+ {semitones:3,ar:"ثالثة صغيرة (Minor Third)",en:"Minor Third",he:"טרצה קטנה (Minor Third)"},
+ {semitones:4,ar:"ثالثة كبيرة (Major Third)",en:"Major Third",he:"טרצה גדולה (Major Third)"},
+ {semitones:5,ar:"رابعة تامة (Perfect Fourth)",en:"Perfect Fourth",he:"קוורטה זכה (Perfect Fourth)"},
+ {semitones:7,ar:"خامسة تامة (Perfect Fifth)",en:"Perfect Fifth",he:"קווינטה זכה (Perfect Fifth)"},
+ {semitones:9,ar:"سادسة كبيرة (Major Sixth)",en:"Major Sixth",he:"סקסטה גדולה (Major Sixth)"},
+ {semitones:12,ar:"أوكتاف (Octave)",en:"Octave",he:"אוקטבה (Octave)"}];
+export function makeIntervalQuestion(difficulty="beginner",rng=Math.random){
+ if(!DIFFICULTIES[difficulty])throw new Error("invalid_difficulty");
+ const pool=difficulty==="beginner"?INTERVALS.filter(i=>[4,7,12].includes(i.semitones)):INTERVALS;
+ const target=pick(rng,pool);
+ const count=difficulty==="beginner"?3:4;
+ const others=shuffle(rng,INTERVALS.filter(i=>i.semitones!==target.semitones)).slice(0,count-1);
+ const rootMidi=57+Math.floor(rng()*8); // A3..E4, comfortable range
+ const down=difficulty==="advanced"&&rng()<0.5;
+ return {id:`interval-${Date.now()}-${++qCounter}`,game:"interval_lab",difficulty,
+  rootMidi,targetMidi:rootMidi+(down?-target.semitones:target.semitones),
+  semitones:target.semitones,down,
+  choices:shuffle(rng,[target,...others]).map(i=>({id:String(i.semitones),ar:i.ar,en:i.en,he:i.he})),
+  answerId:String(target.semitones),
+  why:{ar:`المسافة (Interval) هي ${target.ar} — ${target.semitones} أنصاف درجات.`,
+       en:`The interval is a ${target.en} — ${target.semitones} semitones.`,
+       he:`המרווח (Interval) הוא ${target.he} — ${target.semitones} חצאי טונים.`}};}
+
+// Rhythm patterns: offsets in beats. Tap them back; timing is scored with
+// a kind tolerance window (no punitive failure — stars show closeness).
+export const RHYTHM_PATTERNS={
+ beginner:[[0,1,2,3],[0,1,2,4],[0,2,3,4],[0,1,3,4]],
+ medium:[[0,1,1.5,2,3],[0,.5,1,2,3],[0,1,2,2.5,3],[0,1.5,2,3,4]],
+ advanced:[[0,.5,1,1.5,2.5,3],[0,1,1.5,2,2.5,4],[0,.75,1.5,2,3,3.5],[0,1,2,2.75,3.5,4]]};
+export const RHYTHM_BPM={beginner:72,medium:84,advanced:96};
+export function makeRhythmQuestion(difficulty="beginner",rng=Math.random){
+ if(!DIFFICULTIES[difficulty])throw new Error("invalid_difficulty");
+ const beats=pick(rng,RHYTHM_PATTERNS[difficulty]);
+ const bpm=RHYTHM_BPM[difficulty],beatMs=60000/bpm;
+ return {id:`rhythm-${Date.now()}-${++qCounter}`,game:"rhythm_quest",difficulty,
+  bpm,beats,offsetsMs:beats.map(b=>Math.round(b*beatMs)),
+  durationMs:Math.round((beats[beats.length-1]+1)*beatMs)};}
+export function scoreRhythmTaps(question,tapsMs){
+ const tol=question.difficulty==="advanced"?180:240;
+ let hits=0;const used=new Set();
+ for(const off of question.offsetsMs){
+  let best=-1,bestErr=1e9;
+  tapsMs.forEach((tap,i)=>{if(used.has(i))return;
+   const err=Math.abs(tap-off);if(err<bestErr){bestErr=err;best=i;}});
+  if(best>=0&&bestErr<=tol){hits++;used.add(best);}}
+ const ratio=question.offsetsMs.length?hits/question.offsetsMs.length:0;
+ const stars=ratio>=0.9?3:ratio>=0.65?2:ratio>=0.4?1:0;
+ return {hits,total:question.offsetsMs.length,ratio,stars,passed:stars>=2};}
+
+// Piano Adventure: hear/see a short melody, play it back on the keyboard.
+export const PIANO_KEYS=["C","D","E","F","G","A","B","C5"];
+export function makePianoQuestion(difficulty="beginner",rng=Math.random){
+ if(!DIFFICULTIES[difficulty])throw new Error("invalid_difficulty");
+ const len={beginner:3,medium:5,advanced:7}[difficulty];
+ const pool=difficulty==="beginner"?PIANO_KEYS.slice(0,5):PIANO_KEYS;
+ let last=-1;const sequence=[];
+ for(let i=0;i<len;i++){let idx;do{idx=Math.floor(rng()*pool.length);}while(idx===last);
+  last=idx;sequence.push(pool[idx]);}
+ return {id:`piano-${Date.now()}-${++qCounter}`,game:"piano_adventure",difficulty,sequence};}
+export function pianoKeyMidi(key){return key==="C5"?72:60+NOTES.find(n=>n.id===key).semitone;}
+
+// Melodic Memory: hear a melody, pick which of three melodies matches.
+export function makeMemoryQuestion(difficulty="beginner",rng=Math.random){
+ if(!DIFFICULTIES[difficulty])throw new Error("invalid_difficulty");
+ const len={beginner:3,medium:4,advanced:6}[difficulty];
+ const melody=()=>Array.from({length:len},()=>NOTES[Math.floor(rng()*NOTES.length)].id);
+ const target=melody();const seen=new Set([target.join(",")]);const decoys=[];
+ while(decoys.length<2){const d=melody();if(!seen.has(d.join(","))){seen.add(d.join(","));decoys.push(d);}}
+ const options=shuffle(rng,[target,...decoys]);
+ return {id:`memory-${Date.now()}-${++qCounter}`,game:"melodic_memory",difficulty,
+  target,options,answerIndex:options.indexOf(target)};}
+
+// Daily challenge: same for everyone that day, gentle (no punitive streaks).
+export function dailyChallenge(dateStr){
+ let h=0;for(const c of String(dateStr))h=(h*31+c.charCodeAt(0))>>>0;
+ const games=["note_detective","scale_explorer","composer_detective","music_logic",
+  "interval_lab","rhythm_quest","piano_adventure","melodic_memory"];
+ return {date:dateStr,game:games[h%games.length],
+  difficulty:["beginner","medium","medium","advanced"][h%4]};}
+export function starsForMastery(correctInGame){
+ return correctInGame>=25?3:correctInGame>=10?2:correctInGame>=3?1:0;}
+export function levelProgress(xp){
+ const level=levelForXp(xp),floor=Math.pow(level-1,2)*100,next=Math.pow(level,2)*100;
+ return {level,into:xp-floor,span:next-floor,ratio:Math.min(1,(xp-floor)/(next-floor))};}

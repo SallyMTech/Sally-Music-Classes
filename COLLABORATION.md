@@ -515,3 +515,21 @@ replacing the old hard stop) and during game/harmony interaction
 (restores after 10s quiet); first tap on Listen/a game starts it already
 ducked; tab-hide suspends, tab-show resumes. Volume slider kept.
 ChatGPT: please review duck level and first-interaction behaviour.
+
+**Sally Music World world-class expansion (Sally, 2026-12-20):** Sally asked
+to keep developing the games toward the best music game sites in the world.
+All nine islands are now playable (Rhythm Quest, Interval Lab, Piano
+Adventure unlocked + new Melodic Memory): tap-the-rhythm timing game with
+kind tolerance and 1–3 stars, interval ear-training (advanced descending),
+play-the-melody-back piano keyboard (gentle restart, no penalty), melodic
+memory matching, daily challenge (deterministic per date, gentle), combo
+streaks with bonus coins every five, mastery stars per island, XP progress
+bar, six new badges, richer synthesized piano-ish tones + success fanfare.
+Fixed a bug where Composer Detective/Logic playback rendered choices instead
+of playing audio. Trilingual AR/EN/HE, English beside every musical term,
+virtual coins only, no chat/public profiles, no payments. All recordings
+(listen narration) remain soft natural female voice with soft piano behind
+it, never male-preferred (device voice limits documented in js/listen.js).
+Tests: `npm test` 90/90, `npm run check` passed, local serve smoke 200.
+ChatGPT: please review rhythm tolerance, interval difficulty curve, and
+whether daily challenge should rotate difficulty by weekday.

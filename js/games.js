@@ -1,7 +1,9 @@
 import {NOTES,ISLANDS,BADGES,noteFreq,scaleFreqs,scaleStepPattern,
  makeNoteQuestion,makeScaleQuestion,applyAnswer,emptyGuestProgress,
  levelForXp,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
- runnerStageUnlocked,makeComposerQuestion,makeLogicQuestion,midiFreq} from "./games-logic.mjs";
+ runnerStageUnlocked,makeComposerQuestion,makeLogicQuestion,midiFreq,
+ makeIntervalQuestion,makeRhythmQuestion,scoreRhythmTaps,makePianoQuestion,
+ pianoKeyMidi,PIANO_KEYS,makeMemoryQuestion,dailyChallenge,starsForMastery,levelProgress} from "./games-logic.mjs";
 const $=id=>document.getElementById(id);
 const LS_KEY="sally-music-world-guest-v1";
 let lang=["ar","en","he"].includes(localStorage.getItem("sally-lang"))?localStorage.getItem("sally-lang"):["ar","en","he"].includes(localStorage.getItem("sally-music-world-lang"))?localStorage.getItem("sally-music-world-lang"):"ar";
@@ -13,7 +15,7 @@ const T={
   langBtn:"English",soundOn:"الصوت (Voice) يعمل",soundOff:"الصوت (Voice) صامت",vol:"مستوى الصوت (Voice)",
   guest:"وضع الضيف",guestNote:"تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.",
   avatar:"لون الشخصية:",map:"خريطة الجزر الموسيقية",
-  mapNote:"خمس جزر مفتوحة الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.",
+  mapNote:"تسع جزر مفتوحة الآن. لا توجد محادثة ولا ملفات عامة للأطفال.",
   soon:"قريبًا 🔒",play:"العبوا",back:"← العودة إلى الخريطة",diff:"المستوى",
   diffs:["مبتدئ — مع نغمة مرجعية (Reference Note) دو (Do / C)","متوسط — كل النغمات (Notes) مع مرجع","متقدم — سمع مطلق (Absolute Pitch)، بدون مرجع"],
   mode:"النمط",modes:["تعرّف على السلم (Scale)","ابنِ السلم (Scale)"],
@@ -31,13 +33,14 @@ const T={
    a==="piece"?"اسمعوا المقطوعة المشهورة. ما اسمها؟":
    "اسمعوا المقطوعة. من الملحن (Composer) وما اسمها؟",
   hint:"💡 تلميح",fact:f=>`معلومة موسيقية: ${f}`,
+  daily:"⭐ تحدي اليوم",dailyDone:"أُنجز تحدي اليوم ✓",combo:n=>n>1?`🔥 سلسلة ${n}`:"",intervalPrompt:"اسمعوا نغمتين (Notes). ما المسافة (Interval) بينهما؟",rhythmPrompt:"اسمعوا نمط الإيقاع (Rhythm)، ثم انقروا الوسادة بنفس التوقيت.",rhythmStart:"🥁 ابدأوا النقر",rhythmTap:"انقروا هنا!",rhythmResult:(h,tot,st)=>`أصبتم ${h} من ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"اسمعوا اللحن (Melody) ثم اعزفوه على مفاتيح البيانو (Piano) بنفس الترتيب.",memoryPrompt:"اسمعوا اللحن (Melody) السري، ثم اسمعوا الخيارات واختاروا المطابق.",melodyOption:n=>`اللحن (Melody) ${n}`,listenOption:n=>`▶ سماع ${n}`,yourTurn:"دوركم الآن!",
   accessories:["بدون إكسسوار","تاج","قبعة","نجمة"],
   stats:(p,l)=>`المستوى ${l} · ${p.xp} نقطة خبرة · ${p.coins} عملة افتراضية · إجابات صحيحة ${p.correct}/${p.answered}`},
  en:{dir:"ltr",title:"Sally Music World",sub:"Play, listen, and collect music stars",
   langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Volume",
   guest:"Guest mode",guestNote:"Guest progress (XP, coins, badges) is saved on this device only — not a student account. Coins are virtual, for play only: no purchases, no real prizes.",
   avatar:"Avatar color:",map:"Music Islands Map",
-  mapNote:"Five islands are open now; the rest are coming soon. No chat, no public child profiles.",
+  mapNote:"Nine islands are open now. No chat, no public child profiles.",
   soon:"Coming soon 🔒",play:"Play",back:"← Back to the map",diff:"Difficulty",
   diffs:["Beginner — with reference note (Do)","Medium — all notes with reference","Advanced — absolute pitch, no reference"],
   mode:"Mode",modes:["Recognize the scale","Build the scale"],
@@ -55,13 +58,14 @@ const T={
    a==="piece"?"Listen to the famous excerpt. What is it called?":
    "Listen. Who composed it, and what is it called?",
   hint:"💡 Hint",fact:f=>`Music fact: ${f}`,
+  daily:"⭐ Daily challenge",dailyDone:"Daily challenge done ✓",combo:n=>n>1?`🔥 Combo ${n}`:"",intervalPrompt:"Hear two notes. What is the interval between them?",rhythmPrompt:"Listen to the rhythm pattern, then tap the pad with the same timing.",rhythmStart:"🥁 Start tapping",rhythmTap:"Tap here!",rhythmResult:(h,tot,st)=>`You hit ${h} of ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"Listen to the melody, then play it back on the piano keys in order.",memoryPrompt:"Hear the secret melody, then listen to the options and pick the match.",melodyOption:n=>`Melody ${n}`,listenOption:n=>`▶ Hear ${n}`,yourTurn:"Your turn!",
   accessories:["No accessory","Crown","Hat","Star"],
   stats:(p,l)=>`Level ${l} · ${p.xp} XP · ${p.coins} virtual coins · correct ${p.correct}/${p.answered}`},
  he:{dir:"rtl",title:"עולם המוזיקה של סאלי (Sally Music World)",sub:"שחקו, האזינו ואספו כוכבי מוזיקה",
   langBtn:"עברית",soundOn:"הצליל (Note) פועל",soundOff:"הצליל (Note) מושתק",vol:"עוצמת הצליל (Note)",
   guest:"מצב אורח",guestNote:"התקדמות האורח (נקודות ניסיון, מטבעות ותגים) נשמרת במכשיר זה בלבד — לא בחשבון תלמיד. המטבעות וירטואליים למשחק בלבד: אין רכישות ואין פרסים אמיתיים.",
   avatar:"צבע הדמות:",map:"מפת איי המוזיקה",
-  mapNote:"חמישה איים פתוחים כעת; השאר בקרוב. אין צ׳אט ואין פרופילים ציבוריים לילדים.",
+  mapNote:"תשעה איים פתוחים כעת. אין צ׳אט ואין פרופילים ציבוריים לילדים.",
   soon:"בקרוב 🔒",play:"שחקו",back:"← חזרה למפה",diff:"רמה",
   diffs:["מתחילים — עם צליל ייחוס (Reference Note) דו (Do / C)","בינוני — כל הצלילים (Notes) עם ייחוס","מתקדמים — שמיעה מוחלטת (Absolute Pitch), ללא ייחוס"],
   mode:"מצב",modes:["זיהוי הסולם (Scale)","בניית הסולם (Scale)"],
@@ -79,6 +83,7 @@ const T={
    a==="piece"?"האזינו ליצירה (Piece) המפורסמת. מה שמה?":
    "האזינו. מי הלחין אותה ומה שמה?",
   hint:"💡 רמז",fact:f=>`עובדה מוזיקלית: ${f}`,
+  daily:"⭐ אתגר היום",dailyDone:"אתגר היום הושלם ✓",combo:n=>n>1?`🔥 רצף ${n}`:"",intervalPrompt:"האזינו לשני צלילים (Note). מה המרווח (Interval) ביניהם?",rhythmPrompt:"האזינו לדפוס הקצב (Rhythm), ואז הקישו על המשטח באותו תזמון.",rhythmStart:"🥁 התחילו להקיש",rhythmTap:"הקישו כאן!",rhythmResult:(h,tot,st)=>`פגעתם ב־${h} מתוך ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"האזינו למנגינה (Melody) ואז נגנו אותה על קלידי הפסנתר (Piano) באותו סדר.",memoryPrompt:"האזינו למנגינה (Melody) הסודית, ואז האזינו לאפשרויות ובחרו את המתאימה.",melodyOption:n=>`מנגינה (Melody) ${n}`,listenOption:n=>`▶ האזנה ${n}`,yourTurn:"תורכם עכשיו!",
   accessories:["ללא אביזר","כתר","כובע","כוכב"],
   stats:(p,l)=>`רמה ${l} · ${p.xp} נקודות ניסיון · ${p.coins} מטבעות וירטואליים · תשובות נכונות ${p.correct}/${p.answered}`}};
 const t=()=>T[lang];
@@ -96,15 +101,27 @@ function tone(freq,delay=0,dur=0.9){
  gain.gain.setValueAtTime(0,t0);
  gain.gain.linearRampToValueAtTime(vol,t0+0.03);
  gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
- osc.connect(gain).connect(ac.destination);osc.start(t0);osc.stop(t0+dur+0.05);}
+ osc.connect(gain).connect(ac.destination);osc.start(t0);osc.stop(t0+dur+0.05);
+ const harm=ac.createOscillator(),hg=ac.createGain();harm.type="sine";
+ harm.frequency.value=freq*2;hg.gain.setValueAtTime(vol*0.35,t0);
+ hg.gain.exponentialRampToValueAtTime(0.0001,t0+dur*0.6);
+ harm.connect(hg).connect(ac.destination);harm.start(t0);harm.stop(t0+dur);}
 const playNote=id=>tone(noteFreq(id));
+const playMidi=(m,delay=0,dur=.8)=>tone(midiFreq(m),delay,dur);
+const playMelody=ids=>ids.forEach((id,i)=>tone(noteFreq(id),i*.48,.75));
+const fanfare=()=>[60,64,67,72].forEach((m,i)=>playMidi(m,i*.11,.6));
 const playScale=(root,kind)=>scaleFreqs(root,kind).forEach((f,i)=>tone(f,i*0.42,0.8));
 
 // --- Profile / map ---
 const AVATAR_BG={burgundy:"#5c1f2e",gold:"#b98a4b",teal:"#1f6f6b",plum:"#6b3a6e"};
 const ACCESSORY={none:"♪",crown:"♛",hat:"🎩",star:"★"};
 function renderProfile(){
- $("stats").textContent=t().stats(progress,levelForXp(progress.xp));
+ $("stats").textContent=t().stats(progress,levelForXp(progress.xp))+
+  (t().combo(progress.streak||0)?" · "+t().combo(progress.streak||0):"");
+ const fill=$("xpFill");if(fill)fill.style.width=Math.round(levelProgress(progress.xp).ratio*100)+"%";
+ const today=new Date().toISOString().slice(0,10);
+ const db=$("dailyBtn");if(db){db.textContent=t().daily;
+  $("dailyNote").textContent=(progress.dailyDone||[]).includes(today)?t().dailyDone:"";}
  $("badges").innerHTML=progress.badges.map(id=>{
   const b=BADGES.find(x=>x.id===id);return b?`<span class="badge">🏅 ${b[lang]||b.en}</span>`:"";}).join("");
  const av=$("avatar");av.style.background=AVATAR_BG[progress.avatar?.color]||AVATAR_BG.burgundy;
@@ -116,7 +133,8 @@ function renderMap(){
   ${i.playable?"":"disabled aria-disabled=\"true\""}>
   <span class="icon">${i.playable?"♪":"🔒"}</span>
   <strong>${i[lang]||i.en}</strong><br>
-  <span class="small">${i.playable?t().play:t().soon}</span></button>`).join("");
+  <span class="small">${i.playable?t().play:t().soon}</span>
+  <span class="stars" aria-hidden="true">${"★".repeat(starsForMastery(progress.byGame?.[i.id]||0))}</span></button>`).join("");
  document.querySelectorAll("[data-island]").forEach(b=>
   b.onclick=()=>startGame(b.dataset.island));}
 function renderLang(){
@@ -146,9 +164,13 @@ document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{
  progress.avatar={...progress.avatar,color:b.dataset.color};save();renderProfile();});
 $("accessory").onchange=e=>{progress.avatar={...progress.avatar,accessory:e.target.value};
  save();renderProfile();};
+$("dailyBtn").onclick=()=>{const today=new Date().toISOString().slice(0,10);
+ const d=dailyChallenge(today);$("difficulty").value=d.difficulty;
+ if(d.game==="note_runner")return startGame(d.game);
+ startGame(d.game);question.daily=today;};
 
 // --- Games ---
-let currentGame=null,question=null,answered=false,buildStep=0;
+let currentGame=null,question=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null;
 function startGame(id){
  if(id==="note_runner"){currentGame=id;$("gameCard").classList.add("hidden");
   $("runnerCard").classList.remove("hidden");renderQuestMap();drawRunner();
@@ -167,36 +189,58 @@ function newQuestion(){
  answered=false;buildStep=0;$("feedback").innerHTML="";
  $("nextBtn").classList.add("hidden");$("replayBtn").disabled=true;
  const diff=$("difficulty").value;
+ pianoStep=0;rhythmTaps=[];clearTimeout(rhythmTimer);
  question=currentGame==="note_detective"?makeNoteQuestion(diff)
   :currentGame==="composer_detective"?makeComposerQuestion(diff)
   :currentGame==="music_logic"?makeLogicQuestion(diff)
+  :currentGame==="interval_lab"?makeIntervalQuestion(diff)
+  :currentGame==="rhythm_quest"?makeRhythmQuestion(diff)
+  :currentGame==="piano_adventure"?makePianoQuestion(diff)
+  :currentGame==="melodic_memory"?makeMemoryQuestion(diff)
   :makeScaleQuestion($("scaleMode").value,diff);
  $("hintBtn").classList.toggle("hidden",
   !(currentGame==="composer_detective"&&question.hint));
  renderQuestion(false);}
+function choiceButtons(list){return list.map(c=>
+ `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c.label}</button>`).join("");}
 function renderQuestion(){
  if(!question)return;
- if(currentGame==="composer_detective"||currentGame==="music_logic"){
-  $("prompt").textContent=currentGame==="composer_detective"
-   ?t().composerPrompt(question.ask):(question.prompt[lang]||question.prompt.en);
-  $("choices").innerHTML=question.choices.map(c=>
-   `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c[lang]||c.en}</button>`).join("");
- }else if(currentGame==="composer_detective"){
-  let at=0;for(const [midi,beats] of question.notes){
-   tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
- }else if(currentGame==="music_logic"){
-  tone(noteFreq("C"),0,.5);tone(noteFreq("E"),.35,.5);tone(noteFreq("G"),.7,.7);
+ const extra=$("extraPlay");extra.innerHTML="";
+ if(currentGame==="composer_detective"){
+  $("prompt").textContent=t().composerPrompt(question.ask);
+  $("choices").innerHTML=choiceButtons(question.choices.map(c=>({id:c.id,label:c[lang]||c.en})));
+ }else if(currentGame==="music_logic"||currentGame==="interval_lab"){
+  $("prompt").textContent=currentGame==="interval_lab"?t().intervalPrompt:(question.prompt[lang]||question.prompt.en);
+  $("choices").innerHTML=choiceButtons(question.choices.map(c=>({id:c.id,label:c[lang]||c.en})));
  }else if(currentGame==="note_detective"){
   $("prompt").textContent=question.reference?t().notePrompt:t().notePromptAdv;
-  $("choices").innerHTML=question.choices.map(id=>
-   `<button type="button" class="choice" data-answer="${id}" ${answered?"disabled":""}>${noteName(id)}</button>`).join("");
+  $("choices").innerHTML=choiceButtons(question.choices.map(id=>({id,label:noteName(id)})));
+ }else if(currentGame==="rhythm_quest"){
+  $("prompt").textContent=t().rhythmPrompt;
+  $("choices").innerHTML="";
+  extra.innerHTML=`<div class="rhythm-dots" aria-hidden="true">${question.beats.map(()=>"<span>●</span>").join("")}</div>
+   <button type="button" id="rhythmStartBtn">${t().rhythmStart}</button>
+   <button type="button" id="rhythmPad" class="rhythm-pad" disabled>${t().rhythmTap}</button>`;
+  $("rhythmStartBtn").onclick=startRhythmTaps;
+  $("rhythmPad").addEventListener("pointerdown",e=>{e.preventDefault();tapRhythm();});
+ }else if(currentGame==="piano_adventure"){
+  $("prompt").textContent=t().pianoPrompt+` (${Math.min(pianoStep+1,question.sequence.length)}/${question.sequence.length})`;
+  $("choices").innerHTML="";
+  extra.innerHTML=`<div class="piano-keys" role="group" aria-label="Piano">${PIANO_KEYS.map(k=>
+   `<button type="button" class="piano-key" data-key="${k}" ${answered?"disabled":""}>${k==="C5"?noteName("C"):noteName(k)}</button>`).join("")}</div>`;
+  extra.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>pianoTap(b.dataset.key,b));
+ }else if(currentGame==="melodic_memory"){
+  $("prompt").textContent=t().memoryPrompt;
+  extra.innerHTML=`<div class="row">${question.options.map((o,i)=>
+   `<button type="button" data-hear="${i}">${t().listenOption(i+1)}</button>`).join("")}</div>`;
+  extra.querySelectorAll("[data-hear]").forEach(b=>b.onclick=()=>{
+   audio();playMelody(question.options[Number(b.dataset.hear)]);});
+  $("choices").innerHTML=choiceButtons(question.options.map((o,i)=>({id:String(i),label:t().melodyOption(i+1)})));
  }else if(question.mode==="recognize"){
   $("prompt").textContent=t().scalePrompt;
-  $("choices").innerHTML=["major","minor"].map(k=>
-   `<button type="button" class="choice" data-answer="${k}" ${answered?"disabled":""}>${t()[k]}</button>`).join("");
+  $("choices").innerHTML=choiceButtons(["major","minor"].map(k=>({id:k,label:t()[k]})));
  }else{
-  $("prompt").textContent=t().buildPrompt(question.kind)+
-   ` (${Math.min(buildStep+1,7)}/7)`;
+  $("prompt").textContent=t().buildPrompt(question.kind)+` (${Math.min(buildStep+1,7)}/7)`;
   $("choices").innerHTML=["W","H"].map(k=>
    `<button type="button" class="choice" data-step="${k}" ${answered?"disabled":""}>${k==="W"?t().whole:t().half}</button>`).join("");
  }
@@ -205,17 +249,20 @@ function renderQuestion(){
  document.querySelectorAll("[data-step]").forEach(b=>
   b.onclick=()=>buildAnswer(b.dataset.step,b));}
 function playQuestion(){
- if(!question)return;audio(); // user gesture: safe to start audio
- if(currentGame==="composer_detective"||currentGame==="music_logic"){
-  $("prompt").textContent=currentGame==="composer_detective"
-   ?t().composerPrompt(question.ask):(question.prompt[lang]||question.prompt.en);
-  $("choices").innerHTML=question.choices.map(c=>
-   `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c[lang]||c.en}</button>`).join("");
- }else if(currentGame==="composer_detective"){
+ if(!question)return;audio();
+ if(currentGame==="composer_detective"){
   let at=0;for(const [midi,beats] of question.notes){
    tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
  }else if(currentGame==="music_logic"){
   tone(noteFreq("C"),0,.5);tone(noteFreq("E"),.35,.5);tone(noteFreq("G"),.7,.7);
+ }else if(currentGame==="interval_lab"){
+  playMidi(question.rootMidi,0,.9);playMidi(question.targetMidi,.85,1.1);
+ }else if(currentGame==="rhythm_quest"){
+  const beatMs=60000/question.bpm;
+  question.offsetsMs.forEach(off=>tone(880,off/1000,.18));
+  setTimeout(()=>{const b=$("rhythmStartBtn");if(b)b.focus();},question.durationMs);
+ }else if(currentGame==="piano_adventure"||currentGame==="melodic_memory"){
+  playMelody(currentGame==="piano_adventure"?question.sequence:question.target);
  }else if(currentGame==="note_detective"){
   if(question.reference){playNote(question.reference);
    setTimeout(()=>playNote(question.target),1000);}
@@ -230,9 +277,12 @@ $("hintBtn").onclick=()=>{if(question?.hint)
 function finish(correct,correctLabel,btn){
  answered=true;
  const r=applyAnswer(progress,question,correct);
- progress=r.progress;save();renderProfile();
- document.querySelectorAll(".choice").forEach(c=>c.disabled=true);
+ progress=r.progress;
+ if(question.daily&&correct){progress.dailyDone=[...(progress.dailyDone||[]),question.daily];}
+ save();renderProfile();renderMap();
+ document.querySelectorAll(".choice,.piano-key").forEach(c=>c.disabled=true);
  if(btn)btn.classList.add(correct?"right":"wrong");
+ if(correct)fanfare();
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(b[lang]||b.en)}</div>`;}).join("");
  $("feedback").innerHTML=`<div class="msg ${correct?"ok":"err"}">${
@@ -242,33 +292,51 @@ function finish(correct,correctLabel,btn){
  $("nextBtn").classList.remove("hidden");}
 function answer(value,btn){
  if(answered)return;
- if(currentGame==="composer_detective"||currentGame==="music_logic"){
-  $("prompt").textContent=currentGame==="composer_detective"
-   ?t().composerPrompt(question.ask):(question.prompt[lang]||question.prompt.en);
-  $("choices").innerHTML=question.choices.map(c=>
-   `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c[lang]||c.en}</button>`).join("");
- }else if(currentGame==="composer_detective"){
-  let at=0;for(const [midi,beats] of question.notes){
-   tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
- }else if(currentGame==="music_logic"){
-  tone(noteFreq("C"),0,.5);tone(noteFreq("E"),.35,.5);tone(noteFreq("G"),.7,.7);
- }else if(currentGame==="composer_detective"){
+ if(currentGame==="composer_detective"){
   finish(value===question.target,(question.answer[lang]||question.answer.en),btn);
- }else if(currentGame==="music_logic"){
+ }else if(currentGame==="music_logic"||currentGame==="interval_lab"){
   const ans=question.choices.find(c=>c.id===question.answerId);
   finish(value===question.answerId,(ans[lang]||ans.en),btn);
+ }else if(currentGame==="melodic_memory"){
+  finish(Number(value)===question.answerIndex,t().melodyOption(question.answerIndex+1),btn);
  }else if(currentGame==="note_detective"){
   const ok=value===question.target;
   if(ok)playNote(question.target);
   finish(ok,noteName(question.target),btn);
  }else finish(value===question.kind,t()[question.kind],btn);}
+function pianoTap(key,btn){
+ if(answered)return;audio();playMidi(pianoKeyMidi(key),0,.8);
+ if(key!==question.sequence[pianoStep]){
+  btn.classList.add("wrong");setTimeout(()=>btn.classList.remove("wrong"),450);
+  pianoStep=0;renderQuestion();return;} // gentle restart, no penalty
+ btn.classList.add("right");pianoStep++;
+ if(pianoStep>=question.sequence.length)
+  finish(true,question.sequence.map(k=>k==="C5"?noteName("C"):noteName(k)).join(" ← "),btn);
+ else renderQuestion();}
+function startRhythmTaps(){
+ audio();rhythmTaps=[];const pad=$("rhythmPad"),start=$("rhythmStartBtn");
+ start.disabled=true;pad.disabled=false;pad.focus();
+ // one count-in beat, then the pattern window opens
+ tone(660,0,.2);rhythmStartAt=performance.now()+60000/question.bpm;
+ $("feedback").innerHTML=`<div class="msg warn">${t().yourTurn}</div>`;
+ clearTimeout(rhythmTimer);
+ rhythmTimer=setTimeout(()=>{pad.disabled=true;start.disabled=false;
+  const res=scoreRhythmTaps(question,rhythmTaps);
+  finish(res.passed,t().rhythmResult(res.hits,res.total,res.stars),null);
+  $("feedback").insertAdjacentHTML("afterbegin",
+   `<div class="msg ${res.passed?"ok":"warn"}">${t().rhythmResult(res.hits,res.total,res.stars)}</div>`);
+ },60000/question.bpm+question.durationMs+500);}
+function tapRhythm(){
+ const now=performance.now()-rhythmStartAt;if(now<-200)return;
+ rhythmTaps.push(Math.max(0,now));tone(880,0,.15);
+ const pad=$("rhythmPad");pad.classList.add("tapped");
+ setTimeout(()=>pad.classList.remove("tapped"),120);}
 function buildAnswer(step,btn){
  if(answered)return;
  const pattern=scaleStepPattern(question.kind);
- if(step!==pattern[buildStep]){ // gentle: show correct pattern, no penalty
+ if(step!==pattern[buildStep]){
   finish(false,pattern.map(s=>s==="W"?t().whole:t().half).join(" ← "),btn);return;}
  buildStep++;
- // play the scale note reached so far as audible feedback
  tone(scaleFreqs(question.root,question.kind)[buildStep]);
  if(buildStep>=pattern.length){playScale(question.root,question.kind);
   finish(true,t()[question.kind],btn);}

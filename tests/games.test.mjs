@@ -3,7 +3,7 @@ import {NOTES,noteFreq,DIFFICULTIES,makeNoteQuestion,makeScaleQuestion,
  scaleStepPattern,scaleFreqs,awardFor,applyAnswer,emptyGuestProgress,
  levelForXp,ISLANDS,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
  runnerStageUnlocked,runnerAward,COMPOSER_EXCERPTS,makeComposerQuestion,
- LOGIC_QUESTIONS,makeLogicQuestion,midiFreq} from "../js/games-logic.mjs";
+ LOGIC_QUESTIONS,makeLogicQuestion,midiFreq,BADGES} from "../js/games-logic.mjs";
 import {readFileSync} from "node:fs";
 const rng=seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
 
@@ -47,11 +47,12 @@ test("guest progress: XP/coins/badges, idempotent per question (no double pay)",
  const r3=applyAnswer(p,q2,false);
  assert.equal(r3.progress.coins,5);assert.equal(r3.progress.answered,2);
  assert.equal(levelForXp(0),1);assert.ok(levelForXp(400)>=3);});
-test("world map: 5 playable islands incl. runner/composer/logic, 3 locked",()=>{
+test("world map: 9 playable islands, none locked",()=>{
  assert.deepEqual(ISLANDS.filter(i=>i.playable).map(i=>i.id),
   ["note_detective","scale_explorer","note_runner",
-   "composer_detective","music_logic"]);
- assert.equal(ISLANDS.filter(i=>!i.playable).length,3);});
+   "composer_detective","music_logic","rhythm_quest","interval_lab",
+   "piano_adventure","melodic_memory"]);
+ assert.equal(ISLANDS.filter(i=>!i.playable).length,0);});
 test("note runner: lanes, collect notes, jump rests, hearts, finish",()=>{
  let run=makeRunnerRun(0,rng(4));
  run.entities=[{at:10,lane:0,kind:"note",note:"C",taken:false},
@@ -154,3 +155,47 @@ test("composer/logic UI: hint button, synthesized excerpts, no recordings",()=>{
  assert.match(js,/makeComposerQuestion/);assert.match(js,/makeLogicQuestion/);
  assert.match(js,/midiFreq/);
  assert.doesNotMatch(js,/\.mp3|\.wav|new Audio\(/);});
+
+import {INTERVALS,makeIntervalQuestion,makeRhythmQuestion,scoreRhythmTaps,
+ makePianoQuestion,pianoKeyMidi,makeMemoryQuestion,dailyChallenge,
+ starsForMastery,levelProgress} from "../js/games-logic.mjs";
+test("world expansion: nine islands all playable, new badges",()=>{
+ assert.equal(ISLANDS.length,9);assert.ok(ISLANDS.every(i=>i.playable));
+ for(const id of ["rhythm_star","interval_star","piano_star","memory_star","combo_5","explorer"])
+  assert.ok(BADGES.some(b=>b.id===id),id);});
+test("interval lab: choices unique, answer present, range sane",()=>{
+ for(const d of ["beginner","medium","advanced"]){
+  const q=makeIntervalQuestion(d,rng(7));
+  assert.ok(q.choices.some(c=>c.id===q.answerId));
+  assert.equal(new Set(q.choices.map(c=>c.id)).size,q.choices.length);
+  assert.equal(Math.abs(q.targetMidi-q.rootMidi),q.semitones);}});
+test("rhythm quest: perfect taps 3 stars, empty taps fail kindly",()=>{
+ const q=makeRhythmQuestion("beginner",rng(3));
+ const perfect=scoreRhythmTaps(q,q.offsetsMs);
+ assert.equal(perfect.stars,3);assert.ok(perfect.passed);
+ const none=scoreRhythmTaps(q,[]);assert.equal(none.stars,0);assert.ok(!none.passed);
+ const sloppy=scoreRhythmTaps(q,q.offsetsMs.map(o=>o+120));
+ assert.ok(sloppy.passed);});
+test("piano adventure + memory: sequences valid, decoys differ",()=>{
+ const p=makePianoQuestion("advanced",rng(5));
+ assert.equal(p.sequence.length,7);
+ assert.ok(p.sequence.every(k=>pianoKeyMidi(k)>=60&&pianoKeyMidi(k)<=72));
+ const m=makeMemoryQuestion("medium",rng(9));
+ assert.equal(m.options.length,3);
+ assert.deepEqual(m.options[m.answerIndex],m.target);
+ assert.equal(new Set(m.options.map(o=>o.join(","))).size,3);});
+test("daily challenge deterministic; mastery stars; level progress",()=>{
+ assert.deepEqual(dailyChallenge("2026-12-21"),dailyChallenge("2026-12-21"));
+ assert.equal(starsForMastery(0),0);assert.equal(starsForMastery(3),1);
+ assert.equal(starsForMastery(10),2);assert.equal(starsForMastery(25),3);
+ const lp=levelProgress(150);assert.equal(lp.level,2);assert.ok(lp.ratio>0&&lp.ratio<1);});
+test("combo: streak builds, bonus at five, wrong resets without penalty",()=>{
+ let prog=emptyGuestProgress();
+ for(let i=0;i<5;i++){const q=makeNoteQuestion("beginner",rng(i+1));
+  const r=applyAnswer(prog,q,true);prog=r.progress;
+  if(i===4)assert.equal(r.award.coins,15);} // 5 base + 10 combo
+ assert.equal(prog.bestStreak,5);
+ assert.ok(prog.badges.includes("combo_5"));
+ const q=makeNoteQuestion("beginner",rng(99));
+ prog=applyAnswer(prog,q,false).progress;
+ assert.equal(prog.streak,0);assert.ok(prog.coins>0);});

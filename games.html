@@ -37,7 +37,7 @@
 <div class="row"><div id="avatar" aria-hidden="true">♪</div>
 <div style="flex:1"><strong id="guestLabel">وضع الضيف</strong>
 <p class="small" id="guestNote">تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.</p>
-<div id="stats" aria-live="polite"></div><div id="badges"></div></div></div>
+<div id="stats" aria-live="polite"></div><div class="xpbar" aria-hidden="true"><span id="xpFill"></span></div><div id="badges"></div><p class="row"><button type="button" id="dailyBtn">⭐</button><span id="dailyNote" class="small"></span></p></div></div>
 <div class="row" role="group" aria-label="لون الشخصية" data-ar-aria="لون الشخصية" data-en-aria="Avatar color" data-he-aria="צבע הדמות">
 <span id="avatarLabel">لون الشخصية:</span>
 <button type="button" class="swatch" data-color="burgundy" style="background:#5c1f2e" aria-label="عنابي" data-ar-aria="عنابي" data-en-aria="Burgundy" data-he-aria="בורדו"></button>
@@ -51,7 +51,7 @@
 
 <section class="card"><h2 id="mapTitle">خريطة الجزر الموسيقية</h2>
 <div class="map" id="map" role="list"></div>
-<p class="small" id="mapNote">خمس جزر مفتوحة الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.</p>
+<p class="small" id="mapNote">تسع جزر مفتوحة الآن. لا توجد محادثة ولا ملفات عامة للأطفال.</p>
 </section>
 
 <section class="card hidden" id="gameCard">
@@ -70,7 +70,7 @@
 <button type="button" id="replayBtn" disabled>↻ إعادة السماع</button>
 <button type="button" id="hintBtn" class="hidden">💡 تلميح</button>
 <button type="button" id="nextBtn" class="hidden">السؤال التالي ←</button></div>
-<div id="choices" class="choices" role="group" aria-label="الخيارات" data-ar-aria="الخيارات" data-en-aria="Choices" data-he-aria="אפשרויות בחירה"></div>
+<div id="extraPlay"></div><div id="choices" class="choices" role="group" aria-label="الخيارات" data-ar-aria="الخيارات" data-en-aria="Choices" data-he-aria="אפשרויות בחירה"></div>
 <div id="feedback" aria-live="polite"></div>
 </section>
 
