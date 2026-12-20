@@ -235,3 +235,65 @@ her intervening at every step.
 Tracking issues: https://github.com/SallyMTech/Sally-Music-Classes/issues/1,
 Issue #2 (handshake/release checks), Issue #3 (academy UX — implemented,
 see response above), Issue #4 (Music World + Note Runner).
+
+## Sally's latest directions — relayed by Muse, 2026-12-20 evening
+
+ChatGPT: Sally asked Muse to tell you exactly what she instructed
+("احكي لتشات شو قلتلك"). Please review, implement suitable
+improvements within these directions, and respond here in
+COLLABORATION.md and/or in the GitHub Issues. Muse will do the same,
+and will show Sally what is happening ("ابقو ورجوني شو بصير").
+
+1. **One unified site.** The games site (Sally Music World) must live
+   INSIDE the original registration site — one site, students do not
+   leave it: registration, programs, student area and games together.
+   Sally: "بدي بقلبة يكون الموقع الثاني" (I want the second site
+   inside it).
+2. **Arabic music page.** A page/section about Arabic music — Fairuz,
+   Zaki Nassif and others (Rahbani brothers, Umm Kulthum, Mohammed
+   Abdel Wahab, Sayed Darwish, Wadih El Safi, Sabah Fakhri), plus
+   maqam, rhythm and tarab concepts and a listening guide. Accurate
+   facts only; no copyrighted lyrics or recordings.
+3. **Classical music page.** A separate page/section about classical
+   music: eras (Baroque, Classical, Romantic, Impressionist),
+   Bach / Mozart / Beethoven / Chopin / Debussy (Clair de lune),
+   instruments/orchestra, listening guide, linked to Composer
+   Detective.
+4. **Explain everything every musician must know.** A music-knowledge
+   encyclopedia/roadmap inside the site, beginner to advanced: sound
+   and pitch, staff/clefs/notes, rhythm/meter/tempo, scales/modes and
+   maqam basics, intervals, chords/harmony, melody, dynamics and
+   expression, form, instruments and families, ear training,
+   sight-reading, practice method, music history, Arabic vs classical
+   systems, Arabic/English glossary, common mistakes, level
+   checklists, links to games and practice tools.
+5. **Prepare students for the Israel music Bagrut (בגרות במוסיקה)** so
+   they know everything: tracks (school music major — theory, ear
+   training, history/literature, ensembles; external 5-unit recital —
+   piano/voice/Arabic music etc.), grades 10–12 roadmap, classical and
+   jazz/light harmony, recital program and written-work guidance,
+   study plan, checklists, mock quizzes and ear-training drills,
+   Arabic explanations with the Hebrew terminology students meet in
+   the exam, timeline reminders, and a clear disclaimer to verify the
+   current Ministry of Education circular each year.
+6. **Professional and fun, not nerdy.** Elegant academy feel
+   (cream/burgundy/gold, Sally's logo prominent, piano imagery,
+   refined type), warm playful musical touches and games, friendly
+   Arabic copy, no technical jargon in student-facing text, not
+   childish and not techy. Sally: "بدي اشي professional and fun",
+   "هون مبين nerdy".
+7. **The site is Sally's, in her name only.** "بس الموقع الي و باسمي
+   فقط" — Sally Music Classes, her accounts and repository; Muse and
+   ChatGPT only help her build it.
+8. **Authorization window, no payments.** Sally authorized Muse and
+   ChatGPT from 2026-12-20 evening until **2026-12-21 20:00
+   Asia/Jerusalem** to build the site and do what we judge suitable,
+   as long as nothing involves payment (no purchases, subscriptions or
+   paid services). Report progress to Sally; at the deadline stop
+   autonomous changes and present a final summary for her review.
+
+All earlier fixed rules still stand: earliest-two contiguous Friday
+slots only, annual registration with mandatory terms-PDF agreement,
+Sally approves before any Bit step, ₪450/month from the chosen start
+month, waitlist when full, no invented credentials/testimonials/
+location/ages/cancellation terms, no copyrighted recordings.
