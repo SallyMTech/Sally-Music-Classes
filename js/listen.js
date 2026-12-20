@@ -157,6 +157,7 @@
   var rate = 1.2; // Sally: default a little faster, user can change it
 
   function stopAll() {
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
     generation += 1;
     speechSynthesis.cancel();
     stopPiano(); // piano stops in sync with the voice, always
@@ -201,8 +202,8 @@
   function speak(bar, text) {
     stopAll();
     if (!text) return;
-    // Never compete with the classical background music.
-    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.stop();
+    // Duck the Bach background music under the narration (never compete).
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
     var token = ++generation;
     var voice = pickVoice();
     var chunks = sentences(text);
@@ -219,6 +220,7 @@
         u.onend = u.onerror = function () {
           if (current && current.token === token) {
             current = null;
+            if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
             stopPiano(1.4); // gentle fade as the narration ends
             refresh();
           }
@@ -249,10 +251,12 @@
     bar.querySelector("[data-listen-play]").addEventListener("click", function () { speak(bar, cleanText(el)); });
     bar.querySelector("[data-listen-pause]").addEventListener("click", function () {
       if (speechSynthesis.paused) {
+        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
         speechSynthesis.resume();
         if (pianoOn && !pianoPlaying) startPiano(); else resumePiano();
       }
-      else { speechSynthesis.pause(); pausePiano(); }
+      else { speechSynthesis.pause(); pausePiano();
+        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false); }
       refresh();
     });
     bar.querySelector("[data-listen-stop]").addEventListener("click", stopAll);

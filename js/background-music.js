@@ -1,6 +1,9 @@
-// Optional classical background music — original synthesized performances of
-// public-domain compositions (no recordings, no paid services). Playback
-// starts only after a user gesture; pauses during ear-training games.
+// Bach background music when the site opens — original synthesized
+// performance of a public-domain composition (no recordings, no paid
+// services). Browsers block sound before a gesture, so Bach is armed on load
+// and starts on the visitor's first interaction (tap/click/key press).
+// The toggle turns it off/on (remembered), and it ducks (drops very low)
+// during listen narration and games so it never masks voice or game tones.
 (function () {
   var PIECES = [
     { id: "bwv846", ar: "يوهان سيباستيان باخ (Bach) — مقدمة (Prelude) في دو الكبير (C Major)، BWV 846",
@@ -19,7 +22,10 @@
       notes: [[76,.5],[75,.5],[76,.5],[75,.5],[76,.5],[71,.5],[74,.5],[72,.5],
               [69,1],[60,.5],[64,.5],[69,.5],[71,1],[64,.5],[68,.5],[71,.5],[72,1]] }
   ];
-  var ctx = null, master = null, playing = false, timer = null, idx = 0;
+  var ctx = null, master = null, playing = false, timer = null, idx = 0; // Bach first
+  var ducked = false, duckTimer = null;
+  var enabled = true;
+  try { enabled = localStorage.getItem("sally-bg-music") !== "off"; } catch (e) {}
   var lang = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
   var bar = document.createElement("div");
   bar.className = "bg-music";
@@ -36,11 +42,13 @@
   function labels() {
     var L = lang();
     btn.textContent = playing
-      ? (L === "he" ? "⏸ השהיית מוזיקת הרקע" : L === "en" ? "⏸ Pause background music" : "⏸ إيقاف الموسيقى الخلفية")
-      : (L === "he" ? "🎼 ניגון מוזיקה קלאסית (Classical Music) ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية (Classical Music) خلفية");
+      ? (L === "he" ? "⏸ השהיית באך (Bach) ברקע" : L === "en" ? "⏸ Pause Bach background music" : "⏸ إيقاف باخ (Bach) في الخلفية")
+      : enabled
+        ? (L === "he" ? "🎼 באך (Bach) ברקע — יתחיל במגע הראשון" : L === "en" ? "🎼 Bach in the background — starts on first tap" : "🎼 باخ (Bach) في الخلفية — بيبدأ عند أول لمسة")
+        : (L === "he" ? "🎼 ניגון מוזיקה קלאסית (Classical Music) ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية (Classical Music) خلفية");
     volLabel.textContent = L === "he" ? "עוצמה" : L === "en" ? "Volume" : "الصوت (Voice)";
     vol.setAttribute("aria-label", volLabel.textContent);
-    btn.setAttribute("aria-pressed", playing ? "true" : "false");
+    btn.setAttribute("aria-pressed", (playing || enabled) ? "true" : "false");
   }
   function tone(midi, at, dur) {
     var o = ctx.createOscillator(), g = ctx.createGain();
@@ -79,32 +87,77 @@
       playPiece(PIECES[idx]);
     }, Math.max(1000, (t - ctx.currentTime) * 1000 + 600));
   }
+  function applyGain() {
+    if (!master || !ctx) return;
+    var base = vol.value / 100 * 0.35;
+    var target = ducked ? base * 0.12 : base; // duck under voice/games
+    var now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(target, now + 0.4);
+  }
+  function start() {
+    if (playing || !enabled) return;
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = 0;
+      master.connect(ctx.destination);
+    }
+    ctx.resume();
+    playing = true; labels(); applyGain();
+    playPiece(PIECES[idx]); // Bach (BWV 846) is first when the site opens
+  }
   function stop() {
     playing = false;
     if (timer) clearTimeout(timer);
     if (ctx) ctx.suspend();
     labels();
   }
-  btn.addEventListener("click", function () {
-    if (playing) { stop(); return; }
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();
-      master.gain.value = vol.value / 100 * 0.35;
-      master.connect(ctx.destination);
-    }
-    ctx.resume();
-    playing = true; labels();
-    playPiece(PIECES[idx]);
-  });
-  vol.addEventListener("input", function () {
-    if (master) master.gain.value = vol.value / 100 * 0.35;
-  });
-  // Pause during ear-training so background music never masks game tones.
+  function setEnabled(on) {
+    enabled = on;
+    try { localStorage.setItem("sally-bg-music", on ? "on" : "off"); } catch (e) {}
+    if (on) start(); else stop();
+    labels();
+  }
+  function duck(on) {
+    ducked = !!on;
+    if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+    applyGain();
+  }
+  btn.addEventListener("click", function () { setEnabled(!(playing || enabled)); });
+  vol.addEventListener("input", applyGain);
+  // Browser rules: no sound before a user gesture, so Bach starts on the
+  // first interaction anywhere on the page (except its own toggle/volume,
+  // so tapping the toggle to turn it off does not start it first).
+  function firstInteraction(e) {
+    if (e.target && e.target.closest && e.target.closest(".bg-music")) return;
+    document.removeEventListener("pointerdown", firstInteraction, true);
+    document.removeEventListener("keydown", firstInteraction, true);
+    document.removeEventListener("touchstart", firstInteraction, true);
+    if (!enabled) return;
+    // If the first tap is Listen or a game, start already ducked.
+    if (e.target && e.target.closest &&
+        e.target.closest(".listen-bar, [data-ear-training], .game-island, #games, .harmony-choices")) ducked = true;
+    start();
+  }
+  document.addEventListener("pointerdown", firstInteraction, true);
+  document.addEventListener("keydown", firstInteraction, true);
+  document.addEventListener("touchstart", firstInteraction, true);
+  // Duck during games so Bach never masks game tones; restore after a
+  // quiet spell with no game interaction.
   document.addEventListener("click", function (e) {
-    if (playing && e.target.closest && e.target.closest("[data-ear-training], .game-island, #games")) stop();
+    if (e.target.closest && e.target.closest("[data-ear-training], .game-island, #games, .harmony-choices")) {
+      duck(true);
+      duckTimer = setTimeout(function () { duck(false); }, 10000);
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!ctx) return;
+    if (document.hidden && playing) ctx.suspend();
+    else if (!document.hidden && playing) ctx.resume();
   });
   document.addEventListener("sally-lang", labels);
   labels();
-  window.SallyBackgroundMusic = { pieces: PIECES, stop: stop };
+  window.SallyBackgroundMusic = { pieces: PIECES, stop: stop, start: start, duck: duck, setEnabled: setEnabled };
 })();

@@ -37,6 +37,16 @@ test("background music: synthesized public-domain pieces with verified links", (
   assert.ok(s.includes("استمع إلى المقطوعة كاملة"));
   assert.ok(s.includes("Listen to the full piece"));
   assert.ok(!s.includes("autoplay"));
+  // Bach armed on open, starts on first interaction (autoplay rules),
+  // toggle remembered, ducks during listen/games.
+  for (const ok of ["firstInteraction","pointerdown","touchstart","keydown",
+    "sally-bg-music","function duck","ducked ? base * 0.12","setEnabled",
+    "Bach in the background — starts on first tap","باخ (Bach) في الخلفية"])
+    assert.ok(s.includes(ok), ok);
+  const listen = read("js/listen.js");
+  assert.ok(listen.includes("SallyBackgroundMusic.duck(true)"));
+  assert.ok(listen.includes("SallyBackgroundMusic.duck(false)"));
+  assert.ok(!listen.includes("SallyBackgroundMusic.stop()"));
   for (const p of pages.filter((x) => x !== "admin.html"))
     assert.ok(read(p).includes("background-music.js"), p);
 });

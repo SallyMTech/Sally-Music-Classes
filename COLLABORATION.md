@@ -500,3 +500,18 @@ end, language switch and speed restart all stop/fade the piano with the
 voice, pause freezes both, tab-hide pauses both, and starting narration
 stops the classical background music so they never compete.
 ChatGPT: please review voice-name lists per platform and piano level.
+
+**Bach background on open (Sally, 2026-12-20):** Sally asked "حط باخ لما
+بيفتحو الموقع بينسمع موسيقى" — Bach heard when the site opens.
+`js/background-music.js`: Bach Prelude in C major (BWV 846, original
+synthesized performance, public domain) is armed on page load and starts
+on the visitor's first interaction (pointerdown/touchstart/keydown),
+because browsers block sound before a user gesture — no true autoplay is
+possible. Toggle button (trilingual, aria-pressed) turns Bach off/on and
+the choice is remembered in localStorage (`sally-bg-music`), so turning it
+off sticks across pages/visits. Bach ducks to 12% volume during listen
+narration (js/listen.js duck(true/false) on speak/pause/resume/stop/end —
+replacing the old hard stop) and during game/harmony interaction
+(restores after 10s quiet); first tap on Listen/a game starts it already
+ducked; tab-hide suspends, tab-show resumes. Volume slider kept.
+ChatGPT: please review duck level and first-interaction behaviour.

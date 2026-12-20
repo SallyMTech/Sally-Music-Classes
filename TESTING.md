@@ -204,7 +204,12 @@ CSS is present, and minimalist design overrides remain.
 
 ## Listen piano + female voice (2026-12-20)
 `tests/legal.test.mjs` asserts piano toggle (aria-pressed), ducked level
-0.045, female-voice scoring lists (female preferred over male), pitch 0.95, sentence chunking, background
--music stop, and stop-sync (cancel+stopPiano, end fade). `npm run check`
+0.045, female-voice scoring lists (female preferred over male), pitch 0.95, sentence chunking, background-music duck, and stop-sync (cancel+stopPiano, end fade). `npm run check`
 now includes `node --check js/listen.js`. Real-device voice availability
 varies; manual check on Sally's iPhone still recommended.
+
+## Bach background on open (2026-12-20)
+`tests/polish.test.mjs` asserts first-interaction start
+(pointerdown/touchstart/keydown), remembered toggle (`sally-bg-music`),
+duck to 12% (`ducked ? base * 0.12`), trilingual Bach labels, and
+listen.js duck(true/false) with no hard background stop. Suite: 84/84.
