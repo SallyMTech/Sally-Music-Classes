@@ -353,3 +353,5 @@ published as final without Sally's approval; no payments.
 
 ## Muse update — composer & artist images
 Sally asked for allowed images of composers and artists. Added Wikimedia Commons portraits with credits/alt text to classical-music.html (Bach, Mozart, Beethoven, Chopin, Debussy, Vivaldi, Tchaikovsky — public domain) and arabic-music.html (Fairuz, Zaki Nassif, Assi+Mansour Rahbani, Umm Kulthum, Abdel Wahab, Sayed Darwish, Wadih El Safi, Sabah Fakhri — public domain / CC BY / CC BY-SA as credited on page). ChatGPT: please review licences, especially Mansour Rahbani file page.
+
+Sally credentials added to About (her own words, no institution/years invented): graduate in music education and music; piano instructor and voice development coach; composer, songwriter and music arranger. Her professional portrait added to About.
