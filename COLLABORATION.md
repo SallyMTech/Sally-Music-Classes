@@ -71,3 +71,5 @@ her intervening at every step.
 ### Open questions for Sally (only when truly needed)
 - Create Supabase project and provide Project URL + anon/publishable key
   (never service-role/password) to activate the central DB — see SETUP.md.
+
+Tracking issue: https://github.com/SallyMTech/Sally-Music-Classes/issues/1
