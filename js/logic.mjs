@@ -40,13 +40,25 @@ export function validateRegistration(input,from=new Date()){
  if(input?.termsAgreed!==true)errors.push("terms");
  if(input?.termsVersion!==TERMS_VERSION)errors.push("termsVersion");
  return {ok:errors.length===0,errors};}
+// Approval-before-Bit policy (Sally confirmed ChatGPT Issue #2, 2026-12-20):
+// pending_approval holds the slot 48h while Sally decides; after she
+// approves, approved_pending_payment gives 24h to pay via Bit; expiry in
+// either stage releases the slot. Bit is NEVER shown before approval.
+export const APPROVAL_HOLD_HOURS=48;
+export const PAYMENT_WINDOW_HOURS=24;
 export function holdIsActive(reg,now=new Date()){
- return reg?.status==="pending_hold"&&new Date(reg.hold_expires_at)>now;}
+ return (reg?.status==="pending_approval"&&new Date(reg.hold_expires_at)>now)
+  ||(reg?.status==="approved_pending_payment"
+     &&new Date(reg.payment_expires_at||reg.hold_expires_at)>now);}
 export function canShowBit(reg,now=new Date()){
- // Bit is shown ONLY after (a) student agreed to the terms and (b) DB created
- // a hold (availability confirmed) or Sally confirmed. Never before agreement.
- if(!reg?.terms_agreed_at)return false;
- return holdIsActive(reg,now)||reg?.status==="confirmed";}
+ // Bit ONLY after (a) terms agreement AND (b) Sally approved in admin
+ // (approved_pending_payment inside the payment window, or confirmed).
+ // pending_approval/rejected/expired/cancelled: never.
+ if(reg&&"terms_agreed_at" in reg&&!reg.terms_agreed_at)return false;
+ if(reg?.bit_allowed===false&&reg?.status!=="confirmed")return false;
+ return reg?.status==="confirmed"
+  ||(reg?.status==="approved_pending_payment"
+     &&new Date(reg.payment_expires_at||reg.hold_expires_at)>now);}
 export function validateWaitlist(input){
  const errors=[];
  if(!input?.fullName||input.fullName.trim().length<2)errors.push("name");
@@ -55,7 +67,9 @@ export function validateWaitlist(input){
  if(input?.termsAgreed!==true)errors.push("terms");
  if(input?.termsVersion!==TERMS_VERSION)errors.push("termsVersion");
  return {ok:errors.length===0,errors};}
-const TRANSITIONS={pending_hold:["confirmed","cancelled","expired"],confirmed:["cancelled"],cancelled:[],expired:[]};
+const TRANSITIONS={pending_approval:["approved_pending_payment","rejected","cancelled","expired"],
+ approved_pending_payment:["confirmed","cancelled","expired"],
+ confirmed:["cancelled"],rejected:[],cancelled:[],expired:[]};
 export function canTransition(from,to){return (TRANSITIONS[from]||[]).includes(to);}
 export class SlotBook{ // in-memory model mirroring DB unique-index semantics, for tests
  constructor(){this.bySlot=new Map();}
@@ -64,7 +78,18 @@ export class SlotBook{ // in-memory model mirroring DB unique-index semantics, f
    if(existing&&(existing.status==="confirmed"||holdIsActive(existing,now)))
      throw new Error("slot_unavailable");
    this.bySlot.set(slotId,reg);return reg;}
- confirm(slotId){const r=this.bySlot.get(slotId);if(!r||!canTransition(r.status,"confirmed"))throw new Error("invalid_transition");r.status="confirmed";return r;}
+ approve(slotId,now=new Date()){const r=this.bySlot.get(slotId);
+   if(!r||!canTransition(r.status,"approved_pending_payment")||!holdIsActive(r,now))
+     throw new Error("invalid_transition");
+   r.status="approved_pending_payment";r.approved_at=now.toISOString();
+   r.payment_expires_at=new Date(now.getTime()+PAYMENT_WINDOW_HOURS*3600e3).toISOString();return r;}
+ reject(slotId){const r=this.bySlot.get(slotId);
+   if(!r||!canTransition(r.status,"rejected"))throw new Error("invalid_transition");
+   r.status="rejected";this.bySlot.delete(slotId);return r;}
+ confirm(slotId){const r=this.bySlot.get(slotId);
+   // Confirm (Bit received) only after approval -- never from pending_approval.
+   if(!r||!canTransition(r.status,"confirmed"))throw new Error("invalid_transition");
+   r.status="confirmed";return r;}
  release(slotId,to="cancelled"){const r=this.bySlot.get(slotId);if(r&&canTransition(r.status,to)){r.status=to;this.bySlot.delete(slotId);}return r;}}
 // Contiguous filling: first_gap = earliest unoccupied slot id.
 // Bookable = unoccupied slots with id <= first_gap+1. Never show full table.

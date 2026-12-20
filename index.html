@@ -15,8 +15,11 @@
 <strong>الأسبوعي الثابت طوال العام</strong> (ليس حجزًا لدرس واحد بتاريخ معيّن).
 تبدأ الدروس في <strong>بداية الشهر</strong>، والرسوم <strong>450 شيكل شهريًا</strong>
 تُستحق في الأول من كل شهر، والدفع عبر <strong>Bit</strong> فقط.</p>
-<p class="small">نؤكّد توفّر الموعد ونحجزه مؤقتًا في النظام أولًا، وبعدها فقط يظهر زر الدفع عبر Bit.
-يُثبَّت التسجيل نهائيًا بعد أن تؤكّد سالي استلام الدفعة.</p>
+<p class="small"><strong>كيف يتم التسجيل؟</strong> ١) ترسلون طلب التسجيل وتوافقون على
+الشروط، فيُحجز الموعد مؤقتًا (48 ساعة). ٢) <strong>توافق سالي أولًا</strong> على الطلب.
+٣) فقط بعد موافقتها يظهر زر الدفع عبر Bit في رابط المتابعة الخاص بكم، بمهلة
+دفع 24 ساعة. ٤) تؤكّد سالي استلام الدفعة فيُثبَّت التسجيل نهائيًا.
+<strong>لا تدفعوا قبل موافقة سالي.</strong></p>
 <div id="setupWarn" class="msg warn hidden">نظام التسجيل المركزي قيد الإعداد. للاستفسار تواصلوا مع سالي عبر إنستغرام
 <a href="https://www.instagram.com/sally_music_classes/">@sally_music_classes</a>.</div>
 <form id="regForm" novalidate>
@@ -34,14 +37,9 @@
 <label class="row" style="font-weight:normal"><input type="checkbox" id="consent" style="width:auto">
  أوافق على حفظ بياناتي لغرض إدارة التسجيل والدروس.</label>
 <div id="formMsg" aria-live="polite"></div>
-<button id="submitBtn" type="submit">تأكيد توفّر الموعد وحجزه</button>
+<button id="submitBtn" type="submit">إرسال طلب التسجيل لموافقة سالي</button>
 </form>
-<div id="paymentBox" class="hidden">
-<div class="msg ok" id="holdMsg"></div>
-<p id="firstPaymentLine">الخطوة التالية: ادفعوا <strong>450 شيكل</strong> عبر Bit، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت.</p>
-<a class="btn bit" id="bitBtn" target="_blank" rel="noopener">الدفع عبر Bit — ‏450 شيكل</a>
-<p class="small">الدفع عبر Bit لا يُخصم تلقائيًا كل شهر؛ يُدفع يدويًا في الأول من كل شهر،
-وتؤكّد سالي الاستلام وتثبيت التسجيل.</p></div>
+<div id="statusBox" class="hidden" aria-live="polite"></div>
 </section>
 
 <section class="card"><h2>أسئلة شائعة</h2>

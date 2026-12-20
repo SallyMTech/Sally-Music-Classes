@@ -22,10 +22,19 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
   each following month, within the annual registration. No school-year
   end/total is stated (not documented). On confirmation the first payment
   record's `period_month` is the chosen start month.
-- The DB creates a 60-minute pending hold and confirms availability
-  **before** the Bit button is shown. Unique partial index + transactional
-  RPC prevent double booking race-safely. Personal Bit cannot auto-deduct
-  or verify payment; Sally marks payment received in the admin dashboard.
+- **Approval before Bit (Sally confirmed ChatGPT's Issue #2 idea):**
+  registering creates a `pending_approval` hold (slot held **48 hours**)
+  and gives the student a private status link (registration id + token;
+  DB stores only the token's SHA-256 hash, status RPC returns no PII).
+  **No Bit button exists before Sally approves** in the admin dashboard —
+  enforced in UI, `canShowBit()`, and DB (`bit_allowed=false`,
+  `mark_payment_submitted` raises `not_approved`). On approval the student
+  has **24 hours** (`approved_pending_payment`) to pay ₪450 via Bit from
+  their status link and tap "I paid"; Sally then confirms Bit receipt →
+  `confirmed`, first payment record = start month, received. Reject or
+  expiry in either stage releases the slot. Unique partial index +
+  transactional RPC prevent double booking race-safely. Personal Bit
+  cannot auto-deduct or verify payment.
 - All five slots full → waitlist (stored securely, admin-visible, ordered;
   no Bit payment requested).
 - **Annual registration + terms agreement:** Sally's terms PDF
@@ -43,8 +52,8 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
   `assets/Sally_Music_Classes.pdf.b64`; the site decodes it to the exact PDF
   bytes (hash-verified in tests). The local source dir also holds the raw
   PDF; deploy both, the .b64 is what the page reads.
-- Admin dashboard (`admin.html`): Supabase Auth login, RLS-gated; manage
-  registrations, payments, waitlist, and student progress.
+- Admin dashboard (`admin.html`): Supabase Auth login, RLS-gated; approve/reject pending registrations (Bit opens only after approval),
+  confirm Bit receipt, and manage payments, waitlist, and student progress.
 
 ## Docs
 `SETUP.md` (Sally's activation steps) · `SECURITY.md` · `TESTING.md` ·

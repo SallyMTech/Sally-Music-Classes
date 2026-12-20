@@ -8,13 +8,21 @@
   `one_live_assignment_per_slot`; concurrent loser gets `slot_unavailable`
   and never sees a Bit button. Contiguous-filling visibility is enforced
   inside the RPC (`slot_not_open_yet`), not just hidden in UI.
-- Pending holds expire after 60 minutes (`expire_stale_holds`), freeing gaps.
+- **Approval before Bit:** `pending_approval` hold = 48h for Sally to
+  approve/reject; `approved_pending_payment` = 24h to pay. Expiry in
+  either stage releases the slot (`expire_stale_holds`, lazy on RPCs,
+  audit-logged). Bit is impossible before approval in UI, logic, and DB.
+- Student status link: random 32-byte token returned once at registration;
+  only its SHA-256 hash is stored. `get_registration_status` /
+  `mark_payment_submitted` require id + token and return no name/phone/
+  email. Treat the link as a secret; it grants status + payment step only.
 - Admin: Supabase Auth + `profiles.role='admin'` checked in RLS policies
   and admin RPCs. No hardcoded password. Student accounts (if added) can
   read only their own progress.
 - Data minimization: name, phone, optional email, slot, start month;
   payments store amount/month/status only (no card data; Bit is external).
-- Audit log for hold/confirm/cancel/payment/waitlist events.
+- Audit log for pending-approval/approve/reject/expire/payment-submitted/
+  confirm/cancel/payment/waitlist events.
 - Terms agreement: enforced in the DB RPCs, not just the checkbox.
   `create_registration`/`join_waitlist` raise `terms_not_agreed` unless
   `p_terms_agreed=true` and the version matches the published PDF; the old

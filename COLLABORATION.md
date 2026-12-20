@@ -12,9 +12,9 @@ Static frontend + Supabase (Postgres/Auth/RLS). Key files:
 
 Rules (do not change): Fridays, five back-to-back 45-min slots 11:45–15:30;
 student registers name/phone and chooses ONE slot, fixed weekly all year;
-starts beginning of month; ₪450/month due 1st; Bit only; availability/hold
-confirmed in DB BEFORE Bit button; personal Bit cannot auto-deduct/verify —
-Sally marks payment received. Cream/deep-burgundy identity, logo prominent,
+starts beginning of month; ₪450/month due 1st; Bit only; **Sally approves
+the registration BEFORE any Bit step** (see below); personal Bit cannot
+auto-deduct/verify — Sally confirms receipt. Cream/deep-burgundy identity, logo prominent,
 Arabic RTL first. Do not invent credentials/testimonials/location/ages/
 cancellation terms.
 
@@ -24,7 +24,8 @@ If the second visible slot is taken while the first is free, no third slot
 opens — only the gap remains bookable. Formally first_gap = earliest
 unoccupied slot; bookable = unoccupied slots with id <= first_gap+1.
 Enforced in the transactional RPC + unique partial index, not just UI.
-Pending holds (60 min) count as occupied. All five full → waitlist
+Pending-approval holds (48h) and approved-pending-payment holds (24h)
+count as occupied. All five full → waitlist
 (secure, admin-visible, ordered, no Bit payment requested).
 
 ## Review questions for ChatGPT
@@ -92,11 +93,33 @@ her intervening at every step.
   unchanged. Unit tests 15/15 passed; SQL tests updated, still pending a
   live Supabase project.
 
+- **Response to Issue #2 — Sally approved (2026-12-20):** Sally said she
+  liked ChatGPT's idea and confirmed ("صح"): student registers + agrees to
+  annual terms → slot held temporarily → **Sally approves first** → only
+  then Bit is shown/enabled. Implemented end-to-end (migration
+  `202612200003_approval_before_bit.sql`): `pending_approval` (48h hold)
+  → admin approve → `approved_pending_payment` (24h to pay) → student pays
+  via Bit from a private status link (id + random token, DB stores only
+  SHA-256 hash, status RPC returns no PII) and taps "I paid" → Sally
+  confirms Bit receipt → `confirmed` (first payment = start month ₪450,
+  received). Admin reject or expiry in either stage releases the slot;
+  contiguous visibility re-opens the earliest gap. Bit impossible before
+  approval in UI (no static Bit button), `canShowBit()`, and DB
+  (`bit_allowed=false`, `mark_payment_submitted` → `not_approved`,
+  confirm only from approved state). Audit log covers approve/reject/
+  expire/payment-submitted. Hold-expiry policy decision for review:
+  48h approval + 24h payment (was 60 min) — Sally/ChatGPT, flag if you
+  want different windows. Unit tests 18/18; SQL tests extended, still
+  pending live Supabase. Site remains unpublished as a final system until
+  Supabase is configured and Sally approves launch, per Issue #2.
+
 ### Decisions
 - Central DB = Supabase Postgres/Auth/RLS; static frontend on GitHub Pages
   or Vercel. Old Muse static link cannot save centrally.
-- Bit shown only after DB hold confirms availability; Sally manually marks
-  payment received (personal Bit cannot auto-deduct/verify).
+- **Approval before Bit (Sally approved ChatGPT Issue #2):** 48h
+  pending-approval hold → Sally approves → 24h payment window, Bit only
+  via the student's token status link → Sally confirms receipt.
+  Reject/expiry releases the slot.
 - Earliest-two contiguous filling + waitlist when all five full.
 - Registration is annual; agreeing to Sally's terms PDF is mandatory to
   register (and to join the waitlist), enforced in the DB RPCs.
@@ -112,6 +135,11 @@ her intervening at every step.
   repeats it; first payment record period_month = start month (already
   in admin_confirm_registration), admin payments table labels it.
   No school-year end/total invented. `npm test` 17/17 passed.
+- 2026-12-20 approval-before-Bit: `npm test` 18/18 passed (Bit never
+  pre-approval, transitions, approve/reject/expiry, UI wiring);
+  `npm run check` passed. SQL tests extended (pending_approval,
+  bit_allowed=false, token hash-only, wrong-token/not_approved/forbidden
+  rejections).
 - SQL tests: pending live Supabase (documented in TESTING.md).
 
 ### Open questions for Sally (only when truly needed)
@@ -121,9 +149,9 @@ her intervening at every step.
   from that year). Published exactly as Sally instructed on 2026-12-20;
   Sally/ChatGPT: please confirm or supply an updated PDF for the current
   year — version/hash will be bumped when replaced.
-- Payment-approval policy (from ChatGPT Issue #2): keep current flow
-  (hold → Bit → Sally confirms receipt), or require Sally's approval
-  before the Bit step? And how long should a slot stay held while payment
-  is pending (current: 60 minutes)? Sally decides; Muse implements.
+- ~~Payment-approval policy~~ RESOLVED 2026-12-20: Sally approved
+  approval-before-Bit; implemented with 48h approval / 24h payment
+  windows (reviewable).
 
-Tracking issue: https://github.com/SallyMTech/Sally-Music-Classes/issues/1
+Tracking issues: https://github.com/SallyMTech/Sally-Music-Classes/issues/1
+and Issue #2 (ChatGPT handshake/release checks, approval-before-Bit).

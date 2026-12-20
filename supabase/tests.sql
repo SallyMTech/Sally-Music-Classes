@@ -2,7 +2,7 @@
 -- rolls back, so no test students remain. Each check raises on failure.
 begin;
 do $$
-declare a record; b record; v int;
+declare a record; b record; st record; v int;
 begin
  -- terms agreement is mandatory: no agreement -> terms_not_agreed, no hold
  begin
@@ -31,6 +31,40 @@ begin
  -- take second visible slot first
  select * into a from public.create_registration('Test B','0501234568',null,2,
    (date_trunc('month',current_date)+interval '1 month')::date,true,'sally-music-terms-2023-2024-v1');
+ -- APPROVAL-BEFORE-BIT: registration is pending_approval, bit_allowed=false,
+ -- token issued once; status lookup with token shows no Bit; wrong token
+ -- and pre-approval payment marking are rejected; admin RPCs forbidden
+ -- without an admin session.
+ if a.status<>'pending_approval' then raise exception 'FAIL not pending_approval: %',a.status; end if;
+ if a.bit_allowed then raise exception 'FAIL Bit allowed before approval'; end if;
+ if a.status_token is null or length(a.status_token)<32 then raise exception 'FAIL no status token'; end if;
+ if a.hold_expires_at < now()+interval '47 hours' then raise exception 'FAIL approval hold <48h'; end if;
+ select * into st from public.get_registration_status(a.registration_id,a.status_token);
+ if st.status<>'pending_approval' or st.bit_allowed then raise exception 'FAIL status shows Bit pre-approval'; end if;
+ begin
+   perform * from public.get_registration_status(a.registration_id,'wrong-token');
+   raise exception 'FAIL status lookup with wrong token allowed';
+ exception when others then
+   if sqlerrm not like '%registration_not_found%' then raise; end if; end;
+ begin
+   perform * from public.mark_payment_submitted(a.registration_id,a.status_token);
+   raise exception 'FAIL payment marking before approval allowed';
+ exception when others then
+   if sqlerrm not like '%not_approved%' then raise; end if; end;
+ begin
+   perform * from public.admin_approve_registration(a.registration_id);
+   raise exception 'FAIL non-admin approve allowed';
+ exception when others then
+   if sqlerrm not like '%forbidden%' then raise; end if; end;
+ begin
+   perform public.admin_confirm_registration(a.registration_id);
+   raise exception 'FAIL non-admin/pre-approval confirm allowed';
+ exception when others then
+   if sqlerrm not like '%forbidden%' and sqlerrm not like '%invalid_transition%' then raise; end if; end;
+ -- only the token HASH is stored
+ select count(*) into v from public.registrations
+  where id=a.registration_id and status_token_hash=a.status_token;
+ if v<>0 then raise exception 'FAIL raw status token stored'; end if;
  -- now only slot 1 visible (no third opens)
  select count(*) into v from public.get_slot_availability() where available and slot_id=1;
  if v<>1 then raise exception 'FAIL gap-only visibility'; end if;

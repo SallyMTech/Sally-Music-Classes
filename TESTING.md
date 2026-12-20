@@ -1,14 +1,18 @@
 # Testing
 
 ## Automated unit tests (run 2026-12-20)
-Command: `npm test` (`node --test tests/logic.test.mjs`) — **17/17 passed**
-(12 original + terms/annual + payment-summary additions below):
+Command: `npm test` (`node --test tests/logic.test.mjs`) — **18/18 passed**
+(approval-before-Bit update 2026-12-20; earlier additions below):
 five Friday slots/times; initially only earliest two visible; second taken
 first → only gap remains (no third opens); first taken → next pair; gap
 refill (1+3 taken → only 2); contiguous progress; all full → waitlist;
-start-month = month beginnings; registration validation; Bit shown only
-after DB hold/confirmed (not before/expired); state transitions; double
-booking prevented in slot model + expired hold frees slot.
+start-month = month beginnings; registration validation; **Bit NEVER
+before Sally approves** (pending_approval/rejected/expired/cancelled →
+false; approved inside 24h window/confirmed → true; no terms → false);
+48h/24h policy constants; transitions (pending_approval cannot skip to
+confirmed); double booking prevented, approve→confirm flow, reject/expiry
+free the slot; no static Bit button in index.html, status-link + admin
+approve/reject wiring present.
 `npm run check` (node --check booking/admin/logic) — passed.
 Payment-summary additions: `paymentSummary(startMonth)` first due =
 chosen start month ₪450 on its 1st, next due the following 1st (incl.
@@ -29,13 +33,21 @@ registration without terms agreement and with wrong terms version rejected
 rejected (`slot_unavailable`); contiguous fill to full; waitlist opens and
 join succeeds with position, no payment created; terms agreement +
 `registration_term='annual'` + version/hash stored on registrations and
-waitlist.
+waitlist; **approval-before-Bit**: new registration is
+`pending_approval` with `bit_allowed=false`, ≥48h hold, status token
+issued; token status lookup shows no Bit; wrong token rejected
+(`registration_not_found`); pre-approval payment marking rejected
+(`not_approved`); non-admin approve/confirm rejected (`forbidden`);
+only the token hash is stored, never the raw token.
 Status: **not yet run against a live Supabase project** (none exists yet);
 must be run during SETUP and results recorded here.
 
 ## Manual acceptance checklist (after setup)
 - [ ] Public page shows at most two slots, never the full Friday table
-- [ ] Bit button hidden until hold succeeds; hold expiry shown
+- [ ] After registering: status link shows pending approval, NO Bit button
+- [ ] Sally approves in admin → status link shows Bit (24h deadline)
+- [ ] Sally rejects → slot frees, student status shows rejected, no Bit
+- [ ] 48h approval expiry / 24h payment expiry release the slot
 - [ ] Second browser registering same slot gets "no longer available"
 - [ ] Admin login works; non-admin cannot read students
 - [ ] Confirm/cancel/payment-received/progress flows in admin

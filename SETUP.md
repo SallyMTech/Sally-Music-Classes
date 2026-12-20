@@ -8,7 +8,9 @@ steps are done. Nothing here requires sharing passwords or secret keys.
 2. In Supabase → SQL Editor, paste and run, in order:
    `supabase/migrations/202612200001_registration_system.sql`, then
    `supabase/migrations/202612200002_terms_agreement.sql`
-   (annual-registration terms agreement enforcement).
+   (annual-registration terms agreement enforcement), then
+   `supabase/migrations/202612200003_approval_before_bit.sql`
+   (Sally approves before any Bit step; 48h approval hold, 24h pay window).
 3. Supabase → Authentication → Users: create Sally's admin user
    (email + password). Copy her user UUID, then in SQL Editor run:
    `insert into public.profiles(id,role) values ('<UUID>','admin');`
@@ -22,8 +24,11 @@ steps are done. Nothing here requires sharing passwords or secret keys.
 7. Deploy the static files (GitHub Pages from this repo, or Vercel).
    Note: GitHub Pages on a private repo needs a paid GitHub plan; Vercel
    free tier can deploy from the private repo.
-8. Test: register a test student, confirm the Bit button appears only
-   after the hold, then confirm/cancel it in `admin.html`.
+8. Test the approval flow: register a test student → status link shows
+   "waiting for Sally's approval" and **no Bit button** → approve in
+   `admin.html` → reopen the status link → Bit button appears (24h window)
+   → pay/tap "I paid" → confirm Bit receipt in admin → `confirmed`.
+   Also test reject (slot frees, no Bit ever shown).
 9. Optional: run `supabase/tests.sql` in the SQL editor (rolls back).
 
 Safe to give Muse: Project URL + anon/publishable key.

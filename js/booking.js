@@ -20,7 +20,7 @@ function renderSlots(avail){
   $("slots").innerHTML=`<div class="msg warn">جميع مواعيد الجمعة محجوزة حاليًا.
    املأوا بياناتكم للانضمام إلى قائمة الانتظار — لا يُطلب أي دفع عبر Bit لقائمة الانتظار.</div>`;
   $("submitBtn").textContent="الانضمام إلى قائمة الانتظار";return;}
- waitlistMode=false;$("submitBtn").textContent="تأكيد توفّر الموعد وحجزه";
+ waitlistMode=false;$("submitBtn").textContent="إرسال طلب التسجيل لموافقة سالي";
  const visible=avail?avail.filter(x=>x.available):SLOTS.slice(0,2).map(s=>({slot_id:s.id,starts_at:s.start,ends_at:s.end}));
  $("slots").innerHTML=visible.map(a=>{const s=SLOTS.find(x=>x.id===a.slot_id);
   return `<button type="button" class="slot" role="radio" aria-checked="${selectedSlot===s.id}"
@@ -47,6 +47,59 @@ if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
  if(error){$("formMsg").innerHTML=`<div class="msg err">تعذّر تحميل المواعيد. حاولوا لاحقًا.</div>`;}
  else renderSlots(data);});}
+// Approval-before-Bit: after registering, the student gets a private status
+// link (registration id + one-time token; DB stores only the token hash).
+// Bit is rendered ONLY when the token-verified status RPC says Sally
+// approved (bit_allowed + canShowBit). No PII is returned by that RPC.
+let statusRef=null;
+const fmtDT=v=>new Date(v).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"});
+function statusUrl(reg){return `${location.origin}${location.pathname}?reg=${reg.registration_id}&token=${reg.status_token}#register`;}
+async function checkStatus(ref){
+ if(!sb||!ref)return;
+ const {data,error}=await sb.rpc("get_registration_status",
+  {p_registration_id:ref.registration_id,p_status_token:ref.status_token});
+ const st=Array.isArray(data)?data[0]:data;
+ const box=$("statusBox");box.classList.remove("hidden");
+ if(error||!st){box.innerHTML=`<div class="msg err">تعذّر العثور على طلب التسجيل. تحققوا من الرابط الخاص بكم.</div>`;return;}
+ statusRef=ref;
+ const slot=`الجمعة ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
+ if(st.status==="pending_approval"){
+  box.innerHTML=`<div class="msg warn"><strong>طلبكم بانتظار موافقة سالي.</strong><br>
+   الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}.
+   <strong>لا تدفعوا عبر Bit بعد</strong> — يظهر زر الدفع هنا فقط بعد موافقة سالي.
+   احفظوا رابط المتابعة الخاص بكم وارجعوا إليه لاحقًا.</div>
+   <button type="button" id="recheckBtn">تحديث الحالة</button>`;
+ }else if(st.status==="approved_pending_payment"&&canShowBit(st)){
+  const pay=paymentSummary(st.start_month);
+  box.innerHTML=`<div class="msg ok"><strong>وافقت سالي على تسجيلكم ✓</strong><br>
+   الموعد ${slot} محجوز لكم. ادفعوا أول دفعة <strong>450 شيكل عن شهر
+   ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل
+   ${fmtDT(st.payment_expires_at)}، واكتبوا اسم الطالب وموعد الجمعة في
+   ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ،
+   ضمن التسجيل السنوي.</div>
+   <a class="btn bit" target="_blank" rel="noopener"
+     href="${window.SALLY_CONFIG.bitPaymentUrl}">الدفع عبر Bit — ‏450 شيكل</a>
+   <button type="button" id="paidBtn">دفعت عبر Bit</button>
+   <div id="paidMsg" aria-live="polite"></div>`;
+  $("paidBtn").onclick=async()=>{
+   const {error:e2}=await sb.rpc("mark_payment_submitted",
+    {p_registration_id:ref.registration_id,p_status_token:ref.status_token});
+   $("paidMsg").innerHTML=e2?`<div class="msg err">تعذّر تسجيل الدفع. حاولوا مجددًا.</div>`
+    :`<div class="msg ok">شكرًا! أُبلغت سالي بالدفع وستؤكّد الاستلام وتثبيت التسجيل.</div>`;};
+ }else if(st.status==="confirmed"){
+  box.innerHTML=`<div class="msg ok"><strong>التسجيل مؤكد ✓</strong> موعدكم ${slot}،
+   والرسوم 450 شيكل في الأول من كل شهر عبر Bit، ضمن التسجيل السنوي.</div>`;
+ }else if(st.status==="rejected"){
+  box.innerHTML=`<div class="msg err">لم تتم الموافقة على طلب التسجيل هذا، وتحرّر الموعد.
+   للاستفسار تواصلوا مع سالي. لم يُطلب أي دفع.</div>`;
+ }else{
+  box.innerHTML=`<div class="msg err">انتهت مهلة هذا الطلب وتحرّر الموعد.
+   يمكنكم إرسال طلب جديد من النموذج. لم يُطلب أي دفع.</div>`;}
+ const rb=$("recheckBtn");if(rb)rb.onclick=()=>checkStatus(ref);
+ box.scrollIntoView({behavior:"smooth"});}
+const qs=new URLSearchParams(location.search);
+if(sb&&qs.get("reg")&&qs.get("token"))
+ checkStatus({registration_id:qs.get("reg"),status_token:qs.get("token")});
 $("regForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!sb)return;
  const input={fullName:$("fullName").value,phone:$("phone").value,email:$("email").value,
@@ -83,15 +136,18 @@ $("regForm").addEventListener("submit",async e=>{
    ?"عذرًا، هذا الموعد لم يعد متاحًا. اختاروا من المواعيد المعروضة.":"حدث خطأ. تحققوا من البيانات وحاولوا مجددًا."}</div>`;
   const {data:avail}=await sb.rpc("get_slot_availability");if(avail)renderSlots(avail);return;}
  const reg=Array.isArray(data)?data[0]:data;
- if(canShowBit(reg)){
-  const slot=SLOTS.find(s=>s.id===input.slotId);
-  $("holdMsg").textContent=`تم تأكيد توفّر موعد الجمعة ${slot.start}–${slot.end} وحجزه مؤقتًا باسم ${input.fullName.trim()} حتى ${new Date(reg.hold_expires_at).toLocaleTimeString("ar")}.`;
-  const p=paymentSummary(input.startMonth);
-  $("firstPaymentLine").innerHTML=`الخطوة التالية: ادفعوا أول دفعة
-   <strong>450 شيكل عن شهر ${monthName(p.firstDueMonth)}</strong> (شهر البدء)
-   عبر Bit، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت.
-   بعدها 450 شيكل في الأول من كل شهر تالٍ، ضمن التسجيل السنوي.`;
-  $("bitBtn").href=window.SALLY_CONFIG.bitPaymentUrl;
-  $("paymentBox").classList.remove("hidden");$("regForm").classList.add("hidden");
-  $("paymentBox").scrollIntoView({behavior:"smooth"});}
+ // Sally must approve first: NO Bit button here, whatever the hold state.
+ const slot=SLOTS.find(s=>s.id===input.slotId);
+ $("regForm").classList.add("hidden");
+ const box=$("statusBox");box.classList.remove("hidden");
+ box.innerHTML=`<div class="msg ok"><strong>تم استلام طلب التسجيل ✓</strong><br>
+  موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${input.fullName.trim()}
+  حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>.
+  لا تدفعوا عبر Bit بعد — بعد موافقة سالي يظهر زر الدفع في رابط المتابعة
+  الخاص بكم، وتكون مهلة الدفع 24 ساعة من الموافقة.</div>
+  <p><strong>رابط المتابعة الخاص بكم</strong> (احفظوه ولا تشاركوه):</p>
+  <input readonly dir="ltr" value="${statusUrl(reg)}" onclick="this.select()">
+  <button type="button" id="recheckBtn">تحديث الحالة</button>`;
+ $("recheckBtn").onclick=()=>checkStatus(reg);
+ box.scrollIntoView({behavior:"smooth"});
 });

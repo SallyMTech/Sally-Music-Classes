@@ -33,10 +33,22 @@ function renderRegs(){
  $("regs").innerHTML=rows.map(r=>`<tr><td>${esc(r.students?.full_name)}</td><td dir="ltr">${esc(r.students?.phone)}</td>
   <td>الجمعة ${esc(String(r.slots?.starts_at).slice(0,5))}–${esc(String(r.slots?.ends_at).slice(0,5))}</td>
   <td>${esc(r.start_month)}</td>
-  <td>${r.terms_agreed_at?`وافق ✓<br><span class="small">${esc(new Date(r.terms_agreed_at).toLocaleString("ar"))}<br>${esc(r.terms_version||"")}</span>`:"لم يوافق ✗"}</td><td>${{pending_hold:"حجز مؤقت — بانتظار الدفع",confirmed:"مؤكد ✓",cancelled:"ملغي",expired:"منتهي"}[r.status]||esc(r.status)}</td>
-  <td class="row">${r.status==="pending_hold"?`<button data-confirm="${r.id}">تأكيد بعد استلام Bit</button>`:""}
-  ${["pending_hold","confirmed"].includes(r.status)?`<button data-cancel="${r.id}">إلغاء وتحرير الموعد</button>`:""}</td></tr>`).join("")
+  <td>${r.terms_agreed_at?`وافق ✓<br><span class="small">${esc(new Date(r.terms_agreed_at).toLocaleString("ar"))}<br>${esc(r.terms_version||"")}</span>`:"لم يوافق ✗"}</td>
+  <td>${{pending_approval:"بانتظار موافقتك ⏳",approved_pending_payment:"وافقتِ — بانتظار دفع Bit",confirmed:"مؤكد ✓",rejected:"مرفوض",cancelled:"ملغي",expired:"منتهي"}[r.status]||esc(r.status)}
+  <br><span class="small">${r.status==="pending_approval"?`مهلة الموافقة حتى ${esc(new Date(r.hold_expires_at).toLocaleString("ar"))}`:""}
+  ${r.status==="approved_pending_payment"?`مهلة الدفع حتى ${esc(new Date(r.payment_expires_at).toLocaleString("ar"))}${r.payment_submitted_at?"<br>الطالب أبلغ أنه دفع ✓":""}`:""}</span></td>
+  <td class="row">${r.status==="pending_approval"?`<button data-approve="${r.id}">موافقة — فتح دفع Bit</button><button data-reject="${r.id}">رفض وتحرير الموعد</button>`:""}
+  ${r.status==="approved_pending_payment"?`<button data-confirm="${r.id}">تأكيد استلام Bit وتثبيت التسجيل</button>`:""}
+  ${["pending_approval","approved_pending_payment","confirmed"].includes(r.status)?`<button data-cancel="${r.id}">إلغاء وتحرير الموعد</button>`:""}</td></tr>`).join("")
   ||`<tr><td colspan="7">لا تسجيلات بعد.</td></tr>`;
+ document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("الموافقة على الطالب وفتح دفع Bit له لمدة 24 ساعة؟"))return;
+  const{error}=await sb.rpc("admin_approve_registration",{p_registration_id:b.dataset.approve});
+  if(error)alert(error.message);load();});
+ document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("رفض الطلب وتحرير الموعد؟ لن يظهر للطالب أي دفع."))return;
+  const{error}=await sb.rpc("admin_reject_registration",{p_registration_id:b.dataset.reject});
+  if(error)alert(error.message);load();});
  document.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{
   const{error}=await sb.rpc("admin_confirm_registration",{p_registration_id:b.dataset.confirm});
   if(error)alert(error.message);load();});
