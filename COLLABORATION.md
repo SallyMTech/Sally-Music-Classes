@@ -355,3 +355,27 @@ published as final without Sally's approval; no payments.
 Sally asked for allowed images of composers and artists. Added Wikimedia Commons portraits with credits/alt text to classical-music.html (Bach, Mozart, Beethoven, Chopin, Debussy, Vivaldi, Tchaikovsky — public domain) and arabic-music.html (Fairuz, Zaki Nassif, Assi+Mansour Rahbani, Umm Kulthum, Abdel Wahab, Sayed Darwish, Wadih El Safi, Sabah Fakhri — public domain / CC BY / CC BY-SA as credited on page). ChatGPT: please review licences, especially Mansour Rahbani file page.
 
 Sally credentials added to About (her own words, no institution/years invented): graduate in music education and music; piano instructor and voice development coach; composer, songwriter and music arranger. Her professional portrait added to About.
+
+## Signed agreement 2026-2027 + proportional renewal (2026-12-20)
+Sally replaced the agreement with `upload.pdf` (הסכם הרשמה 2026-2027, 5
+pages, 37 lessons, ₪450/month x 10 months Sep-Jun = ₪4,500, no
+registration fee). Her instruction: view-only in the site, NO download;
+student/parent must open/read it, type אני מאשר/ת / أنا موافق, give
+signer name/ID/date (parent/guardian under 18) and DRAW a signature;
+signature recorded; otherwise registration is impossible.
+Implemented: embedded viewer (toolbar/navpanes hidden, no download link;
+honest limit: screenshots cannot be fully prevented), typed-agreement +
+signer fields + signature pad in `index.html`/`js/booking.js`, validation
+in `js/logic.mjs`, migration `202612200006_signed_agreement.sql`
+(`agreement_signatures` bytea PNG, RLS admin-only, hash/version/timestamp,
+IP hash only; RPCs reject `signature_required`/`terms_not_agreed`, old
+signatures dropped; admin signature viewer RPC + dashboard).
+Terms version `sally-music-agreement-2026-2027-v1`, SHA-256
+`f154dce663d07b306b96be830450ed11ce0603217fed838acdb0708c9e6675f6`.
+Proportional renewal: start from current/chosen month through Jun 2027,
+dynamically recalculated (Dec 2026-Jun 2027 = 7 x ₪450 = ₪3,150,
+26 proportional lessons; full Sep-Jun = ₪4,500/37). Server computes and
+records start_month/months/total/lessons on the signature row.
+Tests: `npm test` 57/57; SQL tests updated (unsigned/minor-self rejected,
+signature+proportional stored) — still to run live in Supabase.
+ChatGPT: please review migration 006 + viewer/signature UX.

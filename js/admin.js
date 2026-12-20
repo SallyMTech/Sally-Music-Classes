@@ -22,7 +22,7 @@ async function load(){
   if(error)alert(error.message);load();});
  $("waitlist").innerHTML=(wl||[]).map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.full_name)}</td>
   <td dir="ltr">${esc(w.phone)}</td><td>${esc(w.preferred_start_month||"")}</td>
-  <td>${w.terms_agreed_at?`وافق ✓ ${esc(new Date(w.terms_agreed_at).toLocaleDateString("ar"))}`:"لم يوافق ✗"}</td><td>${esc(w.status)}</td></tr>`).join("")
+  <td>${w.terms_agreed_at?`وقّع ✓ ${esc(new Date(w.terms_agreed_at).toLocaleDateString("ar"))}<br><button data-wsig="${w.id}">عرض التوقيع</button>`:"لم يوقّع ✗"}</td><td>${esc(w.status)}</td></tr>`).join("")
   ||`<tr><td colspan="6">قائمة الانتظار فارغة.</td></tr>`;
  $("progStudent").innerHTML=students.map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join("");
  $("progList").innerHTML=(pr||[]).length?(pr||[]).map(x=>`<div class="card"><strong>${esc(x.students?.full_name)}</strong>
@@ -34,7 +34,7 @@ function renderRegs(){
  $("regs").innerHTML=rows.map(r=>`<tr><td>${esc(r.students?.full_name)}</td><td dir="ltr">${esc(r.students?.phone)}</td>
   <td>الجمعة ${esc(String(r.slots?.starts_at).slice(0,5))}–${esc(String(r.slots?.ends_at).slice(0,5))}</td>
   <td>${esc(r.start_month)}</td>
-  <td>${r.terms_agreed_at?`وافق ✓<br><span class="small">${esc(new Date(r.terms_agreed_at).toLocaleString("ar"))}<br>${esc(r.terms_version||"")}</span>`:"لم يوافق ✗"}</td>
+  <td>${r.terms_agreed_at?`وقّع ✓<br><span class="small">${esc(new Date(r.terms_agreed_at).toLocaleString("ar"))}<br>${esc(r.terms_version||"")}</span><br><button data-sig="${r.id}">عرض التوقيع والاتفاقية</button>`:"لم يوقّع ✗"}</td>
   <td>${{pending_approval:"بانتظار موافقتك ⏳",approved_pending_payment:"وافقتِ — بانتظار دفع Bit",confirmed:"مؤكد ✓",rejected:"مرفوض",cancelled:"ملغي",expired:"منتهي"}[r.status]||esc(r.status)}
   <br><span class="small">${r.status==="pending_approval"?`مهلة الموافقة حتى ${esc(new Date(r.hold_expires_at).toLocaleString("ar"))}`:""}
   ${r.status==="approved_pending_payment"?`مهلة الدفع حتى ${esc(new Date(r.payment_expires_at).toLocaleString("ar"))}${r.payment_submitted_at?"<br>الطالب أبلغ أنه دفع ✓":""}`:""}</span></td>
@@ -66,7 +66,7 @@ async function show(){const{data:{user}}=await sb.auth.getUser();if(!user)return
  if(prof?.role!=="admin"){$("loginMsg").innerHTML=`<div class="msg err">هذا الحساب ليس حساب إدارة.</div>`;
   await sb.auth.signOut();return;}
  $("loginCard").classList.add("hidden");
- ["dash","waitCard","payCard","progCard"].forEach(id=>$(id).classList.remove("hidden"));load();}
+ ["dash","sigCard","waitCard","payCard","progCard"].forEach(id=>$(id).classList.remove("hidden"));load();}
 $("logout").onclick=async()=>{await sb.auth.signOut();location.reload();};
 $("refresh").onclick=load;
 $("progForm").addEventListener("submit",async e=>{e.preventDefault();
@@ -88,3 +88,23 @@ function renderStats(payments,waitlist){
   `<span class="card">دفعات مستحقة: <strong>${due}</strong></span>`+
   `<span class="card">قائمة الانتظار: <strong>${waitlist.length}</strong></span>`;
 }
+
+// Admin-only signed agreement viewer (RPC checks is_admin; RLS admin-only).
+async function viewSignature(params){
+ const{data,error}=await sb.rpc("admin_get_agreement_signature",params);
+ const row=Array.isArray(data)?data[0]:data;
+ $("sigCard").classList.remove("hidden");
+ if(error||!row){$("sigView").innerHTML=`<div class="msg err">لا يوجد توقيع مسجّل أو لا صلاحية.</div>`;return;}
+ $("sigView").innerHTML=`<p><strong>${esc(row.typed_agreement)}</strong> — ${esc(row.signer_name)}
+  (${{self:"الطالب/ة",parent:"أحد الوالدين",guardian:"الوصي/ة"}[row.signer_relationship]||esc(row.signer_relationship)})
+  ${row.student_is_minor?"· الطالب تحت 18":""}<br>
+  <span class="small">هوية الموقّع: ${esc(row.signer_id_number)} · تاريخ التوقيع: ${esc(row.signature_date)}
+  · سُجّل: ${esc(new Date(row.signed_at).toLocaleString("ar"))}<br>
+  نسخة الاتفاقية: ${esc(row.terms_version)} · بصمة الاتفاقية: ${esc(String(row.terms_sha256).slice(0,16))}…
+  · بصمة التوقيع: ${esc(String(row.signature_sha256).slice(0,16))}…<br>شهر البدء: ${esc(row.start_month||"")} · ${esc(row.months_count||"")} أشهر حتى يونيو 2027 · المجموع: ${esc(row.total_tuition_ils||"")} شيكل · الدروس النسبية: ${esc(row.lessons_entitlement||"")}</span></p>
+  <img class="sig-img" alt="توقيع الموقّع" src="data:image/png;base64,${row.signature_png_base64}">`;
+ $("sigCard").scrollIntoView({behavior:"smooth"});}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-sig],[data-wsig]");if(!b)return;
+ viewSignature(b.dataset.sig?{p_registration_id:b.dataset.sig}
+   :{p_waitlist_id:b.dataset.wsig});});

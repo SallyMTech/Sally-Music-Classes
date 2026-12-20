@@ -14,8 +14,8 @@ const monthName=v=>new Date(v+"T12:00:00").toLocaleDateString(locale(),{month:"l
 function renderPaymentSummary(){
  const p=paymentSummary($("startMonth").value);if(!p)return;
  $("paymentSummary").innerHTML=en()
-  ?`<strong>Required payment:</strong> first payment <strong>\u20aa450</strong> for <strong>${monthName(p.firstDueMonth)}</strong> (your start month), due at the beginning of that month (the 1st). Then <strong>\u20aa450 on the 1st of each following month</strong>, within the annual registration \u2014 by Bit only after Sally approves.`
-  :`<strong>الدفع المطلوب:</strong> أول دفعة <strong>450 شيكل</strong> عن شهر <strong>${monthName(p.firstDueMonth)}</strong> (شهر البدء)، تُستحق في بداية الشهر (الأول منه). بعدها <strong>450 شيكل في الأول من كل شهر</strong> تالٍ، ضمن التسجيل السنوي \u2014 والدفع عبر Bit فقط بعد موافقة سالي.`;}
+  ?`<strong>Required payment:</strong> <strong>\u20aa450/month</strong> from <strong>${monthName(p.firstDueMonth)}</strong> through <strong>June 2027</strong> \u2014 <strong>${p.monthsCount} months, total \u20aa${p.totalTuitionIls.toLocaleString("en")}</strong>, proportional entitlement <strong>${p.lessonsEntitlement} lessons</strong>. First payment due at the beginning of your start month, then on the 1st of each month \u2014 by Bit only after Sally approves and you sign.`
+  :`<strong>الدفع المطلوب:</strong> <strong>450 شيكل شهريًا</strong> من <strong>${monthName(p.firstDueMonth)}</strong> حتى <strong>يونيو 2027</strong> \u2014 <strong>${p.monthsCount} أشهر، المجموع ${p.totalTuitionIls.toLocaleString("ar")} شيكل</strong>، والاستحقاق النسبي <strong>${p.lessonsEntitlement} درسًا</strong>. أول دفعة في بداية شهر البدء، ثم في الأول من كل شهر \u2014 والدفع عبر Bit فقط بعد موافقة سالي والتوقيع.`;}
 $("startMonth").addEventListener("change",renderPaymentSummary);
 renderPaymentSummary();
 function renderSlots(avail){
@@ -34,19 +34,70 @@ function renderSlots(avail){
  document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
   selectedSlot=Number(b.dataset.slot);renderSlots(avail);});}
 renderSlots(null);
-// Open the exact terms PDF: decode the base64 asset into a PDF Blob.
-// (The binary PDF cannot travel through the UTF-8 snapshot push; the .b64
-// asset decodes byte-for-byte, SHA-256 verified in tests/docs.)
-async function openTerms(e){e.preventDefault();
- const win=window.open("","_blank");
- try{const txt=await (await fetch(TERMS_PDF_B64_PATH)).text();
+// Signed agreement 2026-2027: VIEW-ONLY inside the site. No download link
+// or affordance: the PDF is decoded into an embedded viewer with the PDF
+// toolbar/navpanes hidden. (Honest limit: no web viewer can fully stop
+// screenshots; Sally asked for no download, so none is offered.)
+// The signer MUST open it here before typed agreement + signature count.
+let agreementOpened=false;
+async function openAgreement(){
+ const viewer=$("agreementViewer"),frame=$("agreementFrame");
+ viewer.classList.remove("hidden");
+ if(!frame.src){try{const txt=await (await fetch(TERMS_PDF_B64_PATH)).text();
   const bin=atob(txt.replace(/\s/g,""));const bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
-  if(win)win.location=url;else location.href=url;
- }catch{ if(win)win.close();
-  $("formMsg").innerHTML=`<div class="msg err">تعذّر فتح ملف الشروط. حاولوا مجددًا.</div>`;}}
-document.querySelectorAll("#termsLink,.terms-link").forEach(a=>a.addEventListener("click",openTerms));
+  frame.src=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}))
+   +"#toolbar=0&navpanes=0&scrollbar=1";
+ }catch{$("formMsg").innerHTML=`<div class="msg err">تعذّر فتح الاتفاقية. حاولوا مجددًا.</div>`;return;}}
+ agreementOpened=true;$("termsAgreed").checked=true;
+ $("agreementOpenedMsg").textContent=L("✓ فُتحت الاتفاقية — اقرأوها كاملة ثم اكتبوا الموافقة ووقّعوا بالأسفل.",
+  "✓ Agreement opened — read it fully, then type your agreement and sign below.");
+ viewer.scrollIntoView({behavior:"smooth"});}
+$("openAgreementBtn").addEventListener("click",openAgreement);
+document.addEventListener("contextmenu",e=>{
+ if(e.target.closest("#agreementViewer"))e.preventDefault();});
+// Signature pad: draw with finger/mouse; strokes counted; PNG recorded.
+const pad=$("signaturePad"),ctx=pad.getContext("2d");
+ctx.lineWidth=2.5;ctx.lineCap="round";ctx.strokeStyle="#3a1420";
+let drawing=false,last=null,signatureStrokes=0;
+function padPos(e){const r=pad.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*pad.width/r.width,
+         y:(e.clientY-r.top)*pad.height/r.height};}
+pad.addEventListener("pointerdown",e=>{drawing=true;last=padPos(e);
+ signatureStrokes++;pad.setPointerCapture(e.pointerId);e.preventDefault();});
+pad.addEventListener("pointermove",e=>{if(!drawing)return;const p=padPos(e);
+ ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+ last=p;e.preventDefault();});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>
+ pad.addEventListener(ev,()=>{drawing=false;
+  if(signatureStrokes)$("signatureMsg").textContent=
+   L("✓ تم رسم التوقيع","✓ Signature drawn");}));
+$("clearSignatureBtn").onclick=()=>{ctx.clearRect(0,0,pad.width,pad.height);
+ signatureStrokes=0;$("signatureMsg").textContent="";};
+$("signatureDate").value=new Date().toISOString().slice(0,10);
+function agreementInput(){return {
+ agreementOpened,typedAgreement:$("typedAgreement").value,
+ signerName:$("signerName").value,signerId:$("signerId").value,
+ signerRelationship:$("signerRelationship").value,
+ studentIsMinor:$("studentIsMinor").checked,
+ signatureDate:$("signatureDate").value,
+ signaturePngBase64:signatureStrokes?pad.toDataURL("image/png").split(",")[1]:"",
+ signatureStrokes};}
+function agreementRpcParams(a){return {
+ p_typed_agreement:a.typedAgreement.trim(),p_signer_name:a.signerName.trim(),
+ p_signer_id:a.signerId.trim(),p_signer_relationship:a.signerRelationship,
+ p_student_is_minor:a.studentIsMinor,p_signature_date:a.signatureDate,
+ p_signature_png_base64:a.signaturePngBase64,
+ p_signature_strokes:a.signatureStrokes};}
+const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
+ ?"يجب فتح الاتفاقية وقراءتها داخل الموقع أولًا — بدون ذلك لا يمكن التسجيل."
+ :errors.includes("typedAgreement")
+ ?"اكتبوا «أنا موافق» أو «אני מאשר/ת» للموافقة على الاتفاقية."
+ :errors.includes("signature")
+ ?"ارسموا توقيعكم في مربع التوقيع — بدون توقيع لا يمكن التسجيل."
+ :errors.includes("minorNeedsParent")
+ ?"الطالب تحت 18: يجب أن يوقّع أحد الوالدين أو الوصي."
+ :"أكملوا بيانات الموقّع: الاسم ورقم الهوية والتاريخ والصفة.";
 const sb=getSupabase();
 if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
@@ -109,16 +160,15 @@ $("regForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!sb)return;
  const input={fullName:$("fullName").value,phone:$("phone").value,email:$("email").value,
   slotId:selectedSlot,startMonth:$("startMonth").value,consent:$("consent").checked,
-  termsAgreed:$("termsAgreed").checked,termsVersion:TERMS_VERSION};
+  termsAgreed:agreementOpened,termsVersion:TERMS_VERSION,...agreementInput()};
  if(waitlistMode){
   const wv=validateWaitlist(input);
-  if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${wv.errors.includes("terms")
-   ?"يجب قراءة شروط ونظام التسجيل السنوي والموافقة عليه قبل الانضمام إلى قائمة الانتظار."
-   :"يرجى إكمال الاسم والهاتف والموافقة."}</div>`;return;}
+  if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(wv.errors)}</div>`;return;}
   $("submitBtn").disabled=true;
   const {data,error}=await sb.rpc("join_waitlist",{p_full_name:input.fullName.trim(),
    p_phone:input.phone.trim(),p_email:input.email.trim()||null,p_start_month:input.startMonth,
-   p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion});
+   p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion,
+   ...agreementRpcParams(input)});
   $("submitBtn").disabled=false;
   if(error){$("formMsg").innerHTML=`<div class="msg err">تعذّر الانضمام لقائمة الانتظار. حاولوا مجددًا.</div>`;return;}
   const row=Array.isArray(data)?data[0]:data;
@@ -133,10 +183,11 @@ $("regForm").addEventListener("submit",async e=>{
  const {data,error}=await sb.rpc("create_registration",{p_full_name:input.fullName.trim(),
   p_phone:input.phone.trim(),p_email:input.email.trim()||null,
   p_slot_id:input.slotId,p_start_month:input.startMonth,
-  p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion});
+  p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion,
+  ...agreementRpcParams(input)});
  if(error){$("submitBtn").disabled=false;
-  $("formMsg").innerHTML=`<div class="msg err">${String(error.message).includes("terms_not_agreed")
-   ?"يجب الموافقة على شروط ونظام التسجيل السنوي قبل التسجيل."
+  $("formMsg").innerHTML=`<div class="msg err">${String(error.message).includes("terms_not_agreed")||String(error.message).includes("signature_required")
+   ?"يجب فتح الاتفاقية وكتابة الموافقة والتوقيع قبل التسجيل — بدون توقيع لا يمكن التسجيل."
    :String(error.message).includes("slot_unavailable")
    ?"عذرًا، هذا الموعد لم يعد متاحًا. اختاروا من المواعيد المعروضة.":"حدث خطأ. تحققوا من البيانات وحاولوا مجددًا."}</div>`;
   const {data:avail}=await sb.rpc("get_slot_availability");if(avail)renderSlots(avail);return;}

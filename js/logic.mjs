@@ -4,29 +4,64 @@ export const SLOTS=[
  {id:5,start:"14:45",end:"15:30"}];
 export const MONTHLY_PRICE_ILS=450;
 export const REGISTRATION_TERM="annual"; // التسجيل سنوي
-export const TERMS_VERSION="sally-music-terms-2023-2024-v1";
-export const TERMS_SHA256="02b2f3530402720db20284a38c3b8fbfa639f0d2a5a6348e478b2be6b09edd35";
+export const TERMS_VERSION="sally-music-agreement-2026-2027-v1";
+export const TERMS_SHA256="f154dce663d07b306b96be830450ed11ce0603217fed838acdb0708c9e6675f6";
 export const TERMS_PDF_PATH="assets/Sally_Music_Classes.pdf";
 export const TERMS_PDF_B64_PATH="assets/Sally_Music_Classes.pdf.b64";
+
+// Signed agreement (Sally 2026-12-20, 2026-2027 agreement): view-only in
+// site, signer must OPEN it, type אני מאשר/ת (or أنا موافق), give signer
+// name/ID/date (parent/guardian if student under 18) and DRAW a signature.
+// No typed agreement + signature -> no registration, enforced here + DB.
+export const TYPED_AGREEMENTS=["אני מאשר/ת","אני מאשר","אני מאשרת","أنا موافق","أنا موافقة","انا موافق","انا موافقة"];
+export function normalizeTypedAgreement(v){
+ return String(v||"").trim().replace(/\s+/g," ").replace(/[.!。]+$/,"");}
+export function validateSignedAgreement(input,from=new Date()){
+ const errors=[];
+ if(input?.agreementOpened!==true)errors.push("agreementNotOpened");
+ if(!TYPED_AGREEMENTS.includes(normalizeTypedAgreement(input?.typedAgreement)))
+   errors.push("typedAgreement");
+ if(!input?.signerName||input.signerName.trim().length<2)errors.push("signerName");
+ if(!/^[0-9]{5,9}$/.test(String(input?.signerId||"").trim()))errors.push("signerId");
+ const rel=input?.signerRelationship;
+ if(!["self","parent","guardian"].includes(rel))errors.push("signerRelationship");
+ if(input?.studentIsMinor===true&&rel==="self")errors.push("minorNeedsParent");
+ const d=input?.signatureDate;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))errors.push("signatureDate");
+ else{const dt=new Date(d+"T12:00:00");const today=new Date(from);today.setHours(23,59,59,999);
+  if(isNaN(dt)||dt>today||dt<new Date(today.getTime()-31*86400e3))errors.push("signatureDate");}
+ const sig=String(input?.signaturePngBase64||"");
+ if(!/^[A-Za-z0-9+/=\s]+$/.test(sig)||sig.replace(/\s/g,"").length<400
+    ||sig.replace(/\s/g,"").length>700000)errors.push("signature");
+ if(!(Number(input?.signatureStrokes)>=1))errors.push("signature");
+ return errors;}
 export function isValidSlot(id){return SLOTS.some(s=>s.id===Number(id));}
 export function nextStartMonths(from=new Date(),count=6){
  const out=[];let y=from.getFullYear(),m=from.getMonth();
- // Registration starts at beginning of a future month; if today is the 1st, this month is allowed.
- if(from.getDate()>1){m++;if(m>11){m=0;y++;}}
+ // Renewal may start from the CURRENT month (Sally, Dec 2026) or a chosen
+ // future start month, always counted from the 1st of that month.
  for(let i=0;i<count;i++){out.push(`${y}-${String(m+1).padStart(2,"0")}-01`);m++;if(m>11){m=0;y++;}}
  return out;}
+export const SCHOOL_YEAR_START="2026-09-01";
+export const SCHOOL_YEAR_END_MONTH="2027-06-01";
+export const FULL_YEAR_MONTHS=10,FULL_YEAR_LESSONS=37;
 export function paymentSummary(startMonth){
- // Required payment starts in the month the student registers/starts:
- // first ₪450 due on the 1st of the chosen start month, then ₪450 on the
- // 1st of each following month, within the annual registration.
- // No school-year end date or annual total is stated (not documented).
+ // Proportional renewal (Sally): from chosen/current start month through
+ // Jun 2027. Dec 2026-Jun 2027 = 7 months x ₪450 = ₪3,150, lessons
+ // proportional to 37 lessons / 10 months (rounded). Full year Sep-Jun =
+ // 10 x ₪450 = ₪4,500, 37 lessons. Recalculated dynamically per start.
  if(!/^\d{4}-\d{2}-01$/.test(startMonth||""))return null;
  const [y,m]=startMonth.split("-").map(Number);
- const next=new Date(Date.UTC(y,m,1)); // m is 1-based here -> next month
+ const months=Math.max(0,Math.min(FULL_YEAR_MONTHS,
+   (2027-y)*12+(6-m)+1));
+ if(months===0)return null;
+ const next=new Date(Date.UTC(y,m,1));
  const nextMonth=`${next.getUTCFullYear()}-${String(next.getUTCMonth()+1).padStart(2,"0")}-01`;
  return {registrationTerm:REGISTRATION_TERM,amountIls:MONTHLY_PRICE_ILS,
   firstDueMonth:startMonth,firstDueDate:startMonth,nextDueDate:nextMonth,
-  recurring:"monthly_on_1st"};}
+  recurring:"monthly_on_1st",endMonth:SCHOOL_YEAR_END_MONTH,
+  monthsCount:months,totalTuitionIls:months*MONTHLY_PRICE_ILS,
+  lessonsEntitlement:Math.round(FULL_YEAR_LESSONS*months/FULL_YEAR_MONTHS)};}
 export function isValidStartMonth(value,from=new Date()){
  return /^\d{4}-\d{2}-01$/.test(value||"")&&nextStartMonths(from,24).includes(value);}
 export function validateRegistration(input,from=new Date()){
@@ -39,6 +74,7 @@ export function validateRegistration(input,from=new Date()){
  if(input?.consent!==true)errors.push("consent");
  if(input?.termsAgreed!==true)errors.push("terms");
  if(input?.termsVersion!==TERMS_VERSION)errors.push("termsVersion");
+ errors.push(...validateSignedAgreement(input,from));
  return {ok:errors.length===0,errors};}
 // Approval-before-Bit policy (Sally confirmed ChatGPT Issue #2, 2026-12-20):
 // pending_approval holds the slot 48h while Sally decides; after she
@@ -59,13 +95,14 @@ export function canShowBit(reg,now=new Date()){
  return reg?.status==="confirmed"
   ||(reg?.status==="approved_pending_payment"
      &&new Date(reg.payment_expires_at||reg.hold_expires_at)>now);}
-export function validateWaitlist(input){
+export function validateWaitlist(input,from=new Date()){
  const errors=[];
  if(!input?.fullName||input.fullName.trim().length<2)errors.push("name");
  if(!/^\+?[0-9][0-9\s-]{7,17}$/.test((input?.phone||"").trim()))errors.push("phone");
  if(input?.consent!==true)errors.push("consent");
  if(input?.termsAgreed!==true)errors.push("terms");
  if(input?.termsVersion!==TERMS_VERSION)errors.push("termsVersion");
+ errors.push(...validateSignedAgreement(input,from));
  return {ok:errors.length===0,errors};}
 const TRANSITIONS={pending_approval:["approved_pending_payment","rejected","cancelled","expired"],
  approved_pending_payment:["confirmed","cancelled","expired"],

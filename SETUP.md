@@ -11,7 +11,10 @@ steps are done. Nothing here requires sharing passwords or secret keys.
    (annual-registration terms agreement enforcement), then
    `supabase/migrations/202612200003_approval_before_bit.sql`
    (Sally approves before any Bit step; 48h approval hold, 24h pay window),
-   then `supabase/migrations/202612200004_game_progress.sql`
+   then `supabase/migrations/202612200004_game_progress.sql`, then
+   `supabase/migrations/202612200005_security_hardening.sql`, then
+   `supabase/migrations/202612200006_signed_agreement.sql`
+   (view-only signed 2026-2027 agreement + proportional renewal)
    (Music World student progress/coin ledger; guest games work without it).
 3. Supabase → Authentication → Users: create Sally's admin user
    (email + password). Copy her user UUID, then in SQL Editor run:

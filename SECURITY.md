@@ -34,3 +34,9 @@
 - Known limits: personal Bit cannot auto-deduct or verify payment, so
   Sally manually confirms receipt. Add CAPTCHA/rate-limiting at the
   Supabase/edge layer if spam registrations appear.
+
+- Signed agreement: signature PNG + signer ID stored in
+  `agreement_signatures` (RLS admin-only, no anon access, written only by
+  security-definer RPCs, read only via `admin_get_agreement_signature`).
+  Only an IP hash is kept. Agreement PDF is view-only in site (no download
+  affordance; screenshots cannot be fully prevented).

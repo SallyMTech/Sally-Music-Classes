@@ -243,16 +243,38 @@
       <div id="paymentSummary" class="msg warn" aria-live="polite"></div>
       <label id="slotsLabel" data-ar="موعد الجمعة الثابت *" data-en="Fixed Friday time *">موعد الجمعة الثابت *</label>
       <div class="slots" id="slots" role="radiogroup" aria-labelledby="slotsLabel"></div>
-      <div class="msg warn"><strong data-ar="شروط ونظام التسجيل السنوي:" data-en="Annual registration terms:">شروط ونظام التسجيل السنوي:</strong>
-        <span data-ar="يجب قراءة ملف الشروط والموافقة عليه قبل إتمام التسجيل."
-              data-en="Please read the terms file and agree to it before completing registration.">يجب قراءة ملف الشروط والموافقة عليه قبل إتمام التسجيل.</span>
-        <a href="assets/Sally_Music_Classes.pdf" id="termsLink" target="_blank" rel="noopener"
-           data-ar="فتح ملف الشروط والتسجيل (PDF)" data-en="Open the terms &amp; registration file (PDF)">فتح ملف الشروط والتسجيل (PDF)</a></div>
-      <label class="row check"><input type="checkbox" id="termsAgreed">
-        <span><span data-ar="قرأت" data-en="I have read the">قرأت</span>
-        <a href="assets/Sally_Music_Classes.pdf" class="terms-link" target="_blank" rel="noopener"
-           data-ar="شروط ونظام التسجيل السنوي" data-en="annual registration terms">شروط ونظام التسجيل السنوي</a>
-        <span data-ar="وأوافق عليه. *" data-en="and I agree to them. *">وأوافق عليه. *</span></span></label>
+      <div class="msg warn" id="agreementBox"><strong data-ar="اتفاقية التسجيل 2026–2027:" data-en="Registration agreement 2026–2027:">اتفاقية التسجيل 2026–2027:</strong>
+        <span data-ar="الاتفاقية للاطّلاع داخل الموقع فقط ولا يمكن تنزيلها. يجب فتحها وقراءتها، ثم كتابة «أنا موافق» والتوقيع — بدون ذلك لا يمكن التسجيل."
+              data-en="The agreement is view-only inside this site and cannot be downloaded. You must open and read it, then type your agreement and sign — registration is impossible without it.">الاتفاقية للاطّلاع داخل الموقع فقط ولا يمكن تنزيلها. يجب فتحها وقراءتها، ثم كتابة «أنا موافق» والتوقيع — بدون ذلك لا يمكن التسجيل.</span>
+        <button type="button" id="openAgreementBtn" class="btn"
+          data-ar="فتح الاتفاقية وقراءتها" data-en="Open and read the agreement">فتح الاتفاقية وقراءتها</button>
+        <span id="agreementOpenedMsg" class="small" aria-live="polite"></span>
+        <div id="agreementViewer" class="hidden">
+          <iframe id="agreementFrame" title="Sally Music Classes agreement 2026-2027"
+            sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+        </div></div>
+      <label for="typedAgreement" data-ar="اكتبوا للموافقة: أنا موافق / אני מאשר/ת *" data-en="Type to agree: أنا موافق / אני מאשר/ת *">اكتبوا للموافقة: أنا موافق / אני מאשר/ת *</label>
+      <input id="typedAgreement" required autocomplete="off" placeholder="אני מאשר/ת">
+      <label for="signerName" data-ar="اسم الموقّع/ة الكامل *" data-en="Signer's full name *">اسم الموقّع/ة الكامل *</label>
+      <input id="signerName" required autocomplete="name">
+      <label for="signerId" data-ar="رقم هوية الموقّع/ة *" data-en="Signer's ID number *">رقم هوية الموقّع/ة *</label>
+      <input id="signerId" required inputmode="numeric" autocomplete="off" maxlength="9">
+      <label for="signatureDate" data-ar="تاريخ التوقيع *" data-en="Signature date *">تاريخ التوقيع *</label>
+      <input id="signatureDate" type="date" required>
+      <label class="row check"><input type="checkbox" id="studentIsMinor">
+        <span data-ar="الطالب/ة تحت سن 18 (يوقّع أحد الوالدين أو الوصي)" data-en="The student is under 18 (a parent or guardian signs)">الطالب/ة تحت سن 18 (يوقّع أحد الوالدين أو الوصي)</span></label>
+      <label for="signerRelationship" data-ar="صفة الموقّع/ة *" data-en="Signer is *">صفة الموقّع/ة *</label>
+      <select id="signerRelationship" required>
+        <option value="self" data-ar="الطالب/ة نفسه/ا (18+)" data-en="The student (18+)">الطالب/ة نفسه/ا (18+)</option>
+        <option value="parent" data-ar="أحد الوالدين" data-en="Parent">أحد الوالدين</option>
+        <option value="guardian" data-ar="الوصي/ة" data-en="Guardian">الوصي/ة</option>
+      </select>
+      <label for="signaturePad" data-ar="التوقيع — ارسموا توقيعكم هنا *" data-en="Signature — draw your signature here *">التوقيع — ارسموا توقيعكم هنا *</label>
+      <canvas id="signaturePad" width="640" height="220" aria-label="Signature pad"></canvas>
+      <div class="row"><button type="button" id="clearSignatureBtn"
+        data-ar="مسح التوقيع" data-en="Clear signature">مسح التوقيع</button>
+        <span id="signatureMsg" class="small" aria-live="polite"></span></div>
+      <input type="checkbox" id="termsAgreed" class="hidden" aria-hidden="true" tabindex="-1">
       <label class="row check"><input type="checkbox" id="consent">
         <span data-ar="أوافق على حفظ بياناتي لغرض إدارة التسجيل والدروس."
               data-en="I agree to my details being stored to manage registration and lessons.">أوافق على حفظ بياناتي لغرض إدارة التسجيل والدروس.</span></label>

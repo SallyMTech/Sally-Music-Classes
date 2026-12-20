@@ -2,6 +2,11 @@ import test from "node:test";import assert from "node:assert/strict";
 import {SLOTS,visibleBookableSlots,validateRegistration,validateWaitlist,canShowBit,canTransition,SlotBook,nextStartMonths,TERMS_VERSION,TERMS_SHA256,REGISTRATION_TERM,paymentSummary,APPROVAL_HOLD_HOURS,PAYMENT_WINDOW_HOURS,holdIsActive} from "../js/logic.mjs";
 import {readFileSync} from "node:fs";import {createHash} from "node:crypto";
 const ids=r=>r.slots.map(s=>s.id);
+const SIG={agreementOpened:true,typedAgreement:"אני מאשר/ת",signerName:"Parent Test",
+ signerId:"123456789",signerRelationship:"parent",studentIsMinor:true,
+ signatureDate:"2026-12-20",signaturePngBase64:"iVBORw0KGgo"+("A".repeat(600)),
+ signatureStrokes:3};
+
 test("five Friday slots 11:45-15:30, 45 min back-to-back",()=>{
  assert.deepEqual(SLOTS.map(s=>[s.start,s.end]),
  [["11:45","12:30"],["12:30","13:15"],["13:15","14:00"],["14:00","14:45"],["14:45","15:30"]]);});
@@ -18,10 +23,10 @@ test("all full -> waitlist",()=>{
  const r=visibleBookableSlots([1,2,3,4,5]);assert.equal(r.waitlist,true);assert.deepEqual(r.slots,[]);});
 test("start months are month beginnings",()=>{
  for(const v of nextStartMonths(new Date("2026-12-20T12:00:00")))assert.match(v,/^\d{4}-\d{2}-01$/);
- assert.equal(nextStartMonths(new Date("2026-12-20T12:00:00"))[0],"2027-01-01");});
+ assert.equal(nextStartMonths(new Date("2026-12-20T12:00:00"))[0],"2026-12-01");});
 test("validation requires name/phone/slot/month/consent",()=>{
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
-  startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION};
+  startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION,...SIG};
  assert.equal(validateRegistration(ok,new Date("2026-12-20")).ok,true);
  assert.equal(validateRegistration({...ok,slotId:9},new Date("2026-12-20")).ok,false);
  assert.equal(validateRegistration({...ok,startMonth:"2027-01-15"},new Date("2026-12-20")).ok,false);
@@ -46,7 +51,7 @@ test("Bit NEVER before Sally approves; only approved window/confirmed",()=>{
  assert.equal(canShowBit({terms_agreed_at:null,status:"confirmed"},now),false);});
 test("terms agreement is mandatory to register (annual registration)",()=>{
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
-  startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION};
+  startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION,...SIG};
  const from=new Date("2026-12-20");
  assert.equal(REGISTRATION_TERM,"annual");
  assert.equal(validateRegistration(ok,from).ok,true);
@@ -66,7 +71,10 @@ test("annual registration + terms checkbox wording present in UI",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  assert.match(html,/التسجيل السنوي/);assert.match(html,/التسجيل سنوي/);
  assert.match(html,/id="termsAgreed"/);assert.doesNotMatch(html,/id="termsAgreed" checked/);
- assert.match(html,/assets\/Sally_Music_Classes\.pdf/);});
+ assert.doesNotMatch(html,/\bdownload\s*=/);assert.doesNotMatch(html,/Sally_Music_Classes\.pdf"/);
+ assert.match(html,/id="agreementFrame"/);assert.match(html,/toolbar=0|view-only|للاطّلاع داخل الموقع فقط/);
+ assert.match(html,/id="typedAgreement"/);assert.match(html,/id="signaturePad"/);
+ assert.match(html,/id="signerId"/);assert.match(html,/studentIsMinor/);});
 test("state transitions: approval gate before payment/confirm",()=>{
  assert.equal(canTransition("pending_approval","approved_pending_payment"),true);
  assert.equal(canTransition("pending_approval","rejected"),true);
@@ -112,14 +120,45 @@ test("required payment starts in chosen start month, then monthly on the 1st",()
  assert.equal(p.nextDueDate,"2027-02-01");
  assert.equal(p.recurring,"monthly_on_1st");
  assert.equal(p.registrationTerm,"annual");
- assert.equal(paymentSummary("2027-12-01").nextDueDate,"2028-01-01");
+ assert.equal(paymentSummary("2026-12-01").monthsCount,7);
+ assert.equal(paymentSummary("2026-12-01").totalTuitionIls,3150);
+ assert.equal(paymentSummary("2026-12-01").lessonsEntitlement,26);
+ assert.equal(paymentSummary("2026-09-01").totalTuitionIls,4500);
+ assert.equal(paymentSummary("2026-09-01").lessonsEntitlement,37);
+ assert.equal(paymentSummary("2027-07-01"),null);
  assert.equal(paymentSummary("2027-01-15"),null);
  assert.equal(paymentSummary(""),null);
- // no invented school-year end / annual total
- assert.equal("endMonth" in p,false);assert.equal("totalIls" in p,false);});
+ assert.equal(p.endMonth,"2027-06-01");assert.equal(p.monthsCount,6);
+ assert.equal(p.totalTuitionIls,2700);});
 test("payment summary UI is dynamic on start-month selection",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const js=readFileSync(new URL("../js/booking.js",import.meta.url),"utf8");
  assert.match(html,/id="paymentSummary"/);
  assert.match(js,/addEventListener\("change",renderPaymentSummary\)/);
  assert.match(js,/paymentSummary\(st\.start_month\)/);});
+
+test("signed agreement mandatory: opened+typed+signer+signature, minor needs parent",()=>{
+ const from=new Date("2026-12-20");
+ const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
+  startMonth:"2026-12-01",consent:true,termsAgreed:true,
+  termsVersion:TERMS_VERSION,...SIG};
+ assert.equal(TERMS_VERSION,"sally-music-agreement-2026-2027-v1");
+ assert.equal(validateRegistration(ok,from).ok,true);
+ for(const bad of [{agreementOpened:false},{typedAgreement:"ok"},
+   {typedAgreement:""},{signerName:""},{signerId:"12"},
+   {signerRelationship:"self"},{signaturePngBase64:""},
+   {signatureStrokes:0},{signatureDate:"2027-01-01"}])
+  assert.equal(validateRegistration({...ok,...bad},from).ok,false,JSON.stringify(bad));
+ assert.equal(validateRegistration({...ok,typedAgreement:"أنا موافق"},from).ok,true);
+ assert.equal(validateWaitlist({...ok,signaturePngBase64:""},from).ok,false);});
+test("migration 006: signature table RLS admin-only, RPC rejects unsigned, proportional record",()=>{
+ const sql=readFileSync(new URL("../supabase/migrations/202612200006_signed_agreement.sql",import.meta.url),"utf8");
+ assert.match(sql,/create table if not exists public\.agreement_signatures/);
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/admin_all_agreement_signatures/);
+ assert.match(sql,/signature_required/);
+ assert.match(sql,/sally-music-agreement-2026-2027-v1/);
+ assert.match(sql,/f154dce663d07b306b96be830450ed11ce0603217fed838acdb0708c9e6675f6/);
+ assert.match(sql,/total_tuition_ils=months_count\*450/);
+ assert.match(sql,/admin_get_agreement_signature/);
+ assert.match(sql,/drop function if exists public\.create_registration\(text,text,text,int,date,boolean,text\)/);});

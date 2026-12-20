@@ -221,3 +221,26 @@ th,td{padding:.55rem;border-bottom:1px solid #e9d8bc;text-align:start;vertical-a
 .image-credits{font-size:.85rem;color:#6b5a4a;text-align:start}.image-credits li{margin:.35rem 0}.image-credits a{color:var(--burgundy,#6d1f2c)}
 .about-portrait-wrap{margin:0;text-align:center}.about-portrait{width:min(320px,80vw);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:6px solid var(--gold);box-shadow:var(--shadow);background:#fff}.about-portrait-wrap figcaption{margin-top:.8rem;font-weight:800;color:var(--burgundy,#6d1f2c)}
 .credentials{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}.credentials li{background:#fff7e8;border:1px solid var(--gold);border-radius:999px;padding:.45rem .9rem;font-weight:700;color:var(--burgundy,#6d1f2c)}
+
+/* Harmony & voice leading (2026-12-20): lessons, notation, explained practice. */
+.lesson{background:var(--paper);border:1px solid #e9d8bc;border-radius:var(--radius);padding:1.7rem 1.5rem;margin:1.3rem auto;max-width:880px;text-align:start}
+.lesson h3{margin:.2rem 0 .6rem;font-size:1.35rem}
+.lesson-meta{color:var(--gold);font-weight:700;font-size:.95rem}
+.notation{font-family:Georgia,serif;font-size:1.15rem;background:#fff;border:1px dashed var(--gold);border-radius:12px;padding:.8rem 1rem;text-align:center;letter-spacing:.02em}
+.harmony-q{background:#fff;border:1px solid #efe0c6;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0}
+.harmony-choices{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0}
+.harmony-choices button{border:1.5px solid var(--gold);background:var(--cream);color:var(--burgundy);border-radius:999px;padding:.55rem 1.1rem;font-weight:700;cursor:pointer}
+.harmony-choices button:hover{background:#f6ead3}
+.harmony-choices button.choice-right{border-color:var(--ok,#1c7a3d);background:#e6f4ea}
+.harmony-feedback{background:#fff8ea;border-inline-start:4px solid var(--gold);border-radius:8px;padding:.7rem 1rem}
+.coverage{width:100%;border-collapse:collapse;background:var(--paper);border-radius:16px;overflow:hidden}
+.coverage th,.coverage td{border:1px solid #e9d8bc;padding:.55rem .8rem;text-align:start}
+.coverage th{color:var(--burgundy)}
+.status-available{color:var(--ok,#1c7a3d);font-weight:700}
+.status-planned{color:var(--muted);font-weight:700}
+
+/* Signed agreement: view-only viewer + signature pad */
+#agreementViewer{margin-top:.8rem;border:2px solid #d9c3a5;border-radius:14px;overflow:hidden;background:#fff}
+#agreementFrame{width:100%;height:70vh;border:0;display:block}
+#signaturePad{width:100%;max-width:640px;height:180px;background:#fff;border:2px dashed var(--burgundy);border-radius:14px;touch-action:none;cursor:crosshair}
+.sig-img{max-width:320px;width:100%;background:#fff;border:1px solid #d9c3a5;border-radius:12px}

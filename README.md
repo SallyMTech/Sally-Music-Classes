@@ -39,7 +39,7 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
   no Bit payment requested).
 - **Annual registration + terms agreement:** Sally's terms PDF
   (`assets/Sally_Music_Classes.pdf`, version
-  `sally-music-terms-2023-2024-v1`, SHA-256
+  `sally-music-agreement-2026-2027-v1`, SHA-256
   `02b2f3530402720db20284a38c3b8fbfa639f0d2a5a6348e478b2be6b09edd35`) is linked
   in the registration form. The agreement checkbox starts unchecked and is
   enforced in UI, logic, and the DB RPCs (`terms_not_agreed`): no hold and
