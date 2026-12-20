@@ -11,11 +11,12 @@ async function load(){
   sb.from("progress_entries").select("*,students(full_name)").order("lesson_date",{ascending:false}).limit(50),
   sb.from("waitlist").select("*").order("created_at",{ascending:true})]);
  if(e1){$("dashMsg").innerHTML=`<div class="msg err">لا صلاحية أو خطأ: ${esc(e1.message)}</div>`;return;}
- regs=r||[];students=st||[];renderRegs();
+ regs=r||[];students=st||[];renderRegs();renderStats(p||[],wl||[]);
  $("payments").innerHTML=(p||[]).map(x=>`<tr><td>${esc(x.period_month)}${x.period_month===x.registrations?.start_month?" (أول دفعة — شهر البدء)":""}</td>
   <td>${esc(x.registrations?.start_month||"")}</td><td>${x.amount_ils} ₪</td>
   <td>${x.status==="received"?"تم الاستلام ✓":"مستحقة"}</td>
-  <td>${x.status==="due"?`<button data-pay="${x.id}">تأكيد استلام Bit</button>`:""}</td></tr>`).join("");
+  <td>${x.status==="due"?`<button data-pay="${x.id}">تأكيد استلام Bit</button>`:""}</td></tr>`).join("")
+  ||`<tr><td colspan="5">لا دفعات بعد.</td></tr>`;
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{
   const{error}=await sb.rpc("admin_mark_payment_received",{p_payment_id:b.dataset.pay});
   if(error)alert(error.message);load();});
@@ -24,9 +25,9 @@ async function load(){
   <td>${w.terms_agreed_at?`وافق ✓ ${esc(new Date(w.terms_agreed_at).toLocaleDateString("ar"))}`:"لم يوافق ✗"}</td><td>${esc(w.status)}</td></tr>`).join("")
   ||`<tr><td colspan="6">قائمة الانتظار فارغة.</td></tr>`;
  $("progStudent").innerHTML=students.map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join("");
- $("progList").innerHTML=(pr||[]).map(x=>`<div class="card"><strong>${esc(x.students?.full_name)}</strong>
+ $("progList").innerHTML=(pr||[]).length?(pr||[]).map(x=>`<div class="card"><strong>${esc(x.students?.full_name)}</strong>
   · ${esc(x.lesson_date)} ${x.focus?"· "+esc(x.focus):""}<p>${esc(x.notes)}</p>
-  ${x.practice_goal?`<p class="small">هدف التمرين: ${esc(x.practice_goal)}</p>`:""}</div>`).join("");}
+  ${x.practice_goal?`<p class="small">هدف التمرين: ${esc(x.practice_goal)}</p>`:""}</div>`).join(""):`<p class="small">لا ملاحظات تقدّم بعد.</p>`;}
 function renderRegs(){
  const q=$("search").value.trim();
  const rows=regs.filter(r=>!q||JSON.stringify(r.students).includes(q));
@@ -74,3 +75,16 @@ $("progForm").addEventListener("submit",async e=>{e.preventDefault();
   notes:$("progNotes").value,practice_goal:$("progGoal").value||null});
  if(error)alert(error.message);else{e.target.reset();load();}});
 if(sb)show();
+
+function renderStats(payments,waitlist){
+ const pending=regs.filter(r=>r.status==="pending_approval").length;
+ const awaiting=regs.filter(r=>r.status==="approved_pending_payment").length;
+ const confirmed=regs.filter(r=>r.status==="confirmed").length;
+ const due=payments.filter(p=>p.status==="due").length;
+ $("stats").innerHTML=
+  `<span class="card">بانتظار موافقتك: <strong>${pending}</strong></span>`+
+  `<span class="card">بانتظار دفع Bit: <strong>${awaiting}</strong></span>`+
+  `<span class="card">تسجيلات مؤكدة: <strong>${confirmed}</strong></span>`+
+  `<span class="card">دفعات مستحقة: <strong>${due}</strong></span>`+
+  `<span class="card">قائمة الانتظار: <strong>${waitlist.length}</strong></span>`;
+}

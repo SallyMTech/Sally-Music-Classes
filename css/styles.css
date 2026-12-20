@@ -191,3 +191,27 @@ th,td{padding:.55rem;border-bottom:1px solid #e9d8bc;text-align:start;vertical-a
 .quiz summary{cursor:pointer;font-weight:700;color:var(--burgundy)}
 .discover-card{text-decoration:none;color:inherit;display:block}
 .mainnav a[aria-current="page"]{background:#f1e2cb}
+
+/* Professional polish pass (2026-12-20): touch targets, focus, footer,
+   background-music bar, practice tools, reduced motion. */
+.btn,button,.mainnav a,.footer-nav a{min-height:44px}
+.mainnav a,.footer-nav a{display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid var(--gold,#b98a4b);outline-offset:2px;border-radius:6px}
+.copyright{font-size:.9rem;opacity:.85;margin:.6rem 0 0}
+.bg-music{position:fixed;inset-inline-start:1rem;bottom:1rem;z-index:60;display:flex;flex-wrap:wrap;
+  gap:.5rem;align-items:center;max-width:min(92vw,430px);background:rgba(251,244,231,.96);
+  border:1px solid #e9d8bc;border-radius:16px;padding:.55rem .7rem;box-shadow:0 10px 30px rgba(92,31,46,.18)}
+.bg-music-btn{background:var(--burgundy,#5c1f2e);color:#fff;border:0;border-radius:999px;
+  padding:.55rem 1rem;font:inherit;cursor:pointer}
+.bg-music-vol{display:flex;gap:.35rem;align-items:center;font-size:.9rem}
+.bg-music-credit{flex-basis:100%;font-size:.85rem;line-height:1.5}
+.bg-music-credit a{color:var(--burgundy,#5c1f2e);font-weight:700}
+.practice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.3rem;max-width:820px;margin:auto}
+.practice-bpm,.practice-clock{font-size:2rem;font-weight:700;color:var(--burgundy,#5c1f2e);margin:.4rem 0}
+.practice-grid input[type=range]{width:100%;min-height:44px}
+.pt-beat{font-size:1.4rem;color:#d8c49a;transition:color .08s}
+.pt-beat.on{color:var(--gold,#b98a4b)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(max-width:560px){.bg-music{inset-inline:0.6rem;bottom:.6rem}}

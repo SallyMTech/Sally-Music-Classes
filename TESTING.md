@@ -122,3 +122,13 @@ guide summarising the Ministry inspector's recital circular (official
 Ministry pages returned 404 via fetch; guide cited on-page) and approved
 school-major pages. Real-device/visual checks still pending manual
 acceptance; nothing published as final without Sally's approval.
+
+## Professional polish pass (2026-12-20)
+`npm test` now **53/53 passed** (9 new polish tests): exact copyright
+footer + OG/theme meta on all 7 pages; Minuet in G credited to Christian
+Petzold (BWV Anh. 114); background-music pieces BWV 846/K.545/WoO 59 with
+IMSLP links, no autoplay; practice tools wired; 44px/focus/reduced-motion
+CSS; migration 005 security hardening assertions; admin stats/empty
+states; editorial hero copy. `npm run check` passed (incl. new JS files).
+Local serve smoke: all pages + new JS/CSS 200. Live SQL/device checks
+still pending Supabase + manual acceptance.

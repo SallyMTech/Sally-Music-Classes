@@ -1,7 +1,13 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>إدارة Sally Music Classes</title>
-<link rel="stylesheet" href="css/styles.css"></head><body>
+<link rel="stylesheet" href="css/styles.css"><meta name="theme-color" content="#5c1f2e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sally Music Classes">
+<meta property="og:title" content="إدارة Sally Music Classes">
+<meta property="og:description" content="Sally Music Classes admin.">
+<meta name="twitter:card" content="summary">
+</head><body>
 <header><div class="logo"><div><span>♪</span><br><b>SALLY<br>MUSIC CLASSES</b></div></div>
 <h1>لوحة الإدارة</h1></header><main>
 <section class="card" id="loginCard"><h2>تسجيل دخول سالي</h2>
@@ -13,6 +19,7 @@
 
 <section class="card hidden" id="dash"><div class="row"><h2 style="flex:1">التسجيلات والطلاب</h2>
 <button id="refresh">تحديث</button><button id="logout">خروج</button></div>
+<div id="stats" class="row" aria-live="polite"></div>
 <input id="search" placeholder="بحث بالاسم أو الهاتف…" aria-label="بحث">
 <div id="dashMsg" aria-live="polite"></div><div style="overflow:auto"><table>
 <thead><tr><th>الطالب</th><th>الهاتف</th><th>الموعد</th><th>البدء</th><th>الموافقة على الشروط</th><th>الحالة</th><th>إجراءات</th></tr></thead>
@@ -32,5 +39,6 @@
 <label>ملاحظات التقدّم *</label><textarea id="progNotes" required maxlength="4000"></textarea>
 <label>هدف التمرين</label><textarea id="progGoal" maxlength="1000"></textarea>
 <button>حفظ التقدّم</button></form><div id="progList"></div></section>
-</main><footer>Sally Music Classes ♪</footer>
+</main><footer>Sally Music Classes ♪<p class="copyright" data-ar="© 2026 Sally Gharzuzi. جميع الحقوق محفوظة." data-en="© 2026 Sally Gharzuzi. All rights reserved.">© 2026 Sally Gharzuzi. جميع الحقوق محفوظة.</p>
+</footer>
 <script src="js/config.js"></script><script type="module" src="js/admin.js"></script></body></html>

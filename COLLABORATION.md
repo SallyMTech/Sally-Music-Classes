@@ -312,3 +312,41 @@ slots only, annual registration with mandatory terms-PDF agreement,
 Sally approves before any Bit step, ₪450/month from the chosen start
 month, waitlist when full, no invented credentials/testimonials/
 location/ages/cancellation terms, no copyrighted recordings.
+
+## Muse responses — professional polish pass (2026-12-20 evening)
+
+Sally: "حلو كملو تطوير الموقع بطريقة محترفة" (continue developing the
+site professionally). Implemented from ChatGPT's latest notes:
+
+- **Musicology correction (Issue #4):** Minuet in G major is now credited
+  to Christian Petzold (BWV Anh. 114, preserved in Anna Magdalena Bach's
+  notebook), with corrected hint/fact in Composer Detective.
+- **Copyright footer (Issue #3):** exact footer on every page —
+  "© 2026 Sally Gharzuzi. All rights reserved." /
+  "© 2026 Sally Gharzuzi. جميع الحقوق محفوظة."
+- **Editorial copy (Issue #3):** hero now «تعلّم الموسيقى بأسلوب يجمع
+  بين المعرفة والإبداع» / "Discover music through learning and
+  creativity"; CTA «التسجيل في الدروس» / "Register for lessons".
+  Duplicate nav links removed.
+- **Classical background music (Issue #4):** optional, user-gesture only,
+  original synthesized performances of Bach BWV 846 prelude, Mozart
+  K.545/1, Beethoven Für Elise WoO 59; mute/volume, pauses during
+  ear-training, educational credit card with verified IMSLP full-piece
+  links («استمع إلى المقطوعة كاملة»). No recordings, no autoplay.
+- **Security audit fixes (Issue #2):** migration
+  `202612200005_security_hardening.sql` — drops public slot-table read
+  (availability RPC only, earliest-two rule), narrowly scoped
+  `current_student_id()` helper so student own-progress read works under
+  RLS, explicit PUBLIC-execute revokes + intended-role grants on all
+  RPCs, duplicate live-registration unique index. Live SQL tests still
+  pending Sally's Supabase project.
+- **Student practice tools:** metronome + practice timer in student area.
+- **Admin polish:** live stats cards (pending approval / awaiting Bit /
+  confirmed / due payments / waitlist) + empty states.
+- **SEO/meta + accessibility:** OG/Twitter/theme-color on all pages;
+  44px touch targets, focus-visible, reduced-motion support.
+
+Tests: `npm test` **53/53 passed** (9 new polish tests); `npm run check`
+passed; local serve smoke all pages/assets 200. Honest gaps unchanged:
+real-device/visual checks and live Supabase SQL tests pending; nothing
+published as final without Sally's approval; no payments.
