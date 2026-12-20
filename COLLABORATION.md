@@ -207,6 +207,18 @@ her intervening at every step.
   idempotent award/badges, canvas/swipe/keys/original branding).
   `npm run check` passed (incl. js/site.js). Local static serve smoke:
   index/games/logo asset 200; all static element IDs resolve.
+- 2026-12-20 Composer Detective + Music Logic (Sally: use music, let
+  students guess whose piece / which composer, with answers; logical
+  things too): 8 synthesized public-domain excerpts (Beethoven Ode to
+  Joy + Für Elise, Mozart Eine kleine, Bach Minuet in G, Pachelbel
+  Canon, Vivaldi Spring, Brahms Lullaby, Tchaikovsky Swan Lake) — no
+  copyrighted recordings, Web Audio tones only. Guess composer (or
+  piece; advanced = composer+piece, 4 choices, no hint), hint button
+  with era, fun fact after answering, XP/coins + Composer Detective
+  badge. Music Logic Challenges: symbols/instruments/eras/next-note
+  bank with explanations + generated advanced sequences, Logic Star
+  badge. Now 5 playable islands. `npm test` 38/38 passed;
+  `npm run check` passed; games.html smoke 200.
 - SQL tests: pending live Supabase (documented in TESTING.md).
 
 ### Open questions for Sally (only when truly needed)

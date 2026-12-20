@@ -1,7 +1,7 @@
 import {NOTES,ISLANDS,BADGES,noteFreq,scaleFreqs,scaleStepPattern,
  makeNoteQuestion,makeScaleQuestion,applyAnswer,emptyGuestProgress,
  levelForXp,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
- runnerStageUnlocked} from "./games-logic.mjs";
+ runnerStageUnlocked,makeComposerQuestion,makeLogicQuestion,midiFreq} from "./games-logic.mjs";
 const $=id=>document.getElementById(id);
 const LS_KEY="sally-music-world-guest-v1";
 let lang=localStorage.getItem("sally-music-world-lang")||"ar";
@@ -13,7 +13,7 @@ const T={
   langBtn:"English",soundOn:"الصوت يعمل",soundOff:"الصوت صامت",vol:"مستوى الصوت",
   guest:"وضع الضيف",guestNote:"تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.",
   avatar:"لون الشخصية:",map:"خريطة الجزر الموسيقية",
-  mapNote:"ثلاث جزر مفتوحة الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.",
+  mapNote:"خمس جزر مفتوحة الآن، والباقي قريبًا. لا توجد محادثة ولا ملفات عامة للأطفال.",
   soon:"قريبًا 🔒",play:"العبوا",back:"← العودة إلى الخريطة",diff:"المستوى",
   diffs:["مبتدئ — مع نغمة مرجعية (دو)","متوسط — كل النغمات مع مرجع","متقدم — سمع مطلق، بدون مرجع"],
   mode:"النمط",modes:["تعرّف على السلم","ابنِ السلم"],
@@ -27,12 +27,16 @@ const T={
   right:(c,x)=>`أحسنتم! ✓ +${c} عملة، +${x} نقطة خبرة.`,
   wrong:a=>`محاولة جميلة! الإجابة الصحيحة: ${a}. اسمعوها مجددًا وحاولوا في السؤال التالي.`,
   newBadge:b=>`شارة جديدة: ${b} 🏅`,
+  composerPrompt:a=>a==="composer"?"اسمعوا المقطوعة المشهورة. من هو الملحن؟":
+   a==="piece"?"اسمعوا المقطوعة المشهورة. ما اسمها؟":
+   "اسمعوا المقطوعة. من الملحن وما اسمها؟",
+  hint:"💡 تلميح",fact:f=>`معلومة موسيقية: ${f}`,
   stats:(p,l)=>`المستوى ${l} · ${p.xp} نقطة خبرة · ${p.coins} عملة افتراضية · إجابات صحيحة ${p.correct}/${p.answered}`},
  en:{dir:"ltr",title:"Sally Music World",sub:"Play, listen, and collect music stars",
   langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Volume",
   guest:"Guest mode",guestNote:"Guest progress (XP, coins, badges) is saved on this device only — not a student account. Coins are virtual, for play only: no purchases, no real prizes.",
   avatar:"Avatar color:",map:"Music Islands Map",
-  mapNote:"Three islands are open now; the rest are coming soon. No chat, no public child profiles.",
+  mapNote:"Five islands are open now; the rest are coming soon. No chat, no public child profiles.",
   soon:"Coming soon 🔒",play:"Play",back:"← Back to the map",diff:"Difficulty",
   diffs:["Beginner — with reference note (Do)","Medium — all notes with reference","Advanced — absolute pitch, no reference"],
   mode:"Mode",modes:["Recognize the scale","Build the scale"],
@@ -46,6 +50,10 @@ const T={
   right:(c,x)=>`Well done! ✓ +${c} coins, +${x} XP.`,
   wrong:a=>`Good try! The correct answer is ${a}. Listen again and try the next one.`,
   newBadge:b=>`New badge: ${b} 🏅`,
+  composerPrompt:a=>a==="composer"?"Listen to the famous excerpt. Who is the composer?":
+   a==="piece"?"Listen to the famous excerpt. What is it called?":
+   "Listen. Who composed it, and what is it called?",
+  hint:"💡 Hint",fact:f=>`Music fact: ${f}`,
   stats:(p,l)=>`Level ${l} · ${p.xp} XP · ${p.coins} virtual coins · correct ${p.correct}/${p.answered}`}};
 const t=()=>T[lang];
 const noteName=id=>{const n=NOTES.find(x=>x.id===id);return lang==="ar"?n.ar:n.en;};
@@ -98,7 +106,7 @@ function renderLang(){
  $("modeLabel").textContent=t().mode;
  [...$("scaleMode").options].forEach((o,i)=>o.textContent=t().modes[i]);
  $("playBtn").textContent=t().listen;$("replayBtn").textContent=t().replay;
- $("nextBtn").textContent=t().next;$("bookingLink").textContent=t().booking;
+ $("nextBtn").textContent=t().next;$("hintBtn").textContent=t().hint;$("bookingLink").textContent=t().booking;
  renderProfile();renderMap();
  if(currentGame&&question)renderQuestion(false);}
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";
@@ -132,11 +140,25 @@ function newQuestion(){
  $("nextBtn").classList.add("hidden");$("replayBtn").disabled=true;
  const diff=$("difficulty").value;
  question=currentGame==="note_detective"?makeNoteQuestion(diff)
+  :currentGame==="composer_detective"?makeComposerQuestion(diff)
+  :currentGame==="music_logic"?makeLogicQuestion(diff)
   :makeScaleQuestion($("scaleMode").value,diff);
+ $("hintBtn").classList.toggle("hidden",
+  !(currentGame==="composer_detective"&&question.hint));
  renderQuestion(false);}
 function renderQuestion(){
  if(!question)return;
- if(currentGame==="note_detective"){
+ if(currentGame==="composer_detective"||currentGame==="music_logic"){
+  $("prompt").textContent=currentGame==="composer_detective"
+   ?t().composerPrompt(question.ask):question.prompt[lang];
+  $("choices").innerHTML=question.choices.map(c=>
+   `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c[lang]}</button>`).join("");
+ }else if(currentGame==="composer_detective"){
+  let at=0;for(const [midi,beats] of question.notes){
+   tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
+ }else if(currentGame==="music_logic"){
+  tone(noteFreq("C"),0,.5);tone(noteFreq("E"),.35,.5);tone(noteFreq("G"),.7,.7);
+ }else if(currentGame==="note_detective"){
   $("prompt").textContent=question.reference?t().notePrompt:t().notePromptAdv;
   $("choices").innerHTML=question.choices.map(id=>
    `<button type="button" class="choice" data-answer="${id}" ${answered?"disabled":""}>${noteName(id)}</button>`).join("");
@@ -156,7 +178,17 @@ function renderQuestion(){
   b.onclick=()=>buildAnswer(b.dataset.step,b));}
 function playQuestion(){
  if(!question)return;audio(); // user gesture: safe to start audio
- if(currentGame==="note_detective"){
+ if(currentGame==="composer_detective"||currentGame==="music_logic"){
+  $("prompt").textContent=currentGame==="composer_detective"
+   ?t().composerPrompt(question.ask):question.prompt[lang];
+  $("choices").innerHTML=question.choices.map(c=>
+   `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c[lang]}</button>`).join("");
+ }else if(currentGame==="composer_detective"){
+  let at=0;for(const [midi,beats] of question.notes){
+   tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
+ }else if(currentGame==="music_logic"){
+  tone(noteFreq("C"),0,.5);tone(noteFreq("E"),.35,.5);tone(noteFreq("G"),.7,.7);
+ }else if(currentGame==="note_detective"){
   if(question.reference){playNote(question.reference);
    setTimeout(()=>playNote(question.target),1000);}
   else playNote(question.target);
@@ -165,6 +197,8 @@ function playQuestion(){
 $("playBtn").onclick=playQuestion;
 $("replayBtn").onclick=playQuestion;
 $("nextBtn").onclick=newQuestion;
+$("hintBtn").onclick=()=>{if(question?.hint)
+ $("feedback").innerHTML=`<div class="msg warn">💡 ${question.hint[lang]} (${question.era[lang]})</div>`;};
 function finish(correct,correctLabel,btn){
  answered=true;
  const r=applyAnswer(progress,question,correct);
@@ -174,11 +208,28 @@ function finish(correct,correctLabel,btn){
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(lang==="ar"?b.ar:b.en)}</div>`;}).join("");
  $("feedback").innerHTML=`<div class="msg ${correct?"ok":"err"}">${
-  correct?t().right(r.award.coins,r.award.xp):t().wrong(correctLabel)}</div>${badgeMsg}`;
+  correct?t().right(r.award.coins,r.award.xp):t().wrong(correctLabel)}</div>${
+  question.fact?`<div class="msg warn">${t().fact(question.fact[lang])}</div>`:""}${
+  question.why?`<div class="msg warn">${t().fact(question.why[lang])}</div>`:""}${badgeMsg}`;
  $("nextBtn").classList.remove("hidden");}
 function answer(value,btn){
  if(answered)return;
- if(currentGame==="note_detective"){
+ if(currentGame==="composer_detective"||currentGame==="music_logic"){
+  $("prompt").textContent=currentGame==="composer_detective"
+   ?t().composerPrompt(question.ask):question.prompt[lang];
+  $("choices").innerHTML=question.choices.map(c=>
+   `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c[lang]}</button>`).join("");
+ }else if(currentGame==="composer_detective"){
+  let at=0;for(const [midi,beats] of question.notes){
+   tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
+ }else if(currentGame==="music_logic"){
+  tone(noteFreq("C"),0,.5);tone(noteFreq("E"),.35,.5);tone(noteFreq("G"),.7,.7);
+ }else if(currentGame==="composer_detective"){
+  finish(value===question.target,question.answer[lang],btn);
+ }else if(currentGame==="music_logic"){
+  const ans=question.choices.find(c=>c.id===question.answerId);
+  finish(value===question.answerId,ans[lang],btn);
+ }else if(currentGame==="note_detective"){
   const ok=value===question.target;
   if(ok)playNote(question.target);
   finish(ok,noteName(question.target),btn);

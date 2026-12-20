@@ -63,9 +63,15 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
 Separate from booking (booking rules untouched). Original cream/burgundy/
 gold world map, Arabic RTL default + English LTR toggle, mobile-first.
 Playable: **Note Detective** (synthesized note, choose دو ري مي فا صول لا سي;
-beginner/medium play reference دو first, advanced = absolute pitch) and
+beginner/medium play reference دو first, advanced = absolute pitch),
 **Scale Explorer** (recognize major/minor by ear; build mode taps Whole/
-Half steps in order). Rhythm Quest, Interval Lab, Piano Adventure are
+Half steps in order), **Note Runner Adventure** (original 3-lane musical
+runner with quest stages), **Composer Detective** (listen to synthesized
+public-domain classical excerpts — Beethoven, Mozart, Bach, Pachelbel,
+Vivaldi, Brahms, Tchaikovsky — and guess the composer and/or piece from
+choices, with hints and fun facts; no copyrighted recordings), and
+**Music Logic Challenges** (symbols, instruments, eras, next-note logic).
+Rhythm Quest, Interval Lab, Piano Adventure are
 locked "coming soon" islands. Web Audio synthesized tones only, started
 only after a user tap; sound on/off + volume; replay; clear feedback; no
 punitive streaks. Virtual coins/XP/levels/badges + avatar color/accessory.

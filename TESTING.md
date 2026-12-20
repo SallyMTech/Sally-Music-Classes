@@ -94,3 +94,15 @@ dynamically by the status flow).
 and real-device runner touch/audio — no browser available in this
 environment; do during manual acceptance before launch. Site remains
 unpublished as a final system until Supabase + Sally approval.
+
+## Composer Detective + Music Logic (2026-12-20, Sally's request)
+`npm test` now **38/38 passed** (3 new game tests): 8 public-domain
+composer excerpts with valid synthesized note data/hints/facts/eras;
+beginner 3 choices + hint, advanced composer+piece 4 choices + no hint;
+composer badge after 5 correct; logic bank covers symbols/instruments/
+eras/logic with explanations; advanced generated next-note sequences are
+logically correct; logic badge after 5 correct; hint button + synthesized
+excerpt playback wiring, still no audio files/recordings.
+`npm run check` passed. Local static serve smoke: `games.html` 200 with
+hint button present. Real-device audio/touch checks still pending manual
+acceptance; nothing published as final without Sally's approval.

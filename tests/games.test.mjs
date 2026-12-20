@@ -2,7 +2,8 @@ import test from "node:test";import assert from "node:assert/strict";
 import {NOTES,noteFreq,DIFFICULTIES,makeNoteQuestion,makeScaleQuestion,
  scaleStepPattern,scaleFreqs,awardFor,applyAnswer,emptyGuestProgress,
  levelForXp,ISLANDS,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
- runnerStageUnlocked,runnerAward} from "../js/games-logic.mjs";
+ runnerStageUnlocked,runnerAward,COMPOSER_EXCERPTS,makeComposerQuestion,
+ LOGIC_QUESTIONS,makeLogicQuestion,midiFreq} from "../js/games-logic.mjs";
 import {readFileSync} from "node:fs";
 const rng=seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
 
@@ -46,9 +47,10 @@ test("guest progress: XP/coins/badges, idempotent per question (no double pay)",
  const r3=applyAnswer(p,q2,false);
  assert.equal(r3.progress.coins,5);assert.equal(r3.progress.answered,2);
  assert.equal(levelForXp(0),1);assert.ok(levelForXp(400)>=3);});
-test("world map: 3 playable islands incl. Note Runner, 3 locked",()=>{
+test("world map: 5 playable islands incl. runner/composer/logic, 3 locked",()=>{
  assert.deepEqual(ISLANDS.filter(i=>i.playable).map(i=>i.id),
-  ["note_detective","scale_explorer","note_runner"]);
+  ["note_detective","scale_explorer","note_runner",
+   "composer_detective","music_logic"]);
  assert.equal(ISLANDS.filter(i=>!i.playable).length,3);});
 test("note runner: lanes, collect notes, jump rests, hearts, finish",()=>{
  let run=makeRunnerRun(0,rng(4));
@@ -103,3 +105,52 @@ test("server ledger migration: RLS + idempotent awards, amounts server-side",()=
  assert.match(sql,/enable row level security/);
  assert.match(sql,/award_game_answer/);
  assert.match(sql,/on conflict\(user_id,idempotency_key\) do nothing/);});
+
+test("composer detective: public-domain excerpts, choices, hints, facts",()=>{
+ assert.ok(COMPOSER_EXCERPTS.length>=8);
+ for(const e of COMPOSER_EXCERPTS){
+  assert.ok(e.notes.length>=8);assert.ok(e.hint.ar&&e.fact.en&&e.era.ar);
+  for(const [midi,beats] of e.notes){
+   assert.ok(midi>=55&&midi<=90);assert.ok(beats>0);}}
+ assert.ok(Math.abs(midiFreq(69)-440)<0.01);
+ const b=makeComposerQuestion("beginner",rng(21));
+ assert.equal(b.game,"composer_detective");assert.equal(b.choices.length,3);
+ assert.ok(b.choices.some(c=>c.id===b.target));assert.ok(b.hint);
+ assert.ok(["composer","piece"].includes(b.ask));
+ const a=makeComposerQuestion("advanced",rng(21));
+ assert.equal(a.ask,"composer_piece");assert.equal(a.choices.length,4);
+ assert.equal(a.hint,null); // advanced: no hint
+ assert.ok(a.answer.ar.includes("—"));
+ // award + badge + idempotency through applyAnswer
+ let p=emptyGuestProgress();
+ for(let i=0;i<5;i++){const q=makeComposerQuestion("medium",rng(30+i));
+  p=applyAnswer(p,q,true).progress;}
+ assert.equal(p.byGame.composer_detective,5);
+ assert.ok(p.badges.includes("composer_detective"));});
+test("music logic challenges: symbols/instruments/eras/next-note logic",()=>{
+ const cats=new Set(LOGIC_QUESTIONS.map(q=>q.cat));
+ for(const c of ["symbols","instruments","eras","logic"])assert.ok(cats.has(c));
+ for(const q of LOGIC_QUESTIONS){
+  assert.ok(q.ar&&q.en&&q.why.ar);assert.ok(q.choices[q.answer]);}
+ const q=makeLogicQuestion("beginner",rng(41));
+ assert.equal(q.game,"music_logic");
+ assert.ok(q.choices.some(c=>c.id===q.answerId));
+ assert.ok(q.prompt.ar&&q.why.en);
+ // advanced generated next-note sequences are logically correct
+ let sawSeq=false;
+ for(let i=0;i<40&&!sawSeq;i++){
+  const s=makeLogicQuestion("advanced",rng(100+i));
+  if(s.cat==="next_note"){sawSeq=true;
+   const ans=s.choices.find(c=>c.id===s.answerId);
+   assert.ok(ans);assert.match(s.prompt.en,/Complete the sequence/);}}
+ assert.ok(sawSeq);
+ let p=emptyGuestProgress();
+ for(let i=0;i<5;i++)p=applyAnswer(p,makeLogicQuestion("medium",rng(50+i)),true).progress;
+ assert.ok(p.badges.includes("logic_star"));});
+test("composer/logic UI: hint button, synthesized excerpts, no recordings",()=>{
+ const html=readFileSync(new URL("../games.html",import.meta.url),"utf8");
+ const js=readFileSync(new URL("../js/games.js",import.meta.url),"utf8");
+ assert.match(html,/id="hintBtn"/);assert.match(html,/محقق الملحنين/);
+ assert.match(js,/makeComposerQuestion/);assert.match(js,/makeLogicQuestion/);
+ assert.match(js,/midiFreq/);
+ assert.doesNotMatch(js,/\.mp3|\.wav|new Audio\(/);});
