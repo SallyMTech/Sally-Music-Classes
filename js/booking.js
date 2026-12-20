@@ -1,5 +1,6 @@
 import {getSupabase} from "./supabase-client.js";
-import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,paymentSummary,TERMS_VERSION,TERMS_PDF_B64_PATH} from "./logic.mjs";
+import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,paymentSummary,TERMS_VERSION} from "./logic.mjs";
+import {AGREEMENT_TEXT} from "./agreement-text.mjs";
 const $=id=>document.getElementById(id);let selectedSlot=null;
 const lang=()=>["ar","en","he"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
 const en=()=>lang()==="en";
@@ -15,10 +16,10 @@ const monthName=v=>new Date(v+"T12:00:00").toLocaleDateString(locale(),{month:"l
 function renderPaymentSummary(){
  const p=paymentSummary($("startMonth").value);if(!p)return;
  $("paymentSummary").innerHTML=lang()==="he"
-  ?`<strong>התשלום הנדרש:</strong> <strong>₪450 לחודש</strong> מ<strong>${monthName(p.firstDueMonth)}</strong> עד <strong>סוף יוני 2027</strong> — <strong>${p.monthsCount} חודשים, סך הכול ₪${p.totalTuitionIls.toLocaleString("he-IL")}</strong>, זכאות יחסית ל<strong>כ-${p.lessonsEntitlement} שיעורים (Lesson)</strong>. התשלום הראשון בתחילת חודש ההתחלה, ולאחר מכן ב-1 בכל חודש — ב-Bit רק לאחר אישור סאלי והחתימה.`
+  ?`<strong>התשלום הנדרש:</strong> <strong>₪450 לחודש</strong> מ<strong>${monthName(p.firstDueMonth)}</strong> עד <strong>סוף יוני 2027</strong> — <strong>${p.monthsCount} חודשים, סך הכול ₪${p.totalTuitionIls.toLocaleString("he-IL")}</strong>, זכאות ל<strong>${p.lessonsEntitlement} שיעורים (Lesson)</strong>. התשלום הראשון בתחילת חודש ההתחלה, ולאחר מכן ב-1 בכל חודש — ב-Bit רק לאחר אישור סאלי והחתימה.`
   :en()
-  ?`<strong>Required payment:</strong> <strong>\u20aa450/month</strong> from <strong>${monthName(p.firstDueMonth)}</strong> through <strong>June 2027</strong> \u2014 <strong>${p.monthsCount} months, total \u20aa${p.totalTuitionIls.toLocaleString("en")}</strong>, proportional entitlement <strong>${p.lessonsEntitlement} lessons</strong>. First payment due at the beginning of your start month, then on the 1st of each month \u2014 by Bit only after Sally approves and you sign.`
-  :`<strong>الدفع المطلوب:</strong> <strong>450 شيكل شهريًا</strong> من <strong>${monthName(p.firstDueMonth)}</strong> حتى <strong>يونيو 2027</strong> \u2014 <strong>${p.monthsCount} أشهر، المجموع ${p.totalTuitionIls.toLocaleString("ar")} شيكل</strong>، والاستحقاق النسبي <strong>${p.lessonsEntitlement} درسًا</strong>. أول دفعة في بداية شهر البدء، ثم في الأول من كل شهر \u2014 والدفع عبر Bit فقط بعد موافقة سالي والتوقيع.`;}
+  ?`<strong>Required payment:</strong> <strong>\u20aa450/month</strong> from <strong>${monthName(p.firstDueMonth)}</strong> through <strong>June 2027</strong> \u2014 <strong>${p.monthsCount} months, total \u20aa${p.totalTuitionIls.toLocaleString("en")}</strong>, entitlement <strong>${p.lessonsEntitlement} lessons</strong>. First payment due at the beginning of your start month, then on the 1st of each month \u2014 by Bit only after Sally approves and you sign.`
+  :`<strong>الدفع المطلوب:</strong> <strong>450 شيكل شهريًا</strong> من <strong>${monthName(p.firstDueMonth)}</strong> حتى <strong>يونيو 2027</strong> \u2014 <strong>${p.monthsCount} أشهر، المجموع ${p.totalTuitionIls.toLocaleString("ar")} شيكل</strong>، والاستحقاق <strong>${p.lessonsEntitlement} درسًا</strong>. أول دفعة في بداية شهر البدء، ثم في الأول من كل شهر \u2014 والدفع عبر Bit فقط بعد موافقة سالي والتوقيع.`;}
 $("startMonth").addEventListener("change",renderPaymentSummary);
 renderPaymentSummary();
 function renderSlots(avail){
@@ -36,21 +37,34 @@ function renderSlots(avail){
  document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
   selectedSlot=Number(b.dataset.slot);renderSlots(avail);});}
 renderSlots(null);
-// Signed agreement 2026-2027: VIEW-ONLY inside the site. No download link
-// or affordance: the PDF is decoded into an embedded viewer with the PDF
-// toolbar/navpanes hidden. (Honest limit: no web viewer can fully stop
-// screenshots; Sally asked for no download, so none is offered.)
-// The signer MUST open it here before typed agreement + signature count.
+// Exact agreement supplied by Sally: VIEW-ONLY inside the site, no
+// download link/affordance. Rendered verbatim from agreement-text.mjs.
 let agreementOpened=false;
-async function openAgreement(){
- const viewer=$("agreementViewer"),frame=$("agreementFrame");
- viewer.classList.remove("hidden");
- if(!frame.src){try{const txt=await (await fetch(TERMS_PDF_B64_PATH)).text();
-  const bin=atob(txt.replace(/\s/g,""));const bytes=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  frame.src=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}))
-   +"#toolbar=0&navpanes=0&scrollbar=1";
- }catch{$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر فتح الاتفاقية. حاولوا مجددًا.","Could not open the agreement. Please try again.","לא ניתן היה לפתוח את ההסכם. נסו שוב.")}</div>`;return;}}
+const escHtml=v=>v.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderAgreement(){
+ const lines=AGREEMENT_TEXT.split("\n");let html="",inList=false,inTable=false;
+ const inline=v=>escHtml(v).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+ for(const line of lines){
+  if(line.startsWith("|")){
+   const cells=line.split("|").slice(1,-1).map(c=>c.trim());
+   if(cells.every(c=>/^-+$/.test(c)))continue;
+   if(!inTable){html+="<table><tbody>";inTable=true;}
+   html+="<tr>"+cells.map(c=>`<td>${inline(c)}</td>`).join("")+"</tr>";continue;}
+  if(inTable){html+="</tbody></table>";inTable=false;}
+  if(line.startsWith("- ")){
+   if(!inList){html+="<ul>";inList=true;}
+   html+=`<li>${inline(line.slice(2))}</li>`;continue;}
+  if(inList){html+="</ul>";inList=false;}
+  if(!line.trim())continue;
+  if(line==="---"){html+="<hr>";continue;}
+  const h=line.match(/^(#{1,3})\s+(.*)$/);
+  if(h){const lvl=h[1].length+2;html+=`<h${lvl}>${inline(h[2])}</h${lvl}>`;continue;}
+  html+=`<p>${inline(line)}</p>`;}
+ if(inList)html+="</ul>";if(inTable)html+="</tbody></table>";
+ $("agreementText").innerHTML=html;}
+function openAgreement(){
+ const viewer=$("agreementViewer");
+ renderAgreement();viewer.classList.remove("hidden");
  agreementOpened=true;$("termsAgreed").checked=true;
  $("agreementOpenedMsg").textContent=L("✓ فُتحت الاتفاقية — اقرأوها كاملة ثم اكتبوا الموافقة ووقّعوا بالأسفل.",
   "✓ Agreement opened — read it fully, then type your agreement and sign below.",
@@ -79,7 +93,15 @@ $("clearSignatureBtn").onclick=()=>{ctx.clearRect(0,0,pad.width,pad.height);
  signatureStrokes=0;$("signatureMsg").textContent="";};
 $("signatureDate").value=new Date().toISOString().slice(0,10);
 function agreementInput(){return {
- agreementOpened,typedAgreement:$("typedAgreement").value,
+ agreementOpened,agreementCheckbox:$("agreementCheckbox").checked,
+ agreementFields:{studentFirstName:$("studentFirstName").value,studentLastName:$("studentLastName").value,
+  studentBirthDate:$("studentBirthDate").value,studentId:$("studentId").value,
+  studentSchool:$("studentSchool").value,studentClass:$("studentClass").value,
+  priorPianoYears:$("priorPianoYears").value,lessonDay:"יום שישי",
+  fatherName:$("fatherName").value,motherName:$("motherName").value,
+  parentAddress:$("parentAddress").value,parentPhone:$("parentPhone").value,
+  parentPhone2:$("parentPhone2").value,parentEmail:$("parentEmail").value},
+ typedAgreement:$("typedAgreement").value,
  signerName:$("signerName").value,signerId:$("signerId").value,
  signerRelationship:$("signerRelationship").value,
  studentIsMinor:$("studentIsMinor").checked,
@@ -89,7 +111,8 @@ function agreementInput(){return {
 function agreementRpcParams(a){return {
  p_typed_agreement:a.typedAgreement.trim(),p_signer_name:a.signerName.trim(),
  p_signer_id:a.signerId.trim(),p_signer_relationship:a.signerRelationship,
- p_student_is_minor:a.studentIsMinor,p_signature_date:a.signatureDate,
+ p_student_is_minor:a.studentIsMinor,p_agreement_checkbox:a.agreementCheckbox,
+ p_agreement_fields:a.agreementFields,p_signature_date:a.signatureDate,
  p_signature_png_base64:a.signaturePngBase64,
  p_signature_strokes:a.signatureStrokes};}
 const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
@@ -100,6 +123,7 @@ const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
  ?L("ارسموا توقيعكم في مربع التوقيع — بدون توقيع لا يمكن التسجيل.","Draw your signature in the signature box — registration is impossible without a signature.","ציירו את חתימתכם בתיבת החתימה — ללא חתימה לא ניתן להירשם.")
  :errors.includes("minorNeedsParent")
  ?L("الطالب تحت 18: يجب أن يوقّع أحد الوالدين أو الوصي.","Student under 18: a parent or guardian must sign.","תלמיד/ה מתחת לגיל 18: הורה או אפוטרופוס חייבים לחתום.")
+ :errors.some(e=>e.startsWith("agreementField")||e==="agreementCheckbox")?L("أكملوا كل حقول الاتفاقية المطلوبة ووافقوا على مربع الإقرار.","Complete all required agreement fields and tick the declaration box.","השלימו את כל שדות ההסכם הנדרשים וסמנו את תיבת ההצהרה.")
  :L("أكملوا بيانات الموقّع: الاسم ورقم الهوية والتاريخ والصفة.","Complete the signer details: name, ID number, date and relationship.","השלימו את פרטי החותם/ת: שם, מספר תעודת זהות, תאריך וקרבה.");
 const sb=getSupabase();
 if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;}

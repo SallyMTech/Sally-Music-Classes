@@ -2,7 +2,7 @@ import test from "node:test";import assert from "node:assert/strict";
 import {SLOTS,visibleBookableSlots,validateRegistration,validateWaitlist,canShowBit,canTransition,SlotBook,nextStartMonths,TERMS_VERSION,TERMS_SHA256,REGISTRATION_TERM,paymentSummary,APPROVAL_HOLD_HOURS,PAYMENT_WINDOW_HOURS,holdIsActive} from "../js/logic.mjs";
 import {readFileSync} from "node:fs";import {createHash} from "node:crypto";
 const ids=r=>r.slots.map(s=>s.id);
-const SIG={agreementOpened:true,typedAgreement:"אני מאשר/ת",signerName:"Parent Test",
+const SIG={agreementOpened:true,agreementCheckbox:true,agreementFields:{studentFirstName:"Test",studentLastName:"Student",studentBirthDate:"2015-01-01",studentId:"123456789",studentSchool:"School",studentClass:"5",priorPianoYears:"1",lessonDay:"יום שישי",fatherName:"Father",motherName:"Mother",parentAddress:"Address 1",parentPhone:"0501234567",parentPhone2:"",parentEmail:""},typedAgreement:"אני מאשר/ת",signerName:"Parent Test",
  signerId:"123456789",signerRelationship:"parent",studentIsMinor:true,
  signatureDate:"2026-12-20",signaturePngBase64:"iVBORw0KGgo"+("A".repeat(600)),
  signatureStrokes:3};
@@ -53,11 +53,11 @@ test("Bit NEVER before Sally approves; only approved window/confirmed",()=>{
  // no terms agreement -> Bit NEVER, even if approved/confirmed
  assert.equal(canShowBit({terms_agreed_at:null,status:"approved_pending_payment",payment_expires_at:"2026-12-21T12:00:00.000Z"},now),false);
  assert.equal(canShowBit({terms_agreed_at:null,status:"confirmed"},now),false);});
-test("terms agreement is mandatory to register (annual registration)",()=>{
+test("exact agreement is mandatory to register (Jan-Jun 2027)",()=>{
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
   startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION,...SIG};
  const from=new Date("2026-12-20");
- assert.equal(REGISTRATION_TERM,"annual");
+ assert.equal(REGISTRATION_TERM,"jan_jun_2027");
  assert.equal(validateRegistration(ok,from).ok,true);
  const noTerms=validateRegistration({...ok,termsAgreed:false},from);
  assert.equal(noTerms.ok,false);assert.ok(noTerms.errors.includes("terms"));
@@ -66,17 +66,18 @@ test("terms agreement is mandatory to register (annual registration)",()=>{
  // waitlist requires agreement too (documented choice)
  assert.equal(validateWaitlist(ok).ok,true);
  assert.equal(validateWaitlist({...ok,termsAgreed:false}).ok,false);});
-test("terms PDF asset decodes byte-for-byte to the agreed hash",()=>{
- const b64=readFileSync(new URL("../assets/Sally_Music_Classes.pdf.b64",import.meta.url),"utf8");
- const pdf=Buffer.from(b64.replace(/\s/g,""),"base64");
- assert.equal(pdf.subarray(0,4).toString(),"%PDF");
- assert.equal(createHash("sha256").update(pdf).digest("hex"),TERMS_SHA256);});
-test("annual registration + terms checkbox wording present in UI",()=>{
+test("exact agreement text hash, only agreement, no PDF/download",async()=>{
+ const {AGREEMENT_TEXT}=await import("../js/agreement-text.mjs");
+ assert.equal(createHash("sha256").update(AGREEMENT_TEXT).digest("hex"),TERMS_SHA256);
+ for(const exact of ["עוסק מספר 206393233","20 שיעורי פסנתר פרטניים","01.01.2027","12.03.2027","30.04.2027","שיעור השלמה אחד לכל היותר","### 17. פרטיות ושמירת מידע","© 2026 Sally Gharzuzi. All rights reserved."])assert.ok(AGREEMENT_TEXT.includes(exact),exact);
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ assert.doesNotMatch(html,/Sally_Music_Classes\.pdf|ملخص الفترة|period\/payment summary/);});
+test("exact agreement viewer + fields present in UI",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  assert.match(html,/يناير–يونيو 2027/);assert.match(html,/يناير–يونيو 2027/);
  assert.match(html,/id="termsAgreed"/);assert.doesNotMatch(html,/id="termsAgreed" checked/);
  assert.doesNotMatch(html,/\bdownload\s*=/);assert.doesNotMatch(html,/Sally_Music_Classes\.pdf"/);
- assert.match(html,/id="agreementFrame"/);assert.match(readFileSync(new URL("../js/booking.js",import.meta.url),"utf8"),/toolbar=0/);
+ assert.match(html,/id="agreementText"/);assert.match(readFileSync(new URL("../js/booking.js",import.meta.url),"utf8"),/AGREEMENT_TEXT/);for(const id of ["agreementCheckbox","studentFirstName","studentBirthDate","studentId","studentSchool","studentClass","priorPianoYears","fatherName","motherName","parentAddress","parentPhone","parentPhone2","parentEmail"])assert.ok(html.includes(`id="${id}"`),id);
  assert.match(html,/id="typedAgreement"/);assert.match(html,/id="signaturePad"/);
  assert.match(html,/id="signerId"/);assert.match(html,/studentIsMinor/);});
 test("state transitions: approval gate before payment/confirm",()=>{
@@ -123,11 +124,11 @@ test("required payment starts in chosen start month, then monthly on the 1st",()
  assert.equal(p.firstDueDate,"2027-01-01");
  assert.equal(p.nextDueDate,"2027-02-01");
  assert.equal(p.recurring,"monthly_on_1st");
- assert.equal(p.registrationTerm,"annual");
+ assert.equal(p.registrationTerm,"jan_jun_2027");
  assert.equal(paymentSummary("2027-01-01").monthsCount,6);
  assert.equal(paymentSummary("2027-01-01").totalTuitionIls,2700);
- assert.equal(paymentSummary("2027-01-01").lessonsEntitlement,22);
- assert.equal(paymentSummary("2027-03-01").totalTuitionIls,1800);
+ assert.equal(paymentSummary("2027-01-01").lessonsEntitlement,20);
+ assert.equal(paymentSummary("2027-03-01").totalTuitionIls,1800);assert.equal(paymentSummary("2027-03-01").lessonsEntitlement,13);assert.equal(paymentSummary("2027-02-01").lessonsEntitlement,17);assert.equal(paymentSummary("2027-06-01").lessonsEntitlement,4);
  assert.equal(paymentSummary("2027-06-01").monthsCount,1);
  assert.equal(paymentSummary("2026-12-01"),null);
  assert.equal(paymentSummary("2026-09-01"),null);
@@ -148,12 +149,12 @@ test("signed agreement mandatory: opened+typed+signer+signature, minor needs par
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
   startMonth:"2027-01-01",consent:true,termsAgreed:true,
   termsVersion:TERMS_VERSION,...SIG};
- assert.equal(TERMS_VERSION,"sally-music-agreement-2026-2027-v1");
+ assert.equal(TERMS_VERSION,"sally-music-agreement-2027-01-06-v1");
  assert.equal(validateRegistration(ok,from).ok,true);
  for(const bad of [{agreementOpened:false},{typedAgreement:"ok"},
    {typedAgreement:""},{signerName:""},{signerId:"12"},
    {signerRelationship:"self"},{signaturePngBase64:""},
-   {signatureStrokes:0},{signatureDate:"2027-01-01"}])
+   {signatureStrokes:0},{signatureDate:"2027-01-01"},{agreementCheckbox:false},{agreementFields:{...SIG.agreementFields,studentId:""}},{agreementFields:{...SIG.agreementFields,parentPhone:""}}])
   assert.equal(validateRegistration({...ok,...bad},from).ok,false,JSON.stringify(bad));
  assert.equal(validateRegistration({...ok,typedAgreement:"أنا موافق"},from).ok,true);
  assert.equal(validateWaitlist({...ok,signaturePngBase64:""},from).ok,false);});
@@ -174,3 +175,8 @@ test("migration 007: agreement Jan-Jun 2027 only, server recalculation",()=>{
  assert.match(sql,/date '2027-01-01'/);assert.match(sql,/date '2027-06-01'/);
  assert.match(sql,/invalid_start_month/);assert.match(sql,/months_count between 1 and 6/);
  assert.doesNotMatch(sql,/2026-12-01/);});
+
+test("migration 008: exact agreement, fields, 20 lessons/holidays/makeup",()=>{
+ const sql=readFileSync(new URL("../supabase/migrations/202612210008_exact_agreement_jan_jun_2027.sql",import.meta.url),"utf8");
+ for(const ok of [/sally-music-agreement-2027-01-06-v1/,/47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5/,/agreement_fields jsonb/,/validate_exact_agreement/,/lessons_for_start_month/,/2027-03-12/,/2027-04-30/,/p_agreement_fields/,/drop function if exists public\.create_registration/])assert.match(sql,ok);
+ assert.doesNotMatch(sql,/37\.0|f154dce6/);});

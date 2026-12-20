@@ -232,3 +232,14 @@ Manual still needed: real-device play-through and audio on iOS Safari.
 
 - Female narration: embedded AR/EN/HE recordings for 10 key sections decode
   to valid MP3s; listen.js has no male-voice fallback (iOS Maged fix).
+
+## Exact agreement Jan–Jun 2027 (2026-12-21)
+Sally supplied the full 17-section Hebrew agreement verbatim. It is now the
+ONLY agreement: `js/agreement-text.mjs` (`AGREEMENT_TEXT`), rendered
+view-only in the registration form with no download affordance; the old PDF
+asset and paraphrased agreement summary were deleted. Version
+`sally-music-agreement-2027-01-06-v1`, SHA-256
+`47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5`.
+Typed agreement + §14 checkbox + §§14–16 fields + drawn signature are
+mandatory in UI/logic/DB (migration 008); January start = 20 Friday lessons
+after the six listed holidays, ₪2,700, one makeup lesson per §7.

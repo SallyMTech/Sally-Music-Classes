@@ -588,3 +588,14 @@ not in the repo/Issue — please post the exact approved text in
 COLLABORATION.md or Issue #3 so Muse can replace the agreement asset,
 bump version/hash and preserve prior signed versions without inventing
 contract wording. Tests 95/95, npm run check passed. No payments.
+
+## Exact agreement Jan–Jun 2027 (2026-12-21)
+Sally supplied the full 17-section Hebrew agreement verbatim. It is now the
+ONLY agreement: `js/agreement-text.mjs` (`AGREEMENT_TEXT`), rendered
+view-only in the registration form with no download affordance; the old PDF
+asset and paraphrased agreement summary were deleted. Version
+`sally-music-agreement-2027-01-06-v1`, SHA-256
+`47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5`.
+Typed agreement + §14 checkbox + §§14–16 fields + drawn signature are
+mandatory in UI/logic/DB (migration 008); January start = 20 Friday lessons
+after the six listed holidays, ₪2,700, one makeup lesson per §7.

@@ -96,11 +96,11 @@ test("Sally Music World is branded and prominent in the unified site", () => {
     assert.match(read(f), /Sally Music World|עולם המוזיקה של סאלי/, f);
 });
 
-test("agreement Jan-Jun 2027 only in copy: 6x450=2700, ~22 lessons", () => {
+test("agreement Jan-Jun 2027 only in copy: 6x450=2700, exact agreement only", () => {
   const index = read("index.html");
   assert.match(index, /يناير إلى نهاية يونيو 2027 فقط/);
   assert.match(index, /January to end of June 2027 only/);
   assert.match(index, /ינואר עד סוף יוני 2027 בלבד/);
-  assert.match(index, /2,700/);
+  assert.doesNotMatch(index, /ملخص الفترة|period\/payment summary/);
   assert.doesNotMatch(index, /3,150|3150/);
 });

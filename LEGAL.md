@@ -44,11 +44,10 @@ the final agreement + privacy notice before accepting real registrations
 - Privacy consent wording now references the Privacy Notice (privacy-v1).
 
 ## Still open (needs Sally / lawyer / live Supabase)
-1. Agreement PDF still describes Sep 2026–Jun 2027, 37 lessons, ₪4,500,
-   cheques/bank transfer, while site sells Jan–Jun 2027, ~22 lessons, ₪2,700,
-   Bit. Site summary now states which applies, but a signed addendum/new
-   agreement version is the clean fix. PDF is Hebrew-only — provide AR/EN
-   translation or warning + questions process; state controlling language.
+1. RESOLVED 2026-12-21: Sally supplied exact Jan–Jun 2027 agreement
+   (20 lessons, ₪2,700, holidays, one makeup); it replaced the PDF/paraphrase
+   verbatim. Hebrew-only text remains controlling as supplied; lawyer review
+   still recommended before real registrations.
 2. Record privacy-notice version + consent timestamp server-side (migration);
    consider dropping full ID number (or last-4 / only after approval, never
    for waitlist), masking ID in admin, audit-logging signature views, MFA,

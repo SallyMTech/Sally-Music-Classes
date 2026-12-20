@@ -37,21 +37,14 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
   cannot auto-deduct or verify payment.
 - All five slots full → waitlist (stored securely, admin-visible, ordered;
   no Bit payment requested).
-- **Annual registration + terms agreement:** Sally's terms PDF
-  (`assets/Sally_Music_Classes.pdf`, version
-  `sally-music-agreement-2026-2027-v1`, SHA-256
-  `02b2f3530402720db20284a38c3b8fbfa639f0d2a5a6348e478b2be6b09edd35`) is linked
-  in the registration form. The agreement checkbox starts unchecked and is
-  enforced in UI, logic, and the DB RPCs (`terms_not_agreed`): no hold and
-  no Bit step without agreement. `terms_agreed_at`/`terms_version`/
-  `terms_sha256` + `registration_term='annual'` are stored and shown in the
-  admin dashboard. Waitlist joining requires the same agreement (documented
-  choice: it is the entry point to the same annual registration; still no
-  Bit payment for waitlist).
-  Binary note: the GitHub snapshot push is UTF-8-only, so the repo carries
-  `assets/Sally_Music_Classes.pdf.b64`; the site decodes it to the exact PDF
-  bytes (hash-verified in tests). The local source dir also holds the raw
-  PDF; deploy both, the .b64 is what the page reads.
+- **Exact agreement Jan–Jun 2027:** Sally's verbatim 17-section Hebrew
+  text (`js/agreement-text.mjs`, version
+  `sally-music-agreement-2027-01-06-v1`, SHA-256
+  `47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5`) is the
+  only agreement, rendered view-only with no download affordance. Typed
+  agreement + §14 checkbox + §§14–16 fields + drawn signature are mandatory
+  in UI, logic, and DB RPCs; no hold/Bit without them. January start = 20
+  Friday lessons after listed holidays, ₪2,700, one makeup lesson (§7).
 - Admin dashboard (`admin.html`): Supabase Auth login, RLS-gated; approve/reject pending registrations (Bit opens only after approval),
   confirm Bit receipt, and manage payments, waitlist, and student progress.
 
@@ -108,7 +101,7 @@ All pages bilingual Arabic RTL / English LTR, professional + fun identity,
 all registration/approval/payment rules preserved.
 
 
-**Agreement period correction (Sally, 2026-12-20):** January–June 2027 only. Start options are Jan–Jun 2027 and recalculate monthly; January start = 6 × ₪450 = ₪2,700 and about 22 lessons. December 2026 is not a start month. Enforced in `js/logic.mjs` and migration `202612200007_agreement_jan_jun_2027.sql`.
+**Agreement period correction (Sally, 2026-12-20):** January–June 2027 only. Start options are Jan–Jun 2027 and recalculate monthly; January start = 6 × ₪450 = ₪2,700 and 20 lessons. December 2026 is not a start month. Enforced in `js/logic.mjs` and migration `202612200007_agreement_jan_jun_2027.sql`.
 
 
 **Trilingual + Sally Music World branding (Sally, 2026-12-20):** the whole
@@ -121,10 +114,21 @@ and the admin dashboard render Hebrew too (he-IL dates/numbers). Sally
 Music World is branded prominently: nav label on every page, a branded
 banner with Sally's logo in the student area, and a branded games header.
 Agreement period remains January–June 2027 only (6 × ₪450 = ₪2,700,
-~22 lessons; start options Jan–Jun 2027 recalculated monthly).
+20 lessons; start options Jan–Jun 2027 recalculated monthly).
 
 **Musical terms + slogan (Sally, 2026-12-20):** every musical term in
 Arabic/Hebrew copy carries the English beside it, every occurrence, no
 exceptions (`js/musical-terms.mjs`, audited by `tests/terms.test.mjs`).
 Slogan tagline in hero + footers: الموسيقى تُعلَّم بابتسامة ♪ /
 Music is taught with a smile ♪ / מוזיקה מלמדים בחיוך ♪.
+
+## Exact agreement Jan–Jun 2027 (2026-12-21)
+Sally supplied the full 17-section Hebrew agreement verbatim. It is now the
+ONLY agreement: `js/agreement-text.mjs` (`AGREEMENT_TEXT`), rendered
+view-only in the registration form with no download affordance; the old PDF
+asset and paraphrased agreement summary were deleted. Version
+`sally-music-agreement-2027-01-06-v1`, SHA-256
+`47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5`.
+Typed agreement + §14 checkbox + §§14–16 fields + drawn signature are
+mandatory in UI/logic/DB (migration 008); January start = 20 Friday lessons
+after the six listed holidays, ₪2,700, one makeup lesson per §7.

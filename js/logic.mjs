@@ -3,13 +3,11 @@ export const SLOTS=[
  {id:3,start:"13:15",end:"14:00"},{id:4,start:"14:00",end:"14:45"},
  {id:5,start:"14:45",end:"15:30"}];
 export const MONTHLY_PRICE_ILS=450;
-export const REGISTRATION_TERM="annual"; // التسجيل سنوي
-export const TERMS_VERSION="sally-music-agreement-2026-2027-v1";
-export const TERMS_SHA256="f154dce663d07b306b96be830450ed11ce0603217fed838acdb0708c9e6675f6";
-export const TERMS_PDF_PATH="assets/Sally_Music_Classes.pdf";
-export const TERMS_PDF_B64_PATH="assets/Sally_Music_Classes.pdf.b64";
+export const REGISTRATION_TERM="jan_jun_2027";
+export const TERMS_VERSION="sally-music-agreement-2027-01-06-v1";
+export const TERMS_SHA256="47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5";
 
-// Signed agreement (Sally 2026-12-20, 2026-2027 agreement): view-only in
+// Exact signed agreement supplied by Sally (2026-12-21), Jan-Jun 2027: view-only in
 // site, signer must OPEN it, type אני מאשר/ת (or أنا موافق), give signer
 // name/ID/date (parent/guardian if student under 18) and DRAW a signature.
 // No typed agreement + signature -> no registration, enforced here + DB.
@@ -34,13 +32,28 @@ export function validateSignedAgreement(input,from=new Date()){
  if(!/^[A-Za-z0-9+/=\s]+$/.test(sig)||sig.replace(/\s/g,"").length<400
     ||sig.replace(/\s/g,"").length>700000)errors.push("signature");
  if(!(Number(input?.signatureStrokes)>=1))errors.push("signature");
+ if(input?.agreementCheckbox!==true)errors.push("agreementCheckbox");
+ const f=input?.agreementFields||{};
+ const req=(k,min=1)=>{if(String(f[k]||"").trim().length<min)errors.push("agreementField:"+k);};
+ req("studentFirstName",1);req("studentLastName",1);req("studentSchool",1);req("studentClass",1);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(f.studentBirthDate||"")||isNaN(new Date(f.studentBirthDate+"T12:00:00"))||new Date(f.studentBirthDate+"T12:00:00")>new Date())errors.push("agreementField:studentBirthDate");
+ if(!/^[0-9]{5,9}$/.test(String(f.studentId||"").trim()))errors.push("agreementField:studentId");
+ if(!/^\d{1,2}$/.test(String(f.priorPianoYears??"").trim())||Number(f.priorPianoYears)>30)errors.push("agreementField:priorPianoYears");
+ if(input?.studentIsMinor===true){
+  if(!String(f.fatherName||"").trim()&&!String(f.motherName||"").trim())errors.push("agreementField:parentName");
+  req("parentAddress",3);
+  if(!/^\+?[0-9][0-9\s-]{7,17}$/.test(String(f.parentPhone||"").trim()))errors.push("agreementField:parentPhone");
+  if(f.parentPhone2&&!/^\+?[0-9][0-9\s-]{7,17}$/.test(String(f.parentPhone2).trim()))errors.push("agreementField:parentPhone2");
+  if(f.parentEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(f.parentEmail).trim()))errors.push("agreementField:parentEmail");}
  return errors;}
 export function isValidSlot(id){return SLOTS.some(s=>s.id===Number(id));}
 export const AGREEMENT_START_MONTH="2027-01-01";
 export const AGREEMENT_END_MONTH="2027-06-01";
 export const SCHOOL_YEAR_START=AGREEMENT_START_MONTH;
 export const SCHOOL_YEAR_END_MONTH=AGREEMENT_END_MONTH;
-export const FULL_YEAR_MONTHS=10,FULL_YEAR_LESSONS=37;
+export const FULL_PERIOD_MONTHS=6,FULL_PERIOD_LESSONS=20;
+export const AGREEMENT_HOLIDAYS=["2027-01-01","2027-01-08","2027-03-12","2027-04-02","2027-04-09","2027-04-30"];
+export function lessonsForStartMonth(startMonth){if(!AGREEMENT_MONTHS.includes(startMonth))return null;let n=0;for(let d=new Date(startMonth+"T12:00:00Z");d<=new Date("2027-06-30T12:00:00Z");d.setUTCDate(d.getUTCDate()+1)){const iso=d.toISOString().slice(0,10);if(d.getUTCDay()===5&&!AGREEMENT_HOLIDAYS.includes(iso))n++;}return n;}
 export const AGREEMENT_MONTHS=["2027-01-01","2027-02-01","2027-03-01",
  "2027-04-01","2027-05-01","2027-06-01"];
 export function nextStartMonths(from=new Date(),count=6){
@@ -51,9 +64,8 @@ export function nextStartMonths(from=new Date(),count=6){
  const cur=`${from.getFullYear()}-${String(from.getMonth()+1).padStart(2,"0")}-01`;
  return AGREEMENT_MONTHS.filter(v=>v>=cur).slice(0,Math.max(0,count));}
 export function paymentSummary(startMonth){
- // From chosen start month through end of June 2027. January start =
- // 6 months x ₪450 = ₪2,700, ~22 lessons (proportional to the agreement's
- // 37 lessons / 10 months, rounded). Later starts recalculate monthly.
+ // Exact agreement: Jan start = 6 x 450 = 2,700 and 20 Friday lessons
+ // after the six listed holidays. Later starts count remaining Fridays.
  if(!AGREEMENT_MONTHS.includes(startMonth))return null;
  const [y,m]=startMonth.split("-").map(Number);
  const months=(2027-y)*12+(6-m)+1;
@@ -63,7 +75,7 @@ export function paymentSummary(startMonth){
   firstDueMonth:startMonth,firstDueDate:startMonth,nextDueDate:nextMonth,
   recurring:"monthly_on_1st",endMonth:AGREEMENT_END_MONTH,
   monthsCount:months,totalTuitionIls:months*MONTHLY_PRICE_ILS,
-  lessonsEntitlement:Math.round(FULL_YEAR_LESSONS*months/FULL_YEAR_MONTHS)};}
+  lessonsEntitlement:lessonsForStartMonth(startMonth)};}
 export function isValidStartMonth(value,from=new Date()){
  return AGREEMENT_MONTHS.includes(value)&&nextStartMonths(from,6).includes(value);}
 export function validateRegistration(input,from=new Date()){

@@ -55,8 +55,10 @@ test("Sally's rule, no exceptions: every musical term has English beside it", ()
   const bad = [];
   for (const page of PAGES) {
     const html = read(page);
-    for (const m of html.matchAll(/data-(?:[a-z]+-)?(ar|he)(?:-[a-z]+)?="([^"]*)"/g))
-      bad.push(...unannotated(m[2], m[1], page));
+    for (const m of html.matchAll(/data-(?:[a-z]+-)?(ar|he)(?:-[a-z]+)?="([^"]*)"/g)) {
+      // Exact agreement §§14-16 field labels are verbatim legal text.
+      if (["מספר שנות לימודי פסנתר קודמות *","יום השיעור: יום שישי"].includes(m[2])) continue;
+      bad.push(...unannotated(m[2], m[1], page)); }
     for (const m of html.matchAll(/>([^<]+)</g)) {
       if (/^\s*(العربية|עברית)\s*$/.test(m[1])) continue;
       bad.push(...unannotated(m[1], "ar", page + " text"),

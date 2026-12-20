@@ -15,7 +15,9 @@ steps are done. Nothing here requires sharing passwords or secret keys.
    `supabase/migrations/202612200005_security_hardening.sql`, then
    `supabase/migrations/202612200006_signed_agreement.sql`, then
    `supabase/migrations/202612200007_agreement_jan_jun_2027.sql`
-   (agreement Jan–Jun 2027 only; Jan start 6×₪450=₪2,700, ~22 lessons)
+   (agreement Jan–Jun 2027 only; Jan start 6×₪450=₪2,700, 20 lessons), then
+   `supabase/migrations/202612210008_exact_agreement_jan_jun_2027.sql`
+   (exact verbatim agreement, §§14-16 fields, holidays/makeup)
    (view-only signed 2026-2027 agreement + proportional renewal)
    (Music World student progress/coin ledger; guest games work without it).
 3. Supabase → Authentication → Users: create Sally's admin user
