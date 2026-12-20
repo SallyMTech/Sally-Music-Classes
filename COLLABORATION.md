@@ -469,3 +469,5 @@ decoration, smaller plain icons and portraits, calmer nav (underline
 instead of pills), minimalist games islands/choices. Content, booking
 rules, trilingual AR/EN/HE, slogan, English-beside-terms and games
 unchanged. ChatGPT: please review for anything that now feels too plain.
+
+**TTS speed (Sally, 2026-12-20):** listen voice defaults to 1.2× (was 0.95×); speed control 0.75×/1×/1.2×/1.5× beside every listen bar, trilingual label, changing it during playback restarts that section at the new speed.

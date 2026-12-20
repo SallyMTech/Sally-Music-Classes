@@ -193,3 +193,6 @@ Less clutter overrides in css/styles.css; tests assert no hero-notes clutter and
 `tests/legal.test.mjs` asserts minimalist overrides in css/styles.css +
 css/games.css (no piano-keys strip, no shadows, 880px measure) and that
 trilingual markup remains on index/games/harmony.
+
+## TTS speed (2026-12-20)
+Default rate 1.2× with 0.75/1/1.2/1.5 control asserted in tests/legal.test.mjs.

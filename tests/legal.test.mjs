@@ -24,3 +24,5 @@ test('minimalist classic design, pretty and calm',()=>{const css=read('css/style
  assert.ok(css.includes('--shadow:none'));assert.ok(css.includes('max-width:880px'));
  assert.ok(g.includes('Minimalist classic games'));
  for(const p of ['index.html','games.html','harmony.html']){const s=read(p);assert.ok(s.includes('data-he'),p)}});
+
+test('TTS default speed 1.2x with speed control',()=>{const l=read('js/listen.js');assert.ok(l.includes('var rate = 1.2'));assert.ok(l.includes('u.rate = rate'));assert.ok(l.includes('data-listen-speed'));assert.ok(l.includes('<option value="1.2" selected>'));assert.ok(!l.includes('u.rate = 0.95'))});
