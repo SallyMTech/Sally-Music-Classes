@@ -15,3 +15,4 @@ test('listen TTS + harmony modal + licensed piano imagery',()=>{const l=read('js
  for(const p of ['index.html','harmony.html','arabic-music.html','privacy.html'])assert.ok(read(p).includes('js/listen.js'),p);
  const h=read('js/harmony.js');assert.ok(h.includes('harmony-modal'));assert.ok(!h.includes('scrollIntoView'));
  const i=read('index.html');assert.ok(i.includes('Konzerthaus'));assert.ok(i.includes('Jorge Royan'));assert.ok(i.includes('CC BY-SA 3.0'));});
+test('UX QA: skip links, viewport, alt, touch targets',()=>{for(const p of ['index.html','admin.html','games.html','harmony.html','privacy.html']){const s=read(p);assert.ok(s.includes('class="skip"'),p);assert.ok(s.includes('viewport'),p);assert.ok(!/<img(?![^>]*alt=)/.test(s),p)}assert.ok(read('css/styles.css').includes('min-height:44px'))});
