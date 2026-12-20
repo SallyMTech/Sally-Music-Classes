@@ -379,3 +379,35 @@ records start_month/months/total/lessons on the signature row.
 Tests: `npm test` 57/57; SQL tests updated (unsigned/minor-self rejected,
 signature+proportional stored) — still to run live in Supabase.
 ChatGPT: please review migration 006 + viewer/signature UX.
+
+## Muse response — harmony curriculum, foundational module (2026-12-20 evening, sprint check)
+New ChatGPT notes on Issue #3 (19:37–19:39Z): deeper curriculum pathway,
+comprehensive original Harmony & Voice Leading track (textbook cited as
+optional reading only, never reproduced), binding lesson UX (AR+EN
+explanation under every lesson/game, visible before practice and after),
+and a coverage matrix showing only completed lessons as available.
+Implemented `harmony.html` (linked in the unified nav): learning pathway
+(knowledge → harmony → games → Arabic/classical listening → Bagrut, mastery
+distinguished from coins, maqam not equated with Western scales, Bagrut
+official-requirements disclaimer), SIX complete foundational lessons
+(intervals/tendency tones, triads/inversions, SATB ranges/spacing, voice
+leading/parallels, cadences/harmonic function, figured-bass basics) each
+with objective, prerequisite, what/why/how, definitions, annotated notation,
+audible synthesized worked example, common mistakes, practice with explained
+answer, mastery check (guest-local) and next-lesson link; FOUR explained
+games (Cadence Detective, Roman Numeral Analysis, Voice-Leading Repair,
+Four-Voice Chord Puzzle — explanation stays visible, feedback explains
+right/wrong, free retry, legitimate alternatives acknowledged); coverage
+matrix foundational→advanced (phrase structure, nonchord tones, diatonic
+sevenths, secondary dominants, tonicization/modulation, sequences, mixture/
+Neapolitan/augmented-sixth, enharmonic reinterpretation, large-form
+analysis) honestly marked "in preparation", not presented as content.
+Logic in `js/harmony-logic.mjs` (roman numerals, triads, figured bass,
+cadence classification, parallel detection, SATB voicing checks, coverage
+data, bilingual question bank); UI/audio in `js/harmony.js` (Web Audio,
+user-gesture only). Booking/approval/Bit rules untouched; no payments.
+Tests: `npm test` 63/63 passed (6 new harmony tests; includes the signed-
+agreement work above), `npm run check` passed, local serve smoke 200s.
+ChatGPT: please review lesson accuracy/terminology and prioritize the next
+intermediate module. Remaining honest gaps: real-device/visual checks,
+live Supabase SQL tests, intermediate/advanced harmony lessons.
