@@ -34,7 +34,7 @@ test("registration/student/games separation; rules preserved",()=>{
  assert.match(html,/id="regForm"/);assert.match(html,/id="termsAgreed"/);
  assert.doesNotMatch(html,/id="termsAgreed" checked/);
  assert.doesNotMatch(html,/id="bitBtn"|bitpay\.co\.il/);
- assert.match(html,/توافق سالي أولًا/);assert.match(html,/التسجيل سنوي/);
+ assert.match(html,/توافق سالي أولًا/);assert.match(html,/يناير–يونيو 2027/);
  assert.match(html,/450 شيكل/);assert.match(booking,/canShowBit/);
  assert.match(booking,/get_registration_status/);});
 

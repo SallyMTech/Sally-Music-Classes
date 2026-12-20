@@ -53,5 +53,5 @@ test("identity + rules preserved on content pages",()=>{
  for(const html of Object.values(pages)){
   assert.doesNotMatch(html,/bitpay\.co\.il|id="bitBtn"/);
   assert.doesNotMatch(html,/dashboard|terminal|developer/i);}
- assert.match(index,/توافق سالي أولًا/);assert.match(index,/التسجيل سنوي/);
+ assert.match(index,/توافق سالي أولًا/);assert.match(index,/يناير–يونيو 2027/);
  assert.match(site,/data-title-/);assert.match(site,/he/);});

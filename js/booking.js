@@ -180,7 +180,7 @@ $("regForm").addEventListener("submit",async e=>{
   $("regForm").reset();return;}
  const v=validateRegistration(input);
  if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${v.errors.includes("terms")
-   ?L("يجب قراءة شروط ونظام التسجيل السنوي والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة.","You must read and agree to the annual registration terms before registering — the time cannot be held and Bit cannot be paid without agreement.","יש לקרוא ולאשר את תנאי ההרשמה השנתית לפני ההרשמה — לא ניתן לשמור מועד או לשלם ב-Bit ללא הסכמה.")
+   ?L("يجب قراءة اتفاقية التسجيل لفترة يناير–يونيو 2027 والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة.","You must read and agree to the January–June 2027 registration agreement before registering — the time cannot be held and Bit cannot be paid without agreement.","יש לקרוא ולאשר את הסכם ההרשמה לינואר–יוני 2027 לפני ההרשמה — לא ניתן לשמור מועד או לשלם ב-Bit ללא הסכמה.")
    :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;return;}
  $("submitBtn").disabled=true;$("formMsg").innerHTML=`<div class="msg warn">${L("جارٍ تأكيد توفّر الموعد…","Confirming the time is available…","מאשרים שהמועד פנוי…")}</div>`;
  // Availability is confirmed by the DB hold BEFORE any Bit button is shown.

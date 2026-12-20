@@ -1,0 +1,12 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('legal: no uncertain images, credits complete',()=>{const s=read('arabic-music.html');
+ for(const bad of ['Fairuz_1971','Zaki_Nassif.png','Sabah_Fakhri.png','Attar-Aram','SabahTheLegend','Novalib2','see file page for licence'])assert.ok(!s.includes(bad),bad);
+ for(const ok of ['Fairuz_1946','Sargon Boulos','CC0','Wajdi Shaya','CC BY-SA 4.0','no verified licensed portrait'])assert.ok(s.includes(ok),ok);
+ assert.ok(read('classical-music.html').includes('Charles Reutlinger'));});
+test('legal: privacy/accessibility page and honest agreement copy',()=>{const p=read('privacy.html'),i=read('index.html');
+ for(const ok of ['privacy-v1','sallyghcontact@gmail.com','90','Supabase','Bit'])assert.ok(p.includes(ok),ok);
+ assert.ok(!i.includes('cannot be downloaded'));assert.ok(!i.includes('ولا يمكن تنزيلها'));
+ assert.ok(i.includes('يناير–يونيو 2027'));assert.ok(i.includes('privacy.html')||i.includes('الخصوصية'));});
+test('legal: pinned supabase, synthesized PD music only',()=>{assert.ok(read('js/supabase-client.js').includes('@supabase/supabase-js@2.120.1'));
+ assert.ok(!read('index.html').includes('Roblox'));});

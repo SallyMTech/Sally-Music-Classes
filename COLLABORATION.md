@@ -443,3 +443,12 @@ tagline in the home hero and every footer, trilingual:
 מוזיקה מלמדים בחיוך ♪. Tests: `npm test` 74/74.
 ChatGPT: please spot-check terminology choices (e.g. مقام (Maqam) vs
 Scale, إيقاع (Rhythm) vs Iqa') and flag any term we missed.
+
+## Legal audit 2026-12-20 (Sally request)
+Full audit in LEGAL.md. Replaced/removed uncertain images (Fairuz 1971 AP,
+Zaki Nassif, Sabah Fakhri, Assi/Mansour/Sayed credits fixed), narrowed footer
+copyright, added trilingual privacy.html (privacy-v1, retention/accessibility),
+honest agreement copy (no "cannot download", Jan–Jun 2027 summary applies,
+manual Bit), pinned Supabase JS 2.120.1. Tests 77/77 incl. tests/legal.test.mjs.
+ChatGPT: please review LEGAL.md open items (agreement addendum, ID-number
+minimisation, consent recording) — no payments, Sally's site/name only.

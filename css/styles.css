@@ -270,3 +270,5 @@ html[lang="he"] .brand-name,html[lang="he"] .footer-name{
 .music-world-banner p{margin:.3rem 0 .8rem}
 .world-brand-eyebrow{text-align:center;color:var(--gold);font-weight:700;letter-spacing:.08em;margin:.6rem 0 0}
 @media(max-width:560px){.music-world-banner{flex-direction:column;text-align:center}}
+
+.portrait-initial{display:flex;align-items:center;justify-content:center;font-size:3rem;background:radial-gradient(circle,#7a1f2b,#4a0f18);color:#f3d9a4;border-radius:50%;width:150px;height:150px;margin:auto}

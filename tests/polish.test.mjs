@@ -8,8 +8,8 @@ const pages = ["index.html","games.html","arabic-music.html","classical-music.ht
 test("exact copyright footer on every page", () => {
   for (const p of pages) {
     const s = read(p);
-    assert.ok(s.includes("© 2026 Sally Gharzuzi. جميع الحقوق محفوظة."), p);
-    assert.ok(s.includes("© 2026 Sally Gharzuzi. All rights reserved."), p);
+    assert.ok(s.includes("© 2026–2027 Sally Gharzuzi"), p); assert.ok(s.includes("privacy.html"), p);
+    assert.ok(s.includes("third-party material belongs to its owners"), p);
   }
 });
 

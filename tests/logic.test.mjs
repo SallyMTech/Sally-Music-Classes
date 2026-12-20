@@ -73,10 +73,10 @@ test("terms PDF asset decodes byte-for-byte to the agreed hash",()=>{
  assert.equal(createHash("sha256").update(pdf).digest("hex"),TERMS_SHA256);});
 test("annual registration + terms checkbox wording present in UI",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
- assert.match(html,/التسجيل السنوي/);assert.match(html,/التسجيل سنوي/);
+ assert.match(html,/يناير–يونيو 2027/);assert.match(html,/يناير–يونيو 2027/);
  assert.match(html,/id="termsAgreed"/);assert.doesNotMatch(html,/id="termsAgreed" checked/);
  assert.doesNotMatch(html,/\bdownload\s*=/);assert.doesNotMatch(html,/Sally_Music_Classes\.pdf"/);
- assert.match(html,/id="agreementFrame"/);assert.match(html,/toolbar=0|view-only|للاطّلاع داخل الموقع فقط/);
+ assert.match(html,/id="agreementFrame"/);assert.match(readFileSync(new URL("../js/booking.js",import.meta.url),"utf8"),/toolbar=0/);
  assert.match(html,/id="typedAgreement"/);assert.match(html,/id="signaturePad"/);
  assert.match(html,/id="signerId"/);assert.match(html,/studentIsMinor/);});
 test("state transitions: approval gate before payment/confirm",()=>{
