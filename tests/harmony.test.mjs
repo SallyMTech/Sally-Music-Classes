@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   romanInMajor, triad, figuredBass, classifyCadence, findParallels,
-  checkVoicing, COVERAGE, HARMONY_QUESTIONS, HARMONY_LEVELS, questionsForLevel,
+  checkVoicing, COVERAGE, WORKED_EXAMPLES, HARMONY_QUESTIONS, HARMONY_LEVELS, questionsForLevel,
   emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQuestion, explainHarmonyAnswer,
 } from "../js/harmony-logic.mjs";
 
@@ -150,4 +150,97 @@ test("adaptive difficulty: streaks level up, mistakes step back, bounds held", (
   assert.match(html, /id="harmony-path-game"/);
   assert.match(read("js/harmony.js"), /explainHarmonyAnswer/);
   assert.match(read("js/harmony.js"), /sally-harmony-progress/);
+});
+
+test("worked examples: verified SATB pitches, ranges, spacing, parallels", () => {
+  assert.deepEqual(WORKED_EXAMPLES.map((t) => t.id),
+    ["worked-progression", "worked-v7", "worked-cadences", "worked-parallels"]);
+  // Chord-tone pitch classes relative to the tonic, by Roman numeral.
+  const TONES = { I: [0, 4, 7], ii: [2, 5, 9], IV: [5, 9, 0],
+                  V: [7, 11, 2], V7: [7, 11, 2, 5] };
+  for (const topic of WORKED_EXAMPLES) {
+    assert.ok(topic.examples.length >= 2, topic.id);
+    for (const ex of [...topic.examples, ...topic.comparisons]) {
+      assert.equal(ex.chords.length, ex.roman.length, ex.id);
+      ex.chords.forEach((chord, i) => {
+        assert.equal(chord.length, 4, `${ex.id} SATB`);
+        // Every pitch belongs to the named chord in the named key.
+        const allowed = TONES[ex.roman[i]].map((pc) => (pc + ex.tonicPc) % 12);
+        for (const midi of chord)
+          assert.ok(allowed.includes(midi % 12), `${ex.id} ${ex.roman[i]} midi ${midi}`);
+        // Ranges, voice order and upper-voice spacing always hold, even
+        // in the deliberately faulty comparisons.
+        const problems = checkVoicing(chord, i ? ex.chords[i - 1] : null);
+        assert.deepEqual(problems.filter((p) => !p.startsWith("parallel-")), [],
+          `${ex.id} chord ${i}`);
+        if (ex.kind === "correct" || ex.kind === "corrected")
+          assert.deepEqual(problems, [], `${ex.id} chord ${i} clean`);
+      });
+      // Faulty parallel-motion examples/comparisons really flag parallels;
+      // the V7/cadence mistakes are tendency/labelling errors, not parallels.
+      const flagged = ex.chords.some((c, i) => i &&
+        findParallels(ex.chords[i - 1], c).length > 0);
+      if (["progression-mistake", "parallels-fifths", "parallels-octaves"].includes(ex.id))
+        assert.ok(flagged, ex.id);
+    }
+  }
+  // Tendency resolution is literal: V7 leading tone up, seventh down.
+  const v7 = WORKED_EXAMPLES[1].examples[0].chords; // C major: F/B -> E/C
+  assert.deepEqual([v7[0][0], v7[1][0], v7[0][1], v7[1][1]], [65, 64, 59, 60]);
+  const v7bad = WORKED_EXAMPLES[1].comparisons[0].chords;
+  assert.equal(v7bad[1][0], 67); // seventh wrongly rises F->G, third missing
+  assert.ok(!v7bad[1].some((m) => m % 12 === 4));
+});
+
+test("worked-example lessons: sequence, notation, audio, feedback + retry", () => {
+  const section = html.slice(html.indexOf('id="worked-examples"'),
+                             html.indexOf('id="harmony-games"'));
+  assert.ok(section.length > 0);
+  // Trilingual throughout the new section.
+  const count = (re) => (section.match(re) || []).length;
+  assert.equal(count(/data-ar=/g), count(/data-en=/g));
+  assert.equal(count(/data-ar=/g), count(/data-he=/g));
+  assert.equal(count(/data-why-ar=/g), 8);
+  assert.equal(count(/data-why-ar=/g), count(/data-why-he=/g));
+  for (const topic of WORKED_EXAMPLES) {
+    const start = section.indexOf(`id="${topic.id}"`);
+    assert.ok(start >= 0, topic.id);
+    const rest = section.slice(start);
+    const end = rest.indexOf('<article class="lesson worked-lesson"', 10);
+    const art = end > 0 ? rest.slice(0, end) : rest;
+    // Exact lesson sequence: objective -> explanation -> two examples ->
+    // mistake vs corrected -> guided -> independent.
+    const stages = [...art.matchAll(/data-stage="([a-z]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(stages, ["objective", "explanation", "example", "example",
+      "mistake", "guided", "independent"], topic.id);
+    // Two guided/independent questions, each with feedback and retry.
+    assert.equal((art.match(/class="harmony-q"/g) || []).length, 2, topic.id);
+    assert.equal((art.match(/data-retry/g) || []).length, 2, topic.id);
+    assert.equal((art.match(/harmony-feedback/g) || []).length, 2, topic.id);
+    // Staff-like SATB notation: key + Roman numerals caption, voice labels.
+    for (const label of ["Soprano (S)", "Alto (A)", "Tenor (T)", "Bass (B)", "𝄞", "𝄢"])
+      assert.ok(art.includes(label), `${topic.id} ${label}`);
+    assert.match(art, /Roman numerals:/);
+    assert.match(art, /Key: (C|F|G) major/);
+    // Every example/comparison is playable with exactly the verified MIDI.
+    for (const ex of [...topic.examples, ...topic.comparisons]) {
+      const play = ex.chords.map((c) => c.join(",")).join(";");
+      assert.ok(art.includes(`data-example="${ex.id}"`), ex.id);
+      assert.ok(art.includes(`data-play="${play}"`), ex.id);
+    }
+    // Step-by-step reasoning lists follow the examples.
+    assert.ok((art.match(/<ol>/g) || []).length >= 2, topic.id);
+    assert.ok((art.match(/<li data-ar=/g) || []).length >= 6, topic.id);
+  }
+  // Named starting topics are all present.
+  for (const s of ["I–IV–V–I", "V7", "Perfect Cadence", "Half Cadence",
+                   "Parallel Fifths", "Parallel Octaves"])
+    assert.ok(section.includes(s), s);
+  // Delegated audio/practice so modal clones work; wrong answers do not
+  // reveal the correct choice and retry resets the question.
+  const js = read("js/harmony.js");
+  assert.match(js, /closest\("\[data-play\]"\)/);
+  assert.match(js, /closest\("\.harmony-q \[data-choice\]"\)/);
+  assert.match(js, /data-retry/);
+  assert.match(js, /choice-wrong/);
 });

@@ -19,34 +19,72 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     o.connect(g).connect(ac.destination);
     o.start(start); o.stop(start + dur + 0.05);
   }
-  // data-play="48,52,55;55,59,62" — chord groups separated by ";"
-  document.querySelectorAll("[data-play]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var t = audio().currentTime + 0.05;
-      btn.getAttribute("data-play").split(";").forEach(function (group, i) {
-        group.split(",").forEach(function (n) { tone(Number(n), t + i * 0.95, 0.9); });
-      });
+  function lang() {
+    return ["en", "he"].includes(document.documentElement.lang)
+      ? document.documentElement.lang : "ar";
+  }
+  // data-play="48,52,55;55,59,62" — chord groups separated by ";".
+  // Delegated so playable examples also work inside the lesson modal clone.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-play]");
+    if (!btn) return;
+    var t = audio().currentTime + 0.05;
+    btn.getAttribute("data-play").split(";").forEach(function (group, i) {
+      group.split(",").forEach(function (n) { tone(Number(n), t + i * 0.95, 0.9); });
     });
   });
-  // Practice: each .harmony-q has choice buttons; feedback explains why,
-  // right or wrong, in the current language. No score penalty, retry free.
+  // Practice: each .harmony-q has choice buttons; feedback explains why in
+  // the current language. A wrong answer is marked without revealing the
+  // correct choice, and a retry button resets the question — no penalty.
+  var RETRY = { ar: "حاولوا مجددًا", en: "Try again", he: "נסו שוב" };
   document.querySelectorAll(".harmony-q").forEach(function (q) {
+    if (q.querySelector("[data-retry]")) return;
+    var retry = document.createElement("button");
+    retry.type = "button"; retry.className = "btn btn-ghost hidden";
+    retry.setAttribute("data-retry", "");
+    ["ar", "en", "he"].forEach(function (l) { retry.setAttribute("data-" + l, RETRY[l]); });
+    retry.textContent = RETRY[lang()];
+    q.append(retry);
+  });
+  document.addEventListener("click", function (e) {
+    var retryBtn = e.target.closest("[data-retry]");
+    if (retryBtn) {
+      var rq = retryBtn.closest(".harmony-q");
+      rq.querySelectorAll("[data-choice]").forEach(function (b) {
+        b.classList.remove("choice-right", "choice-wrong");
+        b.setAttribute("aria-pressed", "false");
+      });
+      var rfb = rq.querySelector(".harmony-feedback");
+      rfb.textContent = ""; rfb.classList.add("hidden");
+      retryBtn.classList.add("hidden");
+      var first = rq.querySelector("[data-choice]");
+      if (first) first.focus();
+      return;
+    }
+    var btn = e.target.closest(".harmony-q [data-choice]");
+    if (!btn) return;
+    var q = btn.closest(".harmony-q");
     var answer = Number(q.getAttribute("data-answer"));
     var fb = q.querySelector(".harmony-feedback");
-    q.querySelectorAll("[data-choice]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var lang = ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar";
-        var right = Number(btn.getAttribute("data-choice")) === answer;
-        q.querySelectorAll("[data-choice]").forEach(function (b) {
-          b.classList.toggle("choice-right", Number(b.getAttribute("data-choice")) === answer);
-        });
-        fb.textContent = (right
-          ? (lang === "he" ? "נכון. " : lang === "en" ? "Correct. " : "صحيح. ")
-          : (lang === "he" ? "לא בדיוק — הנה ההסבר. " : lang === "en" ? "Not quite — here is why. " : "ليس تمامًا — إليكم السبب. "))
-          + (fb.getAttribute("data-why-" + lang) || fb.getAttribute("data-why-ar"));
-        fb.classList.remove("hidden");
-      });
+    var right = Number(btn.getAttribute("data-choice")) === answer;
+    q.querySelectorAll("[data-choice]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      if (right) {
+        b.classList.toggle("choice-right", Number(b.getAttribute("data-choice")) === answer);
+        b.classList.remove("choice-wrong");
+      } else if (b === btn) {
+        b.classList.add("choice-wrong"); b.classList.remove("choice-right");
+      }
     });
+    fb.textContent = (right
+      ? (lang() === "he" ? "נכון. " : lang() === "en" ? "Correct. " : "صحيح. ")
+      : (lang() === "he" ? "לא בדיוק — הנה ההסבר, ואז נסו שוב. "
+         : lang() === "en" ? "Not quite — here is why, then try again. "
+         : "ليس تمامًا — إليكم السبب، ثم حاولوا مجددًا. "))
+      + (fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar"));
+    fb.classList.remove("hidden");
+    var retry = q.querySelector("[data-retry]");
+    if (retry) retry.classList.toggle("hidden", right);
   });
 
   // Click a lesson/game title: explanation opens immediately in a modal,

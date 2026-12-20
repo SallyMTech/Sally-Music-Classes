@@ -30,18 +30,36 @@ test("Minuet in G attributed to Petzold, not Bach", async () => {
   assert.ok(!/minuet_g",composer:\{ar:"باخ"/.test(src));
 });
 
-test("background music: synthesized public-domain pieces with verified links", () => {
+test("background music: varied synthesized playlist with verified links", () => {
   const s = read("js/background-music.js");
-  for (const id of ["BWV 846", "K.545", "WoO 59"]) assert.ok(s.includes(id), id);
-  assert.ok(s.includes("imslp.org"));
+  // Varied professional playlist, not only Bach: Debussy, Chopin, Schumann,
+  // Satie, lyrical Beethoven, Mozart, Schubert and Bach — all public domain,
+  // synthesized in-site (no recordings, no paid/unlicensed audio files).
+  for (const id of ["BWV 846", "Clair de lune", "Op. 9 No. 2", "Träumerei",
+    "Gymnopédie No. 1", "Adagio cantabile", "K.545", "D. 899", "WoO 59",
+    "Debussy", "Chopin", "Schumann", "Satie", "Schubert"])
+    assert.ok(s.includes(id), id);
+  assert.ok((s.match(/imslp\.org\/wiki\//g) || []).length >= 9, "IMSLP link per piece");
   assert.ok(s.includes("استمع إلى المقطوعة كاملة"));
   assert.ok(s.includes("Listen to the full piece"));
+  assert.ok(s.includes("האזינו ליצירה"));
   assert.ok(!s.includes("autoplay"));
-  // Bach armed on open, starts on first interaction (autoplay rules),
-  // toggle remembered, ducks during listen/games.
+  assert.ok(!/\.(mp3|wav|ogg|m4a)/.test(s), "no audio recordings");
+  // Bach first, then a non-repeating shuffle; reshuffle avoids an immediate
+  // repeat. Next/previous/mute controls with trilingual labels, cross-fades
+  // and consistent loudness (per-piece gain + compressor).
+  for (const ok of ["var order = [0].concat(shuffle(", "order[0] === last",
+    "bg-music-next", "bg-music-prev", "bg-music-mute", "setMuted",
+    "⏮ Previous", "Next ⏭", "🔇 Mute", "⏮ السابق", "التالي ⏭", "🔇 كتم",
+    "⏮ הקודם", "הבא ⏭", "השתקה",
+    "createDynamicsCompressor", "fadeOutTrack", "linearRampToValueAtTime(peak"])
+    assert.ok(s.includes(ok), ok);
+  // Armed on open, starts on first interaction (autoplay rules),
+  // toggle/mute remembered, ducks during listen narration and ear exercises.
   for (const ok of ["firstInteraction","pointerdown","touchstart","keydown",
-    "sally-bg-music","function duck","ducked ? base * 0.12","setEnabled",
-    "Bach in the background — starts on first tap","باخ (Bach) في الخلفية"])
+    "sally-bg-music","sally-bg-music-muted","function duck","ducked ? base * 0.12","setEnabled",
+    "Classical piano in the background — Bach first, starts on first tap",
+    "بيانو (Piano) كلاسيكي (Classical) في الخلفية — باخ (Bach) أولًا"])
     assert.ok(s.includes(ok), ok);
   const listen = read("js/listen.js");
   assert.ok(listen.includes("SallyBackgroundMusic.duck(true)"));

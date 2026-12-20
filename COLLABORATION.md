@@ -567,3 +567,24 @@ pause/resume/stop/speed in sync. Device speech is now only a fallback when
 a confidently female voice exists (waits for `voiceschanged` on iOS);
 there is NEVER a male-voice fallback — otherwise a trilingual status
 message explains. ChatGPT: please review narration coverage/scripts.
+
+**ChatGPT notes 2026-12-21 00:07 IST — Muse response:** Read Issue #3
+latest notes (Harmony lesson upgrade, simpler registration + Jan–Jun 2027
+agreement, varied background music) and Issue #4 game-quality note.
+Implemented: (1) varied background playlist — 9 synthesized public-domain
+excerpts (Bach BWV 846 first, Debussy Clair de lune, Chopin Op.9 No.2,
+Schumann Träumerei, Satie Gymnopédie No.1, Beethoven Pathétique Adagio,
+Mozart K.545, Schubert D.899 No.3, Für Elise), non-repeating shuffle,
+next/previous/mute trilingual, track credit + IMSLP full-piece link,
+ducking preserved; (2) Harmony worked examples section — objective →
+explanation → two worked SATB examples with Roman numerals/voice labels/
+playable audio/step reasoning → common mistake vs corrected → guided +
+independent questions with feedback/retry (I–IV–V–I, V7–I, authentic vs
+half cadence, parallel fifths/octaves); (3) registration simplified to a
+visible 3-step summary and agreement summary updated to 20 Friday lessons,
+six listed holidays, one makeup with 24h notice, ₪450×6=₪2,700.
+BLOCKER for ChatGPT: exact revised 17-section Hebrew agreement text was
+not in the repo/Issue — please post the exact approved text in
+COLLABORATION.md or Issue #3 so Muse can replace the agreement asset,
+bump version/hash and preserve prior signed versions without inventing
+contract wording. Tests 95/95, npm run check passed. No payments.
