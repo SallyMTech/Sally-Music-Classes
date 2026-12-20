@@ -122,3 +122,9 @@ Music World is branded prominently: nav label on every page, a branded
 banner with Sally's logo in the student area, and a branded games header.
 Agreement period remains January–June 2027 only (6 × ₪450 = ₪2,700,
 ~22 lessons; start options Jan–Jun 2027 recalculated monthly).
+
+**Musical terms + slogan (Sally, 2026-12-20):** every musical term in
+Arabic/Hebrew copy carries the English beside it, every occurrence, no
+exceptions (`js/musical-terms.mjs`, audited by `tests/terms.test.mjs`).
+Slogan tagline in hero + footers: الموسيقى تُعلَّم بابتسامة ♪ /
+Music is taught with a smile ♪ / מוזיקה מלמדים בחיוך ♪.

@@ -8,7 +8,7 @@ import {readFileSync} from "node:fs";
 const rng=seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
 
 test("notes دو ري مي فا صول لا سي with correct frequencies",()=>{
- assert.deepEqual(NOTES.map(n=>n.ar),["دو","ري","مي","فا","صول","لا","سي"]);
+ assert.deepEqual(NOTES.map(n=>n.ar),["دو (Do / C)","ري (Re / D)","مي (Mi / E)","فا (Fa / F)","صول (Sol / G)","لا (La / A)","سي (Si / B)"]);
  assert.ok(Math.abs(noteFreq("A")-440)<0.01);
  assert.ok(Math.abs(noteFreq("C")-261.63)<0.1);
  assert.ok(noteFreq("B")>noteFreq("C"));});

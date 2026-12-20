@@ -3,18 +3,18 @@
 // starts only after a user gesture; pauses during ear-training games.
 (function () {
   var PIECES = [
-    { id: "bwv846", ar: "يوهان سيباستيان باخ — مقدمة في دو الكبير، BWV 846",
-      en: "J.S. Bach — Prelude in C major, BWV 846", he: "יוהאן סבסטיאן באך — פרלוד בדו מז׳ור, BWV 846",
+    { id: "bwv846", ar: "يوهان سيباستيان باخ (Bach) — مقدمة (Prelude) في دو الكبير (C Major)، BWV 846",
+      en: "J.S. Bach — Prelude in C major, BWV 846", he: "יוהאן סבסטיאן באך (Bach) — פרלוד (Prelude) בדו מז׳ור (C Major), BWV 846",
       url: "https://imslp.org/wiki/Prelude_and_Fugue_in_C_major,_BWV_846_(Bach,_Johann_Sebastian)",
       // Broken-chord pattern of the opening bars (C, Dm7/C, G7/B, C, Am/C).
       chords: [[60,64,67,72,76],[60,62,69,74,77],[59,62,67,74,77],
                [60,64,67,72,76],[60,64,69,76,81],[60,62,66,69,74]] },
-    { id: "k545", ar: "فولفغانغ أماديوس موتسارت — سوناتا البيانو في دو الكبير، K.545 (الحركة الأولى)",
-      en: "W.A. Mozart — Piano Sonata in C major, K.545 (1st movement)", he: "וולפגנג אמדאוס מוצרט — סונטה לפסנתר בדו מז׳ור, K.545 (פרק ראשון)",
+    { id: "k545", ar: "فولفغانغ أماديوس موتسارت (Mozart) — سوناتا البيانو (Piano Sonata) في دو الكبير (C Major)، K.545 (الحركة الأولى / 1st Movement)",
+      en: "W.A. Mozart — Piano Sonata in C major, K.545 (1st movement)", he: "וולפגנג אמדאוס מוצרט (Mozart) — סונטה לפסנתר (Piano Sonata) בדו מז׳ור (C Major), K.545 (פרק ראשון / 1st Movement)",
       url: "https://imslp.org/wiki/Piano_Sonata_No.16,_K.545_(Mozart,_Wolfgang_Amadeus)",
       notes: [[72,1],[76,.5],[79,.5],[84,1],[79,.5],[84,.5],[83,1],[81,.5],[83,.5],[79,1],[72,2]] },
-    { id: "woo59", ar: "لودفيغ فان بيتهوفن — من أجل إليز، WoO 59",
-      en: "L. van Beethoven — Für Elise, WoO 59", he: "לודוויג ואן בטהובן — לאליזה, WoO 59",
+    { id: "woo59", ar: "لودفيغ فان بيتهوفن (Beethoven) — من أجل إليز (Für Elise)، WoO 59",
+      en: "L. van Beethoven — Für Elise, WoO 59", he: "לודוויג ואן בטהובן (Beethoven) — לאליזה (Für Elise), WoO 59",
       url: "https://imslp.org/wiki/Fur_elise",
       notes: [[76,.5],[75,.5],[76,.5],[75,.5],[76,.5],[71,.5],[74,.5],[72,.5],
               [69,1],[60,.5],[64,.5],[69,.5],[71,1],[64,.5],[68,.5],[71,.5],[72,1]] }
@@ -37,8 +37,8 @@
     var L = lang();
     btn.textContent = playing
       ? (L === "he" ? "⏸ השהיית מוזיקת הרקע" : L === "en" ? "⏸ Pause background music" : "⏸ إيقاف الموسيقى الخلفية")
-      : (L === "he" ? "🎼 ניגון מוזיקה קלאסית ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية خلفية");
-    volLabel.textContent = L === "he" ? "עוצמה" : L === "en" ? "Volume" : "الصوت";
+      : (L === "he" ? "🎼 ניגון מוזיקה קלאסית (Classical Music) ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية (Classical Music) خلفية");
+    volLabel.textContent = L === "he" ? "עוצמה" : L === "en" ? "Volume" : "الصوت (Voice)";
     vol.setAttribute("aria-label", volLabel.textContent);
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
   }
@@ -67,10 +67,10 @@
     credit.innerHTML = "";
     var span = document.createElement("span");
     span.textContent = (L === "he" ? "מתנגן כעת: " : L === "en" ? "Now playing: " : "يُعزف الآن: ") + (piece[lang()] || piece.en) +
-      (L === "he" ? " · ביצוע מקורי מסונתז באתר" : L === "en" ? " · original synthesized performance" : " · أداء أصلي مُركَّب داخل الموقع");
+      (L === "he" ? " · ביצוע (Performance) מקורי מסונתז באתר" : L === "en" ? " · original synthesized performance" : " · أداء أصلي مُركَّب داخل الموقع");
     var a = document.createElement("a");
     a.href = piece.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.textContent = L === "he" ? "האזינו ליצירה המלאה" : L === "en" ? "Listen to the full piece" : "استمع إلى المقطوعة كاملة";
+    a.textContent = L === "he" ? "האזינו ליצירה (Piece) המלאה" : L === "en" ? "Listen to the full piece" : "استمع إلى المقطوعة كاملة";
     credit.appendChild(span); credit.appendChild(document.createTextNode(" · "));
     credit.appendChild(a);
     timer = setTimeout(function () {

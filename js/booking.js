@@ -15,7 +15,7 @@ const monthName=v=>new Date(v+"T12:00:00").toLocaleDateString(locale(),{month:"l
 function renderPaymentSummary(){
  const p=paymentSummary($("startMonth").value);if(!p)return;
  $("paymentSummary").innerHTML=lang()==="he"
-  ?`<strong>התשלום הנדרש:</strong> <strong>₪450 לחודש</strong> מ<strong>${monthName(p.firstDueMonth)}</strong> עד <strong>סוף יוני 2027</strong> — <strong>${p.monthsCount} חודשים, סך הכול ₪${p.totalTuitionIls.toLocaleString("he-IL")}</strong>, זכאות יחסית ל<strong>כ-${p.lessonsEntitlement} שיעורים</strong>. התשלום הראשון בתחילת חודש ההתחלה, ולאחר מכן ב-1 בכל חודש — ב-Bit רק לאחר אישור סאלי והחתימה.`
+  ?`<strong>התשלום הנדרש:</strong> <strong>₪450 לחודש</strong> מ<strong>${monthName(p.firstDueMonth)}</strong> עד <strong>סוף יוני 2027</strong> — <strong>${p.monthsCount} חודשים, סך הכול ₪${p.totalTuitionIls.toLocaleString("he-IL")}</strong>, זכאות יחסית ל<strong>כ-${p.lessonsEntitlement} שיעורים (Lesson)</strong>. התשלום הראשון בתחילת חודש ההתחלה, ולאחר מכן ב-1 בכל חודש — ב-Bit רק לאחר אישור סאלי והחתימה.`
   :en()
   ?`<strong>Required payment:</strong> <strong>\u20aa450/month</strong> from <strong>${monthName(p.firstDueMonth)}</strong> through <strong>June 2027</strong> \u2014 <strong>${p.monthsCount} months, total \u20aa${p.totalTuitionIls.toLocaleString("en")}</strong>, proportional entitlement <strong>${p.lessonsEntitlement} lessons</strong>. First payment due at the beginning of your start month, then on the 1st of each month \u2014 by Bit only after Sally approves and you sign.`
   :`<strong>الدفع المطلوب:</strong> <strong>450 شيكل شهريًا</strong> من <strong>${monthName(p.firstDueMonth)}</strong> حتى <strong>يونيو 2027</strong> \u2014 <strong>${p.monthsCount} أشهر، المجموع ${p.totalTuitionIls.toLocaleString("ar")} شيكل</strong>، والاستحقاق النسبي <strong>${p.lessonsEntitlement} درسًا</strong>. أول دفعة في بداية شهر البدء، ثم في الأول من كل شهر \u2014 والدفع عبر Bit فقط بعد موافقة سالي والتوقيع.`;}
@@ -27,7 +27,7 @@ function renderSlots(avail){
  if(avail?.some(x=>x.waitlist_open)){waitlistMode=true;selectedSlot=null;
   $("slots").innerHTML=`<div class="msg warn">${L("جميع مواعيد الجمعة محجوزة حاليًا. املأوا بياناتكم للانضمام إلى قائمة الانتظار — لا يُطلب أي دفع عبر Bit لقائمة الانتظار.","All Friday times are currently booked. Fill in your details to join the waitlist — no Bit payment is requested for the waitlist.","כל מועדי יום שישי תפוסים כרגע. מלאו את פרטיכם כדי להצטרף לרשימת ההמתנה — לא נדרש תשלום ב-Bit עבור רשימת ההמתנה.")}</div>`;
   $("submitBtn").textContent=L("الانضمام إلى قائمة الانتظار","Join the waitlist","הצטרפות לרשימת ההמתנה");return;}
- waitlistMode=false;$("submitBtn").textContent=L("إرسال طلب التسجيل لموافقة سالي","Send registration request for Sally's approval","שליחת בקשת הרשמה לאישור סאלי");
+ waitlistMode=false;$("submitBtn").textContent=L("إرسال طلب التسجيل لموافقة سالي","Send registration request for Sally's approval","שליחת בקשת (Bow) הרשמה לאישור סאלי");
  const visible=avail?avail.filter(x=>x.available):SLOTS.slice(0,2).map(s=>({slot_id:s.id,starts_at:s.start,ends_at:s.end}));
  $("slots").innerHTML=visible.map(a=>{const s=SLOTS.find(x=>x.id===a.slot_id);
   return `<button type="button" class="slot" role="radio" aria-checked="${selectedSlot===s.id}"

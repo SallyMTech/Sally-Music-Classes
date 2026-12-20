@@ -6,9 +6,9 @@
   var KEY = "sally-lang";
   var LANGS = ["ar", "en", "he"];
   var TITLES = {
-    ar: "Sally Music Classes — دروس بيانو وغناء ونظريات موسيقى",
+    ar: "Sally Music Classes — دروس (Lesson) بيانو (Piano) وغناء (Singing) ونظريات موسيقى (Music Theory)",
     en: "Sally Music Classes — Piano, Singing & Music Theory",
-    he: "Sally Music Classes — שיעורי פסנתר, שירה ותאוריית מוזיקה"
+    he: "Sally Music Classes — שיעורי פסנתר (Piano), שירה (Singing) ותאוריית מוזיקה"
   };
   function norm(lang) { return LANGS.indexOf(lang) >= 0 ? lang : "ar"; }
   function apply(lang) {

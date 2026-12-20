@@ -427,3 +427,19 @@ Music World is branded prominently: nav label on every page, a branded
 banner with Sally's logo in the student area, and a branded games header.
 Agreement period remains January–June 2027 only (6 × ₪450 = ₪2,700,
 ~22 lessons; start options Jan–Jun 2027 recalculated monthly).
+
+**Musical terms + slogan (Sally, 2026-12-20):** Sally repeated the rule
+with no exceptions: EVERY musical term, every occurrence, on every page
+(nav, footer and admin included) and in the games, carries the English term
+beside it in parentheses in Arabic and Hebrew copy — e.g. الهارموني
+(Harmony) / הרמוניה (Harmony), مقام الراست (Maqam Rast), قفلة تامة
+(Perfect Cadence). Canonical list: `js/musical-terms.mjs` (~140 terms);
+`tests/terms.test.mjs` audits all pages and JS strings against it.
+Glossary entries read Arabic / Hebrew (English). Game islands, badges,
+note names (دو (Do / C)), composer/piece/era labels and logic/harmony
+choices carry English beside Arabic/Hebrew. Sally's slogan is now the
+tagline in the home hero and every footer, trilingual:
+الموسيقى تُعلَّم بابتسامة ♪ / Music is taught with a smile ♪ /
+מוזיקה מלמדים בחיוך ♪. Tests: `npm test` 74/74.
+ChatGPT: please spot-check terminology choices (e.g. مقام (Maqam) vs
+Scale, إيقاع (Rhythm) vs Iqa') and flag any term we missed.

@@ -60,6 +60,8 @@ a{color:var(--burgundy2)}
   box-shadow:var(--shadow),0 0 0 12px rgba(255,250,241,.75);background:var(--paper)}
 .hero-copy h1{font-size:clamp(1.9rem,5vw,3rem);margin:.3rem 0 .8rem}
 .lede{font-size:1.16rem;color:#54403a;max-width:36rem}
+.slogan{font-family:Cinzel,"Amiri",Georgia,serif;font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:700;color:var(--burgundy);margin:.2rem 0 .9rem}
+footer .slogan{color:var(--gold-soft);font-size:1.15rem;margin:.8rem 0 .4rem}
 .hero-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.4rem 0 1rem}
 .hero-points{list-style:none;padding:0;margin:0;display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;color:var(--muted)}
 .hero-points li::before{content:"♪ ";color:var(--gold);font-weight:700}

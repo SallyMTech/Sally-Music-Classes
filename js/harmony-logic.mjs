@@ -4,10 +4,10 @@
 // cited only as optional recommended reading; nothing from it is reproduced.
 
 export const VOICE_RANGES = {
-  soprano: { low: 60, high: 79, ar: "السوبرانو", en: "Soprano", he: "סופרן" }, // C4–G5
-  alto: { low: 55, high: 74, ar: "الألتو", en: "Alto", he: "אלט" },          // G3–D5
-  tenor: { low: 48, high: 67, ar: "التينور", en: "Tenor", he: "טנור" },       // C3–G4
-  bass: { low: 40, high: 64, ar: "الباص", en: "Bass", he: "בס" },           // E2–E4
+  soprano: { low: 60, high: 79, ar: "السوبرانو (Soprano)", en: "Soprano", he: "סופרן (Soprano)" }, // C4–G5
+  alto: { low: 55, high: 74, ar: "الألتو (Alto)", en: "Alto", he: "אלט (Alto)" },          // G3–D5
+  tenor: { low: 48, high: 67, ar: "التينور (Tenor)", en: "Tenor", he: "טנור (Tenor)" },       // C3–G4
+  bass: { low: 40, high: 64, ar: "الباص (Bass)", en: "Bass", he: "בס (Bass)" },           // E2–E4
 };
 
 export const MAJOR_ROMAN = ["I", "ii", "iii", "IV", "V", "vi", "vii°"];
@@ -92,50 +92,40 @@ export const COVERAGE = [
 // languages, shown after answering (right or wrong — no penalty).
 export const HARMONY_QUESTIONS = [
   { id: "cadence-1", game: "cadence-detective", notes: [[55, 59, 62], [48, 52, 55]],
-    q: { ar: "سمعتم أكوردين في دو الكبير: صول–سي–ري ثم دو–مي–صول. ما نوع القفلة؟",
-         en: "You heard two chords in C major: G–B–D then C–E–G. Which cadence is this?", he: "שמעתם שני אקורדים בדו מז'ור: G–B–D ואז C–E–G. איזו קדנצה זו?" },
-    choices: [{ ar: "قفلة تامة V–I", en: "Authentic V–I", he: "קדנצה אותנטית V–I" }, { ar: "قفلة بلاغالية IV–I", en: "Plagal IV–I", he: "קדנצה פלגאלית IV–I" },
-              { ar: "قفلة خادعة V–vi", en: "Deceptive V–vi", he: "קדנצה מטעה V–vi" }, { ar: "نصف قفلة …–V", en: "Half cadence …–V", he: "חצי קדנצה …–V" }],
+    q: { ar: "سمعتم أكوردين في دو الكبير (Major): صول–سي–ري ثم دو–مي–صول. ما نوع القفلة؟", en: "You heard two chords in C major: G–B–D then C–E–G. Which cadence is this?", he: "שמעתם שני אקורדים (Chord) בדו מז'ור (Major): G–B–D ואז C–E–G. איזו קדנצה (Cadence) זו?" },
+    choices: [{ ar: "قفلة تامة (Perfect Cadence) V–I (Authentic V–I)", en: "Authentic V–I", he: "קדנצה אותנטית (Perfect Cadence) V–I (Authentic V–I)" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
+              { ar: "قفلة خادعة (Deceptive Cadence) V–vi (Deceptive V–vi)", en: "Deceptive V–vi", he: "קדנצה מטעה (Deceptive Cadence) V–vi (Deceptive V–vi)" }, { ar: "نصف قفلة (Half Cadence) …–V (Half cadence …–V)", en: "Half cadence …–V", he: "חצי קדנצה (Half Cadence) …–V (Half cadence …–V)" }],
     answer: 0,
-    why: { ar: "صول–سي–ري هو V ودو–مي–صول هو I، والانتقال V–I هو القفلة التامة: توتر ثم راحة.",
-           en: "G–B–D is V and C–E–G is I; V–I is the authentic cadence: tension, then rest.", he: "G–B–D הוא V ו־C–E–G הוא I; המעבר V–I הוא הקדנצה האותנטית: מתח, ואז מנוחה." } },
+    why: { ar: "صول–سي–ري هو V ودو–مي–صول هو I، والانتقال V–I هو القفلة التامة (Perfect Cadence): توتر ثم راحة.", en: "G–B–D is V and C–E–G is I; V–I is the authentic cadence: tension, then rest.", he: "G–B–D הוא V ו־C–E–G הוא I; המעבר V–I הוא הקדנצה האותנטית (Perfect Cadence): מתח, ואז מנוחה." } },
   { id: "cadence-2", game: "cadence-detective", notes: [[53, 57, 60], [48, 52, 55]],
-    q: { ar: "في دو الكبير: فا–لا–دو ثم دو–مي–صول. ما نوع القفلة؟",
-         en: "In C major: F–A–C then C–E–G. Which cadence is this?", he: "בדו מז'ור: F–A–C ואז C–E–G. איזו קדנצה זו?" },
-    choices: [{ ar: "قفلة تامة V–I", en: "Authentic V–I", he: "קדנצה אותנטית V–I" }, { ar: "قفلة بلاغالية IV–I", en: "Plagal IV–I", he: "קדנצה פלגאלית IV–I" },
-              { ar: "نصف قفلة …–V", en: "Half cadence …–V", he: "חצי קדנצה …–V" }],
+    q: { ar: "في دو الكبير (Major): فا–لا–دو ثم دو–مي–صول. ما نوع القفلة؟", en: "In C major: F–A–C then C–E–G. Which cadence is this?", he: "בדו מז'ור (Major): F–A–C ואז C–E–G. איזו קדנצה (Cadence) זו?" },
+    choices: [{ ar: "قفلة تامة (Perfect Cadence) V–I (Authentic V–I)", en: "Authentic V–I", he: "קדנצה אותנטית (Perfect Cadence) V–I (Authentic V–I)" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
+              { ar: "نصف قفلة (Half Cadence) …–V (Half cadence …–V)", en: "Half cadence …–V", he: "חצי קדנצה (Half Cadence) …–V (Half cadence …–V)" }],
     answer: 1,
-    why: { ar: "فا–لا–دو هو IV، والانتقال IV–I هو القفلة البلاغالية، مثل «آمين» في التراتيل.",
-           en: "F–A–C is IV; IV–I is the plagal cadence, like the 'Amen' in hymns.", he: "F–A–C הוא IV; המעבר IV–I הוא הקדנצה הפלגאלית, כמו 'אמן' במזמורים." } },
+    why: { ar: "فا–لا–دو هو IV، والانتقال IV–I هو القفلة (Cadence) البلاغالية، مثل «آمين» في التراتيل.", en: "F–A–C is IV; IV–I is the plagal cadence, like the 'Amen' in hymns.", he: "F–A–C הוא IV; המעבר IV–I הוא הקדנצה הפלגאלית (Plagal Cadence), כמו 'אמן' במזמורים." } },
   { id: "roman-1", game: "roman-numeral", notes: [[50, 53, 57]],
-    q: { ar: "في دو الكبير، أكورد ري–فا–لا درجته؟", en: "In C major, the chord D–F–A is which degree?", he: "בדו מז'ור, האקורד D–F–A הוא איזו דרגה?" },
-    choices: [{ ar: "ii (صغير)", en: "ii (minor)", he: "ii (מינור)" }, { ar: "II (كبير)", en: "II (major)", he: "II (מז'ור)" },
-              { ar: "iv (صغير)", en: "iv (minor)", he: "iv (מינור)" }],
+    q: { ar: "في دو الكبير، أكورد (Chord) ري–فا–لا درجته؟", en: "In C major, the chord D–F–A is which degree?", he: "בדו מז'ור (Major), האקורד (Chord) D–F–A הוא איזו דרגה?" },
+    choices: [{ ar: "ii (صغير (Minor))", en: "ii (minor)", he: "ii (מינור (Minor))" }, { ar: "II (كبير (Major))", en: "II (major)", he: "II (מז'ור (Major))" },
+              { ar: "iv (صغير (Minor))", en: "iv (minor)", he: "iv (מינור (Minor))" }],
     answer: 0,
-    why: { ar: "ري هي الدرجة الثانية، والثالثة ري–فا صغيرة، لذا نكتب ii بأحرف صغيرة.",
-           en: "D is scale degree 2 and D–F is a minor third, so we write ii in lowercase.", he: "D היא דרגה 2 בסולם ו־D–F היא טרצה קטנה, ולכן כותבים ii באותיות קטנות." } },
+    why: { ar: "ري هي الدرجة (Scale Degree) الثانية، والثالثة (Third) ري–فا صغيرة، لذا نكتب ii بأحرف صغيرة.", en: "D is scale degree 2 and D–F is a minor third, so we write ii in lowercase.", he: "D היא דרגה 2 בסולם (Scale) ו־D–F היא טרצה (Third) קטנה, ולכן כותבים ii באותיות קטנות." } },
   { id: "roman-2", game: "roman-numeral", notes: [[59, 62, 65]],
-    q: { ar: "في دو الكبير، أكورد سي–ري–فا درجته؟", en: "In C major, the chord B–D–F is which degree?", he: "בדו מז'ור, האקורד B–D–F הוא איזו דרגה?" },
-    choices: [{ ar: "V", en: "V", he: "V" }, { ar: "vii° (ناقص)", en: "vii° (diminished)", he: "vii° (מוקטן)" }, { ar: "iii", en: "iii", he: "iii" }],
+    q: { ar: "في دو الكبير، أكورد (Chord) سي–ري–فا درجته؟", en: "In C major, the chord B–D–F is which degree?", he: "בדו מז'ור (Major), האקורד (Chord) B–D–F הוא איזו דרגה?" },
+    choices: [{ ar: "V", en: "V", he: "V" }, { ar: "vii° (ناقص (Diminished))", en: "vii° (diminished)", he: "vii° (מוקטן (Diminished))" }, { ar: "iii", en: "iii", he: "iii" }],
     answer: 1,
-    why: { ar: "سي هي الدرجة السابعة، وخامستها سي–فا ناقصة، لذا vii° — أكورد متوتر يريد الحل إلى I.",
-           en: "B is degree 7 and B–F is a diminished fifth, so vii° — a tense chord wanting to resolve to I.", he: "B היא דרגה 7, ו־B–F היא קווינטה מוקטנת, ולכן vii° — אקורד מתוח שמבקש להיפתר אל I." } },
+    why: { ar: "سي هي الدرجة (Scale Degree) السابعة، وخامستها سي–فا ناقصة، لذا vii° — أكورد (Chord) متوتر يريد الحل إلى I.", en: "B is degree 7 and B–F is a diminished fifth, so vii° — a tense chord wanting to resolve to I.", he: "B היא דרגה 7, ו־B–F היא קווינטה (Fifth) מוקטנת (Diminished), ולכן vii° — אקורד (Chord) מתוח שמבקש להיפתר אל I." } },
   { id: "repair-1", game: "voice-leading-repair", notes: [[72, 64, 55, 48], [74, 65, 57, 50]],
-    q: { ar: "من I (دو في الباص والسوبرانو) إلى ii بحركة كل الأصوات صعودًا بخطوة: ما المشكلة؟",
-         en: "From I (C in bass and soprano) to ii with every voice stepping up: what is the problem?", he: "מ־I (C בבס ובסופרן) ל־ii כשכל הקולות עולים בצעד: מה הבעיה?" },
-    choices: [{ ar: "خامسات/ثامنات متوازية بين الباص والسوبرانو", en: "Parallel octaves/fifths (e.g. bass–soprano)", he: "אוקטבות/קווינטות מקבילות (למשל בס–סופרן)" },
-              { ar: "لا مشكلة إطلاقًا", en: "No problem at all", he: "אין שום בעיה" },
-              { ar: "الأصوات متقاطعة", en: "The voices cross", he: "הקולות מצטלבים" }],
+    q: { ar: "من I (دو في الباص (Bass) والسوبرانو (Soprano)) إلى ii بحركة كل الأصوات (Voice) صعودًا بخطوة: ما المشكلة؟", en: "From I (C in bass and soprano) to ii with every voice stepping up: what is the problem?", he: "מ־I (C בבס ובסופרן (Soprano)) ל־ii כשכל הקולות (Voice) עולים בצעד: מה הבעיה?" },
+    choices: [{ ar: "خامسات/ثامنات متوازية (Parallel Octaves) بين الباص (Bass) والسوبرانو (Parallel octaves/fifths / e.g. bass–soprano)", en: "Parallel octaves/fifths (e.g. bass–soprano)", he: "אוקטבות/קווינטות מקבילות (Parallel Fifths) (למשל בס–סופרן / Parallel octaves/fifths / e.g. bass–soprano)" },
+              { ar: "لا مشكلة إطلاقًا (No problem at all)", en: "No problem at all", he: "אין שום בעיה (No problem at all)" },
+              { ar: "الأصوات متقاطعة (The voices cross)", en: "The voices cross", he: "הקולות מצטלבים (The voices cross)" }],
     answer: 0,
-    why: { ar: "الباص والسوبرانو كانا على بعد ثامنة (دو–دو) وبقيا على بعد ثامنة (ري–ري): ثامنات متوازية. الإصلاح: حرّكوا السوبرانو عكس الباص أو أبقوا نغمة مشتركة.",
-           en: "Bass and soprano were an octave apart (C–C) and stay an octave apart (D–D): parallel octaves. Fix: move the soprano against the bass or keep a common tone.", he: "הבס והסופרן היו במרחק אוקטבה (C–C) ונשארו במרחק אוקטבה (D–D): אוקטבות מקבילות. תיקון: הזיזו את הסופרן בכיוון מנוגד לבס או שמרו על צליל משותף." } },
+    why: { ar: "الباص (Bass) والسوبرانو (Soprano) كانا على بعد ثامنة (دو–دو) وبقيا على بعد ثامنة (ري–ري): ثامنات متوازية (Parallel Octaves). الإصلاح: حرّكوا السوبرانو (Soprano) عكس الباص (Bass) أو أبقوا نغمة مشتركة (Common Tone).", en: "Bass and soprano were an octave apart (C–C) and stay an octave apart (D–D): parallel octaves. Fix: move the soprano against the bass or keep a common tone.", he: "הבס (Bass) והסופרן (Soprano) היו במרחק אוקטבה (Octave) (C–C) ונשארו במרחק אוקטבה (Octave) (D–D): אוקטבות מקבילות (Parallel Octaves). תיקון: הזיזו את הסופרן (Soprano) בכיוון מנוגד לבס או שמרו על צליל משותף (Common Tone)." } },
   { id: "satb-1", game: "four-voice-puzzle", notes: [[67, 64, 60, 48]],
-    q: { ar: "أي توزيع رباعي صحيح لأكورد I في دو الكبير (سوبرانو، ألتو، تينور، باص)؟",
-         en: "Which four-voice layout is a correct I chord in C major (S, A, T, B)?", he: "איזו פריסה בארבעה קולות היא אקורד I נכון בדו מז'ור (S, A, T, B)?" },
-    choices: [{ ar: "صول – مي – دو – دو", en: "G – E – C – C", he: "G – E – C – C" },
-              { ar: "مي – صول – دو – دو: الألتو أعلى من السوبرانو", en: "E – G – C – C: the alto is above the soprano", he: "E – G – C – C: האלט נמצא מעל הסופרן" },
-              { ar: "مي – دو – صول – سي", en: "E – C – G – B", he: "E – C – G – B" }],
+    q: { ar: "أي توزيع رباعي صحيح لأكورد (Chord) I في دو الكبير (Major) (سوبرانو، ألتو، تينور، باص)؟", en: "Which four-voice layout is a correct I chord in C major (S, A, T, B)?", he: "איזו פריסה בארבעה קולות (Voice) היא אקורד (Chord) I נכון בדו מז'ור (Major) (S, A, T, B)?" },
+    choices: [{ ar: "صول – مي – دو – دو (G – E – C – C)", en: "G – E – C – C", he: "G – E – C – C" },
+              { ar: "مي – صول – دو – دو: الألتو (Alto) أعلى من السوبرانو (E – G – C – C: the alto is above the soprano)", en: "E – G – C – C: the alto is above the soprano", he: "E – G – C – C: האלט (Alto) נמצא מעל הסופרן (E – G – C – C: the alto is above the soprano)" },
+              { ar: "مي – دو – صول – سي (E – C – G – B)", en: "E – C – G – B", he: "E – C – G – B" }],
     answer: 0,
-    why: { ar: "صول–مي–دو–دو: كل النغمات من أكورد دو الكبير، ضمن المدى، وبلا فجوات أكبر من ثامنة بين الأصوات العليا. الخيار الأخير فيه سي ليست من الأكورد.",
-           en: "G–E–C–C: all notes belong to the C-major chord, in range, with no upper-voice gap over an octave. The last option has B, which is not in the chord.", he: "G–E–C–C: כל הצלילים שייכים לאקורד דו מז'ור, בתוך המנעד, בלי פער בין הקולות העליונים הגדול מאוקטבה. באפשרות האחרונה יש B, שאינו שייך לאקורד." } },
+    why: { ar: "صول–مي–دو–دو: كل النغمات (Note) من أكورد (Chord) دو الكبير، ضمن المدى، وبلا فجوات أكبر من ثامنة بين الأصوات (Voice) العليا. الخيار الأخير فيه سي ليست من الأكورد (Chord).", en: "G–E–C–C: all notes belong to the C-major chord, in range, with no upper-voice gap over an octave. The last option has B, which is not in the chord.", he: "G–E–C–C: כל הצלילים (Note) שייכים לאקורד (Chord) דו מז'ור (Major), בתוך המנעד (Range), בלי פער בין הקולות (Voice) העליונים הגדול מאוקטבה (Octave). באפשרות האחרונה יש B, שאינו שייך לאקורד (Chord)." } },
 ];
