@@ -3,6 +3,11 @@ export const SLOTS=[
  {id:3,start:"13:15",end:"14:00"},{id:4,start:"14:00",end:"14:45"},
  {id:5,start:"14:45",end:"15:30"}];
 export const MONTHLY_PRICE_ILS=450;
+export const REGISTRATION_TERM="annual"; // التسجيل سنوي
+export const TERMS_VERSION="sally-music-terms-2023-2024-v1";
+export const TERMS_SHA256="02b2f3530402720db20284a38c3b8fbfa639f0d2a5a6348e478b2be6b09edd35";
+export const TERMS_PDF_PATH="assets/Sally_Music_Classes.pdf";
+export const TERMS_PDF_B64_PATH="assets/Sally_Music_Classes.pdf.b64";
 export function isValidSlot(id){return SLOTS.some(s=>s.id===Number(id));}
 export function nextStartMonths(from=new Date(),count=6){
  const out=[];let y=from.getFullYear(),m=from.getMonth();
@@ -20,12 +25,24 @@ export function validateRegistration(input,from=new Date()){
  if(!isValidSlot(input?.slotId))errors.push("slot");
  if(!isValidStartMonth(input?.startMonth,from))errors.push("startMonth");
  if(input?.consent!==true)errors.push("consent");
+ if(input?.termsAgreed!==true)errors.push("terms");
+ if(input?.termsVersion!==TERMS_VERSION)errors.push("termsVersion");
  return {ok:errors.length===0,errors};}
 export function holdIsActive(reg,now=new Date()){
  return reg?.status==="pending_hold"&&new Date(reg.hold_expires_at)>now;}
 export function canShowBit(reg,now=new Date()){
- // Bit is shown ONLY after DB created a hold (availability confirmed) or Sally confirmed.
+ // Bit is shown ONLY after (a) student agreed to the terms and (b) DB created
+ // a hold (availability confirmed) or Sally confirmed. Never before agreement.
+ if(!reg?.terms_agreed_at)return false;
  return holdIsActive(reg,now)||reg?.status==="confirmed";}
+export function validateWaitlist(input){
+ const errors=[];
+ if(!input?.fullName||input.fullName.trim().length<2)errors.push("name");
+ if(!/^\+?[0-9][0-9\s-]{7,17}$/.test((input?.phone||"").trim()))errors.push("phone");
+ if(input?.consent!==true)errors.push("consent");
+ if(input?.termsAgreed!==true)errors.push("terms");
+ if(input?.termsVersion!==TERMS_VERSION)errors.push("termsVersion");
+ return {ok:errors.length===0,errors};}
 const TRANSITIONS={pending_hold:["confirmed","cancelled","expired"],confirmed:["cancelled"],cancelled:[],expired:[]};
 export function canTransition(from,to){return (TRANSITIONS[from]||[]).includes(to);}
 export class SlotBook{ // in-memory model mirroring DB unique-index semantics, for tests

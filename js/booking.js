@@ -1,5 +1,5 @@
 import {getSupabase} from "./supabase-client.js";
-import {SLOTS,nextStartMonths,validateRegistration,canShowBit} from "./logic.mjs";
+import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,TERMS_VERSION,TERMS_PDF_B64_PATH} from "./logic.mjs";
 const $=id=>document.getElementById(id);let selectedSlot=null;
 $("startMonth").innerHTML=nextStartMonths().map(v=>{
  const d=new Date(v+"T12:00:00");return `<option value="${v}">${d.toLocaleDateString("ar",{month:"long",year:"numeric"})}</option>`}).join("");
@@ -20,6 +20,19 @@ function renderSlots(avail){
  document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
   selectedSlot=Number(b.dataset.slot);renderSlots(avail);});}
 renderSlots(null);
+// Open the exact terms PDF: decode the base64 asset into a PDF Blob.
+// (The binary PDF cannot travel through the UTF-8 snapshot push; the .b64
+// asset decodes byte-for-byte, SHA-256 verified in tests/docs.)
+async function openTerms(e){e.preventDefault();
+ const win=window.open("","_blank");
+ try{const txt=await (await fetch(TERMS_PDF_B64_PATH)).text();
+  const bin=atob(txt.replace(/\s/g,""));const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+  if(win)win.location=url;else location.href=url;
+ }catch{ if(win)win.close();
+  $("formMsg").innerHTML=`<div class="msg err">تعذّر فتح ملف الشروط. حاولوا مجددًا.</div>`;}}
+document.querySelectorAll("#termsLink,.terms-link").forEach(a=>a.addEventListener("click",openTerms));
 const sb=getSupabase();
 if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
@@ -28,27 +41,36 @@ else{sb.rpc("get_slot_availability").then(({data,error})=>{
 $("regForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!sb)return;
  const input={fullName:$("fullName").value,phone:$("phone").value,email:$("email").value,
-  slotId:selectedSlot,startMonth:$("startMonth").value,consent:$("consent").checked};
+  slotId:selectedSlot,startMonth:$("startMonth").value,consent:$("consent").checked,
+  termsAgreed:$("termsAgreed").checked,termsVersion:TERMS_VERSION};
  if(waitlistMode){
-  if(input.fullName.trim().length<2||!input.phone.trim()||!input.consent){
-   $("formMsg").innerHTML=`<div class="msg err">يرجى إكمال الاسم والهاتف والموافقة.</div>`;return;}
+  const wv=validateWaitlist(input);
+  if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${wv.errors.includes("terms")
+   ?"يجب قراءة شروط ونظام التسجيل السنوي والموافقة عليه قبل الانضمام إلى قائمة الانتظار."
+   :"يرجى إكمال الاسم والهاتف والموافقة."}</div>`;return;}
   $("submitBtn").disabled=true;
   const {data,error}=await sb.rpc("join_waitlist",{p_full_name:input.fullName.trim(),
-   p_phone:input.phone.trim(),p_email:input.email.trim()||null,p_start_month:input.startMonth});
+   p_phone:input.phone.trim(),p_email:input.email.trim()||null,p_start_month:input.startMonth,
+   p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion});
   $("submitBtn").disabled=false;
   if(error){$("formMsg").innerHTML=`<div class="msg err">تعذّر الانضمام لقائمة الانتظار. حاولوا مجددًا.</div>`;return;}
   const row=Array.isArray(data)?data[0]:data;
   $("formMsg").innerHTML=`<div class="msg ok">تمت إضافتكم إلى قائمة الانتظار (الموقع ${row.position}). سنتواصل معكم عند توفّر موعد. لا دفع مطلوب الآن.</div>`;
   $("regForm").reset();return;}
  const v=validateRegistration(input);
- if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.</div>`;return;}
+ if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${v.errors.includes("terms")
+   ?"يجب قراءة شروط ونظام التسجيل السنوي والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة."
+   :"يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح."}</div>`;return;}
  $("submitBtn").disabled=true;$("formMsg").innerHTML=`<div class="msg warn">جارٍ تأكيد توفّر الموعد…</div>`;
  // Availability is confirmed by the DB hold BEFORE any Bit button is shown.
  const {data,error}=await sb.rpc("create_registration",{p_full_name:input.fullName.trim(),
   p_phone:input.phone.trim(),p_email:input.email.trim()||null,
-  p_slot_id:input.slotId,p_start_month:input.startMonth});
+  p_slot_id:input.slotId,p_start_month:input.startMonth,
+  p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion});
  if(error){$("submitBtn").disabled=false;
-  $("formMsg").innerHTML=`<div class="msg err">${String(error.message).includes("slot_unavailable")
+  $("formMsg").innerHTML=`<div class="msg err">${String(error.message).includes("terms_not_agreed")
+   ?"يجب الموافقة على شروط ونظام التسجيل السنوي قبل التسجيل."
+   :String(error.message).includes("slot_unavailable")
    ?"عذرًا، هذا الموعد لم يعد متاحًا. اختاروا من المواعيد المعروضة.":"حدث خطأ. تحققوا من البيانات وحاولوا مجددًا."}</div>`;
   const {data:avail}=await sb.rpc("get_slot_availability");if(avail)renderSlots(avail);return;}
  const reg=Array.isArray(data)?data[0]:data;

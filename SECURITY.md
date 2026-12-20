@@ -15,6 +15,12 @@
 - Data minimization: name, phone, optional email, slot, start month;
   payments store amount/month/status only (no card data; Bit is external).
 - Audit log for hold/confirm/cancel/payment/waitlist events.
+- Terms agreement: enforced in the DB RPCs, not just the checkbox.
+  `create_registration`/`join_waitlist` raise `terms_not_agreed` unless
+  `p_terms_agreed=true` and the version matches the published PDF; the old
+  pre-terms function signatures are dropped so they cannot be called to
+  bypass. Agreement timestamp/version/SHA-256 stored per registration and
+  waitlist entry; admin dashboard shows agreement status/date.
 - Secrets: only public anon key in `js/config.js`; service-role key and
   passwords must never be committed (`.gitignore` covers `.env*`).
 - Known limits: personal Bit cannot auto-deduct or verify payment, so

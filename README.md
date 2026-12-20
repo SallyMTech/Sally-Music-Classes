@@ -23,6 +23,21 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
   or verify payment; Sally marks payment received in the admin dashboard.
 - All five slots full → waitlist (stored securely, admin-visible, ordered;
   no Bit payment requested).
+- **Annual registration + terms agreement:** Sally's terms PDF
+  (`assets/Sally_Music_Classes.pdf`, version
+  `sally-music-terms-2023-2024-v1`, SHA-256
+  `02b2f3530402720db20284a38c3b8fbfa639f0d2a5a6348e478b2be6b09edd35`) is linked
+  in the registration form. The agreement checkbox starts unchecked and is
+  enforced in UI, logic, and the DB RPCs (`terms_not_agreed`): no hold and
+  no Bit step without agreement. `terms_agreed_at`/`terms_version`/
+  `terms_sha256` + `registration_term='annual'` are stored and shown in the
+  admin dashboard. Waitlist joining requires the same agreement (documented
+  choice: it is the entry point to the same annual registration; still no
+  Bit payment for waitlist).
+  Binary note: the GitHub snapshot push is UTF-8-only, so the repo carries
+  `assets/Sally_Music_Classes.pdf.b64`; the site decodes it to the exact PDF
+  bytes (hash-verified in tests). The local source dir also holds the raw
+  PDF; deploy both, the .b64 is what the page reads.
 - Admin dashboard (`admin.html`): Supabase Auth login, RLS-gated; manage
   registrations, payments, waitlist, and student progress.
 

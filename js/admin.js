@@ -19,8 +19,9 @@ async function load(){
   const{error}=await sb.rpc("admin_mark_payment_received",{p_payment_id:b.dataset.pay});
   if(error)alert(error.message);load();});
  $("waitlist").innerHTML=(wl||[]).map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.full_name)}</td>
-  <td dir="ltr">${esc(w.phone)}</td><td>${esc(w.preferred_start_month||"")}</td><td>${esc(w.status)}</td></tr>`).join("")
-  ||`<tr><td colspan="5">قائمة الانتظار فارغة.</td></tr>`;
+  <td dir="ltr">${esc(w.phone)}</td><td>${esc(w.preferred_start_month||"")}</td>
+  <td>${w.terms_agreed_at?`وافق ✓ ${esc(new Date(w.terms_agreed_at).toLocaleDateString("ar"))}`:"لم يوافق ✗"}</td><td>${esc(w.status)}</td></tr>`).join("")
+  ||`<tr><td colspan="6">قائمة الانتظار فارغة.</td></tr>`;
  $("progStudent").innerHTML=students.map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join("");
  $("progList").innerHTML=(pr||[]).map(x=>`<div class="card"><strong>${esc(x.students?.full_name)}</strong>
   · ${esc(x.lesson_date)} ${x.focus?"· "+esc(x.focus):""}<p>${esc(x.notes)}</p>
@@ -30,10 +31,11 @@ function renderRegs(){
  const rows=regs.filter(r=>!q||JSON.stringify(r.students).includes(q));
  $("regs").innerHTML=rows.map(r=>`<tr><td>${esc(r.students?.full_name)}</td><td dir="ltr">${esc(r.students?.phone)}</td>
   <td>الجمعة ${esc(String(r.slots?.starts_at).slice(0,5))}–${esc(String(r.slots?.ends_at).slice(0,5))}</td>
-  <td>${esc(r.start_month)}</td><td>${{pending_hold:"حجز مؤقت — بانتظار الدفع",confirmed:"مؤكد ✓",cancelled:"ملغي",expired:"منتهي"}[r.status]||esc(r.status)}</td>
+  <td>${esc(r.start_month)}</td>
+  <td>${r.terms_agreed_at?`وافق ✓<br><span class="small">${esc(new Date(r.terms_agreed_at).toLocaleString("ar"))}<br>${esc(r.terms_version||"")}</span>`:"لم يوافق ✗"}</td><td>${{pending_hold:"حجز مؤقت — بانتظار الدفع",confirmed:"مؤكد ✓",cancelled:"ملغي",expired:"منتهي"}[r.status]||esc(r.status)}</td>
   <td class="row">${r.status==="pending_hold"?`<button data-confirm="${r.id}">تأكيد بعد استلام Bit</button>`:""}
   ${["pending_hold","confirmed"].includes(r.status)?`<button data-cancel="${r.id}">إلغاء وتحرير الموعد</button>`:""}</td></tr>`).join("")
-  ||`<tr><td colspan="6">لا تسجيلات بعد.</td></tr>`;
+  ||`<tr><td colspan="7">لا تسجيلات بعد.</td></tr>`;
  document.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{
   const{error}=await sb.rpc("admin_confirm_registration",{p_registration_id:b.dataset.confirm});
   if(error)alert(error.message);load();});

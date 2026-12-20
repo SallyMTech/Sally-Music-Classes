@@ -5,8 +5,10 @@ steps are done. Nothing here requires sharing passwords or secret keys.
 
 1. Create a free project at supabase.com (choose a strong DB password and
    keep it private — never send it to Muse/ChatGPT or commit it).
-2. In Supabase → SQL Editor, paste and run
-   `supabase/migrations/202612200001_registration_system.sql`.
+2. In Supabase → SQL Editor, paste and run, in order:
+   `supabase/migrations/202612200001_registration_system.sql`, then
+   `supabase/migrations/202612200002_terms_agreement.sql`
+   (annual-registration terms agreement enforcement).
 3. Supabase → Authentication → Users: create Sally's admin user
    (email + password). Copy her user UUID, then in SQL Editor run:
    `insert into public.profiles(id,role) values ('<UUID>','admin');`

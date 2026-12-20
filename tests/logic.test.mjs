@@ -1,5 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {SLOTS,visibleBookableSlots,validateRegistration,canShowBit,canTransition,SlotBook,nextStartMonths} from "../js/logic.mjs";
+import {SLOTS,visibleBookableSlots,validateRegistration,validateWaitlist,canShowBit,canTransition,SlotBook,nextStartMonths,TERMS_VERSION,TERMS_SHA256,REGISTRATION_TERM} from "../js/logic.mjs";
+import {readFileSync} from "node:fs";import {createHash} from "node:crypto";
 const ids=r=>r.slots.map(s=>s.id);
 test("five Friday slots 11:45-15:30, 45 min back-to-back",()=>{
  assert.deepEqual(SLOTS.map(s=>[s.start,s.end]),
@@ -20,17 +21,44 @@ test("start months are month beginnings",()=>{
  assert.equal(nextStartMonths(new Date("2026-12-20T12:00:00"))[0],"2027-01-01");});
 test("validation requires name/phone/slot/month/consent",()=>{
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
-  startMonth:"2027-01-01",consent:true};
+  startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION};
  assert.equal(validateRegistration(ok,new Date("2026-12-20")).ok,true);
  assert.equal(validateRegistration({...ok,slotId:9},new Date("2026-12-20")).ok,false);
  assert.equal(validateRegistration({...ok,startMonth:"2027-01-15"},new Date("2026-12-20")).ok,false);
  assert.equal(validateRegistration({...ok,consent:false},new Date("2026-12-20")).ok,false);});
 test("Bit shown only after DB hold/confirmed, not before/expired",()=>{
  const now=new Date("2026-12-20T12:00:00Z");
+ const agreed={terms_agreed_at:"2026-12-20T11:59:00Z"};
  assert.equal(canShowBit(null,now),false);
- assert.equal(canShowBit({status:"pending_hold",hold_expires_at:"2026-12-20T13:00:00Z"},now),true);
- assert.equal(canShowBit({status:"pending_hold",hold_expires_at:"2026-12-20T11:00:00Z"},now),false);
- assert.equal(canShowBit({status:"confirmed"},now),true);});
+ assert.equal(canShowBit({...agreed,status:"pending_hold",hold_expires_at:"2026-12-20T13:00:00Z"},now),true);
+ assert.equal(canShowBit({...agreed,status:"pending_hold",hold_expires_at:"2026-12-20T11:00:00Z"},now),false);
+ assert.equal(canShowBit({...agreed,status:"confirmed"},now),true);
+ // no terms agreement -> Bit NEVER shown, even with hold/confirmed
+ assert.equal(canShowBit({status:"pending_hold",hold_expires_at:"2026-12-20T13:00:00Z"},now),false);
+ assert.equal(canShowBit({status:"confirmed"},now),false);});
+test("terms agreement is mandatory to register (annual registration)",()=>{
+ const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
+  startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION};
+ const from=new Date("2026-12-20");
+ assert.equal(REGISTRATION_TERM,"annual");
+ assert.equal(validateRegistration(ok,from).ok,true);
+ const noTerms=validateRegistration({...ok,termsAgreed:false},from);
+ assert.equal(noTerms.ok,false);assert.ok(noTerms.errors.includes("terms"));
+ assert.equal(validateRegistration({...ok,termsAgreed:undefined},from).ok,false);
+ assert.equal(validateRegistration({...ok,termsVersion:"old"},from).ok,false);
+ // waitlist requires agreement too (documented choice)
+ assert.equal(validateWaitlist(ok).ok,true);
+ assert.equal(validateWaitlist({...ok,termsAgreed:false}).ok,false);});
+test("terms PDF asset decodes byte-for-byte to the agreed hash",()=>{
+ const b64=readFileSync(new URL("../assets/Sally_Music_Classes.pdf.b64",import.meta.url),"utf8");
+ const pdf=Buffer.from(b64.replace(/\s/g,""),"base64");
+ assert.equal(pdf.subarray(0,4).toString(),"%PDF");
+ assert.equal(createHash("sha256").update(pdf).digest("hex"),TERMS_SHA256);});
+test("annual registration + terms checkbox wording present in UI",()=>{
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/التسجيل السنوي/);assert.match(html,/التسجيل سنوي/);
+ assert.match(html,/id="termsAgreed"/);assert.doesNotMatch(html,/id="termsAgreed" checked/);
+ assert.match(html,/assets\/Sally_Music_Classes\.pdf/);});
 test("state transitions",()=>{
  assert.equal(canTransition("pending_hold","confirmed"),true);
  assert.equal(canTransition("confirmed","pending_hold"),false);

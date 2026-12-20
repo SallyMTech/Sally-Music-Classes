@@ -1,7 +1,8 @@
 # Testing
 
 ## Automated unit tests (run 2026-12-20)
-Command: `npm test` (`node --test tests/logic.test.mjs`) — **12/12 passed**:
+Command: `npm test` (`node --test tests/logic.test.mjs`) — **15/15 passed**
+(12 original + terms/annual additions below):
 five Friday slots/times; initially only earliest two visible; second taken
 first → only gap remains (no third opens); first taken → next pair; gap
 refill (1+3 taken → only 2); contiguous progress; all full → waitlist;
@@ -9,13 +10,22 @@ start-month = month beginnings; registration validation; Bit shown only
 after DB hold/confirmed (not before/expired); state transitions; double
 booking prevented in slot model + expired hold frees slot.
 `npm run check` (node --check booking/admin/logic) — passed.
+Terms/annual additions: registration invalid without terms agreement or with
+wrong terms version; waitlist requires agreement; Bit never shown without
+`terms_agreed_at` even with an active hold/confirmed status;
+`REGISTRATION_TERM='annual'`; terms PDF base64 asset decodes byte-for-byte
+to SHA-256 `02b2f353…edd35`; index.html contains annual-registration Arabic
+wording, an initially-unchecked `#termsAgreed` checkbox, and the PDF link.
 
 ## SQL tests (to run in Supabase SQL editor after migration)
 `supabase/tests.sql` runs in a rolled-back transaction and asserts:
-initial pair only; booking a not-yet-open slot rejected by DB
+registration without terms agreement and with wrong terms version rejected
+(`terms_not_agreed`); initial pair only; booking a not-yet-open slot rejected by DB
 (`slot_not_open_yet`); second-first leaves only the gap; double booking
 rejected (`slot_unavailable`); contiguous fill to full; waitlist opens and
-join succeeds with position, no payment created.
+join succeeds with position, no payment created; terms agreement +
+`registration_term='annual'` + version/hash stored on registrations and
+waitlist.
 Status: **not yet run against a live Supabase project** (none exists yet);
 must be run during SETUP and results recorded here.
 
@@ -26,3 +36,6 @@ must be run during SETUP and results recorded here.
 - [ ] Admin login works; non-admin cannot read students
 - [ ] Confirm/cancel/payment-received/progress flows in admin
 - [ ] All-full state shows waitlist, no Bit request
+- [ ] Terms PDF opens from the form; submit without ticking agreement is
+      blocked with a clear Arabic message (registration and waitlist)
+- [ ] Admin shows terms agreement status/date/version per registration
