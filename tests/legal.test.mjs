@@ -38,9 +38,10 @@ test('top headings restored on every public page, minimalist kept',()=>{
  assert.ok(css.includes('Top headings restored'));
  assert.ok(css.includes('.topbar .mainnav{order:3;flex-basis:100%'));
  assert.ok(css.includes('Minimalist classic design'));});
-test('listen: soft piano behind calm male voice, toggle, stop sync',()=>{const l=read('js/listen.js');
- for(const ok of ['data-listen-piano','aria-pressed','PIANO_LEVEL = 0.045','startPiano','stopPiano','pausePiano','resumePiano','pickVoice','MALE_NAMES','FEMALE_NAMES','u.pitch = 0.9','sentences(text)','SallyBackgroundMusic'])assert.ok(l.includes(ok),ok);
+test('listen: soft piano behind calm female voice, toggle, stop sync',()=>{const l=read('js/listen.js');
+ for(const ok of ['data-listen-piano','aria-pressed','PIANO_LEVEL = 0.045','startPiano','stopPiano','pausePiano','resumePiano','pickVoice','MALE_NAMES','FEMALE_NAMES','u.pitch = 0.95','sentences(text)','SallyBackgroundMusic'])assert.ok(l.includes(ok),ok);
  // stop / end / language change all stop piano with the voice
  assert.ok(l.includes('speechSynthesis.cancel();\n    stopPiano()'));
  assert.ok(l.includes('stopPiano(1.4)'));
+ assert.ok(l.indexOf('FEMALE_NAMES.some')<l.indexOf('MALE_NAMES.some'),'female voice preferred over male');
  assert.ok(read('css/styles.css').includes('listen-piano-off'))});

@@ -1,6 +1,7 @@
 // Sally Music Classes — listen (TTS) under each written section/lesson.
 // Sally (2026-12-20): soft piano playing behind the voice, calm; the most
-// natural, human-like, respectful male voice the device offers; a piano
+// natural, human-like, respectful female voice the device offers
+// (Sally corrected: female voice, not male); a piano
 // toggle; voice and piano always stop together.
 // Uses the device's built-in speech synthesis (no recordings, no uploads,
 // no paid services): Arabic / English / Hebrew follow the site language.
@@ -23,10 +24,10 @@
     return (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 6000);
   }
 
-  // --- Voice choice: calm, respectful, natural male voice -----------------
+  // --- Voice choice: calm, respectful, natural female voice ---------------
   // Device voices vary, so score every voice for the current language:
-  // known male voice names first, natural/neural engines next, known female
-  // names last. If the device has no male voice for the language, the best
+  // known female voice names first, natural/neural engines next, known male
+  // names last. If the device has no female voice for the language, the best
   // available voice for that language is used (never a wrong-language one).
   var MALE_NAMES = [
     // Arabic male voices (Microsoft / Apple / Google)
@@ -46,7 +47,8 @@
     "kendra", "kimberly", "amy", "nicole", "catherine", "susan", "linda",
     "heera", "kalpana", "swara", "mariam", "layla", "amira", "salma",
     "hoda", "rania", "fatima", "zeina", "aisha", "noura", "carmit", "hila",
-    "female", "woman"
+    "female", "woman", "sana", "dina", "reem", "rana", "lama", "nour",
+    "tamar", "noa", "shira", "yael", "siri", "google us english"
   ];
   function pickVoice() {
     var L = lang();
@@ -57,8 +59,8 @@
     function score(v) {
       var name = (v.name || "").toLowerCase();
       var s = 0;
-      if (MALE_NAMES.some(function (n) { return name.includes(n); })) s += 100;
-      if (FEMALE_NAMES.some(function (n) { return name.includes(n); })) s -= 100;
+      if (FEMALE_NAMES.some(function (n) { return name.includes(n); })) s += 100;
+      if (MALE_NAMES.some(function (n) { return name.includes(n); })) s -= 100;
       // Natural / neural engines sound closest to a real person.
       if (/natural|neural|premium|enhanced|wavenet|studio/.test(name)) s += 40;
       if (v.localService) s += 5;
@@ -210,7 +212,7 @@
       var u = new SpeechSynthesisUtterance(chunk);
       u.lang = LANGS[lang()];
       u.rate = rate;
-      u.pitch = 0.9; // calm, warm, respectful delivery
+      u.pitch = 0.95; // calm, warm, respectful delivery
       u.volume = 1;
       if (voice) u.voice = voice;
       if (i === chunks.length - 1) {

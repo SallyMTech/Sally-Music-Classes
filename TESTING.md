@@ -202,9 +202,9 @@ Default rate 1.2× with 0.75/1/1.2/1.5 control asserted in tests/legal.test.mjs.
 headings in the original order, nav appears before `<main>`, restored-heading
 CSS is present, and minimalist design overrides remain.
 
-## Listen piano + male voice (2026-12-20)
+## Listen piano + female voice (2026-12-20)
 `tests/legal.test.mjs` asserts piano toggle (aria-pressed), ducked level
-0.045, male-voice scoring lists, pitch 0.9, sentence chunking, background
+0.045, female-voice scoring lists (female preferred over male), pitch 0.95, sentence chunking, background
 -music stop, and stop-sync (cancel+stopPiano, end fade). `npm run check`
 now includes `node --check js/listen.js`. Real-device voice availability
 varies; manual check on Sally's iPhone still recommended.

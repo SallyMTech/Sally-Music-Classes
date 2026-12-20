@@ -486,9 +486,9 @@ hidden on mobile. The rest of the design stays minimalist classic.
 "حط عزف بيانو ورا صوت الزلمة واعمله هاديء و ai محترم قريب للبشر" — soft
 piano (Piano) playing behind the man's voice, calm, respectful and as
 human-like as possible. `js/listen.js` now: (1) picks the most natural
-male device voice per language (known male names + natural/neural engines
-scored first, known female names last; honest limit: if a device has no
-male voice for that language, its best voice for the language is used —
+female device voice per language (known female names + natural/neural
+engines scored first, known male names last — Sally corrected: female
+voice, not male; honest limit: if a device has no female voice for that language, its best voice for the language is used —
 no paid AI voice service, per Sally's no-payment rule); (2) calm delivery
 (pitch 0.9, sentence-sized chunks with natural pauses, 1.2× default speed
 control kept); (3) an original gentle synthesized piano (Piano) arpeggio
