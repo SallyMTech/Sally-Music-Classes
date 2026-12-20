@@ -182,3 +182,9 @@ Agreement period remains January–June 2027 only (6 × ₪450 = ₪2,700,
 occurrence of every musical term must have the English beside it, no
 exceptions; glossary Arabic / Hebrew (English); game labels; slogan in
 hero + all footers trilingual. Suite: 74/74.
+
+## No large piano picture (2026-12-20)
+Removed full-width piano band below hero; `tests/legal.test.mjs` asserts index/CSS contain no piano-band/Konzerthaus grand-piano image.
+
+## Simple classic design (2026-12-20)
+Less clutter overrides in css/styles.css; tests assert no hero-notes clutter and no duplicate main-nav links.

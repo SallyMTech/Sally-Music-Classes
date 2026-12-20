@@ -10,9 +10,11 @@ test('legal: privacy/accessibility page and honest agreement copy',()=>{const p=
  assert.ok(i.includes('يناير–يونيو 2027'));assert.ok(i.includes('privacy.html')||i.includes('الخصوصية'));});
 test('legal: pinned supabase, synthesized PD music only',()=>{assert.ok(read('js/supabase-client.js').includes('@supabase/supabase-js@2.120.1'));
  assert.ok(!read('index.html').includes('Roblox'));});
-test('listen TTS + harmony modal + licensed piano imagery',()=>{const l=read('js/listen.js');
+test('listen TTS + harmony modal, no large piano picture',()=>{const l=read('js/listen.js');
  for(const ok of ['speechSynthesis','ar-SA','en-US','he-IL','data-listen-pause','data-listen-stop'])assert.ok(l.includes(ok),ok);
  for(const p of ['index.html','harmony.html','arabic-music.html','privacy.html'])assert.ok(read(p).includes('js/listen.js'),p);
  const h=read('js/harmony.js');assert.ok(h.includes('harmony-modal'));assert.ok(!h.includes('scrollIntoView'));
- const i=read('index.html');assert.ok(i.includes('Konzerthaus'));assert.ok(i.includes('Jorge Royan'));assert.ok(i.includes('CC BY-SA 3.0'));});
+ const i=read('index.html'),css=read('css/styles.css');for(const bad of ['Konzerthaus','Jorge Royan','piano-band','Grand%20piano'])assert.ok(!i.includes(bad),bad);assert.ok(!css.includes('piano-band'));});
 test('UX QA: skip links, viewport, alt, touch targets',()=>{for(const p of ['index.html','admin.html','games.html','harmony.html','privacy.html']){const s=read(p);assert.ok(s.includes('class="skip"'),p);assert.ok(s.includes('viewport'),p);assert.ok(!/<img(?![^>]*alt=)/.test(s),p)}assert.ok(read('css/styles.css').includes('min-height:44px'))});
+
+test('simple classic design, less clutter',()=>{const css=read('css/styles.css'),i=read('index.html');assert.ok(css.includes('Simple classic design'));assert.ok(css.includes('.hero-notes{display:none}'));const nav=i.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)[0];const hrefs=[...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(hrefs).size,hrefs.length)});

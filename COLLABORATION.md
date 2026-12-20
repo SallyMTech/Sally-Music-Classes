@@ -456,3 +456,7 @@ minimisation, consent recording) — no payments, Sally's site/name only.
   scrolling); TTS listen (play/pause/stop, AR/EN/HE via device speech
   synthesis) added under each section/lesson on all pages; licensed grand
   piano hero imagery restored (Konzerthaus Berlin, Jorge Royan, CC BY-SA 3.0).
+
+**No large piano picture (Sally, 2026-12-20):** removed the full-width Konzerthaus grand-piano band below the hero (and its CSS/credit); hero logo, slogan, piano-keys strip and About portrait keep the elegant balance. Test asserts no piano-band/Konzerthaus image returns.
+
+**Simple classic design (Sally, 2026-12-20):** calmer flat cream/burgundy/gold, smaller hero logo, no floating notes/staff clutter or large piano picture, thinner piano-keys strip, flatter cards/buttons, deduplicated main navigation on every page. Content/rules/trilingual unchanged.

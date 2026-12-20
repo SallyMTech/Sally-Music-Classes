@@ -276,10 +276,6 @@ html[lang="he"] .brand-name,html[lang="he"] .footer-name{
 .listen-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
 .listen-btn{padding:.35rem .8rem;font-size:.95rem}
 .listen-btn:disabled{opacity:.45}
-.piano-band{margin:0;position:relative}
-.piano-band img{width:100%;max-height:420px;object-fit:cover;display:block}
-.piano-band figcaption{position:absolute;inset-inline-end:.6rem;bottom:.5rem;background:rgba(40,8,14,.72);color:#f7ead2;padding:.25rem .6rem;border-radius:999px;font-size:.78rem}
-.piano-band figcaption a{color:#f3d9a4}
 .harmony-modal{position:fixed;inset:0;background:rgba(30,5,10,.66);display:flex;align-items:center;justify-content:center;z-index:80;padding:1rem}
 .harmony-modal-card{background:#fff8ec;color:#33141c;max-width:760px;max-height:88vh;overflow:auto;border-radius:18px;padding:1.2rem 1.4rem;box-shadow:0 18px 60px rgba(0,0,0,.4)}
 .harmony-modal-close{float:inline-end}
@@ -292,3 +288,28 @@ table{display:block;overflow-x:auto}
 body{overflow-x:hidden}
 .harmony-modal-card{width:100%}
 @media(max-width:560px){.harmony-modal{padding:.5rem}.listen-bar .listen-btn{flex:1}}
+
+/* Simple classic design (Sally, 2026-12-20): less clutter, calm and elegant */
+:root{--radius:12px;--shadow:0 4px 18px rgba(92,31,46,.08)}
+body{background:#fbf6ec;font-size:1.03rem}
+.topbar{background:#fbf6ec;backdrop-filter:none;padding:.45rem 1rem}
+.mainnav{gap:.1rem}.mainnav a{padding:.35rem .55rem;font-size:.96rem;border-radius:6px}
+.hero,.page-hero{background:linear-gradient(180deg,#fdf9f1,#f7efe0)}
+.hero::before,.hero-notes{display:none}
+.hero-inner{max-width:960px;padding:2.4rem 1.2rem 2rem;gap:2rem;grid-template-columns:minmax(180px,240px) 1fr}
+.hero-logo{width:min(220px,62vw);border-width:3px;box-shadow:0 4px 18px rgba(92,31,46,.10)}
+.hero-copy h1{font-size:clamp(1.75rem,4vw,2.55rem)}
+.page-hero-inner{padding:2.2rem 1.2rem 1.8rem}.page-icon{width:72px;height:72px;font-size:2.2rem;box-shadow:none}
+.section{max-width:960px;padding:2.6rem 1.2rem}.section-alt{background:#f4ead8;border-radius:0}
+.section-head{margin-bottom:1.5rem}
+.piano-keys{height:18px}.piano-keys::after{height:11px;opacity:.75}
+.btn{border-radius:8px;padding:.65rem 1.35rem}.btn:hover{transform:none}
+.btn-primary{background:var(--burgundy);box-shadow:none}
+.program,.knowledge-card,.card,.lesson,.register-card,.quiz,.faq details{box-shadow:none;border-color:#e3d2b4}
+.program:hover{transform:none;box-shadow:none}
+.program-icon{width:56px;height:56px;font-size:1.8rem;background:#f7efe0}
+.portrait,.portrait-medallion,.portrait-initial{width:128px;height:128px;border-width:3px;box-shadow:none}
+.about-portrait{width:min(260px,72vw);border-width:4px;box-shadow:none}
+.credentials li{border-radius:8px;background:#fffaf1}
+input,select,textarea,.slot{border-radius:8px}
+@media(max-width:820px){.hero-inner{grid-template-columns:1fr;padding-top:1.8rem}}
