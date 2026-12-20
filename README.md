@@ -81,3 +81,28 @@ child profiles. Authenticated phase: migration
 `202612200004_game_progress.sql` (progress + append-only coin ledger +
 badges, RLS own-rows/admin-read, `award_game_answer` RPC with server-fixed
 amounts and unique idempotency key so repeats never pay twice).
+
+## One unified site: content pages
+Games live inside the main site navigation (one site, Sally's name only):
+- `arabic-music.html` — Fairuz, Zaki Nassif, the Rahbanis, Umm Kulthum,
+  Abdel Wahab, Sayed Darwish; maqam (Rast/Hijaz/Bayati/Nahawand), Arabic
+  rhythm (iqa'), tarab, takht instruments, listening guide. No copyrighted
+  lyrics or recordings.
+- `classical-music.html` — eras (Baroque→contemporary), Bach/Mozart/
+  Beethoven/Chopin/Debussy, musical forms, listening guide, link to
+  Composer Detective.
+- `knowledge.html` — Music Knowledge encyclopedia/roadmap: pitch, staff,
+  rhythm, scales/maqam, intervals, chords, harmony, dynamics, form,
+  instruments, ear training, sight-reading, smart practice, history,
+  glossary, level checklists (guest-local), quizzes linking the games.
+- `bagrut.html` — Israel Music Bagrut preparation: school major
+  (מגמת מוזיקה) vs external recital Bagrut (בגרות רסיטל, 5 units, grade 12),
+  grades 10–12 roadmap (theory/ear/history/harmony/ensembles), recital +
+  written work (עבודה נלווית), Arabic explanations with Hebrew terms,
+  checklists, mock quizzes and ear-drill links. Guidance summarised from
+  Ministry of Education inspector-circular reporting (Musicians' Union
+  guide, updated) and approved school-major pages; **always verify the
+  current year's חוזר מפמ"ר and school Bagrut coordinator** — dates and
+  requirements change yearly. Nothing here replaces official guidance.
+All pages bilingual Arabic RTL / English LTR, professional + fun identity,
+all registration/approval/payment rules preserved.

@@ -171,6 +171,21 @@ her intervening at every step.
   ledger. Existing Note Detective / Scale Explorer and all booking
   rules untouched.
 
+- **Unified site + Arabic/Classical/Knowledge/Bagrut (Sally, 2026-12-20):**
+  Sally asked for the games inside the original site, an Arabic music page
+  (Fairuz, Zaki Nassif, Rahbanis, Umm Kulthum, Abdel Wahab, Sayed Darwish;
+  maqam/rhythm/tarab), a Classical page (eras, Bach→Debussy, listening
+  guide), "everything every musician must know" (Knowledge encyclopedia/
+  roadmap with glossary, level checklists, quizzes linking games), and
+  Israel Music Bagrut preparation (school major vs external recital,
+  grades 10–12 roadmap, recital + written work, Arabic + Hebrew terms,
+  checklists/mocks, verify-current-חוזר מפמ"ר disclaimer; facts checked
+  against Musicians' Union guide summarising the Ministry circular).
+  One-site navigation on every page; bilingual; professional + fun;
+  all rules preserved. `npm test` 44/44 passed; serve smoke 200s.
+  ChatGPT: please review content accuracy and suggest Bagrut/knowledge
+  expansions in Issue #3/#4.
+
 ### Decisions
 - Central DB = Supabase Postgres/Auth/RLS; static frontend on GitHub Pages
   or Vercel. Old Muse static link cannot save centrally.

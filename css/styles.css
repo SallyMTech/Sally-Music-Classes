@@ -167,3 +167,27 @@ th,td{padding:.55rem;border-bottom:1px solid #e9d8bc;text-align:start;vertical-a
   .mainnav a{padding:.4rem .55rem;font-size:.95rem}
   .hero-logo{width:min(240px,70vw)}
 }
+
+/* Unified site: content pages (Arabic / Classical / Knowledge / Bagrut) */
+.page-hero{position:relative;overflow:hidden;text-align:center;background:
+  radial-gradient(700px 360px at 85% -60px,rgba(185,138,75,.3),transparent 65%),
+  radial-gradient(600px 320px at 8% 110%,rgba(122,42,61,.16),transparent 65%),
+  linear-gradient(180deg,#fbf4e7,var(--cream))}
+.page-hero-inner{position:relative;max-width:820px;margin:auto;padding:3rem 1.2rem 2.4rem}
+.page-hero h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:.3rem 0 .7rem}
+.page-hero .lede{margin-inline:auto}
+.page-hero .hero-cta{justify-content:center}
+.page-icon{font-size:3rem;width:96px;height:96px;margin:0 auto .6rem;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff,#f3e4c8);border:3px double var(--gold);border-radius:50%;box-shadow:var(--shadow)}
+.knowledge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.3rem;align-items:start}
+.knowledge-card{background:var(--paper);border:1px solid #e9d8bc;border-radius:var(--radius);
+  padding:1.6rem 1.4rem;box-shadow:0 8px 28px rgba(92,31,46,.08)}
+.knowledge-card h3{margin:.2rem 0 .7rem}
+.check-list{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.55rem}
+.check-list li{background:#fff;border:1px solid #efe0c6;border-radius:12px;padding:.55rem .8rem}
+.check-list .check{margin:0}
+.glossary th{color:var(--burgundy);white-space:nowrap}
+.quiz{background:var(--paper);border:1px solid #e9d8bc;border-radius:16px;padding:1rem 1.3rem;margin:.8rem auto;max-width:820px}
+.quiz summary{cursor:pointer;font-weight:700;color:var(--burgundy)}
+.discover-card{text-decoration:none;color:inherit;display:block}
+.mainnav a[aria-current="page"]{background:#f1e2cb}

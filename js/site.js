@@ -18,9 +18,11 @@
       btn.textContent = en ? "العربية" : "English";
       btn.setAttribute("aria-label", en ? "التبديل إلى العربية" : "Switch to English");
     }
+    var tAr = document.body && document.body.getAttribute("data-title-ar");
+    var tEn = document.body && document.body.getAttribute("data-title-en");
     document.title = en
-      ? "Sally Music Classes — Piano, Singing & Music Theory"
-      : "Sally Music Classes — دروس بيانو وغناء ونظريات موسيقى";
+      ? (tEn || "Sally Music Classes — Piano, Singing & Music Theory")
+      : (tAr || "Sally Music Classes — دروس بيانو وغناء ونظريات موسيقى");
     try { localStorage.setItem(KEY, lang); } catch (e) { /* private mode */ }
     document.dispatchEvent(new CustomEvent("sally-lang", { detail: { lang: lang } }));
   }
@@ -36,4 +38,18 @@
     var src = "data:image/jpeg;base64," + txt.replace(/\s/g, "");
     document.querySelectorAll(".logo-img").forEach(function (img) { img.src = src; });
   }).catch(function () { /* logo is decorative here; text brand remains */ });
+})();
+
+// Knowledge/Bagrut checklists: guest progress on this device only.
+(function () {
+  var KEY = "sally-checklists";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    if (saved[box.getAttribute("data-check")]) box.checked = true;
+    box.addEventListener("change", function () {
+      saved[box.getAttribute("data-check")] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* private mode */ }
+    });
+  });
 })();

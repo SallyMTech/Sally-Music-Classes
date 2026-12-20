@@ -106,3 +106,19 @@ excerpt playback wiring, still no audio files/recordings.
 `npm run check` passed. Local static serve smoke: `games.html` 200 with
 hint button present. Real-device audio/touch checks still pending manual
 acceptance; nothing published as final without Sally's approval.
+
+## Unified content pages + Knowledge + Bagrut (2026-12-20)
+`npm test` now **44/44 passed** (6 new content tests): one-site navigation
+on index/games/all content pages; Arabic page artists/maqam/rhythm/tarab
+with no-lyrics note; Classical eras/composers/forms/listening guide +
+Composer Detective link; Knowledge encyclopedia topics (pitch→history),
+glossary, level checklists with local persistence, quizzes; Bagrut tracks,
+grades 10–12 roadmap, recital + written work, Hebrew terms, sources and
+verify-current-circular disclaimer; identity/rules preserved (no static
+Bit, no nerdy jargon). `npm run check` passed. Local serve smoke: index,
+games, arabic-music, classical-music, knowledge, bagrut, CSS, site.js
+all 200. Bagrut facts checked 2026-12-20 against the Musicians' Union
+guide summarising the Ministry inspector's recital circular (official
+Ministry pages returned 404 via fetch; guide cited on-page) and approved
+school-major pages. Real-device/visual checks still pending manual
+acceptance; nothing published as final without Sally's approval.

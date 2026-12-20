@@ -1,0 +1,57 @@
+import {test} from "node:test";import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
+const index=read("index.html"),games=read("games.html"),site=read("js/site.js"),css=read("css/styles.css");
+const arabic=read("arabic-music.html"),classical=read("classical-music.html"),
+ knowledge=read("knowledge.html"),bagrut=read("bagrut.html");
+const pages={arabic,classical,knowledge,bagrut};
+
+test("unified one-site navigation everywhere",()=>{
+ for(const f of ["arabic-music.html","classical-music.html","knowledge.html","bagrut.html","games.html"]){
+  assert.match(index,new RegExp(`href="${f}"`));assert.match(games,new RegExp(`href="${f}"`));}
+ for(const [name,html] of Object.entries(pages)){
+  assert.match(html,/class="mainnav"/,name);assert.match(html,/href="index\.html#register"/,name);
+  assert.match(html,/href="games\.html"/,name);assert.match(html,/Sally Music Classes/,name);
+  assert.match(html,/<html lang="ar" dir="rtl">/,name);assert.match(html,/id="langToggle"/,name);
+  assert.match(html,/data-en=/,name);assert.match(html,/logo-img/,name);}
+ assert.match(index,/id="discover"/);assert.match(games,/aria-current="page"/);});
+
+test("Arabic music page: artists, maqam, rhythm, tarab, no lyrics",()=>{
+ for(const n of ["فيروز","زكي ناصيف","الأخوان رحباني","أم كلثوم","محمد عبد الوهاب","سيد درويش",
+  "مقام الراست","مقام الحجاز","مقام البياتي","مقام النهوند","الإيقاع العربي","الطرب","العود","القانون","الناي"])
+  assert.match(arabic,new RegExp(n));
+ for(const n of ["Fairuz","Zaki Nassif","Umm Kulthum","Maqam Rast","quarter-tone"])
+  assert.match(arabic,new RegExp(n));
+ assert.match(arabic,/دون كلمات أغانٍ محمية/);});
+
+test("Classical page: eras, composers, forms, listening guide, game link",()=>{
+ for(const n of ["الباروك","العصر الكلاسيكي","الرومانسي","الانطباعي","باخ","موتسارت","بيتهوفن","شوبان","ديبوسي","Clair de lune","السوناتا","السيمفونية","الكونشيرتو"])
+  assert.match(classical,new RegExp(n));
+ assert.match(classical,/href="games\.html"/);assert.match(classical,/محقّق الملحنين|Composer Detective/);});
+
+test("Knowledge encyclopedia: everything a musician must know",()=>{
+ for(const n of ["النغمة ودرجة الصوت","المدرج والمفاتيح","الإيقاع والميزان","السلالم","المسافات","الأكوردات",
+  "الهارموني والدرجات","الديناميكية والتعبير","الشكل الموسيقي","الآلات وعائلاتها","تدريب الأذن",
+  "القراءة الفورية","التمرين الذكي","تاريخ الموسيقى","قاموس","المستوى الأول","المستوى الثاني","المستوى الثالث"])
+  assert.match(knowledge,new RegExp(n));
+ assert.match(knowledge,/data-check=/);assert.match(site,/sally-checklists/);
+ assert.match(knowledge,/class="quiz"/);assert.match(knowledge,/href="games\.html"/);
+ assert.match(knowledge,/glossary/);});
+
+test("Bagrut: tracks, 10-12 roadmap, recital+written, Hebrew terms, disclaimer",()=>{
+ for(const n of ["מגמת מוזיקה","בגרות רסיטל","עבודה נלווית","יצירה מרכזית","חוזר מפמ",
+  "כיתה י","פיתוח שמיעה","הרמוניה","הרכבים","מאגר יצירות","קונצרט הרצה"])
+  assert.match(bagrut,new RegExp(n));
+ for(const n of ["الصف العاشر","الصف الحادي عشر","الصف الثاني عشر","نظرية","تطوير السمع","التاريخ","الهارموني","الفرق"])
+  assert.match(bagrut,new RegExp(n));
+ assert.match(bagrut,/تحققوا من حوزير/);assert.match(bagrut,/musiciansunion\.org\.il/);
+ assert.match(bagrut,/data-check=/);assert.match(bagrut,/class="quiz"/);
+ assert.match(bagrut,/href="games\.html"/);});
+
+test("identity + rules preserved on content pages",()=>{
+ assert.match(css,/page-hero/);assert.match(css,/knowledge-card/);
+ for(const html of Object.values(pages)){
+  assert.doesNotMatch(html,/bitpay\.co\.il|id="bitBtn"/);
+  assert.doesNotMatch(html,/dashboard|terminal|developer/i);}
+ assert.match(index,/توافق سالي أولًا/);assert.match(index,/التسجيل سنوي/);
+ assert.match(site,/data-title-ar/);});
