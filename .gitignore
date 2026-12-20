@@ -1,0 +1,5 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.muse-github-snapshot-sync.json

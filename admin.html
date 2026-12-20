@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>إدارة Sally Music Classes</title>
+<link rel="stylesheet" href="css/styles.css"></head><body>
+<header><div class="logo"><div><span>♪</span><br><b>SALLY<br>MUSIC CLASSES</b></div></div>
+<h1>لوحة الإدارة</h1></header><main>
+<section class="card" id="loginCard"><h2>تسجيل دخول سالي</h2>
+<div id="setupWarn" class="msg warn hidden">قاعدة البيانات غير موصولة بعد. اتبعي SETUP.md.</div>
+<form id="loginForm"><label>البريد الإلكتروني</label><input id="email" type="email" required>
+<label>كلمة المرور</label><input id="password" type="password" required>
+<div id="loginMsg" aria-live="polite"></div><button>دخول</button></form>
+<p class="small">الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود.</p></section>
+
+<section class="card hidden" id="dash"><div class="row"><h2 style="flex:1">التسجيلات والطلاب</h2>
+<button id="refresh">تحديث</button><button id="logout">خروج</button></div>
+<input id="search" placeholder="بحث بالاسم أو الهاتف…" aria-label="بحث">
+<div id="dashMsg" aria-live="polite"></div><div style="overflow:auto"><table>
+<thead><tr><th>الطالب</th><th>الهاتف</th><th>الموعد</th><th>البدء</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+<tbody id="regs"></tbody></table></div></section>
+
+<section class="card hidden" id="waitCard"><h2>قائمة الانتظار</h2>
+<div style="overflow:auto"><table><thead><tr><th>#</th><th>الاسم</th><th>الهاتف</th><th>شهر البدء المفضّل</th><th>الحالة</th></tr></thead>
+<tbody id="waitlist"></tbody></table></div></section>
+<section class="card hidden" id="payCard"><h2>الدفعات الشهرية (450 شيكل — Bit)</h2>
+<div style="overflow:auto"><table><thead><tr><th>الشهر</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+<tbody id="payments"></tbody></table></div></section>
+
+<section class="card hidden" id="progCard"><h2>تقدّم الطلاب</h2>
+<form id="progForm"><label>الطالب</label><select id="progStudent" required></select>
+<label>تاريخ الدرس</label><input id="progDate" type="date" required>
+<label>التركيز</label><input id="progFocus" maxlength="200">
+<label>ملاحظات التقدّم *</label><textarea id="progNotes" required maxlength="4000"></textarea>
+<label>هدف التمرين</label><textarea id="progGoal" maxlength="1000"></textarea>
+<button>حفظ التقدّم</button></form><div id="progList"></div></section>
+</main><footer>Sally Music Classes ♪</footer>
+<script src="js/config.js"></script><script type="module" src="js/admin.js"></script></body></html>

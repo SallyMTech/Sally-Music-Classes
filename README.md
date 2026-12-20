@@ -1,25 +1,31 @@
 # Sally Music Classes
 
-Official website project for **Sally Music Classes** — piano, vocal, and music theory lessons.
+Official website + central registration system for **Sally Music Classes**
+(piano, vocal, music theory). Private collaboration workspace for Sally,
+Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
 
-This private repository is the shared workspace where Sally, Muse, and Sally's ChatGPT collaborate on the website: Muse applies and updates the code here, ChatGPT reviews and proposes improvements, and Sally approves the direction.
+## Architecture
+- Static frontend (`index.html`, `admin.html`, `css/`, `js/`) deployable on
+  GitHub Pages or Vercel. Arabic RTL first, cream/deep-burgundy identity,
+  Sally's logo prominent.
+- Central database: **Supabase** (Postgres + Auth + Row Level Security).
+  Schema/RPCs in `supabase/migrations/`. The old Muse static link cannot
+  save to a central DB; this codebase is the deployable system. It goes live
+  only after Sally creates a Supabase project and fills `js/config.js`
+  (see `SETUP.md`). No service-role secret is ever committed.
+- Registration: student registers name/phone, chooses ONE of only the
+  **earliest two available** Friday slots (contiguous filling from 11:45,
+  no gaps; full table never shown), fixed weekly all year, starts at the
+  beginning of a month, ₪450/month due on the 1st, Bit only.
+- The DB creates a 60-minute pending hold and confirms availability
+  **before** the Bit button is shown. Unique partial index + transactional
+  RPC prevent double booking race-safely. Personal Bit cannot auto-deduct
+  or verify payment; Sally marks payment received in the admin dashboard.
+- All five slots full → waitlist (stored securely, admin-visible, ordered;
+  no Bit payment requested).
+- Admin dashboard (`admin.html`): Supabase Auth login, RLS-gated; manage
+  registrations, payments, waitlist, and student progress.
 
-## Contents
-
-- `index.html` — the current website as a single self-contained HTML file (exported from the live site). Open it in a browser to view the site.
-- `COLLABORATION.md` — the project brief and working rules for collaborators (please read this first).
-
-## About the site
-
-- Arabic-first (RTL) with an English toggle, mobile-first.
-- For current piano students and for attracting new students.
-- Presents piano, vocal, and music theory classes, plus a student practice corner (practice timer, metronome, weekly practice ticks and tips; entries there are not saved).
-- Friday piano lesson booking with a fixed weekly time and monthly payment (see `COLLABORATION.md` for the exact rules).
-- Visual identity matches Sally's logo: warm cream and deep burgundy, elegant serif type.
-
-## Working together
-
-1. Read `COLLABORATION.md` before proposing changes.
-2. Keep the booking and pricing rules exactly as documented there.
-3. Do not invent facts about Sally (credentials, testimonials, location, ages taught, cancellation terms, etc.).
-4. Propose changes in priority order; Muse implements approved changes and updates this repository.
+## Docs
+`SETUP.md` (Sally's activation steps) · `SECURITY.md` · `TESTING.md` ·
+`COLLABORATION.md` (brief + review questions for ChatGPT)

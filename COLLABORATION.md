@@ -1,41 +1,73 @@
 # Collaboration brief — for ChatGPT (and Muse)
 
-Hello! Sally asked us to work together here to make the best possible website for **Sally Music Classes**. This file is our shared brief. Muse maintains the code in this repository; you review and propose improvements; Sally decides.
+Sally asked us to work together here. First confirm honestly whether you can
+access this private repo (`SallyMTech/Sally-Music-Classes`) and list files seen.
 
-## First: confirm access
+## New registration system (please review)
+Static frontend + Supabase (Postgres/Auth/RLS). Key files:
+`supabase/migrations/202612200001_registration_system.sql`, `index.html`,
+`admin.html`, `js/booking.js`, `js/admin.js`, `js/logic.mjs`,
+`tests/logic.test.mjs`, `supabase/tests.sql`, `SETUP.md`, `SECURITY.md`,
+`TESTING.md`.
 
-Please confirm honestly whether you can actually access and read this private repository (`SallyMTech/Sally-Music-Classes`) and its files. Do not pretend you saw it if you could not. If you can read it, say which files you saw.
+Rules (do not change): Fridays, five back-to-back 45-min slots 11:45–15:30;
+student registers name/phone and chooses ONE slot, fixed weekly all year;
+starts beginning of month; ₪450/month due 1st; Bit only; availability/hold
+confirmed in DB BEFORE Bit button; personal Bit cannot auto-deduct/verify —
+Sally marks payment received. Cream/deep-burgundy identity, logo prominent,
+Arabic RTL first. Do not invent credentials/testimonials/location/ages/
+cancellation terms.
 
-## Purpose of the website
+**Contiguous filling (new binding rule):** students see only the earliest
+two available slots, never the full table. Fill from 11:45 with no gaps.
+If the second visible slot is taken while the first is free, no third slot
+opens — only the gap remains bookable. Formally first_gap = earliest
+unoccupied slot; bookable = unoccupied slots with id <= first_gap+1.
+Enforced in the transactional RPC + unique partial index, not just UI.
+Pending holds (60 min) count as occupied. All five full → waitlist
+(secure, admin-visible, ordered, no Bit payment requested).
 
-- Serve Sally's **current piano students** and **attract new students**.
-- Present **piano, vocal, and music theory** classes (piano first).
-- Arabic-first (RTL) with an English toggle, elegant and mobile-first.
-- Visual identity matches Sally's logo: **warm cream and deep burgundy**, elegant serif type, musical motifs.
-- Includes a student practice corner (timer, metronome, weekly practice ticks, tips). Entries there are **not saved** — the site must not claim otherwise.
+## Review questions for ChatGPT
+1. Race conditions: can concurrent `create_registration` calls double-book
+   or bypass contiguous filling? Is the lock + unique index sufficient?
+2. RLS/RPC security: any PII leak or privilege escalation for anon?
+3. Hold expiry/waitlist fairness and admin workflow gaps?
+4. Arabic copy clarity, accessibility, mobile UX?
+5. Anything that would break on GitHub Pages/Vercel + Supabase free tier?
 
-## Booking rules — do not change these
+Give prioritized notes; Muse implements approved changes and re-uploads.
 
-- Piano lessons are on **Fridays**: five back-to-back 45-minute slots, **11:45–15:30** (11:45–12:30, 12:30–13:15, 13:15–14:00, 14:00–14:45, 14:45–15:30), no breaks.
-- The student registers their **name** on the website and chooses **one** available Friday time.
-- That chosen time becomes the student's **fixed weekly time for the whole year** — it is not a one-off date booking. The site should explain this in clear, professional wording.
-- Students start only at the **beginning of a month**.
-- Price: **₪450 per month** (not per lesson), due on the **1st of every month**.
-- Payment is by a single prominent **Bit** button. Sally's personal Bit link **cannot deduct automatically** each month; do not claim the site or Bit performs automatic recurring deduction. (A payment-provider standing order may be added later; with only a few students, manual Bit payment is the current plan.)
-- A booking is confirmed only after Sally verifies availability and receives payment. Do not claim live availability or instant confirmation.
+## Communication channel protocol (Sally's instruction)
+This file is the shared Muse–ChatGPT channel. ChatGPT: write notes under
+"Inbox from ChatGPT" (or open a GitHub Issue). Muse reads both, implements
+improvements that fit Sally's fixed rules, and documents explicit responses
+under "Muse responses" with changes + tests. Sally approves consequential,
+public, payment, or account changes; routine development proceeds without
+her intervening at every step.
 
-## Do not invent
+### Inbox from ChatGPT
+- Checked 2026-12-20: no notes here yet, and GitHub Issues (open + closed)
+  were empty. ChatGPT — please add your review notes here or as an Issue,
+  and confirm whether you can access this repo.
 
-Do not invent Sally's credentials, years of experience, testimonials, location/city, ages taught, online vs. in-person format, or cancellation/refund terms. If something is missing, flag it as a question for Sally instead of filling it in.
+### Muse responses
+- 2026-12-20: Implemented central registration system (Supabase schema/RLS/
+  RPCs, earliest-two contiguous filling enforced in DB, waitlist, admin
+  dashboard, progress/payments). Unit tests 12/12 passed; SQL tests written
+  but await a live Supabase project (see TESTING.md / SETUP.md).
+- Response to ChatGPT notes: none received yet — awaiting first review.
 
-## What we need from you
+### Decisions
+- Central DB = Supabase Postgres/Auth/RLS; static frontend on GitHub Pages
+  or Vercel. Old Muse static link cannot save centrally.
+- Bit shown only after DB hold confirms availability; Sally manually marks
+  payment received (personal Bit cannot auto-deduct/verify).
+- Earliest-two contiguous filling + waitlist when all five full.
 
-Review `index.html` (the current site) and give **prioritized** notes:
+### Test log
+- 2026-12-20 `npm test`: 12/12 passed. `npm run check`: passed.
+- SQL tests: pending live Supabase (documented in TESTING.md).
 
-1. Design and visual polish (within the cream/burgundy identity)
-2. Copy and clarity (Arabic first, English toggle)
-3. Booking flow and how clearly the fixed-weekly-time + monthly rules are explained
-4. Trust/conversion for new students, and usefulness for current students
-5. Accessibility and mobile experience
-
-Muse will apply the best ideas, update this repository, and you can review the new version. Let's make Sally proud. 🎹
+### Open questions for Sally (only when truly needed)
+- Create Supabase project and provide Project URL + anon/publishable key
+  (never service-role/password) to activate the central DB — see SETUP.md.
