@@ -3,16 +3,22 @@
 // natural, human-like, respectful female voice the device offers
 // (Sally corrected: female voice, not male); a piano
 // toggle; voice and piano always stop together.
-// Uses the device's built-in speech synthesis (no recordings, no uploads,
-// no paid services): Arabic / English / Hebrew follow the site language.
+// Sally (2026-12-20, "still no female voice"): device TTS cannot be trusted
+// for a female voice — on iOS the Arabic system voice is male (Maged) and
+// getVoices() often returns [] until voiceschanged, so the old code fell
+// back to the male default. Key sections therefore play EMBEDDED female
+// narration recordings (assets/audio/<key>-<lang>.mp3.b64, decoded on click,
+// generated for this site, no paid service at runtime). Device speech is
+// only a fallback when a confidently female voice exists; there is NEVER a
+// male-voice fallback — if no female voice is available, a message says so.
 // The piano bed is an original, gentle synthesized arpeggio (Web Audio),
 // kept very quiet under the voice (ducking) and started only on a click.
 (function () {
   if (!("speechSynthesis" in window)) return;
   var LABELS = {
-    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو (Piano) هادئ" },
-    en: { listen: "Listen", pause: "Pause", resume: "Resume", stop: "Stop", speed: "Speed", piano: "Soft piano" },
-    he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר (Piano) רך" }
+    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو (Piano) هادئ", noVoice: "الصوت النسائي غير متوفر على هذا الجهاز لهذا القسم بعد" },
+    en: { listen: "Listen", pause: "Pause", resume: "Resume", stop: "Stop", speed: "Speed", piano: "Soft piano", noVoice: "A female voice is not available on this device for this section yet" },
+    he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר (Piano) רך", noVoice: "קול נשי אינו זמין במכשיר זה לחלק זה עדיין" }
   };
   var LANGS = { ar: "ar-SA", en: "en-US", he: "he-IL" };
   function lang() {
@@ -26,9 +32,9 @@
 
   // --- Voice choice: calm, respectful, natural female voice ---------------
   // Device voices vary, so score every voice for the current language:
-  // known female voice names first, natural/neural engines next, known male
-  // names last. If the device has no female voice for the language, the best
-  // available voice for that language is used (never a wrong-language one).
+  // known female voice names only. NEVER a male fallback: if no confidently
+  // female voice exists for the language, return null and the caller shows a
+  // message instead of speaking in a man's voice.
   var MALE_NAMES = [
     // Arabic male voices (Microsoft / Apple / Google)
     "hamed", "hamdan", "salim", "tariq", "naayf", "majed", "maged", "taim",
@@ -67,7 +73,25 @@
       if (v.lang.toLowerCase().replace("_", "-") === LANGS[L].toLowerCase()) s += 10;
       return s;
     }
-    return voices.slice().sort(function (a, b) { return score(b) - score(a); })[0];
+    var female = voices.filter(function (v) {
+      var name = (v.name || "").toLowerCase();
+      return FEMALE_NAMES.some(function (n) { return name.includes(n); }) &&
+        !MALE_NAMES.some(function (n) { return name.includes(n); });
+    });
+    if (!female.length) return null; // no male fallback, ever
+    return female.slice().sort(function (a, b) { return score(b) - score(a); })[0];
+  }
+  // iOS Safari: getVoices() is often empty on first call. Wait briefly for
+  // voiceschanged before deciding no female voice exists.
+  function pickVoiceAsync() {
+    return new Promise(function (resolve) {
+      var v = pickVoice();
+      if (v || speechSynthesis.getVoices().length) return resolve(v);
+      var done = false;
+      function finish() { if (!done) { done = true; resolve(pickVoice()); } }
+      if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", finish, { once: true });
+      setTimeout(finish, 900);
+    });
   }
   // Voices often load asynchronously; refresh labels once they arrive.
   if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", refresh);
@@ -151,6 +175,53 @@
     if (!pianoTimer) pianoTimer = setTimeout(playChord, 400);
   }
 
+  // --- Embedded female narration (key sections, AR/EN/HE) ------------------
+  // Page + section id -> narration key; any other section on a mapped page
+  // plays that page's female narration, so Sally always hears a woman.
+  var NARRATION = {
+    "index.html": { home: "home", about: "about", programs: "programs", how: "programs", students: "games", discover: "knowledge", register: "register", faq: "register", practice: "programs", _page: "home" },
+    "arabic-music.html": { _page: "arabic" },
+    "classical-music.html": { _page: "classical" },
+    "knowledge.html": { _page: "knowledge" },
+    "harmony.html": { _page: "harmony" },
+    "bagrut.html": { _page: "bagrut" },
+    "games.html": { _page: "games" },
+    "privacy.html": { _page: "register" }
+  };
+  function narrationKey(el) {
+    var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    var map = NARRATION[page] || NARRATION["index.html"];
+    return (el && el.id && map[el.id]) || map._page || null;
+  }
+  var audioEl = null, audioUrl = null;
+  function stopAudio() {
+    if (audioEl) { audioEl.pause(); audioEl.removeAttribute("src"); audioEl = null; }
+    if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+  }
+  function playNarration(bar, key, token) {
+    var url = "assets/audio/" + key + "-" + lang() + ".mp3.b64";
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("narration missing");
+      return r.text();
+    }).then(function (b64) {
+      if (!current || current.token !== token) return false;
+      var bin = atob(b64.replace(/\s/g, ""));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      audioUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+      audioEl = new Audio(audioUrl);
+      audioEl.playbackRate = rate / 1.2; // recordings are at a calm 1.2x pace
+      audioEl.onended = function () {
+        if (current && current.token === token) {
+          current = null; stopAudio();
+          if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+          stopPiano(1.4); refresh();
+        }
+      };
+      return audioEl.play().then(function () { return true; });
+    });
+  }
+
   // --- Speech --------------------------------------------------------------
   var current = null; // { bar, token }
   var generation = 0; // invalidates callbacks from stopped speech
@@ -160,6 +231,7 @@
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
     generation += 1;
     speechSynthesis.cancel();
+    stopAudio();
     stopPiano(); // piano stops in sync with the voice, always
     current = null;
     refresh();
@@ -169,7 +241,7 @@
       var active = current && current.bar === bar;
       bar.querySelector("[data-listen-play]").textContent = "🔊 " + LABELS[lang()].listen;
       var p = bar.querySelector("[data-listen-pause]");
-      p.textContent = (active && speechSynthesis.paused ? "▶ " + LABELS[lang()].resume : "⏸ " + LABELS[lang()].pause);
+      p.textContent = (active && (speechSynthesis.paused || (audioEl && audioEl.paused)) ? "▶ " + LABELS[lang()].resume : "⏸ " + LABELS[lang()].pause);
       p.disabled = !active;
       bar.querySelector("[data-listen-stop]").disabled = !active;
       bar.querySelector("[data-listen-stop]").textContent = "⏹ " + LABELS[lang()].stop;
@@ -199,36 +271,52 @@
     if (buf) chunks.push(buf);
     return chunks;
   }
-  function speak(bar, text) {
+  function speak(bar, text, el) {
     stopAll();
-    if (!text) return;
-    // Duck the Bach background music under the narration (never compete).
+    if (!text && !el) return;
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
     var token = ++generation;
-    var voice = pickVoice();
-    var chunks = sentences(text);
     current = { bar: bar, token: token };
     startPiano(); // soft piano fades in behind the voice
-    chunks.forEach(function (chunk, i) {
-      var u = new SpeechSynthesisUtterance(chunk);
-      u.lang = LANGS[lang()];
-      u.rate = rate;
-      u.pitch = 0.95; // calm, warm, respectful delivery
-      u.volume = 1;
-      if (voice) u.voice = voice;
-      if (i === chunks.length - 1) {
-        u.onend = u.onerror = function () {
-          if (current && current.token === token) {
-            current = null;
-            if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
-            stopPiano(1.4); // gentle fade as the narration ends
-            refresh();
-          }
-        };
-      }
-      speechSynthesis.speak(u);
-    });
     refresh();
+    var key = narrationKey(el);
+    var embedded = key ? playNarration(bar, key, token) : Promise.resolve(false);
+    embedded.then(function (played) {
+      if (played || !current || current.token !== token) return;
+      // Fallback: device speech ONLY with a confidently female voice.
+      return pickVoiceAsync().then(function (voice) {
+        if (!current || current.token !== token) return;
+        if (!voice) { // never a male voice
+          current = null; stopPiano(0.6);
+          if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+          var st = bar.querySelector("[data-listen-status]");
+          if (st) st.textContent = LABELS[lang()].noVoice;
+          refresh(); return;
+        }
+        var chunks = sentences(text);
+        chunks.forEach(function (chunk, i) {
+          var u = new SpeechSynthesisUtterance(chunk);
+          u.lang = LANGS[lang()];
+          u.rate = rate;
+          u.pitch = 0.95; // calm, warm, respectful delivery
+          u.volume = 1;
+          u.voice = voice;
+          if (i === chunks.length - 1) {
+            u.onend = u.onerror = function () {
+              if (current && current.token === token) {
+                current = null;
+                if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+                stopPiano(1.4); // gentle fade as the narration ends
+                refresh();
+              }
+            };
+          }
+          speechSynthesis.speak(u);
+        });
+      });
+    }).catch(function () {
+      if (current && current.token === token) { current = null; stopPiano(0.6); refresh(); }
+    });
   }
 
   var targets = document.querySelectorAll("main section, main article.lesson, main .knowledge-card");
@@ -244,18 +332,19 @@
       '<button type="button" class="btn btn-ghost listen-btn" data-listen-stop disabled></button>' +
       '<button type="button" class="btn btn-ghost listen-btn" data-listen-piano aria-pressed="true"></button>' +
       '<label class="listen-speed"><span data-listen-speed-label></span> ' +
+      '<span class="listen-status" data-listen-status aria-live="polite"></span>' +
       '<select data-listen-speed><option value="0.75">0.75×</option><option value="1">1×</option>' +
       '<option value="1.2" selected>1.2×</option><option value="1.5">1.5×</option></select></label>';
     var head = el.querySelector(":scope > .section-head, :scope > h2, :scope > h3");
     if (head && head.parentNode === el) head.after(bar); else el.prepend(bar);
-    bar.querySelector("[data-listen-play]").addEventListener("click", function () { speak(bar, cleanText(el)); });
+    bar.querySelector("[data-listen-play]").addEventListener("click", function () { speak(bar, cleanText(el), el); });
     bar.querySelector("[data-listen-pause]").addEventListener("click", function () {
-      if (speechSynthesis.paused) {
+      if (speechSynthesis.paused || (audioEl && audioEl.paused)) {
         if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
-        speechSynthesis.resume();
+        if (audioEl) audioEl.play(); else speechSynthesis.resume();
         if (pianoOn && !pianoPlaying) startPiano(); else resumePiano();
       }
-      else { speechSynthesis.pause(); pausePiano();
+      else { if (audioEl) audioEl.pause(); speechSynthesis.pause(); pausePiano();
         if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false); }
       refresh();
     });
@@ -263,12 +352,12 @@
     bar.querySelector("[data-listen-piano]").addEventListener("click", function () {
       pianoOn = !pianoOn; // one shared toggle state across every listen bar
       if (!pianoOn) stopPiano(0.4);
-      else if (current && !speechSynthesis.paused) startPiano();
+      else if (current && !speechSynthesis.paused && !(audioEl && audioEl.paused)) startPiano();
       refresh();
     });
     bar.querySelector("[data-listen-speed]").addEventListener("change", function (e) {
       rate = parseFloat(e.target.value) || 1.2; refresh();
-      if (current && current.bar === bar) speak(bar, cleanText(el));
+      if (current && current.bar === bar) speak(bar, cleanText(el), el);
     });
   });
   // Language switch stops narration + piano together (text is re-rendered).
@@ -276,6 +365,7 @@
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && current && !speechSynthesis.paused) {
+      if (audioEl) audioEl.pause();
       speechSynthesis.pause(); pausePiano(); refresh();
     }
   });

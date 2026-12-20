@@ -228,3 +228,7 @@ trilingual mistake explanation, wrong-answer feedback includes the mistake
 and correct answer, adaptive up/down with floor/ceiling, next question from
 current level, page wiring (`#harmony-path-game`, localStorage key).
 Manual still needed: real-device play-through and audio on iOS Safari.
+
+
+- Female narration: embedded AR/EN/HE recordings for 10 key sections decode
+  to valid MP3s; listen.js has no male-voice fallback (iOS Maged fix).

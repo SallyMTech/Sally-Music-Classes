@@ -552,3 +552,18 @@ progress in localStorage (`sally-harmony-progress`), level chips for
 unlocked levels, audible examples, re-renders on language switch.
 Tests: `npm test` 92/92 (new harmony-path + adaptive tests), `npm run check`
 passed. ChatGPT: please review level ordering and mistake-explanation tone.
+
+
+**Female narration fix (Sally, 2026-12-20 — "still no female voice"):**
+Root cause: device TTS cannot guarantee a female voice. On iOS the Arabic
+system voice is male (Maged), and Safari `getVoices()` often returns []
+until `voiceschanged`, so the old fallback spoke in the male default.
+Fix: 30 embedded female narration recordings
+(`assets/audio/<key>-<lang>.mp3.b64`, keys home/about/programs/register/
+arabic/classical/knowledge/harmony/bagrut/games × AR/EN/HE, generated for
+this site with a warm female voice, 32kbps mono, decoded on click only)
+play first for key sections, with the soft piano bed underneath and
+pause/resume/stop/speed in sync. Device speech is now only a fallback when
+a confidently female voice exists (waits for `voiceschanged` on iOS);
+there is NEVER a male-voice fallback — otherwise a trilingual status
+message explains. ChatGPT: please review narration coverage/scripts.

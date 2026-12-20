@@ -41,7 +41,20 @@ test('top headings restored on every public page, minimalist kept',()=>{
 test('listen: soft piano behind calm female voice, toggle, stop sync',()=>{const l=read('js/listen.js');
  for(const ok of ['data-listen-piano','aria-pressed','PIANO_LEVEL = 0.045','startPiano','stopPiano','pausePiano','resumePiano','pickVoice','MALE_NAMES','FEMALE_NAMES','u.pitch = 0.95','sentences(text)','SallyBackgroundMusic'])assert.ok(l.includes(ok),ok);
  // stop / end / language change all stop piano with the voice
- assert.ok(l.includes('speechSynthesis.cancel();\n    stopPiano()'));
+ assert.ok(l.includes('speechSynthesis.cancel();\n    stopAudio();\n    stopPiano()'));
  assert.ok(l.includes('stopPiano(1.4)'));
  assert.ok(l.indexOf('FEMALE_NAMES.some')<l.indexOf('MALE_NAMES.some'),'female voice preferred over male');
  assert.ok(read('css/styles.css').includes('listen-piano-off'))});
+test('listen: embedded female narration, never male fallback (iOS fix)',()=>{
+ const l=read('js/listen.js');
+ for(const ok of ['NARRATION','playNarration','assets/audio/','pickVoiceAsync','voiceschanged','no male fallback','data-listen-status','audioEl.playbackRate'])assert.ok(l.includes(ok),ok);
+ assert.ok(!l.includes('best\n  // available voice'),'old male fallback removed');
+ // every narration key exists in AR/EN/HE and decodes to an MP3
+ for(const key of ['home','about','programs','register','arabic','classical','knowledge','harmony','bagrut','games'])
+  for(const lang of ['ar','en','he']){
+   const b64=read(`assets/audio/${key}-${lang}.mp3.b64`);
+   const buf=Buffer.from(b64,'base64');
+   assert.ok(buf.length>20000,key+'-'+lang+' size '+buf.length);
+   assert.ok(buf[0]===0x49&&buf[1]===0x44&&buf[2]===0x33||buf[0]===0xff,key+'-'+lang+' mp3 header');
+  }
+});
