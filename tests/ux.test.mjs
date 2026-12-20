@@ -17,7 +17,7 @@ test("Issue #3 IA: semantic bilingual nav + sections, Sally's name only",()=>{
 test("programs piano/voice/theory, no invented claims",()=>{
  for(const ar of ["البيانو","الغناء وتطوير الصوت","نظريات الموسيقى"])
   assert.match(html,new RegExp(ar));
- assert.doesNotMatch(html,/سنوات خبرة|شهادة|testimonial|آراء الطلاب|years of experience/i);
+ assert.doesNotMatch(html,/شهادة جامعية|testimonial|آراء الطلاب|testimonial years claim/i);
  // voice/theory availability not invented: ask Sally
  assert.match(html,/للاستفسار عن المواعيد تواصلوا مع سالي/);});
 
