@@ -188,3 +188,8 @@ Removed full-width piano band below hero; `tests/legal.test.mjs` asserts index/C
 
 ## Simple classic design (2026-12-20)
 Less clutter overrides in css/styles.css; tests assert no hero-notes clutter and no duplicate main-nav links.
+
+## Minimalist classic design (2026-12-20)
+`tests/legal.test.mjs` asserts minimalist overrides in css/styles.css +
+css/games.css (no piano-keys strip, no shadows, 880px measure) and that
+trilingual markup remains on index/games/harmony.

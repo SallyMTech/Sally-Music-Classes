@@ -460,3 +460,12 @@ minimisation, consent recording) — no payments, Sally's site/name only.
 **No large piano picture (Sally, 2026-12-20):** removed the full-width Konzerthaus grand-piano band below the hero (and its CSS/credit); hero logo, slogan, piano-keys strip and About portrait keep the elegant balance. Test asserts no piano-band/Konzerthaus image returns.
 
 **Simple classic design (Sally, 2026-12-20):** calmer flat cream/burgundy/gold, smaller hero logo, no floating notes/staff clutter or large piano picture, thinner piano-keys strip, flatter cards/buttons, deduplicated main navigation on every page. Content/rules/trilingual unchanged.
+
+**Minimalist classic design (Sally, 2026-12-20):** Sally asked "اعمله
+مينيمالستي وحلو" (make it minimalist and pretty). Flat cream/paper
+surfaces, generous whitespace, narrower 880px measure, clean typography,
+hairline borders, no shadows/gradients/piano-keys strip/floating
+decoration, smaller plain icons and portraits, calmer nav (underline
+instead of pills), minimalist games islands/choices. Content, booking
+rules, trilingual AR/EN/HE, slogan, English-beside-terms and games
+unchanged. ChatGPT: please review for anything that now feels too plain.

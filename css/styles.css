@@ -313,3 +313,72 @@ body{background:#fbf6ec;font-size:1.03rem}
 .credentials li{border-radius:8px;background:#fffaf1}
 input,select,textarea,.slot{border-radius:8px}
 @media(max-width:820px){.hero-inner{grid-template-columns:1fr;padding-top:1.8rem}}
+
+/* Minimalist classic design (Sally, 2026-12-20): minimalist and pretty —
+   generous whitespace, clean typography, hairline borders, flat surfaces,
+   almost no decoration. Content/rules/trilingual/games unchanged. */
+:root{--cream:#fcf9f3;--paper:#fffdf8;--gold:#a87c3f;--gold-soft:#e6d9bf;
+  --ink:#2e2320;--muted:#6f5f56;--radius:10px;--shadow:none}
+body{background:var(--cream);line-height:1.85;font-size:1.02rem;letter-spacing:.002em}
+h1,h2,h3{font-weight:600;letter-spacing:.01em}
+.eyebrow{letter-spacing:.22em;font-size:.78rem;color:var(--gold)}
+.section{max-width:880px;padding:3.6rem 1.4rem}
+.section-alt{background:#f6f0e3}
+.section-head{max-width:620px;margin-bottom:2.2rem}
+.section-head h2{font-size:clamp(1.45rem,3.4vw,1.95rem)}
+.topbar{background:rgba(252,249,243,.97);border-bottom:1px solid var(--gold-soft);padding:.4rem 1.2rem}
+.brand-logo{border:1px solid var(--gold-soft)}
+.brand-name{font-size:1.02rem}
+.mainnav a{font-weight:600;color:var(--ink);padding:.35rem .5rem}
+.mainnav a:hover,.mainnav a[aria-current="page"]{background:none;color:var(--burgundy);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--gold)}
+.lang-switch{border:1px solid var(--gold-soft);background:transparent;padding:.15rem}
+.lang-switch button{font-weight:600;padding:.3rem .65rem}
+.lang-switch button:hover{background:#f3ecdc}
+.hero,.page-hero{background:var(--cream)}
+.hero-inner{max-width:880px;padding:3.4rem 1.4rem 3rem;gap:2.6rem;grid-template-columns:minmax(160px,200px) 1fr}
+.hero-logo{width:min(190px,58vw);border:1px solid var(--gold-soft);box-shadow:none}
+.hero-copy h1{font-size:clamp(1.65rem,3.8vw,2.35rem);margin:.2rem 0 .7rem}
+.slogan{font-size:clamp(1.05rem,2.2vw,1.3rem);font-weight:600}
+.lede{font-size:1.08rem;color:var(--muted)}
+.hero-points li::before{content:"— ";color:var(--gold)}
+.piano-keys{display:none}
+.page-hero-inner{padding:3rem 1.4rem 2.2rem}
+.page-hero h1{font-size:clamp(1.65rem,4vw,2.4rem)}
+.page-icon{width:60px;height:60px;font-size:1.8rem;background:transparent;border:1px solid var(--gold-soft)}
+.btn{border-radius:999px;padding:.62rem 1.5rem;font-weight:600;transition:background .15s,color .15s}
+.btn-primary{background:var(--burgundy)}
+.btn-primary:hover{background:#4a1825}
+.btn-ghost{border:1px solid var(--gold-soft);color:var(--burgundy)}
+.btn-ghost:hover{background:#f6f0e3}
+.cards,.knowledge-grid,.steps,.practice-grid{gap:1rem}
+.program,.knowledge-card,.card,.lesson,.register-card,.quiz,.faq details,.steps li{
+  background:var(--paper);border:1px solid #e9dfca;border-radius:var(--radius);box-shadow:none}
+.program{padding:1.5rem 1.3rem;text-align:start}
+.program.featured{border:1px solid var(--gold);background:var(--paper)}
+.program-icon{width:44px;height:44px;font-size:1.45rem;background:transparent;border:0;margin:0 0 .5rem;justify-items:start}
+.program h3{font-size:1.18rem}
+.step-note{background:transparent;color:var(--gold);border:1px solid var(--gold-soft)}
+.about-grid{gap:2.4rem}
+.about-portrait{width:min(220px,64vw);border:1px solid var(--gold-soft)}
+.credentials li{background:transparent;border:1px solid var(--gold-soft);border-radius:999px;font-weight:600;padding:.35rem .85rem}
+.portrait,.portrait-medallion,.portrait-initial{width:112px;height:112px;border:1px solid var(--gold-soft)}
+.portrait-duo .portrait{width:96px;height:96px}
+.music-world-banner{background:var(--paper);border:1px solid #e9dfca;border-radius:var(--radius);box-shadow:none;padding:1.3rem}
+.music-world-logo{width:84px;height:84px;border:1px solid var(--gold-soft)}
+.music-world-wordmark{font-size:clamp(1.45rem,3.6vw,2rem)}
+input,select,textarea{border:1px solid #ddd0b6;border-radius:8px;padding:.72rem .9rem}
+.slot{border:1px solid #ddd0b6;border-radius:8px}
+.slot:hover{transform:none}
+.slot[aria-checked=true]{background:#f6f0e3;box-shadow:none}
+.check-list li{background:transparent;border:0;border-bottom:1px solid #eee3cd;border-radius:0;padding:.5rem .2rem}
+.notation{border:1px solid #e9dfca;background:#fff}
+.harmony-q{border:1px solid #e9dfca}
+.harmony-feedback{background:#f8f3e8}
+.coverage th,.coverage td{border-color:#e9dfca}
+footer{background:#4a1825;padding:2.2rem 1rem 0}
+.footer-logo{border:1px solid var(--gold-soft)}
+.footer-name{font-size:1.2rem}
+.bg-music{border:1px solid #e9dfca;border-radius:12px;box-shadow:none;background:rgba(255,253,248,.97)}
+.listen-btn{font-size:.9rem}
+@media(max-width:820px){.hero-inner{grid-template-columns:1fr;padding-top:2.4rem;gap:1.6rem}.program{text-align:center}.program-icon{margin-inline:auto;justify-items:center}}
+@media(max-width:560px){.section{padding:2.6rem 1rem}.hero-inner{padding:2.2rem 1rem 2rem}}

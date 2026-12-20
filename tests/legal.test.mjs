@@ -18,3 +18,9 @@ test('listen TTS + harmony modal, no large piano picture',()=>{const l=read('js/
 test('UX QA: skip links, viewport, alt, touch targets',()=>{for(const p of ['index.html','admin.html','games.html','harmony.html','privacy.html']){const s=read(p);assert.ok(s.includes('class="skip"'),p);assert.ok(s.includes('viewport'),p);assert.ok(!/<img(?![^>]*alt=)/.test(s),p)}assert.ok(read('css/styles.css').includes('min-height:44px'))});
 
 test('simple classic design, less clutter',()=>{const css=read('css/styles.css'),i=read('index.html');assert.ok(css.includes('Simple classic design'));assert.ok(css.includes('.hero-notes{display:none}'));const nav=i.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)[0];const hrefs=[...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(hrefs).size,hrefs.length)});
+
+test('minimalist classic design, pretty and calm',()=>{const css=read('css/styles.css'),g=read('css/games.css');
+ assert.ok(css.includes('Minimalist classic design'));assert.ok(css.includes('.piano-keys{display:none}'));
+ assert.ok(css.includes('--shadow:none'));assert.ok(css.includes('max-width:880px'));
+ assert.ok(g.includes('Minimalist classic games'));
+ for(const p of ['index.html','games.html','harmony.html']){const s=read(p);assert.ok(s.includes('data-he'),p)}});

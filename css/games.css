@@ -33,3 +33,14 @@
 .runner-controls{margin-top:.8rem;align-items:center}
 .runner-controls button{min-height:48px}
 @media(max-width:560px){.runner-controls button{padding:.7rem .9rem}}
+
+/* Minimalist classic games (Sally, 2026-12-20): flat, calm, hairlines */
+.island{border:1px solid var(--gold-soft,#e6d9bf);border-radius:12px;background:#fffdf8;min-height:128px;padding:1.3rem .8rem}
+.island .icon{font-size:1.6rem}
+.island:not(.locked):hover{transform:none;border-color:var(--gold)}
+.choice{border:1px solid #ddd0b6;border-radius:10px}
+.choice:hover{background:#f6f0e3}
+#avatar{border:1px solid var(--gold-soft,#e6d9bf);width:72px;height:72px;font-size:1.9rem}
+.badge{background:transparent;border:1px solid var(--gold-soft,#e6d9bf)}
+.quest-stage{border:1px solid #ddd0b6;border-radius:999px;background:#fffdf8}
+#runnerCanvas{border:1px solid var(--gold-soft,#e6d9bf);border-radius:12px;background:linear-gradient(180deg,#fdf9f1,#f3ead8)}
