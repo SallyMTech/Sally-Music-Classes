@@ -47,4 +47,30 @@
       });
     });
   });
+
+  // Click a lesson/game title: explanation opens immediately in a modal,
+  // in place, with no page scrolling.
+  function openModal(source) {
+    closeModal();
+    var lang = ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar";
+    var wrap = document.createElement("div");
+    wrap.className = "harmony-modal"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
+    var card = document.createElement("div"); card.className = "harmony-modal-card";
+    var close = document.createElement("button");
+    close.type = "button"; close.className = "btn btn-ghost harmony-modal-close";
+    close.textContent = lang === "he" ? "✕ סגירה" : lang === "en" ? "✕ Close" : "✕ إغلاق";
+    close.addEventListener("click", closeModal);
+    var body = source.cloneNode(true);
+    body.querySelectorAll(".listen-bar").forEach(function (n) { n.remove(); });
+    card.append(close, body); wrap.append(card);
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) closeModal(); });
+    document.body.append(wrap); close.focus();
+  }
+  function closeModal() { document.querySelectorAll(".harmony-modal").forEach(function (n) { n.remove(); }); }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+  document.querySelectorAll(".lesson > h3, .harmony-game > h3, .lesson .lesson-meta").forEach(function (h) {
+    h.setAttribute("tabindex", "0"); h.setAttribute("role", "button");
+    h.addEventListener("click", function () { openModal(h.closest(".lesson, .harmony-game") || h.parentElement); });
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(h.closest(".lesson, .harmony-game") || h.parentElement); } });
+  });
 })();

@@ -10,3 +10,8 @@ test('legal: privacy/accessibility page and honest agreement copy',()=>{const p=
  assert.ok(i.includes('يناير–يونيو 2027'));assert.ok(i.includes('privacy.html')||i.includes('الخصوصية'));});
 test('legal: pinned supabase, synthesized PD music only',()=>{assert.ok(read('js/supabase-client.js').includes('@supabase/supabase-js@2.120.1'));
  assert.ok(!read('index.html').includes('Roblox'));});
+test('listen TTS + harmony modal + licensed piano imagery',()=>{const l=read('js/listen.js');
+ for(const ok of ['speechSynthesis','ar-SA','en-US','he-IL','data-listen-pause','data-listen-stop'])assert.ok(l.includes(ok),ok);
+ for(const p of ['index.html','harmony.html','arabic-music.html','privacy.html'])assert.ok(read(p).includes('js/listen.js'),p);
+ const h=read('js/harmony.js');assert.ok(h.includes('harmony-modal'));assert.ok(!h.includes('scrollIntoView'));
+ const i=read('index.html');assert.ok(i.includes('Konzerthaus'));assert.ok(i.includes('Jorge Royan'));assert.ok(i.includes('CC BY-SA 3.0'));});

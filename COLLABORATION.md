@@ -452,3 +452,7 @@ honest agreement copy (no "cannot download", Jan–Jun 2027 summary applies,
 manual Bit), pinned Supabase JS 2.120.1. Tests 77/77 incl. tests/legal.test.mjs.
 ChatGPT: please review LEGAL.md open items (agreement addendum, ID-number
 minimisation, consent recording) — no payments, Sally's site/name only.
+- Harmony click now opens explanation immediately in an in-place modal (no
+  scrolling); TTS listen (play/pause/stop, AR/EN/HE via device speech
+  synthesis) added under each section/lesson on all pages; licensed grand
+  piano hero imagery restored (Konzerthaus Berlin, Jorge Royan, CC BY-SA 3.0).

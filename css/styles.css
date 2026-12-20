@@ -272,3 +272,15 @@ html[lang="he"] .brand-name,html[lang="he"] .footer-name{
 @media(max-width:560px){.music-world-banner{flex-direction:column;text-align:center}}
 
 .portrait-initial{display:flex;align-items:center;justify-content:center;font-size:3rem;background:radial-gradient(circle,#7a1f2b,#4a0f18);color:#f3d9a4;border-radius:50%;width:150px;height:150px;margin:auto}
+
+.listen-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
+.listen-btn{padding:.35rem .8rem;font-size:.95rem}
+.listen-btn:disabled{opacity:.45}
+.piano-band{margin:0;position:relative}
+.piano-band img{width:100%;max-height:420px;object-fit:cover;display:block}
+.piano-band figcaption{position:absolute;inset-inline-end:.6rem;bottom:.5rem;background:rgba(40,8,14,.72);color:#f7ead2;padding:.25rem .6rem;border-radius:999px;font-size:.78rem}
+.piano-band figcaption a{color:#f3d9a4}
+.harmony-modal{position:fixed;inset:0;background:rgba(30,5,10,.66);display:flex;align-items:center;justify-content:center;z-index:80;padding:1rem}
+.harmony-modal-card{background:#fff8ec;color:#33141c;max-width:760px;max-height:88vh;overflow:auto;border-radius:18px;padding:1.2rem 1.4rem;box-shadow:0 18px 60px rgba(0,0,0,.4)}
+.harmony-modal-close{float:inline-end}
+.lesson>h3,.harmony-game>h3{cursor:pointer}
