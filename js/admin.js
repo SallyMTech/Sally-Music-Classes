@@ -1,6 +1,9 @@
 import {getSupabase} from "./supabase-client.js";
 const $=id=>document.getElementById(id);const sb=getSupabase();
-let regs=[],students=[];
+let regs=[],students=[],cache={payments:[],waitlist:[],progress:[]};
+const lang=()=>["ar","en","he"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
+const L=(ar,en,he)=>lang()==="he"?he:lang()==="en"?en:ar;
+const locale=()=>lang()==="he"?"he-IL":lang();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 if(!sb)$("setupWarn").classList.remove("hidden");
 async function load(){
@@ -10,60 +13,60 @@ async function load(){
   sb.from("students").select("*").order("full_name"),
   sb.from("progress_entries").select("*,students(full_name)").order("lesson_date",{ascending:false}).limit(50),
   sb.from("waitlist").select("*").order("created_at",{ascending:true})]);
- if(e1){$("dashMsg").innerHTML=`<div class="msg err">لا صلاحية أو خطأ: ${esc(e1.message)}</div>`;return;}
- regs=r||[];students=st||[];renderRegs();renderStats(p||[],wl||[]);
- $("payments").innerHTML=(p||[]).map(x=>`<tr><td>${esc(x.period_month)}${x.period_month===x.registrations?.start_month?" (أول دفعة — شهر البدء)":""}</td>
+ if(e1){$("dashMsg").innerHTML=`<div class="msg err">${L("لا صلاحية أو خطأ: ","No permission or error: ","אין הרשאה או אירעה שגיאה: ")}${esc(e1.message)}</div>`;return;}
+ regs=r||[];students=st||[];cache={payments:p||[],waitlist:wl||[],progress:pr||[]};renderRegs();renderStats(p||[],wl||[]);
+ $("payments").innerHTML=(p||[]).map(x=>`<tr><td>${esc(x.period_month)}${x.period_month===x.registrations?.start_month?L(" (أول دفعة — شهر البدء)"," (first payment — start month)"," (תשלום ראשון — חודש ההתחלה)"):""}</td>
   <td>${esc(x.registrations?.start_month||"")}</td><td>${x.amount_ils} ₪</td>
-  <td>${x.status==="received"?"تم الاستلام ✓":"مستحقة"}</td>
-  <td>${x.status==="due"?`<button data-pay="${x.id}">تأكيد استلام Bit</button>`:""}</td></tr>`).join("")
-  ||`<tr><td colspan="5">لا دفعات بعد.</td></tr>`;
+  <td>${x.status==="received"?L("تم الاستلام ✓","Received ✓","התקבל ✓"):L("مستحقة","Due","לתשלום")}</td>
+  <td>${x.status==="due"?`<button data-pay="${x.id}">${L("تأكيد استلام Bit","Confirm Bit receipt","אישור קבלת Bit")}</button>`:""}</td></tr>`).join("")
+  ||`<tr><td colspan="5">${L("لا دفعات بعد.","No payments yet.","אין תשלומים עדיין.")}</td></tr>`;
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{
   const{error}=await sb.rpc("admin_mark_payment_received",{p_payment_id:b.dataset.pay});
   if(error)alert(error.message);load();});
  $("waitlist").innerHTML=(wl||[]).map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.full_name)}</td>
   <td dir="ltr">${esc(w.phone)}</td><td>${esc(w.preferred_start_month||"")}</td>
-  <td>${w.terms_agreed_at?`وقّع ✓ ${esc(new Date(w.terms_agreed_at).toLocaleDateString("ar"))}<br><button data-wsig="${w.id}">عرض التوقيع</button>`:"لم يوقّع ✗"}</td><td>${esc(w.status)}</td></tr>`).join("")
-  ||`<tr><td colspan="6">قائمة الانتظار فارغة.</td></tr>`;
+  <td>${w.terms_agreed_at?`${L("وقّع ✓","Signed ✓","חתום ✓")} ${esc(new Date(w.terms_agreed_at).toLocaleDateString(locale()))}<br><button data-wsig="${w.id}">${L("عرض التوقيع","View signature","הצגת חתימה")}</button>` :L("لم يوقّع ✗","Not signed ✗","לא חתום ✗")}</td><td>${esc(w.status)}</td></tr>`).join("")
+  ||`<tr><td colspan="6">${L("قائمة الانتظار فارغة.","Waitlist is empty.","רשימת ההמתנה ריקה.")}</td></tr>`;
  $("progStudent").innerHTML=students.map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join("");
  $("progList").innerHTML=(pr||[]).length?(pr||[]).map(x=>`<div class="card"><strong>${esc(x.students?.full_name)}</strong>
   · ${esc(x.lesson_date)} ${x.focus?"· "+esc(x.focus):""}<p>${esc(x.notes)}</p>
-  ${x.practice_goal?`<p class="small">هدف التمرين: ${esc(x.practice_goal)}</p>`:""}</div>`).join(""):`<p class="small">لا ملاحظات تقدّم بعد.</p>`;}
+  ${x.practice_goal?`<p class="small">${L("هدف التمرين: ","Practice goal: ","יעד אימון: ")}${esc(x.practice_goal)}</p>`:""}</div>`).join(""):`<p class="small">${L("لا ملاحظات تقدّم بعد.","No progress notes yet.","אין הערות התקדמות עדיין.")}</p>`;}
 function renderRegs(){
  const q=$("search").value.trim();
  const rows=regs.filter(r=>!q||JSON.stringify(r.students).includes(q));
  $("regs").innerHTML=rows.map(r=>`<tr><td>${esc(r.students?.full_name)}</td><td dir="ltr">${esc(r.students?.phone)}</td>
-  <td>الجمعة ${esc(String(r.slots?.starts_at).slice(0,5))}–${esc(String(r.slots?.ends_at).slice(0,5))}</td>
+  <td>${L("الجمعة","Friday","יום שישי")} ${esc(String(r.slots?.starts_at).slice(0,5))}–${esc(String(r.slots?.ends_at).slice(0,5))}</td>
   <td>${esc(r.start_month)}</td>
-  <td>${r.terms_agreed_at?`وقّع ✓<br><span class="small">${esc(new Date(r.terms_agreed_at).toLocaleString("ar"))}<br>${esc(r.terms_version||"")}</span><br><button data-sig="${r.id}">عرض التوقيع والاتفاقية</button>`:"لم يوقّع ✗"}</td>
-  <td>${{pending_approval:"بانتظار موافقتك ⏳",approved_pending_payment:"وافقتِ — بانتظار دفع Bit",confirmed:"مؤكد ✓",rejected:"مرفوض",cancelled:"ملغي",expired:"منتهي"}[r.status]||esc(r.status)}
-  <br><span class="small">${r.status==="pending_approval"?`مهلة الموافقة حتى ${esc(new Date(r.hold_expires_at).toLocaleString("ar"))}`:""}
-  ${r.status==="approved_pending_payment"?`مهلة الدفع حتى ${esc(new Date(r.payment_expires_at).toLocaleString("ar"))}${r.payment_submitted_at?"<br>الطالب أبلغ أنه دفع ✓":""}`:""}</span></td>
-  <td class="row">${r.status==="pending_approval"?`<button data-approve="${r.id}">موافقة — فتح دفع Bit</button><button data-reject="${r.id}">رفض وتحرير الموعد</button>`:""}
-  ${r.status==="approved_pending_payment"?`<button data-confirm="${r.id}">تأكيد استلام Bit وتثبيت التسجيل</button>`:""}
-  ${["pending_approval","approved_pending_payment","confirmed"].includes(r.status)?`<button data-cancel="${r.id}">إلغاء وتحرير الموعد</button>`:""}</td></tr>`).join("")
-  ||`<tr><td colspan="7">لا تسجيلات بعد.</td></tr>`;
+  <td>${r.terms_agreed_at?`${L("وقّع ✓","Signed ✓","חתום ✓")}<br><span class="small">${esc(new Date(r.terms_agreed_at).toLocaleString(locale()))}<br>${esc(r.terms_version||"")}</span><br><button data-sig="${r.id}">${L("عرض التوقيع والاتفاقية","View signature and agreement","הצגת חתימה והסכם")}</button>` :L("لم يوقّع ✗","Not signed ✗","לא חתום ✗")}</td>
+  <td>${{pending_approval:L("بانتظار موافقتك ⏳","Awaiting your approval ⏳","ממתין לאישורך ⏳"),approved_pending_payment:L("وافقتِ — بانتظار دفع Bit","Approved — awaiting Bit payment","אושר — ממתין לתשלום Bit"),confirmed:L("مؤكد ✓","Confirmed ✓","מאושר ✓"),rejected:L("مرفوض","Rejected","נדחה"),cancelled:L("ملغي","Cancelled","בוטל"),expired:L("منتهي","Expired","פג")}[r.status]||esc(r.status)}
+  <br><span class="small">${r.status==="pending_approval"?`${L("مهلة الموافقة حتى ","Approval deadline ","מועד אחרון לאישור ")}${esc(new Date(r.hold_expires_at).toLocaleString(locale()))}`:""}
+  ${r.status==="approved_pending_payment"?`${L("مهلة الدفع حتى ","Payment deadline ","מועד אחרון לתשלום ")}${esc(new Date(r.payment_expires_at).toLocaleString(locale()))}${r.payment_submitted_at?"<br>"+L("الطالب أبلغ أنه دفع ✓","Student reported paying ✓","התלמיד/ה דיווח/ה ששילם/ה ✓"):""}`:""}</span></td>
+  <td class="row">${r.status==="pending_approval"?`<button data-approve="${r.id}">${L("موافقة — فتح دفع Bit","Approve — open Bit payment","אישור — פתיחת תשלום Bit")}</button><button data-reject="${r.id}">${L("رفض وتحرير الموعد","Reject and release time","דחייה ושחרור המועד")}</button>`:""}
+  ${r.status==="approved_pending_payment"?`<button data-confirm="${r.id}">${L("تأكيد استلام Bit وتثبيت التسجيل","Confirm Bit receipt and finalise registration","אישור קבלת Bit והשלמת ההרשמה")}</button>`:""}
+  ${["pending_approval","approved_pending_payment","confirmed"].includes(r.status)?`<button data-cancel="${r.id}">${L("إلغاء وتحرير الموعد","Cancel and release time","ביטול ושחרור המועד")}</button>`:""}</td></tr>`).join("")
+  ||`<tr><td colspan="7">${L("لا تسجيلات بعد.","No registrations yet.","אין הרשמות עדיין.")}</td></tr>`;
  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
-  if(!confirm("الموافقة على الطالب وفتح دفع Bit له لمدة 24 ساعة؟"))return;
+  if(!confirm(L("الموافقة على الطالب وفتح دفع Bit له لمدة 24 ساعة؟","Approve the student and open Bit payment for 24 hours?","לאשר את התלמיד/ה ולפתוח תשלום Bit ל-24 שעות?")))return;
   const{error}=await sb.rpc("admin_approve_registration",{p_registration_id:b.dataset.approve});
   if(error)alert(error.message);load();});
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
-  if(!confirm("رفض الطلب وتحرير الموعد؟ لن يظهر للطالب أي دفع."))return;
+  if(!confirm(L("رفض الطلب وتحرير الموعد؟ لن يظهر للطالب أي دفع.","Reject the request and release the time? No payment will be shown to the student.","לדחות את הבקשה ולשחרר את המועד? לא יוצג לתלמיד/ה כל תשלום.")))return;
   const{error}=await sb.rpc("admin_reject_registration",{p_registration_id:b.dataset.reject});
   if(error)alert(error.message);load();});
  document.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{
   const{error}=await sb.rpc("admin_confirm_registration",{p_registration_id:b.dataset.confirm});
   if(error)alert(error.message);load();});
  document.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{
-  if(!confirm("إلغاء التسجيل وتحرير الموعد؟"))return;
+  if(!confirm(L("إلغاء التسجيل وتحرير الموعد؟","Cancel the registration and release the time?","לבטל את ההרשמה ולשחרר את המועד?")))return;
   const{error}=await sb.rpc("admin_cancel_registration",{p_registration_id:b.dataset.cancel});
   if(error)alert(error.message);load();});}
 $("search").addEventListener("input",renderRegs);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;
  const{error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});
- if(error){$("loginMsg").innerHTML=`<div class="msg err">بيانات الدخول غير صحيحة.</div>`;return;}show();});
+ if(error){$("loginMsg").innerHTML=`<div class="msg err">${L("بيانات الدخول غير صحيحة.","Incorrect login details.","פרטי ההתחברות שגויים.")}</div>`;return;}show();});
 async function show(){const{data:{user}}=await sb.auth.getUser();if(!user)return;
  const{data:prof}=await sb.from("profiles").select("role").eq("id",user.id).single();
- if(prof?.role!=="admin"){$("loginMsg").innerHTML=`<div class="msg err">هذا الحساب ليس حساب إدارة.</div>`;
+ if(prof?.role!=="admin"){$("loginMsg").innerHTML=`<div class="msg err">${L("هذا الحساب ليس حساب إدارة.","This account is not an admin account.","חשבון זה אינו חשבון ניהול.")}</div>`;
   await sb.auth.signOut();return;}
  $("loginCard").classList.add("hidden");
  ["dash","sigCard","waitCard","payCard","progCard"].forEach(id=>$(id).classList.remove("hidden"));load();}
@@ -82,11 +85,11 @@ function renderStats(payments,waitlist){
  const confirmed=regs.filter(r=>r.status==="confirmed").length;
  const due=payments.filter(p=>p.status==="due").length;
  $("stats").innerHTML=
-  `<span class="card">بانتظار موافقتك: <strong>${pending}</strong></span>`+
-  `<span class="card">بانتظار دفع Bit: <strong>${awaiting}</strong></span>`+
-  `<span class="card">تسجيلات مؤكدة: <strong>${confirmed}</strong></span>`+
-  `<span class="card">دفعات مستحقة: <strong>${due}</strong></span>`+
-  `<span class="card">قائمة الانتظار: <strong>${waitlist.length}</strong></span>`;
+  `<span class="card">${L("بانتظار موافقتك: ","Awaiting your approval: ","ממתין לאישורך: ")}<strong>${pending}</strong></span>`+
+  `<span class="card">${L("بانتظار دفع Bit: ","Awaiting Bit payment: ","ממתין לתשלום Bit: ")}<strong>${awaiting}</strong></span>`+
+  `<span class="card">${L("تسجيلات مؤكدة: ","Confirmed registrations: ","הרשמות מאושרות: ")}<strong>${confirmed}</strong></span>`+
+  `<span class="card">${L("دفعات مستحقة: ","Payments due: ","תשלומים לתשלום: ")}<strong>${due}</strong></span>`+
+  `<span class="card">${L("قائمة الانتظار: ","Waitlist: ","רשימת המתנה: ")}<strong>${waitlist.length}</strong></span>`;
 }
 
 // Admin-only signed agreement viewer (RPC checks is_admin; RLS admin-only).
@@ -94,17 +97,19 @@ async function viewSignature(params){
  const{data,error}=await sb.rpc("admin_get_agreement_signature",params);
  const row=Array.isArray(data)?data[0]:data;
  $("sigCard").classList.remove("hidden");
- if(error||!row){$("sigView").innerHTML=`<div class="msg err">لا يوجد توقيع مسجّل أو لا صلاحية.</div>`;return;}
+ if(error||!row){$("sigView").innerHTML=`<div class="msg err">${L("لا يوجد توقيع مسجّل أو لا صلاحية.","No recorded signature or no permission.","אין חתימה רשומה או אין הרשאה.")}</div>`;return;}
  $("sigView").innerHTML=`<p><strong>${esc(row.typed_agreement)}</strong> — ${esc(row.signer_name)}
-  (${{self:"الطالب/ة",parent:"أحد الوالدين",guardian:"الوصي/ة"}[row.signer_relationship]||esc(row.signer_relationship)})
-  ${row.student_is_minor?"· الطالب تحت 18":""}<br>
-  <span class="small">هوية الموقّع: ${esc(row.signer_id_number)} · تاريخ التوقيع: ${esc(row.signature_date)}
-  · سُجّل: ${esc(new Date(row.signed_at).toLocaleString("ar"))}<br>
-  نسخة الاتفاقية: ${esc(row.terms_version)} · بصمة الاتفاقية: ${esc(String(row.terms_sha256).slice(0,16))}…
-  · بصمة التوقيع: ${esc(String(row.signature_sha256).slice(0,16))}…<br>شهر البدء: ${esc(row.start_month||"")} · ${esc(row.months_count||"")} أشهر حتى يونيو 2027 · المجموع: ${esc(row.total_tuition_ils||"")} شيكل · الدروس النسبية: ${esc(row.lessons_entitlement||"")}</span></p>
-  <img class="sig-img" alt="توقيع الموقّع" src="data:image/png;base64,${row.signature_png_base64}">`;
+  (${{self:L("الطالب/ة","Student","תלמיד/ה"),parent:L("أحد الوالدين","Parent","הורה"),guardian:L("الوصي/ة","Guardian","אפוטרופוס")}[row.signer_relationship]||esc(row.signer_relationship)})
+  ${row.student_is_minor?"· "+L("الطالب تحت 18","Student under 18","תלמיד/ה מתחת לגיל 18"):""}<br>
+  <span class="small">${L("هوية الموقّع: ","Signer ID: ","תעודת זהות של החותם/ת: ")}${esc(row.signer_id_number)} · ${L("تاريخ التوقيع: ","Signature date: ","תאריך החתימה: ")}${esc(row.signature_date)}
+  · ${L("سُجّل: ","Recorded: ","נרשם: ")}${esc(new Date(row.signed_at).toLocaleString(locale()))}<br>
+  ${L("نسخة الاتفاقية: ","Agreement version: ","גרסת ההסכם: ")}${esc(row.terms_version)} · ${L("بصمة الاتفاقية: ","Agreement hash: ","טביעת ההסכם: ")}${esc(String(row.terms_sha256).slice(0,16))}…
+  · ${L("بصمة التوقيع: ","Signature hash: ","טביעת החתימה: ")}${esc(String(row.signature_sha256).slice(0,16))}…<br>${L("شهر البدء: ","Start month: ","חודש התחלה: ")}${esc(row.start_month||"")} · ${esc(row.months_count||"")} ${L("أشهر حتى يونيو 2027","months through June 2027","חודשים עד יוני 2027")} · ${L("المجموع: ","Total: ","סך הכול: ")}${esc(row.total_tuition_ils||"")} ${L("شيكل","ILS","₪")} · ${L("الدروس النسبية: ","Proportional lessons: ","שיעורים יחסיים: ")}${esc(row.lessons_entitlement||"")}</span></p>
+  <img class="sig-img" alt="${L("توقيع الموقّع","Signer signature","חתימת החותם/ת")}" src="data:image/png;base64,${row.signature_png_base64}">`;
  $("sigCard").scrollIntoView({behavior:"smooth"});}
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-sig],[data-wsig]");if(!b)return;
  viewSignature(b.dataset.sig?{p_registration_id:b.dataset.sig}
    :{p_waitlist_id:b.dataset.wsig});});
+
+document.addEventListener("sally-lang",()=>{if(sb&&!$("dash").classList.contains("hidden"))load();});

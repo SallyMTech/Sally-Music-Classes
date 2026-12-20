@@ -4,23 +4,23 @@
 (function () {
   var PIECES = [
     { id: "bwv846", ar: "يوهان سيباستيان باخ — مقدمة في دو الكبير، BWV 846",
-      en: "J.S. Bach — Prelude in C major, BWV 846",
+      en: "J.S. Bach — Prelude in C major, BWV 846", he: "יוהאן סבסטיאן באך — פרלוד בדו מז׳ור, BWV 846",
       url: "https://imslp.org/wiki/Prelude_and_Fugue_in_C_major,_BWV_846_(Bach,_Johann_Sebastian)",
       // Broken-chord pattern of the opening bars (C, Dm7/C, G7/B, C, Am/C).
       chords: [[60,64,67,72,76],[60,62,69,74,77],[59,62,67,74,77],
                [60,64,67,72,76],[60,64,69,76,81],[60,62,66,69,74]] },
     { id: "k545", ar: "فولفغانغ أماديوس موتسارت — سوناتا البيانو في دو الكبير، K.545 (الحركة الأولى)",
-      en: "W.A. Mozart — Piano Sonata in C major, K.545 (1st movement)",
+      en: "W.A. Mozart — Piano Sonata in C major, K.545 (1st movement)", he: "וולפגנג אמדאוס מוצרט — סונטה לפסנתר בדו מז׳ור, K.545 (פרק ראשון)",
       url: "https://imslp.org/wiki/Piano_Sonata_No.16,_K.545_(Mozart,_Wolfgang_Amadeus)",
       notes: [[72,1],[76,.5],[79,.5],[84,1],[79,.5],[84,.5],[83,1],[81,.5],[83,.5],[79,1],[72,2]] },
     { id: "woo59", ar: "لودفيغ فان بيتهوفن — من أجل إليز، WoO 59",
-      en: "L. van Beethoven — Für Elise, WoO 59",
+      en: "L. van Beethoven — Für Elise, WoO 59", he: "לודוויג ואן בטהובן — לאליזה, WoO 59",
       url: "https://imslp.org/wiki/Fur_elise",
       notes: [[76,.5],[75,.5],[76,.5],[75,.5],[76,.5],[71,.5],[74,.5],[72,.5],
               [69,1],[60,.5],[64,.5],[69,.5],[71,1],[64,.5],[68,.5],[71,.5],[72,1]] }
   ];
   var ctx = null, master = null, playing = false, timer = null, idx = 0;
-  var lang = function () { return document.documentElement.lang === "en" ? "en" : "ar"; };
+  var lang = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
   var bar = document.createElement("div");
   bar.className = "bg-music";
   bar.innerHTML =
@@ -34,11 +34,12 @@
   var volLabel = bar.querySelector(".bg-music-vol span");
   var credit = bar.querySelector(".bg-music-credit");
   function labels() {
-    var en = lang() === "en";
+    var L = lang();
     btn.textContent = playing
-      ? (en ? "⏸ Pause background music" : "⏸ إيقاف الموسيقى الخلفية")
-      : (en ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية خلفية");
-    volLabel.textContent = en ? "Volume" : "الصوت";
+      ? (L === "he" ? "⏸ השהיית מוזיקת הרקע" : L === "en" ? "⏸ Pause background music" : "⏸ إيقاف الموسيقى الخلفية")
+      : (L === "he" ? "🎼 ניגון מוזיקה קלאסית ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية خلفية");
+    volLabel.textContent = L === "he" ? "עוצמה" : L === "en" ? "Volume" : "الصوت";
+    vol.setAttribute("aria-label", volLabel.textContent);
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
   }
   function tone(midi, at, dur) {
@@ -62,14 +63,14 @@
     } else {
       piece.notes.forEach(function (n) { tone(n[0], t, step * n[1] * 1.6); t += step * n[1]; });
     }
-    var en = lang() === "en";
+    var L = lang();
     credit.innerHTML = "";
     var span = document.createElement("span");
-    span.textContent = (en ? "Now playing: " : "يُعزف الآن: ") + piece[lang()] +
-      (en ? " · original synthesized performance" : " · أداء أصلي مُركَّب داخل الموقع");
+    span.textContent = (L === "he" ? "מתנגן כעת: " : L === "en" ? "Now playing: " : "يُعزف الآن: ") + (piece[lang()] || piece.en) +
+      (L === "he" ? " · ביצוע מקורי מסונתז באתר" : L === "en" ? " · original synthesized performance" : " · أداء أصلي مُركَّب داخل الموقع");
     var a = document.createElement("a");
     a.href = piece.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.textContent = en ? "Listen to the full piece" : "استمع إلى المقطوعة كاملة";
+    a.textContent = L === "he" ? "האזינו ליצירה המלאה" : L === "en" ? "Listen to the full piece" : "استمع إلى المقطوعة كاملة";
     credit.appendChild(span); credit.appendChild(document.createTextNode(" · "));
     credit.appendChild(a);
     timer = setTimeout(function () {

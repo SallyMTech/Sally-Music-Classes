@@ -1,9 +1,10 @@
 import {getSupabase} from "./supabase-client.js";
 import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,paymentSummary,TERMS_VERSION,TERMS_PDF_B64_PATH} from "./logic.mjs";
 const $=id=>document.getElementById(id);let selectedSlot=null;
-const en=()=>document.documentElement.lang==="en";
-const L=(ar,enT)=>en()?enT:ar;
-const locale=()=>en()?"en":"ar";
+const lang=()=>["ar","en","he"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
+const en=()=>lang()==="en";
+const L=(ar,enT,heT)=>lang()==="he"?(heT??enT):en()?enT:ar;
+const locale=()=>lang()==="he"?"he-IL":lang();
 function renderStartMonths(){const cur=$("startMonth").value;
  $("startMonth").innerHTML=nextStartMonths().map(v=>{
  const d=new Date(v+"T12:00:00");return `<option value="${v}">${d.toLocaleDateString(locale(),{month:"long",year:"numeric"})}</option>`}).join("");
@@ -13,7 +14,9 @@ let waitlistMode=false;
 const monthName=v=>new Date(v+"T12:00:00").toLocaleDateString(locale(),{month:"long",year:"numeric"});
 function renderPaymentSummary(){
  const p=paymentSummary($("startMonth").value);if(!p)return;
- $("paymentSummary").innerHTML=en()
+ $("paymentSummary").innerHTML=lang()==="he"
+  ?`<strong>התשלום הנדרש:</strong> <strong>₪450 לחודש</strong> מ<strong>${monthName(p.firstDueMonth)}</strong> עד <strong>סוף יוני 2027</strong> — <strong>${p.monthsCount} חודשים, סך הכול ₪${p.totalTuitionIls.toLocaleString("he-IL")}</strong>, זכאות יחסית ל<strong>כ-${p.lessonsEntitlement} שיעורים</strong>. התשלום הראשון בתחילת חודש ההתחלה, ולאחר מכן ב-1 בכל חודש — ב-Bit רק לאחר אישור סאלי והחתימה.`
+  :en()
   ?`<strong>Required payment:</strong> <strong>\u20aa450/month</strong> from <strong>${monthName(p.firstDueMonth)}</strong> through <strong>June 2027</strong> \u2014 <strong>${p.monthsCount} months, total \u20aa${p.totalTuitionIls.toLocaleString("en")}</strong>, proportional entitlement <strong>${p.lessonsEntitlement} lessons</strong>. First payment due at the beginning of your start month, then on the 1st of each month \u2014 by Bit only after Sally approves and you sign.`
   :`<strong>الدفع المطلوب:</strong> <strong>450 شيكل شهريًا</strong> من <strong>${monthName(p.firstDueMonth)}</strong> حتى <strong>يونيو 2027</strong> \u2014 <strong>${p.monthsCount} أشهر، المجموع ${p.totalTuitionIls.toLocaleString("ar")} شيكل</strong>، والاستحقاق النسبي <strong>${p.lessonsEntitlement} درسًا</strong>. أول دفعة في بداية شهر البدء، ثم في الأول من كل شهر \u2014 والدفع عبر Bit فقط بعد موافقة سالي والتوقيع.`;}
 $("startMonth").addEventListener("change",renderPaymentSummary);
@@ -22,15 +25,14 @@ function renderSlots(avail){
  // DB returns ONLY earliest two bookable slots (contiguous filling), or a
  // waitlist flag when all five are full. Full Friday table is never shown.
  if(avail?.some(x=>x.waitlist_open)){waitlistMode=true;selectedSlot=null;
-  $("slots").innerHTML=`<div class="msg warn">جميع مواعيد الجمعة محجوزة حاليًا.
-   املأوا بياناتكم للانضمام إلى قائمة الانتظار — لا يُطلب أي دفع عبر Bit لقائمة الانتظار.</div>`;
-  $("submitBtn").textContent=L("الانضمام إلى قائمة الانتظار","Join the waitlist");return;}
- waitlistMode=false;$("submitBtn").textContent=L("إرسال طلب التسجيل لموافقة سالي","Send registration request for Sally's approval");
+  $("slots").innerHTML=`<div class="msg warn">${L("جميع مواعيد الجمعة محجوزة حاليًا. املأوا بياناتكم للانضمام إلى قائمة الانتظار — لا يُطلب أي دفع عبر Bit لقائمة الانتظار.","All Friday times are currently booked. Fill in your details to join the waitlist — no Bit payment is requested for the waitlist.","כל מועדי יום שישי תפוסים כרגע. מלאו את פרטיכם כדי להצטרף לרשימת ההמתנה — לא נדרש תשלום ב-Bit עבור רשימת ההמתנה.")}</div>`;
+  $("submitBtn").textContent=L("الانضمام إلى قائمة الانتظار","Join the waitlist","הצטרפות לרשימת ההמתנה");return;}
+ waitlistMode=false;$("submitBtn").textContent=L("إرسال طلب التسجيل لموافقة سالي","Send registration request for Sally's approval","שליחת בקשת הרשמה לאישור סאלי");
  const visible=avail?avail.filter(x=>x.available):SLOTS.slice(0,2).map(s=>({slot_id:s.id,starts_at:s.start,ends_at:s.end}));
  $("slots").innerHTML=visible.map(a=>{const s=SLOTS.find(x=>x.id===a.slot_id);
   return `<button type="button" class="slot" role="radio" aria-checked="${selectedSlot===s.id}"
-   data-slot="${s.id}">${L("الجمعة","Friday")}<br><strong>${s.start}–${s.end}</strong><br>
-   <span class="small">${L("متاح","Available")}</span></button>`}).join("");
+   data-slot="${s.id}">${L("الجمعة","Friday","יום שישי")}<br><strong>${s.start}–${s.end}</strong><br>
+   <span class="small">${L("متاح","Available","פנוי")}</span></button>`}).join("");
  document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
   selectedSlot=Number(b.dataset.slot);renderSlots(avail);});}
 renderSlots(null);
@@ -48,10 +50,11 @@ async function openAgreement(){
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   frame.src=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}))
    +"#toolbar=0&navpanes=0&scrollbar=1";
- }catch{$("formMsg").innerHTML=`<div class="msg err">تعذّر فتح الاتفاقية. حاولوا مجددًا.</div>`;return;}}
+ }catch{$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر فتح الاتفاقية. حاولوا مجددًا.","Could not open the agreement. Please try again.","לא ניתן היה לפתוח את ההסכם. נסו שוב.")}</div>`;return;}}
  agreementOpened=true;$("termsAgreed").checked=true;
  $("agreementOpenedMsg").textContent=L("✓ فُتحت الاتفاقية — اقرأوها كاملة ثم اكتبوا الموافقة ووقّعوا بالأسفل.",
-  "✓ Agreement opened — read it fully, then type your agreement and sign below.");
+  "✓ Agreement opened — read it fully, then type your agreement and sign below.",
+  "✓ ההסכם נפתח — קראו אותו במלואו, ולאחר מכן כתבו את הסכמתכם וחתמו למטה.");
  viewer.scrollIntoView({behavior:"smooth"});}
 $("openAgreementBtn").addEventListener("click",openAgreement);
 document.addEventListener("contextmenu",e=>{
@@ -71,7 +74,7 @@ pad.addEventListener("pointermove",e=>{if(!drawing)return;const p=padPos(e);
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>
  pad.addEventListener(ev,()=>{drawing=false;
   if(signatureStrokes)$("signatureMsg").textContent=
-   L("✓ تم رسم التوقيع","✓ Signature drawn");}));
+   L("✓ تم رسم التوقيع","✓ Signature drawn","✓ החתימה צוירה");}));
 $("clearSignatureBtn").onclick=()=>{ctx.clearRect(0,0,pad.width,pad.height);
  signatureStrokes=0;$("signatureMsg").textContent="";};
 $("signatureDate").value=new Date().toISOString().slice(0,10);
@@ -90,18 +93,18 @@ function agreementRpcParams(a){return {
  p_signature_png_base64:a.signaturePngBase64,
  p_signature_strokes:a.signatureStrokes};}
 const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
- ?"يجب فتح الاتفاقية وقراءتها داخل الموقع أولًا — بدون ذلك لا يمكن التسجيل."
+ ?L("يجب فتح الاتفاقية وقراءتها داخل الموقع أولًا — بدون ذلك لا يمكن التسجيل.","You must open and read the agreement inside the site first — registration is impossible without it.","יש לפתוח ולקרוא את ההסכם בתוך האתר תחילה — ללא זאת לא ניתן להירשם.")
  :errors.includes("typedAgreement")
- ?"اكتبوا «أنا موافق» أو «אני מאשר/ת» للموافقة على الاتفاقية."
+ ?L("اكتبوا «أنا موافق» أو «אני מאשר/ת» للموافقة على الاتفاقية.","Type \u00abأنا موافق\u00bb or \u00abאני מאשר/ת\u00bb to agree to the agreement.","כתבו «אני מאשר/ת» או «أنا موافق» כדי לאשר את ההסכם.")
  :errors.includes("signature")
- ?"ارسموا توقيعكم في مربع التوقيع — بدون توقيع لا يمكن التسجيل."
+ ?L("ارسموا توقيعكم في مربع التوقيع — بدون توقيع لا يمكن التسجيل.","Draw your signature in the signature box — registration is impossible without a signature.","ציירו את חתימתכם בתיבת החתימה — ללא חתימה לא ניתן להירשם.")
  :errors.includes("minorNeedsParent")
- ?"الطالب تحت 18: يجب أن يوقّع أحد الوالدين أو الوصي."
- :"أكملوا بيانات الموقّع: الاسم ورقم الهوية والتاريخ والصفة.";
+ ?L("الطالب تحت 18: يجب أن يوقّع أحد الوالدين أو الوصي.","Student under 18: a parent or guardian must sign.","תלמיד/ה מתחת לגיל 18: הורה או אפוטרופוס חייבים לחתום.")
+ :L("أكملوا بيانات الموقّع: الاسم ورقم الهوية والتاريخ والصفة.","Complete the signer details: name, ID number, date and relationship.","השלימו את פרטי החותם/ת: שם, מספר תעודת זהות, תאריך וקרבה.");
 const sb=getSupabase();
 if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
- if(error){$("formMsg").innerHTML=`<div class="msg err">تعذّر تحميل المواعيد. حاولوا لاحقًا.</div>`;}
+ if(error){$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;}
  else renderSlots(data);});}
 // Approval-before-Bit: after registering, the student gets a private status
 // link (registration id + one-time token; DB stores only the token hash).
@@ -116,41 +119,39 @@ async function checkStatus(ref){
   {p_registration_id:ref.registration_id,p_status_token:ref.status_token});
  const st=Array.isArray(data)?data[0]:data;
  const box=$("statusBox");box.classList.remove("hidden");
- if(error||!st){box.innerHTML=`<div class="msg err">تعذّر العثور على طلب التسجيل. تحققوا من الرابط الخاص بكم.</div>`;return;}
+ if(error||!st){box.innerHTML=`<div class="msg err">${L("تعذّر العثور على طلب التسجيل. تحققوا من الرابط الخاص بكم.","Could not find the registration request. Check your private link.","לא ניתן היה למצוא את בקשת ההרשמה. בדקו את הקישור הפרטי שלכם.")}</div>`;return;}
  statusRef=ref;
- const slot=`${L("الجمعة","Friday")} ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
+ const slot=`${L("الجمعة","Friday","יום שישי")} ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
  if(st.status==="pending_approval"){
-  box.innerHTML=`<div class="msg warn"><strong>طلبكم بانتظار موافقة سالي.</strong><br>
-   الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}.
-   <strong>لا تدفعوا عبر Bit بعد</strong> — يظهر زر الدفع هنا فقط بعد موافقة سالي.
-   احفظوا رابط المتابعة الخاص بكم وارجعوا إليه لاحقًا.</div>
-   <button type="button" id="recheckBtn">تحديث الحالة</button>`;
+  box.innerHTML=`<div class="msg warn">${L(
+   `<strong>طلبكم بانتظار موافقة سالي.</strong><br>الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}. <strong>لا تدفعوا عبر Bit بعد</strong> — يظهر زر الدفع هنا فقط بعد موافقة سالي. احفظوا رابط المتابعة الخاص بكم وارجعوا إليه لاحقًا.`,
+   `<strong>Your request is awaiting Sally's approval.</strong><br>The time ${slot} is held temporarily in your name until ${fmtDT(st.hold_expires_at)}. <strong>Do not pay by Bit yet</strong> — the payment button appears here only after Sally approves. Save your private status link and return to it later.`,
+   `<strong>בקשתכם ממתינה לאישור סאלי.</strong><br>המועד ${slot} שמור זמנית על שמכם עד ${fmtDT(st.hold_expires_at)}. <strong>אל תשלמו ב-Bit עדיין</strong> — כפתור התשלום יופיע כאן רק לאחר אישור סאלי. שמרו את קישור המעקב הפרטי שלכם וחזרו אליו מאוחר יותר.`)}</div>
+   <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
  }else if(st.status==="approved_pending_payment"&&canShowBit(st)){
   const pay=paymentSummary(st.start_month);
-  box.innerHTML=`<div class="msg ok"><strong>وافقت سالي على تسجيلكم ✓</strong><br>
-   الموعد ${slot} محجوز لكم. ادفعوا أول دفعة <strong>450 شيكل عن شهر
-   ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل
-   ${fmtDT(st.payment_expires_at)}، واكتبوا اسم الطالب وموعد الجمعة في
-   ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ،
-   ضمن التسجيل السنوي.</div>
+  box.innerHTML=`<div class="msg ok">${L(
+   `<strong>وافقت سالي على تسجيلكم ✓</strong><br>الموعد ${slot} محجوز لكم. ادفعوا أول دفعة <strong>450 شيكل عن شهر ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل ${fmtDT(st.payment_expires_at)}، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ حتى نهاية يونيو 2027.`,
+   `<strong>Sally approved your registration ✓</strong><br>The time ${slot} is held for you. Pay the first <strong>₪450 for ${monthName(pay.firstDueMonth)}</strong> (your start month) by Bit before ${fmtDT(st.payment_expires_at)}, writing the student's name and Friday time in the payment note if available. Then ₪450 on the 1st of each following month through June 2027.`,
+   `<strong>סאלי אישרה את הרשמתכם ✓</strong><br>המועד ${slot} שמור עבורכם. שלמו את התשלום הראשון <strong>₪450 עבור ${monthName(pay.firstDueMonth)}</strong> (חודש ההתחלה) ב-Bit לפני ${fmtDT(st.payment_expires_at)}, וכתבו את שם התלמיד/ה ומועד יום שישי בהערת התשלום אם אפשר. לאחר מכן ₪450 ב-1 בכל חודש הבא עד סוף יוני 2027.`)}</div>
    <a class="btn bit" target="_blank" rel="noopener"
-     href="${window.SALLY_CONFIG.bitPaymentUrl}">الدفع عبر Bit — ‏450 شيكل</a>
-   <button type="button" id="paidBtn">دفعت عبر Bit</button>
+     href="${window.SALLY_CONFIG.bitPaymentUrl}">${L("الدفع عبر Bit — ‏450 شيكل","Pay by Bit — ₪450","תשלום ב-Bit — ₪450")}</a>
+   <button type="button" id="paidBtn">${L("دفعت عبر Bit","I paid by Bit","שילמתי ב-Bit")}</button>
    <div id="paidMsg" aria-live="polite"></div>`;
   $("paidBtn").onclick=async()=>{
    const {error:e2}=await sb.rpc("mark_payment_submitted",
     {p_registration_id:ref.registration_id,p_status_token:ref.status_token});
-   $("paidMsg").innerHTML=e2?`<div class="msg err">تعذّر تسجيل الدفع. حاولوا مجددًا.</div>`
-    :`<div class="msg ok">شكرًا! أُبلغت سالي بالدفع وستؤكّد الاستلام وتثبيت التسجيل.</div>`;};
+   $("paidMsg").innerHTML=e2?`<div class="msg err">${L("تعذّر تسجيل الدفع. حاولوا مجددًا.","Could not record the payment. Please try again.","לא ניתן היה לרשום את התשלום. נסו שוב.")}</div>`
+    :`<div class="msg ok">${L("شكرًا! أُبلغت سالي بالدفع وستؤكّد الاستلام وتثبيت التسجيل.","Thank you! Sally has been notified and will confirm receipt and finalise registration.","תודה! סאלי קיבלה הודעה על התשלום ותאשר את הקבלה ואת ההרשמה.")}</div>`;};
  }else if(st.status==="confirmed"){
-  box.innerHTML=`<div class="msg ok"><strong>التسجيل مؤكد ✓</strong> موعدكم ${slot}،
-   والرسوم 450 شيكل في الأول من كل شهر عبر Bit، ضمن التسجيل السنوي.</div>`;
+  box.innerHTML=`<div class="msg ok">${L(
+   `<strong>التسجيل مؤكد ✓</strong> موعدكم ${slot}، والرسوم 450 شيكل في الأول من كل شهر عبر Bit حتى نهاية يونيو 2027.`,
+   `<strong>Registration confirmed ✓</strong> Your time is ${slot}; fees are ₪450 on the 1st of each month by Bit through June 2027.`,
+   `<strong>ההרשמה אושרה ✓</strong> המועד שלכם הוא ${slot}; התשלום הוא ₪450 ב-1 בכל חודש ב-Bit עד סוף יוני 2027.`)}</div>`;
  }else if(st.status==="rejected"){
-  box.innerHTML=`<div class="msg err">لم تتم الموافقة على طلب التسجيل هذا، وتحرّر الموعد.
-   للاستفسار تواصلوا مع سالي. لم يُطلب أي دفع.</div>`;
+  box.innerHTML=`<div class="msg err">${L("لم تتم الموافقة على طلب التسجيل هذا، وتحرّر الموعد. للاستفسار تواصلوا مع سالي. لم يُطلب أي دفع.","This registration request was not approved and the time was released. Contact Sally with questions. No payment was requested.","בקשת הרשמה זו לא אושרה והמועד שוחרר. לשאלות פנו לסאלי. לא נדרש כל תשלום.")}</div>`;
  }else{
-  box.innerHTML=`<div class="msg err">انتهت مهلة هذا الطلب وتحرّر الموعد.
-   يمكنكم إرسال طلب جديد من النموذج. لم يُطلب أي دفع.</div>`;}
+  box.innerHTML=`<div class="msg err">${L("انتهت مهلة هذا الطلب وتحرّر الموعد. يمكنكم إرسال طلب جديد من النموذج. لم يُطلب أي دفع.","This request expired and the time was released. You can send a new request from the form. No payment was requested.","הבקשה פגה והמועד שוחרר. ניתן לשלוח בקשה חדשה מהטופס. לא נדרש כל תשלום.")}</div>`;}
  const rb=$("recheckBtn");if(rb)rb.onclick=()=>checkStatus(ref);
  box.scrollIntoView({behavior:"smooth"});}
 const qs=new URLSearchParams(location.search);
@@ -170,15 +171,18 @@ $("regForm").addEventListener("submit",async e=>{
    p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion,
    ...agreementRpcParams(input)});
   $("submitBtn").disabled=false;
-  if(error){$("formMsg").innerHTML=`<div class="msg err">تعذّر الانضمام لقائمة الانتظار. حاولوا مجددًا.</div>`;return;}
+  if(error){$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر الانضمام لقائمة الانتظار. حاولوا مجددًا.","Could not join the waitlist. Please try again.","לא ניתן היה להצטרף לרשימת ההמתנה. נסו שוב.")}</div>`;return;}
   const row=Array.isArray(data)?data[0]:data;
-  $("formMsg").innerHTML=`<div class="msg ok">تمت إضافتكم إلى قائمة الانتظار (الموقع ${row.position}). سنتواصل معكم عند توفّر موعد. لا دفع مطلوب الآن.</div>`;
+  $("formMsg").innerHTML=`<div class="msg ok">${L(
+   `تمت إضافتكم إلى قائمة الانتظار (الموقع ${row.position}). سنتواصل معكم عند توفّر موعد. لا دفع مطلوب الآن.`,
+   `You were added to the waitlist (position ${row.position}). We will contact you when a time opens. No payment is due now.`,
+   `נוספתם לרשימת ההמתנה (מיקום ${row.position}). ניצור קשר כשיתפנה מועד. אין תשלום כעת.`)}</div>`;
   $("regForm").reset();return;}
  const v=validateRegistration(input);
  if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${v.errors.includes("terms")
-   ?"يجب قراءة شروط ونظام التسجيل السنوي والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة."
-   :"يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح."}</div>`;return;}
- $("submitBtn").disabled=true;$("formMsg").innerHTML=`<div class="msg warn">جارٍ تأكيد توفّر الموعد…</div>`;
+   ?L("يجب قراءة شروط ونظام التسجيل السنوي والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة.","You must read and agree to the annual registration terms before registering — the time cannot be held and Bit cannot be paid without agreement.","יש לקרוא ולאשר את תנאי ההרשמה השנתית לפני ההרשמה — לא ניתן לשמור מועד או לשלם ב-Bit ללא הסכמה.")
+   :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;return;}
+ $("submitBtn").disabled=true;$("formMsg").innerHTML=`<div class="msg warn">${L("جارٍ تأكيد توفّر الموعد…","Confirming the time is available…","מאשרים שהמועד פנוי…")}</div>`;
  // Availability is confirmed by the DB hold BEFORE any Bit button is shown.
  const {data,error}=await sb.rpc("create_registration",{p_full_name:input.fullName.trim(),
   p_phone:input.phone.trim(),p_email:input.email.trim()||null,
@@ -187,23 +191,23 @@ $("regForm").addEventListener("submit",async e=>{
   ...agreementRpcParams(input)});
  if(error){$("submitBtn").disabled=false;
   $("formMsg").innerHTML=`<div class="msg err">${String(error.message).includes("terms_not_agreed")||String(error.message).includes("signature_required")
-   ?"يجب فتح الاتفاقية وكتابة الموافقة والتوقيع قبل التسجيل — بدون توقيع لا يمكن التسجيل."
+   ?L("يجب فتح الاتفاقية وكتابة الموافقة والتوقيع قبل التسجيل — بدون توقيع لا يمكن التسجيل.","You must open the agreement, type your agreement and sign before registering — registration is impossible without a signature.","יש לפתוח את ההסכם, לכתוב את ההסכמה ולחתום לפני ההרשמה — ללא חתימה לא ניתן להירשם.")
    :String(error.message).includes("slot_unavailable")
-   ?"عذرًا، هذا الموعد لم يعد متاحًا. اختاروا من المواعيد المعروضة.":"حدث خطأ. تحققوا من البيانات وحاولوا مجددًا."}</div>`;
+   ?L("عذرًا، هذا الموعد لم يعد متاحًا. اختاروا من المواعيد المعروضة.","Sorry, this time is no longer available. Choose from the times shown.","מצטערים, מועד זה כבר אינו פנוי. בחרו מהמועדים המוצגים.")
+   :L("حدث خطأ. تحققوا من البيانات وحاولوا مجددًا.","An error occurred. Check your details and try again.","אירעה שגיאה. בדקו את הפרטים ונסו שוב.")}</div>`;
   const {data:avail}=await sb.rpc("get_slot_availability");if(avail)renderSlots(avail);return;}
  const reg=Array.isArray(data)?data[0]:data;
  // Sally must approve first: NO Bit button here, whatever the hold state.
  const slot=SLOTS.find(s=>s.id===input.slotId);
  $("regForm").classList.add("hidden");
  const box=$("statusBox");box.classList.remove("hidden");
- box.innerHTML=`<div class="msg ok"><strong>تم استلام طلب التسجيل ✓</strong><br>
-  موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${input.fullName.trim()}
-  حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>.
-  لا تدفعوا عبر Bit بعد — بعد موافقة سالي يظهر زر الدفع في رابط المتابعة
-  الخاص بكم، وتكون مهلة الدفع 24 ساعة من الموافقة.</div>
-  <p><strong>رابط المتابعة الخاص بكم</strong> (احفظوه ولا تشاركوه):</p>
+ box.innerHTML=`<div class="msg ok">${L(
+  `<strong>تم استلام طلب التسجيل ✓</strong><br>موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${input.fullName.trim()} حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>. لا تدفعوا عبر Bit بعد — بعد موافقة سالي يظهر زر الدفع في رابط المتابعة الخاص بكم، وتكون مهلة الدفع 24 ساعة من الموافقة.`,
+  `<strong>Registration request received ✓</strong><br>Friday ${slot.start}–${slot.end} is held temporarily for ${input.fullName.trim()} until ${fmtDT(reg.hold_expires_at)}, <strong>awaiting Sally's approval</strong>. Do not pay by Bit yet — after Sally approves, the payment button appears in your private status link, with 24 hours to pay.`,
+  `<strong>בקשת ההרשמה התקבלה ✓</strong><br>יום שישי ${slot.start}–${slot.end} שמור זמנית עבור ${input.fullName.trim()} עד ${fmtDT(reg.hold_expires_at)}, <strong>בציפייה לאישור סאלי</strong>. אל תשלמו ב-Bit עדיין — לאחר אישור סאלי יופיע כפתור התשלום בקישור המעקב הפרטי שלכם, עם 24 שעות לתשלום.`)}</div>
+  <p><strong>${L("رابط المتابعة الخاص بكم","Your private status link","קישור המעקב הפרטי שלכם")}</strong> (${L("احفظوه ولا تشاركوه","save it and do not share it","שמרו אותו ואל תשתפו אותו")}):</p>
   <input readonly dir="ltr" value="${statusUrl(reg)}" onclick="this.select()">
-  <button type="button" id="recheckBtn">تحديث الحالة</button>`;
+  <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
  $("recheckBtn").onclick=()=>checkStatus(reg);
  box.scrollIntoView({behavior:"smooth"});
 });
@@ -211,4 +215,4 @@ $("regForm").addEventListener("submit",async e=>{
 // Re-render dynamic booking text when the language toggles (site.js).
 let lastAvail=null;const _renderSlots=renderSlots;
 renderSlots=function(a){if(a!==undefined)lastAvail=a;_renderSlots(lastAvail);};
-document.addEventListener("sally-lang",()=>{renderStartMonths();renderPaymentSummary();renderSlots(lastAvail);});
+document.addEventListener("sally-lang",()=>{renderStartMonths();renderPaymentSummary();renderSlots(lastAvail);if(statusRef)checkStatus(statusRef);});

@@ -13,7 +13,9 @@ steps are done. Nothing here requires sharing passwords or secret keys.
    (Sally approves before any Bit step; 48h approval hold, 24h pay window),
    then `supabase/migrations/202612200004_game_progress.sql`, then
    `supabase/migrations/202612200005_security_hardening.sql`, then
-   `supabase/migrations/202612200006_signed_agreement.sql`
+   `supabase/migrations/202612200006_signed_agreement.sql`, then
+   `supabase/migrations/202612200007_agreement_jan_jun_2027.sql`
+   (agreement Jan–Jun 2027 only; Jan start 6×₪450=₪2,700, ~22 lessons)
    (view-only signed 2026-2027 agreement + proportional renewal)
    (Music World student progress/coin ledger; guest games work without it).
 3. Supabase → Authentication → Users: create Sally's admin user

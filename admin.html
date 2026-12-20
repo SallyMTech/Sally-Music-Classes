@@ -7,39 +7,39 @@
 <meta property="og:title" content="إدارة Sally Music Classes">
 <meta property="og:description" content="Sally Music Classes admin.">
 <meta name="twitter:card" content="summary">
-</head><body>
-<header><div class="logo"><div><span>♪</span><br><b>SALLY<br>MUSIC CLASSES</b></div></div>
-<h1>لوحة الإدارة</h1></header><main>
-<section class="card" id="loginCard"><h2>تسجيل دخول سالي</h2>
-<div id="setupWarn" class="msg warn hidden">قاعدة البيانات غير موصولة بعد. اتبعي SETUP.md.</div>
-<form id="loginForm"><label>البريد الإلكتروني</label><input id="email" type="email" required>
-<label>كلمة المرور</label><input id="password" type="password" required>
-<div id="loginMsg" aria-live="polite"></div><button>دخول</button></form>
-<p class="small">الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود.</p></section>
+</head><body data-desc-ar="Sally Music Classes admin." data-desc-en="Sally Music Classes admin." data-desc-he="ניהול Sally Music Classes." data-title-ar="إدارة Sally Music Classes" data-title-en="Sally Music Classes Admin" data-title-he="ניהול Sally Music Classes">
+<header><img class="logo-img music-world-logo" alt="Sally Music Classes" width="120" height="120">
+<h1 data-ar="لوحة الإدارة" data-en="Admin dashboard" data-he="לוח ניהול">لوحة الإدارة</h1><div id="langToggle" class="lang-switch" role="group" aria-label="اللغة / Language / שפה"><button type="button" data-lang-btn="ar" aria-pressed="true">العربية</button><button type="button" data-lang-btn="en" aria-pressed="false">English</button><button type="button" data-lang-btn="he" aria-pressed="false">עברית</button></div></header><main>
+<section class="card" id="loginCard"><h2 data-ar="تسجيل دخول سالي" data-en="Sally login" data-he="התחברות סאלי">تسجيل دخول سالي</h2>
+<div id="setupWarn" class="msg warn hidden" data-ar="قاعدة البيانات غير موصولة بعد. اتبعي SETUP.md." data-en="Database not connected yet. Follow SETUP.md." data-he="מסד הנתונים עדיין לא מחובר. עקבי אחר SETUP.md.">قاعدة البيانات غير موصولة بعد. اتبعي SETUP.md.</div>
+<form id="loginForm"><label data-ar="البريد الإلكتروني" data-en="Email" data-he="דוא״ל">البريد الإلكتروني</label><input id="email" type="email" required>
+<label data-ar="كلمة المرور" data-en="Password" data-he="סיסמה">كلمة المرور</label><input id="password" type="password" required>
+<div id="loginMsg" aria-live="polite"></div><button data-ar="دخول" data-en="Log in" data-he="התחברות">دخول</button></form>
+<p class="small" data-ar="الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود." data-en="Login via Supabase Auth; data is protected by RLS policies. No password is in the code." data-he="ההתחברות דרך Supabase Auth; הנתונים מוגנים במדיניות RLS. אין סיסמה בקוד.">الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود.</p></section>
 
-<section class="card hidden" id="dash"><div class="row"><h2 style="flex:1">التسجيلات والطلاب</h2>
-<button id="refresh">تحديث</button><button id="logout">خروج</button></div>
+<section class="card hidden" id="dash"><div class="row"><h2 style="flex:1" data-ar="التسجيلات والطلاب" data-en="Registrations and students" data-he="הרשמות ותלמידים">التسجيلات والطلاب</h2>
+<button id="refresh" data-ar="تحديث" data-en="Refresh" data-he="רענון">تحديث</button><button id="logout" data-ar="خروج" data-en="Log out" data-he="התנתקות">خروج</button></div>
 <div id="stats" class="row" aria-live="polite"></div>
-<input id="search" placeholder="بحث بالاسم أو الهاتف…" aria-label="بحث">
+<input id="search" placeholder="بحث بالاسم أو الهاتف…" data-ar-placeholder="بحث بالاسم أو الهاتف…" data-en-placeholder="Search by name or phone…" data-he-placeholder="חיפוש לפי שם או טלפון…" aria-label="بحث" data-ar-aria="بحث" data-en-aria="Search" data-he-aria="חיפוש">
 <div id="dashMsg" aria-live="polite"></div><div style="overflow:auto"><table>
-<thead><tr><th>الطالب</th><th>الهاتف</th><th>الموعد</th><th>البدء</th><th>الموافقة على الشروط</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+<thead><tr><th data-ar="الطالب" data-en="Student" data-he="תלמיד/ה">الطالب</th><th data-ar="الهاتف" data-en="Phone" data-he="טלפון">الهاتف</th><th data-ar="الموعد" data-en="Time" data-he="מועד">الموعد</th><th data-ar="البدء" data-en="Start" data-he="התחלה">البدء</th><th data-ar="الموافقة على الشروط" data-en="Terms agreement" data-he="אישור התנאים">الموافقة على الشروط</th><th data-ar="الحالة" data-en="Status" data-he="סטטוס">الحالة</th><th data-ar="إجراءات" data-en="Actions" data-he="פעולות">إجراءات</th></tr></thead>
 <tbody id="regs"></tbody></table></div></section>
 
-<section class="card hidden" id="sigCard"><h2>الاتفاقية الموقّعة</h2><div id="sigView"></div></section>
-<section class="card hidden" id="waitCard"><h2>قائمة الانتظار</h2>
-<div style="overflow:auto"><table><thead><tr><th>#</th><th>الاسم</th><th>الهاتف</th><th>شهر البدء المفضّل</th><th>الموافقة على الشروط</th><th>الحالة</th></tr></thead>
+<section class="card hidden" id="sigCard"><h2 data-ar="الاتفاقية الموقّعة" data-en="Signed agreement" data-he="הסכם חתום">الاتفاقية الموقّعة</h2><div id="sigView"></div></section>
+<section class="card hidden" id="waitCard"><h2 data-ar="قائمة الانتظار" data-en="Waitlist" data-he="רשימת המתנה">قائمة الانتظار</h2>
+<div style="overflow:auto"><table><thead><tr><th>#</th><th data-ar="الاسم" data-en="Name" data-he="שם">الاسم</th><th data-ar="الهاتف" data-en="Phone" data-he="טלפון">الهاتف</th><th data-ar="شهر البدء المفضّل" data-en="Preferred start month" data-he="חודש התחלה מועדף">شهر البدء المفضّل</th><th data-ar="الموافقة على الشروط" data-en="Terms agreement" data-he="אישור התנאים">الموافقة على الشروط</th><th data-ar="الحالة" data-en="Status" data-he="סטטוס">الحالة</th></tr></thead>
 <tbody id="waitlist"></tbody></table></div></section>
-<section class="card hidden" id="payCard"><h2>الدفعات الشهرية (450 شيكل — Bit)</h2>
-<div style="overflow:auto"><table><thead><tr><th>شهر الدفعة</th><th>شهر بدء الطالب</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+<section class="card hidden" id="payCard"><h2 data-ar="الدفعات الشهرية (450 شيكل — Bit)" data-en="Monthly payments (₪450 — Bit)" data-he="תשלומים חודשיים (₪450 — Bit)">الدفعات الشهرية (450 شيكل — Bit)</h2>
+<div style="overflow:auto"><table><thead><tr><th data-ar="شهر الدفعة" data-en="Payment month" data-he="חודש התשלום">شهر الدفعة</th><th data-ar="شهر بدء الطالب" data-en="Student start month" data-he="חודש התחלת התלמיד/ה">شهر بدء الطالب</th><th data-ar="المبلغ" data-en="Amount" data-he="סכום">المبلغ</th><th data-ar="الحالة" data-en="Status" data-he="סטטוס">الحالة</th><th data-ar="إجراء" data-en="Action" data-he="פעולה">إجراء</th></tr></thead>
 <tbody id="payments"></tbody></table></div></section>
 
-<section class="card hidden" id="progCard"><h2>تقدّم الطلاب</h2>
-<form id="progForm"><label>الطالب</label><select id="progStudent" required></select>
-<label>تاريخ الدرس</label><input id="progDate" type="date" required>
-<label>التركيز</label><input id="progFocus" maxlength="200">
-<label>ملاحظات التقدّم *</label><textarea id="progNotes" required maxlength="4000"></textarea>
-<label>هدف التمرين</label><textarea id="progGoal" maxlength="1000"></textarea>
-<button>حفظ التقدّم</button></form><div id="progList"></div></section>
-</main><footer>Sally Music Classes ♪<p class="copyright" data-ar="© 2026 Sally Gharzuzi. جميع الحقوق محفوظة." data-en="© 2026 Sally Gharzuzi. All rights reserved.">© 2026 Sally Gharzuzi. جميع الحقوق محفوظة.</p>
+<section class="card hidden" id="progCard"><h2 data-ar="تقدّم الطلاب" data-en="Student progress" data-he="התקדמות התלמידים">تقدّم الطلاب</h2>
+<form id="progForm"><label data-ar="الطالب" data-en="Student" data-he="תלמיד/ה">الطالب</label><select id="progStudent" required></select>
+<label data-ar="تاريخ الدرس" data-en="Lesson date" data-he="תאריך השיעור">تاريخ الدرس</label><input id="progDate" type="date" required>
+<label data-ar="التركيز" data-en="Focus" data-he="מוקד">التركيز</label><input id="progFocus" maxlength="200">
+<label data-ar="ملاحظات التقدّم *" data-en="Progress notes *" data-he="הערות התקדמות *">ملاحظات التقدّم *</label><textarea id="progNotes" required maxlength="4000"></textarea>
+<label data-ar="هدف التمرين" data-en="Practice goal" data-he="יעד אימון">هدف التمرين</label><textarea id="progGoal" maxlength="1000"></textarea>
+<button data-ar="حفظ التقدّم" data-en="Save progress" data-he="שמירת התקדמות">حفظ التقدّم</button></form><div id="progList"></div></section>
+</main><footer><a href="games.html" data-ar="عالم سالي الموسيقي" data-en="Sally Music World" data-he="עולם המוזיקה של סאלי">عالم سالي الموسيقي</a><br>Sally Music Classes ♪<p class="copyright" data-ar="© 2026 Sally Gharzuzi. جميع الحقوق محفوظة." data-en="© 2026 Sally Gharzuzi. All rights reserved." data-he="© 2026 Sally Gharzuzi. כל הזכויות שמורות.">© 2026 Sally Gharzuzi. جميع الحقوق محفوظة.</p>
 </footer>
-<script src="js/config.js"></script><script type="module" src="js/admin.js"></script></body></html>
+<script src="js/config.js"></script><script src="js/site.js"></script><script type="module" src="js/admin.js"></script></body></html>

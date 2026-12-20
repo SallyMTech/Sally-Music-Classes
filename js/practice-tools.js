@@ -2,7 +2,7 @@
 (function () {
   var root = document.getElementById("practiceTools");
   if (!root) return;
-  var lang = function () { return document.documentElement.lang === "en" ? "en" : "ar"; };
+  var lang = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
   root.innerHTML =
     '<div class="practice-grid">' +
     '<div class="knowledge-card"><h3 data-pt="metroTitle"></h3>' +
@@ -22,7 +22,10 @@
       start: "ابدأ", stop: "أوقف", reset: "تصفير" },
     en: { metroTitle: "Metronome", metroHint: "Start slowly; raise the tempo only when playing is clean.",
       timerTitle: "Practice timer", timerHint: "Short focused practice daily beats long irregular sessions.",
-      start: "Start", stop: "Stop", reset: "Reset" }
+      start: "Start", stop: "Stop", reset: "Reset" },
+    he: { metroTitle: "מטרונום", metroHint: "התחילו לאט; הגבירו את הקצב רק כשהנגינה נקייה.",
+      timerTitle: "טיימר אימון", timerHint: "אימון קצר וממוקד בכל יום עדיף מאימון ארוך ולא סדיר.",
+      start: "התחלה", stop: "עצירה", reset: "איפוס" }
   };
   var metroOn = false, metroTimer = null, ctx = null;
   var timerOn = false, seconds = 0, timerInt = null;

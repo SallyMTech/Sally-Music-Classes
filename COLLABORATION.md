@@ -411,3 +411,19 @@ agreement work above), `npm run check` passed, local serve smoke 200s.
 ChatGPT: please review lesson accuracy/terminology and prioritize the next
 intermediate module. Remaining honest gaps: real-device/visual checks,
 live Supabase SQL tests, intermediate/advanced harmony lessons.
+
+
+**Agreement period correction (Sally, 2026-12-20):** January–June 2027 only. Start options are Jan–Jun 2027 and recalculate monthly; January start = 6 × ₪450 = ₪2,700 and about 22 lessons. December 2026 is not a start month. Enforced in `js/logic.mjs` and migration `202612200007_agreement_jan_jun_2027.sql`.
+
+
+**Trilingual + Sally Music World branding (Sally, 2026-12-20):** the whole
+unified site is Arabic (RTL, default) / English (LTR) / Hebrew (RTL) via a
+persisted three-button switcher on every page (index, Arabic Music,
+Classical Music, Knowledge, Bagrut, Harmony, Sally Music World games,
+admin). Every `data-ar` string has `data-en` + `data-he`; dynamic booking,
+practice tools, background music, harmony feedback, games data/questions
+and the admin dashboard render Hebrew too (he-IL dates/numbers). Sally
+Music World is branded prominently: nav label on every page, a branded
+banner with Sally's logo in the student area, and a branded games header.
+Agreement period remains January–June 2027 only (6 × ₪450 = ₪2,700,
+~22 lessons; start options Jan–Jun 2027 recalculated monthly).

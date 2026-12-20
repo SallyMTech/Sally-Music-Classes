@@ -23,7 +23,11 @@ test("all full -> waitlist",()=>{
  const r=visibleBookableSlots([1,2,3,4,5]);assert.equal(r.waitlist,true);assert.deepEqual(r.slots,[]);});
 test("start months are month beginnings",()=>{
  for(const v of nextStartMonths(new Date("2026-12-20T12:00:00")))assert.match(v,/^\d{4}-\d{2}-01$/);
- assert.equal(nextStartMonths(new Date("2026-12-20T12:00:00"))[0],"2026-12-01");});
+ assert.deepEqual(nextStartMonths(new Date("2026-12-20T12:00:00")),
+  ["2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01"]);
+ assert.deepEqual(nextStartMonths(new Date("2027-03-15T12:00:00")),
+  ["2027-03-01","2027-04-01","2027-05-01","2027-06-01"]);
+ assert.deepEqual(nextStartMonths(new Date("2027-07-01T12:00:00")),[]);});
 test("validation requires name/phone/slot/month/consent",()=>{
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
   startMonth:"2027-01-01",consent:true,termsAgreed:true,termsVersion:TERMS_VERSION,...SIG};
@@ -120,11 +124,13 @@ test("required payment starts in chosen start month, then monthly on the 1st",()
  assert.equal(p.nextDueDate,"2027-02-01");
  assert.equal(p.recurring,"monthly_on_1st");
  assert.equal(p.registrationTerm,"annual");
- assert.equal(paymentSummary("2026-12-01").monthsCount,7);
- assert.equal(paymentSummary("2026-12-01").totalTuitionIls,3150);
- assert.equal(paymentSummary("2026-12-01").lessonsEntitlement,26);
- assert.equal(paymentSummary("2026-09-01").totalTuitionIls,4500);
- assert.equal(paymentSummary("2026-09-01").lessonsEntitlement,37);
+ assert.equal(paymentSummary("2027-01-01").monthsCount,6);
+ assert.equal(paymentSummary("2027-01-01").totalTuitionIls,2700);
+ assert.equal(paymentSummary("2027-01-01").lessonsEntitlement,22);
+ assert.equal(paymentSummary("2027-03-01").totalTuitionIls,1800);
+ assert.equal(paymentSummary("2027-06-01").monthsCount,1);
+ assert.equal(paymentSummary("2026-12-01"),null);
+ assert.equal(paymentSummary("2026-09-01"),null);
  assert.equal(paymentSummary("2027-07-01"),null);
  assert.equal(paymentSummary("2027-01-15"),null);
  assert.equal(paymentSummary(""),null);
@@ -140,7 +146,7 @@ test("payment summary UI is dynamic on start-month selection",()=>{
 test("signed agreement mandatory: opened+typed+signer+signature, minor needs parent",()=>{
  const from=new Date("2026-12-20");
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
-  startMonth:"2026-12-01",consent:true,termsAgreed:true,
+  startMonth:"2027-01-01",consent:true,termsAgreed:true,
   termsVersion:TERMS_VERSION,...SIG};
  assert.equal(TERMS_VERSION,"sally-music-agreement-2026-2027-v1");
  assert.equal(validateRegistration(ok,from).ok,true);
@@ -162,3 +168,9 @@ test("migration 006: signature table RLS admin-only, RPC rejects unsigned, propo
  assert.match(sql,/total_tuition_ils=months_count\*450/);
  assert.match(sql,/admin_get_agreement_signature/);
  assert.match(sql,/drop function if exists public\.create_registration\(text,text,text,int,date,boolean,text\)/);});
+
+test("migration 007: agreement Jan-Jun 2027 only, server recalculation",()=>{
+ const sql=readFileSync(new URL("../supabase/migrations/202612200007_agreement_jan_jun_2027.sql",import.meta.url),"utf8");
+ assert.match(sql,/date '2027-01-01'/);assert.match(sql,/date '2027-06-01'/);
+ assert.match(sql,/invalid_start_month/);assert.match(sql,/months_count between 1 and 6/);
+ assert.doesNotMatch(sql,/2026-12-01/);});

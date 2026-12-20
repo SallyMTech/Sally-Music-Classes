@@ -34,15 +34,15 @@
     var fb = q.querySelector(".harmony-feedback");
     q.querySelectorAll("[data-choice]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var en = document.documentElement.lang === "en";
+        var lang = ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar";
         var right = Number(btn.getAttribute("data-choice")) === answer;
         q.querySelectorAll("[data-choice]").forEach(function (b) {
           b.classList.toggle("choice-right", Number(b.getAttribute("data-choice")) === answer);
         });
         fb.textContent = (right
-          ? (en ? "Correct. " : "صحيح. ")
-          : (en ? "Not quite — here is why. " : "ليس تمامًا — إليكم السبب. "))
-          + (en ? fb.getAttribute("data-why-en") : fb.getAttribute("data-why-ar"));
+          ? (lang === "he" ? "נכון. " : lang === "en" ? "Correct. " : "صحيح. ")
+          : (lang === "he" ? "לא בדיוק — הנה ההסבר. " : lang === "en" ? "Not quite — here is why. " : "ليس تمامًا — إليكم السبب. "))
+          + (fb.getAttribute("data-why-" + lang) || fb.getAttribute("data-why-ar"));
         fb.classList.remove("hidden");
       });
     });

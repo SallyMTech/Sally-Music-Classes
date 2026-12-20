@@ -244,3 +244,27 @@ th,td{padding:.55rem;border-bottom:1px solid #e9d8bc;text-align:start;vertical-a
 #agreementFrame{width:100%;height:70vh;border:0;display:block}
 #signaturePad{width:100%;max-width:640px;height:180px;background:#fff;border:2px dashed var(--burgundy);border-radius:14px;touch-action:none;cursor:crosshair}
 .sig-img{max-width:320px;width:100%;background:#fff;border:1px solid #d9c3a5;border-radius:12px}
+
+/* Trilingual switcher: Arabic RTL / English LTR / Hebrew RTL */
+.lang-switch{display:inline-flex;gap:.25rem;align-items:center;border:1.5px solid var(--burgundy);
+  border-radius:999px;padding:.22rem;background:rgba(255,250,241,.85)}
+.lang-switch button{border:0;background:transparent;color:var(--burgundy);border-radius:999px;
+  padding:.38rem .78rem;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.lang-switch button:hover{background:#f1e2cb}
+.lang-switch button.active,.lang-switch button[aria-pressed="true"]{background:var(--burgundy);color:var(--cream)}
+html[lang="he"] body{font-family:"Heebo","Assistant","Noto Sans Hebrew","Segoe UI",Arial,sans-serif}
+html[lang="he"] h1,html[lang="he"] h2,html[lang="he"] h3,
+html[lang="he"] .brand-name,html[lang="he"] .footer-name{
+  font-family:"Heebo","Assistant","Noto Sans Hebrew","Segoe UI",Arial,sans-serif;letter-spacing:0}
+@media(max-width:560px){.lang-switch button{padding:.34rem .58rem;font-size:.94rem}}
+
+/* Sally Music World branding inside the unified site */
+.music-world-banner{display:flex;gap:1.4rem;align-items:center;max-width:880px;margin:0 auto 1.6rem;
+  background:linear-gradient(135deg,#fffaf1,#f6e7d2);border:2px solid var(--gold);
+  border-radius:28px;padding:1.5rem;box-shadow:var(--shadow);text-align:start}
+.music-world-logo{width:120px;height:120px;flex:none;border-radius:50%;object-fit:cover;
+  border:3px double var(--gold);background:var(--paper)}
+.music-world-wordmark{font-size:clamp(1.7rem,4.5vw,2.5rem);margin:.1rem 0 .4rem;color:var(--burgundy)}
+.music-world-banner p{margin:.3rem 0 .8rem}
+.world-brand-eyebrow{text-align:center;color:var(--gold);font-weight:700;letter-spacing:.08em;margin:.6rem 0 0}
+@media(max-width:560px){.music-world-banner{flex-direction:column;text-align:center}}

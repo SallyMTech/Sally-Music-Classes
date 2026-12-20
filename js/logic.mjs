@@ -36,34 +36,36 @@ export function validateSignedAgreement(input,from=new Date()){
  if(!(Number(input?.signatureStrokes)>=1))errors.push("signature");
  return errors;}
 export function isValidSlot(id){return SLOTS.some(s=>s.id===Number(id));}
-export function nextStartMonths(from=new Date(),count=6){
- const out=[];let y=from.getFullYear(),m=from.getMonth();
- // Renewal may start from the CURRENT month (Sally, Dec 2026) or a chosen
- // future start month, always counted from the 1st of that month.
- for(let i=0;i<count;i++){out.push(`${y}-${String(m+1).padStart(2,"0")}-01`);m++;if(m>11){m=0;y++;}}
- return out;}
-export const SCHOOL_YEAR_START="2026-09-01";
-export const SCHOOL_YEAR_END_MONTH="2027-06-01";
+export const AGREEMENT_START_MONTH="2027-01-01";
+export const AGREEMENT_END_MONTH="2027-06-01";
+export const SCHOOL_YEAR_START=AGREEMENT_START_MONTH;
+export const SCHOOL_YEAR_END_MONTH=AGREEMENT_END_MONTH;
 export const FULL_YEAR_MONTHS=10,FULL_YEAR_LESSONS=37;
+export const AGREEMENT_MONTHS=["2027-01-01","2027-02-01","2027-03-01",
+ "2027-04-01","2027-05-01","2027-06-01"];
+export function nextStartMonths(from=new Date(),count=6){
+ // Sally correction (2026-12-20): this agreement runs January-end June
+ // 2027 ONLY. Start options are Jan-Jun 2027, recalculated monthly: before
+ // January all six are offered; during Jan-Jun only the current month
+ // onward; after June none. December 2026 is never a start month.
+ const cur=`${from.getFullYear()}-${String(from.getMonth()+1).padStart(2,"0")}-01`;
+ return AGREEMENT_MONTHS.filter(v=>v>=cur).slice(0,Math.max(0,count));}
 export function paymentSummary(startMonth){
- // Proportional renewal (Sally): from chosen/current start month through
- // Jun 2027. Dec 2026-Jun 2027 = 7 months x ₪450 = ₪3,150, lessons
- // proportional to 37 lessons / 10 months (rounded). Full year Sep-Jun =
- // 10 x ₪450 = ₪4,500, 37 lessons. Recalculated dynamically per start.
- if(!/^\d{4}-\d{2}-01$/.test(startMonth||""))return null;
+ // From chosen start month through end of June 2027. January start =
+ // 6 months x ₪450 = ₪2,700, ~22 lessons (proportional to the agreement's
+ // 37 lessons / 10 months, rounded). Later starts recalculate monthly.
+ if(!AGREEMENT_MONTHS.includes(startMonth))return null;
  const [y,m]=startMonth.split("-").map(Number);
- const months=Math.max(0,Math.min(FULL_YEAR_MONTHS,
-   (2027-y)*12+(6-m)+1));
- if(months===0)return null;
+ const months=(2027-y)*12+(6-m)+1;
  const next=new Date(Date.UTC(y,m,1));
  const nextMonth=`${next.getUTCFullYear()}-${String(next.getUTCMonth()+1).padStart(2,"0")}-01`;
  return {registrationTerm:REGISTRATION_TERM,amountIls:MONTHLY_PRICE_ILS,
   firstDueMonth:startMonth,firstDueDate:startMonth,nextDueDate:nextMonth,
-  recurring:"monthly_on_1st",endMonth:SCHOOL_YEAR_END_MONTH,
+  recurring:"monthly_on_1st",endMonth:AGREEMENT_END_MONTH,
   monthsCount:months,totalTuitionIls:months*MONTHLY_PRICE_ILS,
   lessonsEntitlement:Math.round(FULL_YEAR_LESSONS*months/FULL_YEAR_MONTHS)};}
 export function isValidStartMonth(value,from=new Date()){
- return /^\d{4}-\d{2}-01$/.test(value||"")&&nextStartMonths(from,24).includes(value);}
+ return AGREEMENT_MONTHS.includes(value)&&nextStartMonths(from,6).includes(value);}
 export function validateRegistration(input,from=new Date()){
  const errors=[];
  if(!input?.fullName||input.fullName.trim().length<2)errors.push("name");
