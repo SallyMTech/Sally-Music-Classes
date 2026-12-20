@@ -481,3 +481,22 @@ Bagrut, Sally Music World games, privacy) in the original order: الرئيسي�
 الموسيقي. Headings are prominent burgundy titles on their own row under the
 brand/language row (games: sticky row at the very top), never collapsed or
 hidden on mobile. The rest of the design stays minimalist classic.
+
+**Listen audio: piano behind the voice (Sally, 2026-12-20):** Sally asked
+"حط عزف بيانو ورا صوت الزلمة واعمله هاديء و ai محترم قريب للبشر" — soft
+piano (Piano) playing behind the man's voice, calm, respectful and as
+human-like as possible. `js/listen.js` now: (1) picks the most natural
+male device voice per language (known male names + natural/neural engines
+scored first, known female names last; honest limit: if a device has no
+male voice for that language, its best voice for the language is used —
+no paid AI voice service, per Sally's no-payment rule); (2) calm delivery
+(pitch 0.9, sentence-sized chunks with natural pauses, 1.2× default speed
+control kept); (3) an original gentle synthesized piano (Piano) arpeggio
+bed (Cmaj9–Am7–Fmaj7–G6, Web Audio, very low level 0.045 ducked under the
+voice, fade in/out, click-to-start only, no recordings); (4) a trilingual
+🎹 piano (Piano) toggle on every listen bar (shared state, aria-pressed,
+default on, can fade out/in mid-narration); (5) stop sync — stop, natural
+end, language switch and speed restart all stop/fade the piano with the
+voice, pause freezes both, tab-hide pauses both, and starting narration
+stops the classical background music so they never compete.
+ChatGPT: please review voice-name lists per platform and piano level.

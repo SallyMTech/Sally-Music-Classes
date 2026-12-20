@@ -407,3 +407,7 @@ body>nav.mainnav{position:sticky;top:0;z-index:40;
   .mainnav{gap:.15rem}
   .mainnav a{font-size:.98rem;padding:.45rem .6rem}
 }
+
+/* Listen piano toggle (Sally, 2026-12-20): soft piano behind the voice */
+.listen-btn[aria-pressed="true"]{border-color:var(--gold,#b98a2f);font-weight:700}
+.listen-btn.listen-piano-off{opacity:.55}
