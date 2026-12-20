@@ -215,3 +215,8 @@ th,td{padding:.55rem;border-bottom:1px solid #e9d8bc;text-align:start;vertical-a
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 @media(max-width:560px){.bg-music{inset-inline:0.6rem;bottom:.6rem}}
+.portrait{width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid var(--gold);box-shadow:var(--shadow);display:block;margin:0 auto .9rem;background:#fff}
+.portrait-duo{display:flex;justify-content:center;gap:.7rem}.portrait-duo .portrait{width:112px;height:112px;margin:0 0 .9rem}
+.portrait-medallion{width:150px;height:150px;border-radius:50%;border:4px solid var(--gold);display:grid;place-items:center;margin:0 auto .9rem;background:radial-gradient(circle at 35% 30%,#7a2436,#4a1220);color:#f3d9a4;font-size:2.2rem;font-weight:800}
+.image-credits{font-size:.85rem;color:#6b5a4a;text-align:start}.image-credits li{margin:.35rem 0}.image-credits a{color:var(--burgundy,#6d1f2c)}
+.about-portrait-wrap{margin:0;text-align:center}.about-portrait{width:min(320px,80vw);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:6px solid var(--gold);box-shadow:var(--shadow);background:#fff}.about-portrait-wrap figcaption{margin-top:.8rem;font-weight:800;color:var(--burgundy,#6d1f2c)}

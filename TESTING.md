@@ -132,3 +132,6 @@ CSS; migration 005 security hardening assertions; admin stats/empty
 states; editorial hero copy. `npm run check` passed (incl. new JS files).
 Local serve smoke: all pages + new JS/CSS 200. Live SQL/device checks
 still pending Supabase + manual acceptance.
+
+## Composer/artist images
+- Portraits from Wikimedia Commons only: classical composers public domain; Fairuz/Umm Kulthum/Abdel Wahab/Sayed Darwish public domain; Zaki Nassif CC BY 3.0 (SabahTheLegend); Assi Rahbani CC BY-SA 3.0 (Novalib2); Wadih El Safi CC BY-SA 3.0 (Ayham tnnary); Sabah Fakhri CC BY-SA 3.0 (Attar-Aram syria); Mansour Rahbani via Commons file page licence. Credits + alt text on pages; tests/images.test.mjs.

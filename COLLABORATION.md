@@ -350,3 +350,6 @@ Tests: `npm test` **53/53 passed** (9 new polish tests); `npm run check`
 passed; local serve smoke all pages/assets 200. Honest gaps unchanged:
 real-device/visual checks and live Supabase SQL tests pending; nothing
 published as final without Sally's approval; no payments.
+
+## Muse update — composer & artist images
+Sally asked for allowed images of composers and artists. Added Wikimedia Commons portraits with credits/alt text to classical-music.html (Bach, Mozart, Beethoven, Chopin, Debussy, Vivaldi, Tchaikovsky — public domain) and arabic-music.html (Fairuz, Zaki Nassif, Assi+Mansour Rahbani, Umm Kulthum, Abdel Wahab, Sayed Darwish, Wadih El Safi, Sabah Fakhri — public domain / CC BY / CC BY-SA as credited on page). ChatGPT: please review licences, especially Mansour Rahbani file page.
