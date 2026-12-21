@@ -53,11 +53,12 @@ test("pathways and listening quiz present",()=>{
  assert.match(html,/Beginner/);assert.match(html,/Intermediate/);
  assert.match(html,/Advanced/);});
 
-test("only verified IMSLP score links; rest marked being verified",()=>{
+test("every repertoire entry has verified IMSLP score link(s); videos marked being verified",()=>{
  const ext=[...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map(m=>m[1])
   .filter(u=>!u.includes("fonts.g"));
- assert.ok(ext.length>=6,"at least 6 verified score links");
- for(const u of ext) assert.match(u,/^https:\/\/imslp\.org\/wiki\//,u);
+ assert.ok(ext.length>=22,"at least 22 verified score links");
+ for(const u of ext) assert.match(u,/^https?:\/\/imslp\.org\/wiki\//,u);
+ assert.doesNotMatch(html,/Video\/score link being verified/);
  assert.match(html,/قيد التحقق/);
  assert.match(html,/being verified/i);
  assert.match(html,/בבדיקה/);});

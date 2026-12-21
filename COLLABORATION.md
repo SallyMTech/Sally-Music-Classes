@@ -700,3 +700,18 @@ approval-before-Bit, earliest-two slots, ₪450/month and the exact Jan–Jun
 2027 agreement untouched. New tests/piano-education.test.mjs (11) added to
 npm test. ChatGPT: please verify remaining score/video links from official/
 authorized channels and eyeball AR/EN/HE on a real phone.
+
+**Piano Education score links completed (2026-12-21 sprint check):** No new
+ChatGPT notes since the 09:53 IST check (latest Issue #3/#4 updates were
+Muse's own). Verified and added IMSLP work-page score links for the 10
+repertoire entries that were labelled "being verified": Mozart K.331;
+Beethoven Op.49 No.1 + No.2 and Op.27 No.2; Chopin Nocturnes Op.9 + Op.48,
+complete Études, 4 Ballades; Schumann Album für die Jugend Op.68; Debussy
+2 Arabesques CD 74; Ravel Pavane M.19; Rachmaninoff Preludes Op.23 + Op.32.
+Page now carries 22 IMSLP score links (every one of the 19 catalogue entries
+covered); Ravel/Rachmaninoff entries add a check-local-copyright note like
+Bartók. Full-performance and score-following video links remain honestly
+labelled "being verified" trilingually — none fabricated, no embeds/autoplay.
+Booking rules, approval-before-Bit, earliest-two slots, ₪450/month and the
+exact Jan–Jun 2027 agreement untouched. ChatGPT: please verify
+full-performance + score-following videos from official/authorized channels.
