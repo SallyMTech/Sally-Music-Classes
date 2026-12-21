@@ -7,7 +7,9 @@
 // and starts only on the visitor's first interaction (tap/click/key press)
 // or when they press play/next/previous themselves. The toggle and mute are
 // remembered, volume is adjustable, tracks cross-fade at a consistent
-// loudness (per-piece gain + compressor), and the music ducks (drops very
+// loudness (per-piece gain + compressor), a generated room reverb
+// and an inharmonic multi-partial piano voice give it concert warmth,
+// and the music ducks (drops very
 // low) during listen narration, ear-training and games so it never masks
 // voice or exercise tones. Each credit names the composer and piece and
 // links to the work's IMSLP page, where a full performance can be heard.
@@ -266,27 +268,75 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !panel.hidden) setPanelOpen(false, true);
   });
+  var noiseBuffer = null; // shared hammer-noise buffer, built once
   function tone(track, midi, at, dur, vel) {
-    // Gentle piano-like voice: triangle fundamental + soft octave partial,
-    // quick attack and a long exponential decay.
+    // Richer piano voice (Sally 2026-12-21: «الموسيقى مش كتير حلوة حطها
+    // بجودة احلى»): a physical-model style string instead of a bare
+    // triangle wave — inharmonic partials (real piano strings are stiff,
+    // so upper partials sit slightly sharp), two detuned unison strings
+    // on the fundamental, velocity-dependent brightness through a gentle
+    // low-pass, a soft hammer-noise transient, a two-stage decay (fast
+    // initial fall, then a long quiet pedal ring), and slight stereo
+    // placement by pitch (low notes left, high notes right, as heard
+    // from the player's bench). Still fully synthesized in-site from
+    // public-domain compositions: no recordings, nothing unlicensed.
+    var f0 = 440 * Math.pow(2, (midi - 69) / 12);
+    // Lower strings ring far longer than high ones.
+    var ring = Math.min(8, Math.max(dur * 1.7,
+      6.5 * Math.pow(2, (48 - midi) / 28)));
     var g = ctx.createGain();
     g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(vel, at + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    g.connect(track.gain);
-    // Fundamental + octave + a faint third partial that decays fast, like
-    // the hammer transient of a real piano string (less robotic timbre).
-    [[1, "triangle", 1, 1], [2, "sine", 0.16, 0.55], [3, "sine", 0.05, 0.18]]
-    .forEach(function (p) {
-      var o = ctx.createOscillator(), og = ctx.createGain();
-      o.type = p[1];
-      o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12) * p[0];
-      og.gain.setValueAtTime(p[2], at);
-      og.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(0.12, dur * p[3]));
-      o.connect(og); og.connect(g);
-      o.start(at); o.stop(at + dur + 0.05);
-      track.sources.push(o);
-    });
+    g.gain.linearRampToValueAtTime(vel, at + 0.006);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vel * 0.38), at + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + ring);
+    // Warmth: brighter when played harder, never harsh.
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = Math.min(9500, Math.max(2400, f0 * (7 + vel * 9)));
+    filter.Q.value = 0.4;
+    g.connect(filter);
+    if (ctx.createStereoPanner) {
+      var pan = ctx.createStereoPanner();
+      pan.pan.value = Math.max(-0.32, Math.min(0.32, (midi - 62) / 75));
+      filter.connect(pan); pan.connect(track.gain);
+    } else {
+      filter.connect(track.gain);
+    }
+    var B = Math.min(0.0009, 0.00028 * Math.pow(2, (60 - midi) / 24)); // inharmonicity
+    var bright = 0.55 + vel * 0.9; // harder touch = more upper partials
+    var partials = midi < 55 ? 8 : midi < 74 ? 7 : 5;
+    for (var n = 1; n <= partials; n++) {
+      var freq = n * f0 * Math.sqrt(1 + B * n * n);
+      if (freq > 12500) break;
+      var amp = Math.pow(1 / n, 1.55) * Math.exp(-n / (3.2 * bright));
+      if (n === 1) amp = 0.7;
+      var pDecay = Math.max(0.14, ring / (1 + (n - 1) * 1.15));
+      var strings = n === 1 ? [-2.2, 2.2] : [0]; // detuned unison pair
+      strings.forEach(function (cents) {
+        var o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        o.detune.value = cents;
+        og.gain.setValueAtTime(amp / strings.length, at);
+        og.gain.exponentialRampToValueAtTime(0.0001, at + pDecay);
+        o.connect(og); og.connect(g);
+        o.start(at); o.stop(at + ring + 0.05);
+        track.sources.push(o);
+      });
+    }
+    // Felt-hammer transient: a whisper of filtered noise at the attack.
+    if (noiseBuffer) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuffer;
+      var bp = ctx.createBiquadFilter();
+      bp.type = "bandpass"; bp.Q.value = 0.7;
+      bp.frequency.value = Math.min(4200, Math.max(700, f0 * 3.5));
+      var ng = ctx.createGain();
+      ng.gain.setValueAtTime(vel * 0.1, at);
+      ng.gain.exponentialRampToValueAtTime(0.0001, at + 0.055);
+      src.connect(bp); bp.connect(ng); ng.connect(track.gain);
+      src.start(at, Math.random() * 0.4); src.stop(at + 0.09);
+      track.sources.push(src);
+    }
   }
   function schedule(piece, track, startAt) {
     var endBeat = 0;
@@ -362,7 +412,7 @@
   }
   function applyGain() {
     if (!master || !ctx) return;
-    var base = vol.value / 100 * 0.35;
+    var base = vol.value / 100 * 0.38; // fuller piano voice, compressor guards peaks
     var target = muted ? 0 : ducked ? base * 0.12 : base; // duck under voice/games
     var now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
@@ -374,15 +424,40 @@
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();
     master.gain.value = 0;
+    var out = ctx.destination;
     if (ctx.createDynamicsCompressor) {
-      // Even out loudness between pieces and dense/sparse passages.
+      // Gentle glue compression: even loudness between pieces and
+      // dense/sparse passages without squashing the piano's dynamics.
       var comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -24; comp.ratio.value = 4;
-      comp.attack.value = 0.01; comp.release.value = 0.3;
-      master.connect(comp); comp.connect(ctx.destination);
-    } else {
-      master.connect(ctx.destination);
+      comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3;
+      comp.attack.value = 0.004; comp.release.value = 0.28;
+      comp.connect(ctx.destination);
+      out = comp;
     }
+    master.connect(out);
+    // Concert-room warmth: a generated stereo impulse response (decaying,
+    // low-passed noise — no recorded samples) fed in parallel at a low
+    // wet level, so notes bloom and blend like a real piano in a room
+    // instead of sounding dry and electronic.
+    if (ctx.createConvolver) {
+      var seconds = 2.4, rate = ctx.sampleRate;
+      var impulse = ctx.createBuffer(2, Math.floor(rate * seconds), rate);
+      for (var ch = 0; ch < 2; ch++) {
+        var data = impulse.getChannelData(ch), smooth = 0;
+        for (var i = 0; i < data.length; i++) {
+          var t = i / data.length;
+          smooth += 0.32 * ((Math.random() * 2 - 1) - smooth);
+          data[i] = smooth * Math.pow(1 - t, 2.6) * 0.9;
+        }
+      }
+      var verb = ctx.createConvolver(); verb.buffer = impulse;
+      var wet = ctx.createGain(); wet.gain.value = 0.2;
+      master.connect(verb); verb.connect(wet); wet.connect(out);
+    }
+    // One second of noise reused for every hammer transient.
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    var nd = noiseBuffer.getChannelData(0);
+    for (var j = 0; j < nd.length; j++) nd[j] = Math.random() * 2 - 1;
   }
   function start() {
     if (playing || !enabled) return;

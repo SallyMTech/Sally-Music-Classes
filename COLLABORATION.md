@@ -844,3 +844,16 @@ official/authorized channels. Deadline today 20:00 IST.
   repeats beyond that were stripped. Exact agreement untouched.
 - `js/musical-terms.mjs` now lists only helpful technical terms;
   `tests/terms.test.mjs` audits the refined rule. Tests 119/119.
+
+## 2026-12-21 Background-music audio quality (Sally request)
+- Sally: «الموسيقى مش كتير حلوة حطها بجودة احلى».
+- Replaced the bare triangle-wave voice in `js/background-music.js` with a
+  richer synthesized piano: inharmonic multi-partial strings, detuned
+  unison pair on the fundamental, velocity-dependent brightness through a
+  gentle low-pass, soft hammer-noise transient, two-stage decay with a
+  long pedal ring, slight stereo placement by pitch, generated stereo
+  room reverb (convolver impulse, no recorded samples) and gentler glue
+  compression. Playlist, pieces, credits, ducking and controls unchanged.
+- Legal: still original synthesized performances of public-domain
+  compositions only; no recordings, no paid/unlicensed audio.
+- New guard test `tests/audio-quality.test.mjs`.
