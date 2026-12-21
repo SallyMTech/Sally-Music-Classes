@@ -822,3 +822,11 @@ official/authorized channels. Deadline today 20:00 IST.
 - Sally: «اعملي التصميم لون احمر بوردو». Layout unchanged.
 - Deep burgundy top bar, hero, side drawer and footer; cream/gold accents;
   cards stay paper with burgundy top border for readability; AA contrast kept.
+
+## 2026-12-21 Remove detailed slot explanation (Sally request)
+- Sally: students do not need the detailed earliest-two/contiguous-filling
+  explanation; they only need to see which hours are available.
+- Removed that paragraph from Registration, simplified How-it-works step 1
+  to "Choose an available Friday time" (AR/EN/HE), and removed the
+  "Why do I see only two times?" FAQ. Slot picker still shows available
+  hours; booking logic, agreement, price and approval-before-Bit unchanged.

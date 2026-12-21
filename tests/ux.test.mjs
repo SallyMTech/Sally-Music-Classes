@@ -162,3 +162,10 @@ test('burgundy-red dominant design, layout preserved (Sally 2026-12-21)',()=>{
  assert.match(css,/\.hero\{background:[\s\S]*linear-gradient\(160deg,var\(--burgundy-rich\)/);
  assert.match(css,/\.site-drawer\{background:linear-gradient\(180deg,var\(--burgundy\)/);
  assert.match(css,/footer\{background:linear-gradient\(180deg,var\(--burgundy\)/);});
+
+test('no detailed slot-filling explanation; only available hours (Sally 2026-12-21)',()=>{
+ assert.match(html,/اختاروا ساعة متاحة يوم الجمعة/);
+ assert.match(html,/Choose an available Friday time/);
+ assert.match(html,/id="slots"/);
+ for(const bad of ["أبكر موعدين","two earliest available","لماذا أرى موعدين","Why do I see only two","تُملأ المواعيد"])
+  assert.doesNotMatch(html,new RegExp(bad));});
