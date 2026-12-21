@@ -155,3 +155,10 @@ test("UX/UI polish layer, layout preserved (Sally 2026-12-21)",()=>{
  // approved layout untouched: top Sally Music World button, no big section
  assert.match(html,/music-world-hero-cta/);
  assert.doesNotMatch(html,/music-world-feature/);});
+
+test('burgundy-red dominant design, layout preserved (Sally 2026-12-21)',()=>{
+ assert.match(css,/--burgundy-deep:#3d0e1a/);
+ assert.match(css,/\.topbar,\.games-topbar\{background:linear-gradient\(90deg,var\(--burgundy-deep\)/);
+ assert.match(css,/\.hero\{background:[\s\S]*linear-gradient\(160deg,var\(--burgundy-rich\)/);
+ assert.match(css,/\.site-drawer\{background:linear-gradient\(180deg,var\(--burgundy\)/);
+ assert.match(css,/footer\{background:linear-gradient\(180deg,var\(--burgundy\)/);});

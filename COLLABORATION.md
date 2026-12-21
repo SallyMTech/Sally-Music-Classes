@@ -817,3 +817,8 @@ official/authorized channels. Deadline today 20:00 IST.
 - Readability: balanced headings, pretty paragraphs, selection colour.
 - Accessibility: forced-colors borders/focus, print hides fixed chrome.
 - Tests 117/117, npm run check OK.
+
+## 2026-12-21 Burgundy-red dominant design (Sally request)
+- Sally: «اعملي التصميم لون احمر بوردو». Layout unchanged.
+- Deep burgundy top bar, hero, side drawer and footer; cream/gold accents;
+  cards stay paper with burgundy top border for readability; AA contrast kept.

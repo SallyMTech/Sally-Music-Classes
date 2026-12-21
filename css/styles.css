@@ -660,3 +660,58 @@ a,button,.btn,.slot{touch-action:manipulation}
   body{padding-bottom:0;background:#fff}
   .section{padding:1.2rem 0}
 }
+
+/* Burgundy-red dominant design (2026-12-21, Sally: «اعملي التصميم
+   لون احمر بوردو»). Layout unchanged: deep burgundy top bar, hero,
+   drawer and footer; cream/gold accents; cards stay paper for
+   readability. Cream on burgundy and burgundy on gold keep AA. */
+:root{--burgundy-deep:#3d0e1a;--burgundy-rich:#6d1f33;--gold-bright:#d9b878}
+body{background:linear-gradient(180deg,#f6ead9,var(--cream) 320px)}
+.topbar,.games-topbar{background:linear-gradient(90deg,var(--burgundy-deep),var(--burgundy) 55%,var(--burgundy-rich));
+  border-bottom:2px solid var(--gold);color:var(--cream)}
+.topbar .brand-name,.games-topbar .brand-name{color:var(--cream)}
+.topbar .brand-name em{color:var(--gold-soft)}
+.topbar .menu-btn{color:var(--cream);border-color:var(--gold-soft)}
+.topbar .menu-btn:hover{background:rgba(232,211,174,.18)}
+.topbar .lang-switch{border-color:var(--gold-soft)}
+.topbar .lang-switch button{color:var(--cream)}
+.topbar .lang-switch button:hover{background:rgba(232,211,174,.18)}
+.topbar .lang-switch button.active,.topbar .lang-switch button[aria-pressed="true"]{
+  background:var(--gold-bright);color:var(--burgundy-deep)}
+.topbar .register-cta{background:linear-gradient(135deg,var(--gold-bright),var(--gold));
+  color:var(--burgundy-deep);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.topbar .mainnav a{color:var(--cream)}
+.topbar .mainnav a:hover,.topbar .mainnav a[aria-current="page"]{background:rgba(232,211,174,.2)}
+.hero{background:
+  radial-gradient(700px 380px at 85% -60px,rgba(217,184,120,.35),transparent 65%),
+  radial-gradient(600px 340px at 8% 110%,rgba(185,138,75,.22),transparent 65%),
+  linear-gradient(160deg,var(--burgundy-rich),var(--burgundy) 55%,var(--burgundy-deep));
+  color:var(--cream)}
+.hero::before{opacity:.22}
+.hero-notes span{color:var(--gold-soft);opacity:.28}
+.hero-copy h1{color:var(--cream)}
+.hero .eyebrow{color:var(--gold-soft)}
+.hero .lede{color:#f3e3cb}
+.hero .slogan{color:var(--gold-soft)}
+.hero-points{color:#ecdcc2}
+.hero .btn-ghost{color:var(--cream);border-color:var(--gold-soft)}
+.hero .btn-ghost:hover{background:rgba(232,211,174,.16)}
+.hero .music-world-hero-cta{background:linear-gradient(135deg,var(--gold-bright),var(--gold));
+  color:var(--burgundy-deep);border-color:var(--gold-bright)}
+.hero-logo{box-shadow:0 18px 44px rgba(0,0,0,.4),0 0 0 12px rgba(232,211,174,.22)}
+.section-alt{background:linear-gradient(180deg,rgba(92,31,46,.10),rgba(92,31,46,.16),rgba(92,31,46,.08))}
+.program,.steps li,.register-card,.card,.lesson,.knowledge-card,.faq details,.quiz{
+  border-color:#d9b8a6;border-top:3px solid var(--burgundy)}
+.site-drawer{background:linear-gradient(180deg,var(--burgundy),var(--burgundy-deep));color:var(--cream)}
+.site-drawer .drawer-title{color:var(--cream)}
+.site-drawer .drawer-close{color:var(--cream);border-color:var(--gold-soft)}
+.site-drawer .drawer-nav a{color:var(--cream)}
+.site-drawer .drawer-nav a:hover,.site-drawer .drawer-nav a[aria-current="page"]{background:rgba(232,211,174,.18)}
+.site-drawer .drawer-section-title{color:var(--gold-soft)}
+.site-drawer .lang-switch{border-color:var(--gold-soft)}
+.site-drawer .lang-switch button{color:var(--cream)}
+.site-drawer .lang-switch button.active,.site-drawer .lang-switch button[aria-pressed="true"]{
+  background:var(--gold-bright);color:var(--burgundy-deep)}
+footer{background:linear-gradient(180deg,var(--burgundy),var(--burgundy-deep));border-top:3px solid var(--gold)}
+::selection{background:var(--burgundy);color:var(--cream)}
+@media print{.hero{background:#fff;color:#000}.hero-copy h1,.hero .lede{color:#000}}
