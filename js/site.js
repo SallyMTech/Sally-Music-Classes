@@ -81,8 +81,8 @@
 // 2026-12-20; layout clarified 2026-12-21: «وخلي الاشياء الي من فوق
 // تكون بال לשונית»). The actual top heading/nav row and language switch
 // move into the side three-line drawer; the sticky top bar stays clean
-// and minimal: three-line button, logo/name, and Registration visible
-// everywhere. No-JS visitors still get the static top nav in the HTML.
+// and minimal: three-line button, logo/name, languages and Registration
+// visible everywhere (Sally: «ومن فوق يكون اللغات كمان»). No-JS visitors still get the static top nav in the HTML.
 // Trilingual labels ride the same data-ar/en/he system as the rest of
 // the site; booking/agreement rules are untouched.
 (function () {
@@ -150,6 +150,7 @@
   if (topbar) {
     topbar.classList.add("topbar-minimal");
     topbar.insertBefore(menuBtn, topbar.firstChild);
+    if (langSwitch) { langSwitch.classList.add("top-lang"); topbar.appendChild(langSwitch); }
     topbar.appendChild(cta);
   } else {
     // Games: a clean minimal top row above the world banner.
@@ -164,6 +165,7 @@
     brand.innerHTML = '<span class="brand-name">Sally <em>Music Classes</em></span>';
     bar.appendChild(menuBtn);
     bar.appendChild(brand);
+    if (langSwitch) { langSwitch.classList.add("top-lang"); bar.appendChild(langSwitch); }
     bar.appendChild(cta);
     header.parentNode.insertBefore(bar, header);
   }
@@ -219,7 +221,16 @@
     return wrap;
   }
   if (langSwitch) {
-    drawerSection("اللغة", "Language", "שפה").appendChild(langSwitch);
+    // Languages stay visible on top; a synced copy also lives in drawer.
+    var drawerLang = langSwitch.cloneNode(true);
+    drawerLang.removeAttribute("id");
+    drawerLang.classList.remove("top-lang");
+    drawerLang.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (window.SallyLang) window.SallyLang.apply(btn.getAttribute("data-lang-btn"));
+      });
+    });
+    drawerSection("اللغة", "Language", "שפה").appendChild(drawerLang);
   }
   // Games sound controls were also at the top: they join the לשונית.
   var gamesControls = document.querySelector("header .row");

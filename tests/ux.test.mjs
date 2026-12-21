@@ -54,14 +54,14 @@ test("accessibility + responsive breakpoints",()=>{
  assert.match(html,/name="viewport"/);});
 
 test("top items in side לשונית + Registration everywhere (Sally 2026-12-21)",()=>{
- // actual top headings + language move into the drawer (not clones);
- // sticky top bar keeps only menu button, logo/name, Registration
+ // headings move into drawer; languages + Registration stay on top,
+ // with a synced language copy in the drawer
  assert.match(site,/siteDrawer/);assert.match(site,/aria-expanded/);
  assert.match(site,/aria-controls/);assert.match(site,/Escape/);
  assert.match(site,/drawer-backdrop/);
  assert.match(site,/nav\.classList\.add\("drawer-nav"\)/);
  assert.match(site,/drawer\.appendChild\(nav\)/);
- assert.match(site,/appendChild\(langSwitch\)/);
+ assert.match(site,/top-lang/);assert.match(site,/drawerLang/);assert.match(site,/cloneNode\(true\)/);
  assert.match(site,/topbar-minimal/);
  assert.match(site,/drawer-games-controls/);
  // keyboard focus stays inside the open drawer
@@ -75,7 +75,7 @@ test("top items in side לשונית + Registration everywhere (Sally 2026-12-21
  assert.match(css,/\.site-drawer\{[^}]*inset-inline-start:0/);
  assert.match(css,/\.menu-btn\{[^}]*min-height:44px/);
  assert.match(css,/body\.drawer-open\{overflow:hidden\}/);
- assert.match(css,/\.topbar-minimal\{[^}]*flex-wrap:nowrap/);
+ assert.match(css,/\.topbar-minimal \.top-lang\{order:3/);assert.match(css,/\.topbar-minimal \.register-cta\{order:4/);
  assert.match(css,/\.site-drawer \.drawer-nav\{[^}]*flex-direction:column/);
  // circular bottom music button that opens the player panel
  const bg=readFileSync(new URL("../js/background-music.js",import.meta.url),"utf8");

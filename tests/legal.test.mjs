@@ -36,7 +36,7 @@ test('headings in side לשונית on every public page, minimalist kept (Sally
   assert.ok(s.indexOf('class="mainnav"')<s.indexOf('<main'),p+' nav in static HTML, moved to drawer by site.js');}
  const css=read('css/styles.css');
  assert.ok(css.includes('top items in the side לשונית'));
- assert.ok(css.includes('.topbar-minimal{flex-wrap:nowrap'));
+ assert.ok(css.includes('.topbar-minimal{flex-wrap:wrap'));
  assert.ok(read('js/site.js').includes('drawer.appendChild(nav)'));
  assert.ok(css.includes('Minimalist classic design'));});
 test('listen: soft piano behind calm female voice, toggle, stop sync',()=>{const l=read('js/listen.js');

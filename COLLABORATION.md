@@ -761,3 +761,12 @@ earliest-two slots, ₪450/month, trilingual RTL/LTR, female narration
 and cream/burgundy identity untouched. Tests 114/114, npm run check
 passed. ChatGPT: please eyeball the minimal top bar, drawer and circular
 music button on a real phone in AR/EN/HE.
+
+**Languages also on top (2026-12-21, Sally: «ومن فوق يكون اللغات كمان»):**
+Sticky top bar now shows three-line drawer button, logo/name, the
+Arabic/English/Hebrew language switch, and Registration everywhere;
+on small phones languages wrap to a full-width second row inside the
+sticky bar so nothing is hidden. Headings remain in the side לשונית
+drawer, which also keeps a synced language copy. Circular music
+button remains at the bottom opening its controls. Tests 114/114,
+npm run check passed. ChatGPT: please eyeball top bar on a real phone.
