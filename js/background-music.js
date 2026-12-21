@@ -177,9 +177,15 @@
     muted = localStorage.getItem("sally-bg-music-muted") === "on";
   } catch (e) {}
   var lang = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
+  // Sally (2026-12-21): «خلي الموسيقى تنزل لتحت» + «يكون في كبسة
+  // دائرة وتفتح» — one tidy circular note button at the bottom that
+  // expands into the player panel (play/pause, previous/next, mute,
+  // volume, track name). Second tap or Escape closes it and focus
+  // returns to the circular button.
   var bar = document.createElement("div");
   bar.className = "bg-music";
   bar.innerHTML =
+    '<div class="bg-music-panel" id="bgMusicPanel" role="region" hidden>' +
     '<button type="button" class="bg-music-btn" aria-pressed="false"></button>' +
     '<span class="bg-music-nav">' +
     '<button type="button" class="bg-music-prev"></button>' +
@@ -187,8 +193,12 @@
     '<button type="button" class="bg-music-mute" aria-pressed="false"></button></span>' +
     '<label class="bg-music-vol"><span></span>' +
     '<input type="range" min="0" max="100" value="35" aria-label="Volume"></label>' +
-    '<div class="bg-music-credit" role="status" aria-live="polite"></div>';
+    '<div class="bg-music-credit" role="status" aria-live="polite"></div></div>' +
+    '<button type="button" class="bg-music-fab" aria-expanded="false" ' +
+    'aria-controls="bgMusicPanel"><span aria-hidden="true">♪</span></button>';
   document.body.appendChild(bar);
+  var fab = bar.querySelector(".bg-music-fab");
+  var panel = bar.querySelector(".bg-music-panel");
   var btn = bar.querySelector(".bg-music-btn");
   var prevBtn = bar.querySelector(".bg-music-prev");
   var nextBtn = bar.querySelector(".bg-music-next");
@@ -208,16 +218,27 @@
     var a = document.createElement("a");
     a.href = piece.url; a.target = "_blank"; a.rel = "noopener noreferrer";
     a.textContent = L === "he" ? "האזינו ליצירה (Piece) המלאה" : L === "en" ? "Listen to the full piece" : "استمع إلى المقطوعة كاملة";
+    credit.title = span.textContent;
     credit.appendChild(span); credit.appendChild(document.createTextNode(" · "));
     credit.appendChild(a);
   }
   function labels() {
     var L = lang();
+    var open = !panel.hidden;
+    fab.setAttribute("aria-expanded", open ? "true" : "false");
+    fab.setAttribute("aria-label", open
+      ? (L === "he" ? "סגירת נגן המוזיקה" : L === "en" ? "Close music player" : "إغلاق مشغّل الموسيقى")
+      : (L === "he" ? "פתיחת נגן המוזיקה" : L === "en" ? "Open music player" : "فتح مشغّل الموسيقى"));
+    panel.setAttribute("aria-label",
+      L === "he" ? "נגן מוזיקת רקע" : L === "en" ? "Background music player" : "مشغّل الموسيقى الخلفية");
     btn.textContent = playing
+      ? (L === "he" ? "⏸ השהיה" : L === "en" ? "⏸ Pause" : "⏸ إيقاف مؤقت")
+      : (L === "he" ? "▶ ניגון" : L === "en" ? "▶ Play" : "▶ تشغيل");
+    btn.setAttribute("aria-label", playing
       ? (L === "he" ? "⏸ השהיית מוזיקת הרקע" : L === "en" ? "⏸ Pause background music" : "⏸ إيقاف الموسيقى الخلفية")
       : enabled
         ? (L === "he" ? "🎼 פסנתר (Piano) קלאסי (Classical) ברקע — באך (Bach) תחילה, יתחיל במגע הראשון" : L === "en" ? "🎼 Classical piano in the background — Bach first, starts on first tap" : "🎼 بيانو (Piano) كلاسيكي (Classical) في الخلفية — باخ (Bach) أولًا، بيبدأ عند أول لمسة")
-        : (L === "he" ? "🎼 ניגון מוזיקה קלאסית (Classical Music) ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية (Classical Music) خلفية");
+        : (L === "he" ? "🎼 ניגון מוזיקה קלאסית (Classical Music) ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية (Classical Music) خلفية"));
     prevBtn.textContent = L === "he" ? "⏮ הקודם" : L === "en" ? "⏮ Previous" : "⏮ السابق";
     nextBtn.textContent = L === "he" ? "הבא ⏭" : L === "en" ? "Next ⏭" : "التالي ⏭";
     muteBtn.textContent = muted
@@ -232,6 +253,19 @@
     btn.setAttribute("aria-pressed", (playing || enabled) ? "true" : "false");
     renderCredit();
   }
+  function setPanelOpen(open, returnFocus) {
+    panel.hidden = !open;
+    bar.classList.toggle("bg-music-open", open);
+    labels();
+    if (open) btn.focus();
+    else if (returnFocus) fab.focus();
+  }
+  fab.addEventListener("click", function () {
+    setPanelOpen(panel.hidden, true);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !panel.hidden) setPanelOpen(false, true);
+  });
   function tone(track, midi, at, dur, vel) {
     // Gentle piano-like voice: triangle fundamental + soft octave partial,
     // quick attack and a long exponential decay.

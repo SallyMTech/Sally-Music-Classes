@@ -27,16 +27,17 @@ test('minimalist classic design, pretty and calm',()=>{const css=read('css/style
 
 test('TTS default speed 1.2x with speed control',()=>{const l=read('js/listen.js');assert.ok(l.includes('var rate = 1.2'));assert.ok(l.includes('u.rate = rate'));assert.ok(l.includes('data-listen-speed'));assert.ok(l.includes('<option value="1.2" selected>'));assert.ok(!l.includes('u.rate = 0.95'))});
 
-test('top headings restored on every public page, minimalist kept',()=>{
+test('headings in side לשונית on every public page, minimalist kept (Sally 2026-12-21)',()=>{
  const pages=['index.html','arabic-music.html','classical-music.html','knowledge.html','harmony.html','bagrut.html','games.html','privacy.html'];
  const titles=['الرئيسية','عن سالي','البرامج','التسجيل','منطقة الطلاب','الموسيقى العربية (Arabic Music)','الموسيقى الكلاسيكية (Classical Music)','تعليم البيانو (Piano Education)','موسوعة الموسيقى (Music Encyclopedia)','الهارموني (Harmony)','تحضير البجروت (Bagrut)','عالم سالي الموسيقي (Sally Music World)'];
  for(const p of pages){const s=read(p);const nav=s.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)[0];
   const labels=[...nav.matchAll(/data-ar="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(labels,titles,p);
-  assert.ok(s.indexOf('class="mainnav"')<s.indexOf('<main'),p+' nav at top');}
+  assert.ok(s.indexOf('class="mainnav"')<s.indexOf('<main'),p+' nav in static HTML, moved to drawer by site.js');}
  const css=read('css/styles.css');
- assert.ok(css.includes('Top headings restored'));
- assert.ok(css.includes('.topbar .mainnav{order:3;flex-basis:100%'));
+ assert.ok(css.includes('top items in the side לשונית'));
+ assert.ok(css.includes('.topbar-minimal{flex-wrap:nowrap'));
+ assert.ok(read('js/site.js').includes('drawer.appendChild(nav)'));
  assert.ok(css.includes('Minimalist classic design'));});
 test('listen: soft piano behind calm female voice, toggle, stop sync',()=>{const l=read('js/listen.js');
  for(const ok of ['data-listen-piano','aria-pressed','PIANO_LEVEL = 0.045','startPiano','stopPiano','pausePiano','resumePiano','pickVoice','MALE_NAMES','FEMALE_NAMES','u.pitch = 0.95','sentences(text)','SallyBackgroundMusic'])assert.ok(l.includes(ok),ok);

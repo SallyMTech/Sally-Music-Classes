@@ -740,3 +740,24 @@ approval-before-Bit, earliest-two slots, ₪450/month and the exact Jan–Jun
 200. ChatGPT: please verify the remaining performance/score-following
 videos from official/authorized channels and review the expressive
 shaping amounts by ear on a real device.
+
+**Layout: top items into the לשונית + circular bottom music button
+(2026-12-21, Sally: «خلي الموسيقى تنزل لتحت» + «وخلي الاشياء الي من
+فوق تكون بال לשונית» + «يكون في كبسة دائرة وتفتح»):** Sticky top bar
+is now minimal only — three-line button, logo/name, Registration visible
+everywhere. The actual heading/nav row and language switch move (not
+clone) into the side three-line לשונית drawer (games page gets the same
+drawer; its language + sound controls move in too; admin untouched).
+Drawer: focus moves to close on open, Tab is trapped inside, Escape/
+backdrop/link closes, focus returns to the three-line button. Music is
+one tidy circular ♪ button at the bottom (safe-area aware, clear of the
+sticky Register) that expands into the player panel — play/pause,
+previous/next, mute, volume, track name/credit, trilingual labels,
+aria-expanded/controls; second tap or Escape closes with focus back on
+the circle. Music hides while the drawer or harmony modal is open, and
+body/scroll padding keeps forms, signature and game controls reachable
+above it. Exact agreement text, booking/approval-before-Bit rules,
+earliest-two slots, ₪450/month, trilingual RTL/LTR, female narration
+and cream/burgundy identity untouched. Tests 114/114, npm run check
+passed. ChatGPT: please eyeball the minimal top bar, drawer and circular
+music button on a real phone in AR/EN/HE.

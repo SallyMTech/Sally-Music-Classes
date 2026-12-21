@@ -53,11 +53,19 @@ test("accessibility + responsive breakpoints",()=>{
  assert.match(css,/@media\(max-width:560px\)/);
  assert.match(html,/name="viewport"/);});
 
-test("side drawer + Registration visible everywhere (Sally 2026-12-20)",()=>{
- // additive drawer: top heading row stays, drawer duplicates its links
+test("top items in side לשונית + Registration everywhere (Sally 2026-12-21)",()=>{
+ // actual top headings + language move into the drawer (not clones);
+ // sticky top bar keeps only menu button, logo/name, Registration
  assert.match(site,/siteDrawer/);assert.match(site,/aria-expanded/);
  assert.match(site,/aria-controls/);assert.match(site,/Escape/);
- assert.match(site,/drawer-backdrop/);assert.match(site,/cloneNode/);
+ assert.match(site,/drawer-backdrop/);
+ assert.match(site,/nav\.classList\.add\("drawer-nav"\)/);
+ assert.match(site,/drawer\.appendChild\(nav\)/);
+ assert.match(site,/appendChild\(langSwitch\)/);
+ assert.match(site,/topbar-minimal/);
+ assert.match(site,/drawer-games-controls/);
+ // keyboard focus stays inside the open drawer
+ assert.match(site,/e\.key !== "Tab"/);
  // trilingual labels for menu, close and the Registration CTA
  for(const s of ["فتح قائمة التنقل","Open navigation menu","פתיחת תפריט הניווט",
    "التسجيل في الدروس \\(Lesson\\)","Register for lessons","הרשמה לשיעורים \\(Lesson\\)"])
@@ -67,8 +75,18 @@ test("side drawer + Registration visible everywhere (Sally 2026-12-20)",()=>{
  assert.match(css,/\.site-drawer\{[^}]*inset-inline-start:0/);
  assert.match(css,/\.menu-btn\{[^}]*min-height:44px/);
  assert.match(css,/body\.drawer-open\{overflow:hidden\}/);
- // top nav is never hidden to make room for the drawer
- assert.doesNotMatch(css,/\.mainnav\{[^}]*display:none/);});
+ assert.match(css,/\.topbar-minimal\{[^}]*flex-wrap:nowrap/);
+ assert.match(css,/\.site-drawer \.drawer-nav\{[^}]*flex-direction:column/);
+ // circular bottom music button that opens the player panel
+ const bg=readFileSync(new URL("../js/background-music.js",import.meta.url),"utf8");
+ assert.match(bg,/bg-music-fab/);assert.match(bg,/aria-controls="bgMusicPanel"/);
+ assert.match(bg,/setPanelOpen/);assert.match(bg,/panel\.hidden/);
+ for(const s of ["فتح مشغّل الموسيقى","Open music player","פתיחת נגן המוזיקה",
+   "إغلاق مشغّل الموسيقى","Close music player","סגירת נגן המוזיקה"])
+  assert.ok(bg.includes(s),s);
+ assert.match(css,/\.bg-music-fab\{[^}]*border-radius:50%/);
+ assert.match(css,/\.bg-music\{[^}]*bottom:calc\(1rem \+ env\(safe-area-inset-bottom/);
+ assert.match(css,/body\.drawer-open \.bg-music/);});
 
 test("credential line not at top; kept in About (Sally 2026-12-21)",()=>{
  const hero=html.slice(html.indexOf('<section class="hero"'),html.indexOf('<!-- ABOUT -->'));

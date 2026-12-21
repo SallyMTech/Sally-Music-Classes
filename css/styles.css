@@ -550,3 +550,71 @@ strong,b{font-weight:700}
   #agreementText{font-size:1.02rem;line-height:1.85}
   #agreementText .agreement-year{font-size:1.8rem}
 }
+
+/* Sally layout (2026-12-21): top items in the side לשונית, music down.
+   «وخلي الاشياء الي من فوق تكون بال לשונית» + «خلي الموسيقى تنزل لتحت»
+   + «يكون في كبسة دائرة وتفتح». Sticky top bar is minimal only:
+   three-line button, logo/name, Registration visible everywhere.
+   Headings + language (+ games sound) live in the drawer. Music is one
+   circular note button at the bottom expanding into its player panel. */
+html{scroll-padding-top:84px;scroll-padding-bottom:112px}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.topbar-minimal{flex-wrap:nowrap;gap:.6rem;min-height:64px;
+  padding:.45rem max(.8rem,env(safe-area-inset-right,0px)) .45rem max(.8rem,env(safe-area-inset-left,0px))}
+.topbar-minimal .menu-btn{flex:none;order:1}
+.topbar-minimal .brand{order:2;min-width:0;margin-inline-end:auto}
+.topbar-minimal .brand-logo{width:42px;height:42px;flex:none}
+.topbar-minimal .brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-minimal .register-cta{order:3;flex:none;padding:.5rem .85rem;white-space:nowrap}
+.games-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;
+  background:rgba(252,249,243,.97);border-bottom:1px solid var(--gold-soft)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  border-bottom:1px solid var(--gold-soft);padding-bottom:.6rem}
+.drawer-title{margin:0;font-size:1.35rem}
+.site-drawer .drawer-nav{display:flex;flex-direction:column;gap:.25rem;margin:1rem 0}
+.site-drawer .drawer-nav a{text-decoration:none;color:var(--burgundy);font-weight:700;
+  padding:.65rem .8rem;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.site-drawer .drawer-nav a:hover,.site-drawer .drawer-nav a[aria-current="page"]{background:#f1e2cb}
+.drawer-section{border-top:1px solid var(--gold-soft);padding:.9rem 0;margin:.4rem 0}
+.drawer-section-title{margin:0 0 .6rem;font-size:1rem;color:var(--muted)}
+.site-drawer .lang-switch{display:flex;width:100%}
+.site-drawer .lang-switch button{flex:1;min-height:44px}
+.drawer-games-controls{flex-direction:column;align-items:stretch!important;gap:.7rem}
+.drawer-games-controls .vol{display:flex;align-items:center;gap:.6rem}
+.drawer-games-controls input[type=range]{flex:1;min-height:44px}
+.site-drawer .drawer-cta{margin-top:1rem}
+
+/* Circular music button at the bottom; panel opens above it. Clear of
+   the sticky Register (top), safe-area aware, below drawer/modal. */
+.bg-music{position:fixed;inset-inline-start:auto;inset-inline-end:max(1rem,env(safe-area-inset-right,0px));
+  bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:45;
+  display:flex;flex-direction:column;align-items:flex-end;gap:.6rem;
+  max-width:min(92vw,380px);background:transparent;border:0;box-shadow:none;padding:0}
+.bg-music-fab{width:56px;height:56px;min-width:56px;min-height:56px;border-radius:50%;
+  border:2px solid var(--gold);background:var(--burgundy);color:#fff;
+  font-size:1.55rem;line-height:1;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(92,31,46,.28)}
+.bg-music-fab:hover{background:#4a1825}
+.bg-music-fab[aria-expanded="true"]{background:#4a1825;border-color:var(--burgundy)}
+.bg-music-panel{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;
+  width:min(92vw,380px);max-height:min(52vh,340px);overflow-y:auto;
+  background:rgba(255,253,248,.98);border:1px solid #e9dfca;border-radius:16px;
+  padding:.7rem;box-shadow:0 12px 32px rgba(92,31,46,.20)}
+.bg-music-panel[hidden]{display:none}
+.bg-music-panel .bg-music-btn{min-height:44px}
+.bg-music-panel .bg-music-nav{display:inline-flex;gap:.35rem;flex-wrap:wrap}
+.bg-music-panel .bg-music-nav button{min-height:44px}
+.bg-music-panel .bg-music-vol{display:flex;gap:.4rem;align-items:center;flex:1 1 150px}
+.bg-music-panel .bg-music-vol input{flex:1;min-height:44px}
+.bg-music-panel .bg-music-credit{flex-basis:100%;font-size:.9rem;line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.drawer-open .bg-music,body:has(.harmony-modal) .bg-music{visibility:hidden}
+@media(max-width:560px){
+  .topbar-minimal{gap:.45rem;padding-inline:.6rem}
+  .topbar-minimal .brand-logo{width:38px;height:38px}
+  .topbar-minimal .brand-name{font-size:.95rem}
+  .topbar-minimal .register-cta{padding:.45rem .65rem;font-size:.95rem}
+  .bg-music{inset-inline-end:max(.75rem,env(safe-area-inset-right,0px));
+    bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}
+  .bg-music-panel{width:min(92vw,340px)}
+}
