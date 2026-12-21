@@ -85,6 +85,9 @@ test("harmony questions and voices are trilingual", () => {
 
 test("Sally Music World is branded and prominent in the unified site", () => {
   const index = read("index.html"), games = read("games.html");
+  assert.match(index, /id="sally-music-world"/);
+  assert.match(index, /music-world-feature/);
+  assert.match(index, /music-world-hero-cta" href="games\.html"/);
   assert.match(index, /music-world-banner/);
   assert.match(index, /music-world-wordmark/);
   assert.match(index, /Sally Music World/);

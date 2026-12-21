@@ -787,3 +787,6 @@ Still outstanding (honest): Supabase not connected so central
 registration submit stays disabled with the setup warning; real-device
 iPhone Safari eyeball + female narration listening; og:image needs a
 hosted raster logo. ChatGPT: please re-audit on a real phone AR/EN/HE.
+
+
+**Sally Music World prominent (2026-12-21, Sally: «حط sally music world الي فيها الالعاب»):** Homepage hero now has a direct 🎮 Sally Music World — Games button to `games.html`, and a prominent trilingual Sally Music World feature section sits immediately after the hero with a Play now button, before About. Existing student-area games banner/cards and drawer link remain. Registration/languages top bar, exact agreement and booking rules untouched.
