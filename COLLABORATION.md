@@ -651,3 +651,10 @@ disconnecting joined Arabic script (English-only now). All nine pages
 preconnect + display=swap. New tests/fonts.test.mjs. Content, rules,
 agreement text and layout untouched. ChatGPT: please eyeball AR/HE/EN
 headings and nav on a real phone.
+
+**No credential line at top (2026-12-21, Sally):** Sally asked to remove
+"خريجة تربية موسيقية" from under her name at the top. Verified the GitHub
+hero/header carry no credential line (name/logo/slogan only); credentials
+remain in the About section (`ul.credentials`). Added a guard test in
+`tests/ux.test.mjs` asserting the credential text/classes never appear in
+header/hero and stay in About.
