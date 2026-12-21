@@ -94,3 +94,17 @@ test("heading order is sane (one h1, no skipped levels)",()=>{
  for(let i=1;i<levels.length;i++)
   assert.ok(levels[i]<=levels[i-1]+1,
    `heading jumps h${levels[i-1]} -> h${levels[i]}`);});
+
+test("performance links sit under their own repertoire entry",()=>{
+ const arts=[...html.matchAll(/<article class="program"><h3>(.*?)<\/h3>(.*?)<\/article>/gs)]
+  .map(m=>({title:m[1],body:m[2]}));
+ assert.equal(arts.length,19,"19 repertoire entries");
+ const byTitle=t=>arts.find(a=>a.title.includes(t));
+ assert.ok(byTitle("Well-Tempered").body.includes("bachvereniging.nl/en/bwv/bwv-846"));
+ assert.ok(byTitle("Moonlight").body.includes("youtube.com/watch?v=RrHKHzHphFM"));
+ assert.ok(byTitle("Liebesträume").body.includes("youtube.com/watch?v=CSVyDfJST1M"));
+ assert.ok(byTitle("Clair de lune").body.includes("youtube.com/watch?v=NoMrWiFL5mU"));
+ for(const a of arts){
+  const hasPerf=/bachvereniging|youtube\.com/.test(a.body);
+  const hasNote=a.body.includes("being verified — it will");
+  assert.ok(hasPerf!==hasNote,`${a.title}: exactly one of performance link / being-verified note`);}});

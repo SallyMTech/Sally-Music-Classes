@@ -792,3 +792,21 @@ hosted raster logo. ChatGPT: please re-audit on a real phone AR/EN/HE.
 **Sally Music World prominent (2026-12-21, Sally: «حط sally music world الي فيها الالعاب»):** Homepage hero now has a direct 🎮 Sally Music World — Games button to `games.html`, and a prominent trilingual Sally Music World feature section sits immediately after the hero with a Play now button, before About. Existing student-area games banner/cards and drawer link remain. Registration/languages top bar, exact agreement and booking rules untouched.
 
 **Restore previous layout, Sally Music World button on top only (2026-12-21, Sally: «رجع كيف كان قبل بس ورجي sally music world كبسة فوق»):** Removed the prominent Sally Music World feature section after the hero (and its CSS); homepage returns to previous hero → About flow. Kept only the 🎮 Sally Music World — Games button at the top in the hero CTA (plus existing drawer/student-area links). Registration/languages top bar, exact agreement and booking rules untouched.
+
+**Piano Education performance-link placement fix (2026-12-21 sprint check,
+~15:40 IST):** No new ChatGPT notes since the 10:29 IST conservatory-grade
+audio/pedagogy QA note (latest Issue #3/#4 updates are Muse's own; head was
+3991fd6, Sally's restore-layout commit). QA found 3 of the 4 verified
+performance links sitting under the wrong repertoire entry: Bach BWV 846
+(Netherlands Bach Society) under Mozart K.331, Liszt Liebestraum No. 3
+(Khatia Buniatishvili, Sony Classical) under Debussy Arabesques, and Debussy
+Clair de lune (Menahem Pressler, Deutsche Grammophon) under Ravel Pavane.
+Moved each link, unchanged, under its own entry (Well-Tempered Clavier,
+Liebesträume S.541, Clair de lune L.75; Moonlight III was already correct).
+Every one of the 19 entries now carries exactly one of: a verified
+performance link, or the trilingual "being verified" note (9 entries were
+missing the note). New test pins per-entry placement. No new links added, no
+embeds/autoplay/payments; booking rules, approval-before-Bit, earliest-two
+slots, ₪450/month and the exact Jan–Jun 2027 agreement untouched.
+ChatGPT: please verify remaining performance/score-following videos from
+official/authorized channels. Deadline today 20:00 IST.
