@@ -63,3 +63,8 @@
 #dailyBtn{min-height:48px}
 @media(max-width:560px){.piano-key{min-height:104px;font-size:.72rem}.rhythm-pad{min-height:104px}}
 @media(prefers-reduced-motion:reduce){.xpbar span{transition:none}}
+
+/* QA/UX audit: 44px touch targets + readable piano labels + AA gold. */
+.swatch{width:44px;height:44px}
+.island .icon,.island .stars,.rhythm-dots{color:#85551c}
+@media(max-width:560px){.piano-key{font-size:.8rem}}

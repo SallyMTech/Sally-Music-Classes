@@ -114,3 +114,31 @@ test("agreement presentation: pretty RTL, 2027 underneath, text exact (Sally 202
  assert.match(css,/#agreementText \.agreement-copyright\{text-align:center;direction:ltr;/);
  // exact agreement wording untouched (hash guard lives in logic.test.mjs)
  assert.match(booking,/AGREEMENT_TEXT\.split/);});
+
+test("QA/UX audit fixes (2026-12-21)",()=>{
+ const gamesCss=readFileSync(new URL("../css/games.css",import.meta.url),"utf8");
+ const gamesJs=readFileSync(new URL("../js/games.js",import.meta.url),"utf8");
+ const admin=readFileSync(new URL("../admin.html",import.meta.url),"utf8");
+ const notFound=readFileSync(new URL("../404.html",import.meta.url),"utf8");
+ // AA gold text + 16px inputs + drawer scroll lock
+ assert.match(css,/--gold-text:#85551c/);
+ assert.match(css,/input,select,textarea\{font-size:1rem\}/);
+ assert.match(css,/body\.drawer-open\{overflow:hidden\}/);
+ // 44px swatches, readable piano labels
+ assert.match(gamesCss,/\.swatch\{width:44px;height:44px\}/);
+ assert.match(gamesCss,/\.piano-key\{font-size:\.8rem\}/);
+ // island buttons keep their button role
+ assert.doesNotMatch(gamesJs,/role="listitem"/);
+ // admin labels associated + autocomplete
+ for(const id of ["email","password","progStudent","progDate","progFocus","progNotes","progGoal"])
+  assert.match(admin,new RegExp(`<label for="${id}"`));
+ assert.match(admin,/autocomplete="current-password"/);
+ // slot focus restore + arrow-key radio pattern; error focus
+ assert.match(booking,/nb\.focus\(\)/);
+ assert.match(booking,/ArrowRight/);
+ assert.match(booking,/\$\("formMsg"\)\.focus\(\)/);
+ assert.match(html,/id="formMsg" aria-live="polite" tabindex="-1"/);
+ // favicon + branded 404 with absolute project paths
+ assert.match(html,/rel="icon" href="assets\/favicon\.svg"/);
+ assert.match(notFound,/\/Sally-Music-Classes\/#register/);
+ assert.match(notFound,/© 2027 Sally Gharzuzi\. All rights reserved\./);});

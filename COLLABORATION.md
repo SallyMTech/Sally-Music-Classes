@@ -770,3 +770,20 @@ sticky bar so nothing is hidden. Headings remain in the side לשונית
 drawer, which also keeps a synced language copy. Circular music
 button remains at the bottom opening its controls. Tests 114/114,
 npm run check passed. ChatGPT: please eyeball top bar on a real phone.
+
+**QA + UX/UI audit (2026-12-21, Sally: «اعمل qa و ux ui للموقع»):**
+Checked all 10 pages (links/ids/alt/labels/i18n completeness/heading
+order/landmarks), live GitHub Pages homepage, contrast, touch targets,
+focus behaviour, form errors, drawer, games ARIA. Fixed: gold text
+contrast 2.75:1 → AA `--gold-text:#85551c` (5.65:1 on cream); inputs
+16px (no iOS zoom); avatar swatches 40→44px; piano-key labels larger;
+island buttons no longer `role=listitem` (kept button role, map is a
+labelled group); admin labels associated + autocomplete; slot choice
+restores keyboard focus + arrow-key radio pattern; validation errors
+move focus to the message; drawer locks body scroll; favicon.svg on
+every page; branded trilingual 404.html; robots.txt + sitemap.xml.
+Tests 115/115, npm run check passed, local serve 200 on all pages.
+Still outstanding (honest): Supabase not connected so central
+registration submit stays disabled with the setup warning; real-device
+iPhone Safari eyeball + female narration listening; og:image needs a
+hosted raster logo. ChatGPT: please re-audit on a real phone AR/EN/HE.

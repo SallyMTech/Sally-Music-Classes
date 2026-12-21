@@ -34,8 +34,13 @@ function renderSlots(avail){
   return `<button type="button" class="slot" role="radio" aria-checked="${selectedSlot===s.id}"
    data-slot="${s.id}">${L("الجمعة","Friday","יום שישי")}<br><strong>${s.start}–${s.end}</strong><br>
    <span class="small">${L("متاح","Available","פנוי")}</span></button>`}).join("");
- document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
-  selectedSlot=Number(b.dataset.slot);renderSlots(avail);});}
+ document.querySelectorAll(".slot").forEach((b,i,all)=>{
+  b.onclick=()=>{selectedSlot=Number(b.dataset.slot);renderSlots(avail);
+   const nb=document.querySelector(`.slot[data-slot="${selectedSlot}"]`);
+   if(nb)nb.focus();};
+  b.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+   e.preventDefault();const d=(e.key==="ArrowRight"||e.key==="ArrowDown")?1:-1;
+   const n=all[(i+d+all.length)%all.length];if(n)n.focus();};});}
 renderSlots(null);
 // Exact agreement supplied by Sally: VIEW-ONLY inside the site, no
 // download link/affordance. Rendered verbatim from agreement-text.mjs.
@@ -206,7 +211,7 @@ $("regForm").addEventListener("submit",async e=>{
   termsAgreed:agreementOpened,termsVersion:TERMS_VERSION,...agreementInput()};
  if(waitlistMode){
   const wv=validateWaitlist(input);
-  if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(wv.errors)}</div>`;return;}
+  if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(wv.errors)}</div>`;$("formMsg").focus();return;}
   $("submitBtn").disabled=true;
   const {data,error}=await sb.rpc("join_waitlist",{p_full_name:input.fullName.trim(),
    p_phone:input.phone.trim(),p_email:input.email.trim()||null,p_start_month:input.startMonth,
@@ -223,7 +228,7 @@ $("regForm").addEventListener("submit",async e=>{
  const v=validateRegistration(input);
  if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${v.errors.includes("terms")
    ?L("يجب قراءة اتفاقية التسجيل لفترة يناير–يونيو 2027 والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة.","You must read and agree to the January–June 2027 registration agreement before registering — the time cannot be held and Bit cannot be paid without agreement.","יש לקרוא ולאשר את הסכם ההרשמה לינואר–יוני 2027 לפני ההרשמה — לא ניתן לשמור מועד או לשלם ב-Bit ללא הסכמה.")
-   :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;return;}
+   :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;$("formMsg").focus();return;}
  $("submitBtn").disabled=true;$("formMsg").innerHTML=`<div class="msg warn">${L("جارٍ تأكيد توفّر الموعد…","Confirming the time is available…","מאשרים שהמועד פנוי…")}</div>`;
  // Availability is confirmed by the DB hold BEFORE any Bit button is shown.
  const {data,error}=await sb.rpc("create_registration",{p_full_name:input.fullName.trim(),

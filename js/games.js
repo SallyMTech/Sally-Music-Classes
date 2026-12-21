@@ -150,7 +150,7 @@ function renderProfile(){
  av.textContent=ACCESSORY[progress.avatar?.accessory]||"♪";
  $("accessory").value=progress.avatar?.accessory||"none";}
 function renderMap(){
- $("map").innerHTML=ISLANDS.map(i=>`<button type="button" role="listitem"
+ $("map").innerHTML=ISLANDS.map(i=>`<button type="button"
   class="island${i.playable?"":" locked"}" data-island="${i.id}"
   ${i.playable?"":"disabled aria-disabled=\"true\""}>
   <span class="icon">${i.playable?"♪":"🔒"}</span>

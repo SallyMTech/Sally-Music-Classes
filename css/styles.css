@@ -624,3 +624,12 @@ body.drawer-open .bg-music,body:has(.harmony-modal) .bg-music{visibility:hidden}
     bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}
   .bg-music-panel{width:min(92vw,340px)}
 }
+
+/* QA/UX audit (2026-12-21): WCAG AA gold text (was #b98a4b = 2.75:1),
+   16px inputs (no iOS zoom), drawer scroll lock. */
+:root{--gold-text:#85551c}
+.eyebrow,.program-meta,.lesson-meta,.world-brand-eyebrow,.brand-name em,
+.step-note,#agreementText .agreement-brand,#agreementText .agreement-year,
+#agreementText .agreement-copyright{color:var(--gold-text)}
+input,select,textarea{font-size:1rem}
+body.drawer-open{overflow:hidden}

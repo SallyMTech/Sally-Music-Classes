@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@400;500;600;700&family=Heebo:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css"><meta name="theme-color" content="#5c1f2e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sally Music Classes">
@@ -15,8 +16,8 @@
 <h1 data-ar="لوحة الإدارة" data-en="Admin dashboard" data-he="לוח ניהול">لوحة الإدارة</h1><div id="langToggle" class="lang-switch" role="group" aria-label="اللغة / Language / שפה"><button type="button" data-lang-btn="ar" aria-pressed="true">العربية</button><button type="button" data-lang-btn="en" aria-pressed="false">English</button><button type="button" data-lang-btn="he" aria-pressed="false">עברית</button></div></header><main id="main">
 <section class="card" id="loginCard"><h2 data-ar="تسجيل دخول سالي" data-en="Sally login" data-he="התחברות סאלי">تسجيل دخول سالي</h2>
 <div id="setupWarn" class="msg warn hidden" data-ar="قاعدة البيانات غير موصولة بعد. اتبعي SETUP.md." data-en="Database not connected yet. Follow SETUP.md." data-he="מסד הנתונים עדיין לא מחובר. עקבי אחר SETUP.md.">قاعدة البيانات غير موصولة بعد. اتبعي SETUP.md.</div>
-<form id="loginForm"><label data-ar="البريد الإلكتروني" data-en="Email" data-he="דוא״ל">البريد الإلكتروني</label><input id="email" type="email" required>
-<label data-ar="كلمة المرور" data-en="Password" data-he="סיסמה">كلمة المرور</label><input id="password" type="password" required>
+<form id="loginForm"><label for="email" data-ar="البريد الإلكتروني" data-en="Email" data-he="דוא״ל">البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username">
+<label for="password" data-ar="كلمة المرور" data-en="Password" data-he="סיסמה">كلمة المرور</label><input id="password" type="password" required autocomplete="current-password">
 <div id="loginMsg" aria-live="polite"></div><button data-ar="دخول" data-en="Log in" data-he="התחברות">دخول</button></form>
 <p class="small" data-ar="الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود." data-en="Login via Supabase Auth; data is protected by RLS policies. No password is in the code." data-he="ההתחברות דרך Supabase Auth; הנתונים מוגנים במדיניות RLS. אין סיסמה בקוד.">الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود.</p></section>
 
@@ -37,11 +38,11 @@
 <tbody id="payments"></tbody></table></div></section>
 
 <section class="card hidden" id="progCard"><h2 data-ar="تقدّم الطلاب" data-en="Student progress" data-he="התקדמות התלמידים">تقدّم الطلاب</h2>
-<form id="progForm"><label data-ar="الطالب" data-en="Student" data-he="תלמיד/ה">الطالب</label><select id="progStudent" required></select>
-<label data-ar="تاريخ الدرس (Lesson)" data-en="Lesson date" data-he="תאריך השיעור (Lesson)">تاريخ الدرس (Lesson)</label><input id="progDate" type="date" required>
-<label data-ar="التركيز" data-en="Focus" data-he="מוקד">التركيز</label><input id="progFocus" maxlength="200">
-<label data-ar="ملاحظات التقدّم *" data-en="Progress notes *" data-he="הערות התקדמות *">ملاحظات التقدّم *</label><textarea id="progNotes" required maxlength="4000"></textarea>
-<label data-ar="هدف التمرين (Practice)" data-en="Practice goal" data-he="יעד אימון (Practice)">هدف التمرين (Practice)</label><textarea id="progGoal" maxlength="1000"></textarea>
+<form id="progForm"><label for="progStudent" data-ar="الطالب" data-en="Student" data-he="תלמיד/ה">الطالب</label><select id="progStudent" required></select>
+<label for="progDate" data-ar="تاريخ الدرس (Lesson)" data-en="Lesson date" data-he="תאריך השיעור (Lesson)">تاريخ الدرس (Lesson)</label><input id="progDate" type="date" required>
+<label for="progFocus" data-ar="التركيز" data-en="Focus" data-he="מוקד">التركيز</label><input id="progFocus" maxlength="200">
+<label for="progNotes" data-ar="ملاحظات التقدّم *" data-en="Progress notes *" data-he="הערות התקדמות *">ملاحظات التقدّم *</label><textarea id="progNotes" required maxlength="4000"></textarea>
+<label for="progGoal" data-ar="هدف التمرين (Practice)" data-en="Practice goal" data-he="יעד אימון (Practice)">هدف التمرين (Practice)</label><textarea id="progGoal" maxlength="1000"></textarea>
 <button data-ar="حفظ التقدّم" data-en="Save progress" data-he="שמירת התקדמות">حفظ التقدّم</button></form><div id="progList"></div></section>
 </main><footer><a href="games.html" data-ar="عالم سالي الموسيقي (Sally Music World)" data-en="Sally Music World" data-he="עולם המוזיקה של סאלי (Sally Music World)">عالم سالي الموسيقي (Sally Music World)</a><br>Sally Music Classes ♪<p class="slogan" data-ar="الموسيقى تُعلَّم بابتسامة ♪" data-en="Music is taught with a smile ♪" data-he="מוזיקה מלמדים בחיוך ♪">الموسيقى تُعلَّم بابتسامة ♪</p><p class="copyright" data-ar="© 2026–2027 Sally Gharzuzi / Sally Music Classes — النصوص والتصميم الأصلي محميان؛ المواد الخارجية لأصحابها وبالتراخيص المذكورة." data-en="© 2026–2027 Sally Gharzuzi / Sally Music Classes — original text/design protected; third-party material belongs to its owners under credited licences." data-he="© 2026–2027 Sally Gharzuzi / Sally Music Classes — הטקסט והעיצוב המקוריים מוגנים; חומרים חיצוניים שייכים לבעליהם לפי הרישיונות המצוינים.">© 2026–2027 Sally Gharzuzi / Sally Music Classes — النصوص والتصميم الأصلي محميان؛ المواد الخارجية لأصحابها وبالتراخيص المذكورة.</p><p><a href="privacy.html" data-ar="الخصوصية وإمكانية الوصول" data-en="Privacy &amp; accessibility" data-he="פרטיות ונגישות">الخصوصية وإمكانية الوصول</a></p>
 </footer>

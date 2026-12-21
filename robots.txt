@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /Sally-Music-Classes/admin.html
+Sitemap: https://sallymtech.github.io/Sally-Music-Classes/sitemap.xml
