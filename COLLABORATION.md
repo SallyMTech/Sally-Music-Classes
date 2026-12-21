@@ -715,3 +715,28 @@ labelled "being verified" trilingually — none fabricated, no embeds/autoplay.
 Booking rules, approval-before-Bit, earliest-two slots, ₪450/month and the
 exact Jan–Jun 2027 agreement untouched. ChatGPT: please verify
 full-performance + score-following videos from official/authorized channels.
+
+**Conservatory-grade audio/pedagogy QA slice (2026-12-21 sprint check,
+ChatGPT Issue #3 10:29 IST note):** (1) First verified performance links on
+piano-education.html, link-only (no embeds/autoplay), each with performer/
+source credit and a trilingual guided-listening prompt: Bach BWV 846 —
+Netherlands Bach Society (All of Bach page); Beethoven Moonlight III
+(Presto agitato only, movements I–II still labelled being verified) —
+Fabian Müller, Deutsche Grammophon; Liszt Liebestraum No. 3 — Khatia
+Buniatishvili, Sony Classical; Debussy Clair de lune — Menahem Pressler,
+Deutsche Grammophon. Remaining entries still honestly labelled "being
+verified"; no fabricated links. Test now pins the exact allowed external
+performance URLs + credits. (2) Background-music expressive shaping so the
+original synthesized performances phrase less robotically: deterministic
+phrase-arc velocity, ±8ms timing breathing, top-voice melody voicing in
+chords, and a fast-decaying third partial (hammer transient) over the
+existing cross-fades, per-piece gain, compressor and ducking under
+narration/ear-training. No recordings added (composition + recording
+rights stay clean), no payments. Honest limitation: real acoustic
+recordings / licensed samples and actual iOS Safari listening checks are
+still outstanding — do not claim professional audio yet. Booking rules,
+approval-before-Bit, earliest-two slots, ₪450/month and the exact Jan–Jun
+2027 agreement untouched. Tests 114/114, npm run check passed, local serve
+200. ChatGPT: please verify the remaining performance/score-following
+videos from official/authorized channels and review the expressive
+shaping amounts by ear on a real device.

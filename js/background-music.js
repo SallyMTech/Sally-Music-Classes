@@ -240,11 +240,15 @@
     g.gain.linearRampToValueAtTime(vel, at + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     g.connect(track.gain);
-    [[1, "triangle", 1], [2, "sine", 0.16]].forEach(function (p) {
+    // Fundamental + octave + a faint third partial that decays fast, like
+    // the hammer transient of a real piano string (less robotic timbre).
+    [[1, "triangle", 1, 1], [2, "sine", 0.16, 0.55], [3, "sine", 0.05, 0.18]]
+    .forEach(function (p) {
       var o = ctx.createOscillator(), og = ctx.createGain();
       o.type = p[1];
       o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12) * p[0];
-      og.gain.value = p[2];
+      og.gain.setValueAtTime(p[2], at);
+      og.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(0.12, dur * p[3]));
       o.connect(og); og.connect(g);
       o.start(at); o.stop(at + dur + 0.05);
       track.sources.push(o);
@@ -255,9 +259,18 @@
     function play(beat, midis, durBeats, vel) {
       // Divide chord velocity by sqrt(note count) for consistent loudness.
       var v = vel / Math.sqrt(midis.length);
+      // Expressive shaping (deterministic, so every visit phrases the same
+      // way): a gentle phrase arc in velocity and a few milliseconds of
+      // timing breathing instead of a robotic grid; the top voice of a
+      // chord is voiced slightly stronger, as a pianist brings out melody.
+      var arc = 0.93 + 0.07 * Math.sin(beat * 0.45);
+      var breathe = Math.sin(beat * 1.7) * 0.008;
+      var top = Math.max.apply(null, midis), low = Math.min.apply(null, midis);
       midis.forEach(function (m) {
-        tone(track, m, startAt + beat * piece.beat,
-             Math.max(0.35, durBeats * piece.beat * 1.5), v);
+        var voice = midis.length > 1 && m === top ? 1.15
+                  : midis.length > 2 && m === low ? 0.9 : 1;
+        tone(track, m, Math.max(startAt, startAt + beat * piece.beat + breathe),
+             Math.max(0.35, durBeats * piece.beat * 1.5), v * arc * voice);
       });
       endBeat = Math.max(endBeat, beat + durBeats);
     }

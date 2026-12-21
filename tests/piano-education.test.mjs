@@ -56,8 +56,19 @@ test("pathways and listening quiz present",()=>{
 test("every repertoire entry has verified IMSLP score link(s); videos marked being verified",()=>{
  const ext=[...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map(m=>m[1])
   .filter(u=>!u.includes("fonts.g"));
- assert.ok(ext.length>=22,"at least 22 verified score links");
- for(const u of ext) assert.match(u,/^https?:\/\/imslp\.org\/wiki\//,u);
+ const scores=ext.filter(u=>/imslp\.org\/wiki\//.test(u));
+ assert.ok(scores.length>=22,"at least 22 verified score links");
+ // Only verified official/authorized performance links beyond IMSLP:
+ // Netherlands Bach Society, Deutsche Grammophon x2, Sony Classical.
+ const perf=ext.filter(u=>!/imslp\.org/.test(u));
+ assert.deepEqual(perf.sort(),[
+  "https://www.bachvereniging.nl/en/bwv/bwv-846",
+  "https://www.youtube.com/watch?v=CSVyDfJST1M",
+  "https://www.youtube.com/watch?v=NoMrWiFL5mU",
+  "https://www.youtube.com/watch?v=RrHKHzHphFM"].sort());
+ for(const credit of ["Netherlands Bach Society","Fabian Müller",
+  "Khatia Buniatishvili","Menahem Pressler","Sony Classical",
+  "Deutsche Grammophon"]) assert.ok(html.includes(credit),credit);
  assert.doesNotMatch(html,/Video\/score link being verified/);
  assert.match(html,/قيد التحقق/);
  assert.match(html,/being verified/i);

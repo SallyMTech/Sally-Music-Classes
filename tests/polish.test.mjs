@@ -61,6 +61,10 @@ test("background music: varied synthesized playlist with verified links", () => 
     "Classical piano in the background — Bach first, starts on first tap",
     "بيانو (Piano) كلاسيكي (Classical) في الخلفية — باخ (Bach) أولًا"])
     assert.ok(s.includes(ok), ok);
+  // Expressive shaping, not a robotic grid: phrase arc, timing breathing,
+  // melody voicing and a fast-decaying hammer partial.
+  for (const ok of ["Expressive shaping", "breathe", "arc", "1.15",
+    "hammer transient"]) assert.ok(s.includes(ok), ok);
   const listen = read("js/listen.js");
   assert.ok(listen.includes("SallyBackgroundMusic.duck(true)"));
   assert.ok(listen.includes("SallyBackgroundMusic.duck(false)"));
