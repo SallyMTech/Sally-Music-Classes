@@ -857,3 +857,10 @@ official/authorized channels. Deadline today 20:00 IST.
 - Legal: still original synthesized performances of public-domain
   compositions only; no recordings, no paid/unlicensed audio.
 - New guard test `tests/audio-quality.test.mjs`.
+
+## 2026-12-21 LinkedIn in footer (Sally request)
+- Sally supplied her LinkedIn profile and asked to put it on the site.
+- Added clean profile URL (tracking parameters removed) as
+  "LinkedIn Sally Gharzuzi" in the footer contact line on index.html
+  (next to Instagram/email) and in the footer of the main content pages.
+- Guard test in tests/content.test.mjs.

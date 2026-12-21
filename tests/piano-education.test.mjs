@@ -60,7 +60,7 @@ test("every repertoire entry has verified IMSLP score link(s); videos marked bei
  assert.ok(scores.length>=22,"at least 22 verified score links");
  // Only verified official/authorized performance links beyond IMSLP:
  // Netherlands Bach Society, Deutsche Grammophon x2, Sony Classical.
- const perf=ext.filter(u=>!/imslp\.org/.test(u));
+ const perf=ext.filter(u=>!/imslp\.org/.test(u)&&!/linkedin\.com/.test(u)); // footer contact link excluded
  assert.deepEqual(perf.sort(),[
   "https://www.bachvereniging.nl/en/bwv/bwv-846",
   "https://www.youtube.com/watch?v=CSVyDfJST1M",
