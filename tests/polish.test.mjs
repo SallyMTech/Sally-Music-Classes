@@ -59,7 +59,7 @@ test("background music: varied synthesized playlist with verified links", () => 
   for (const ok of ["firstInteraction","pointerdown","touchstart","keydown",
     "sally-bg-music","sally-bg-music-muted","function duck","ducked ? base * 0.12","setEnabled",
     "Classical piano in the background — Bach first, starts on first tap",
-    "بيانو (Piano) كلاسيكي (Classical) في الخلفية — باخ (Bach) أولًا"])
+    "بيانو كلاسيكي في الخلفية — باخ أولًا"])
     assert.ok(s.includes(ok), ok);
   // Expressive shaping, not a robotic grid: phrase arc, timing breathing,
   // melody voicing and a fast-decaying hammer partial.

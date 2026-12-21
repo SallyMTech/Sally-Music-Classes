@@ -17,14 +17,14 @@
     '<button type="button" class="btn btn-ghost" id="ptTimerReset"></button></div>' +
     '<p class="small" data-pt="timerHint"></p></div></div>';
   var T = {
-    ar: { metroTitle: "المترونوم (Metronome)", metroHint: "ابدأوا ببطء، وزيدوا السرعة (Tempo) فقط عندما يصبح العزف نظيفًا.",
-      timerTitle: "مؤقّت التمرين (Practice)", timerHint: "تمرين (Practice) قصير مركّز كل يوم أفضل من تمرين (Practice) طويل متقطّع.",
+    ar: { metroTitle: "المترونوم", metroHint: "ابدأوا ببطء، وزيدوا السرعة (Tempo) فقط عندما يصبح العزف نظيفًا.",
+      timerTitle: "مؤقّت التمرين", timerHint: "تمرين قصير مركّز كل يوم أفضل من تمرين طويل متقطّع.",
       start: "ابدأ", stop: "أوقف", reset: "تصفير" },
     en: { metroTitle: "Metronome", metroHint: "Start slowly; raise the tempo only when playing is clean.",
       timerTitle: "Practice timer", timerHint: "Short focused practice daily beats long irregular sessions.",
       start: "Start", stop: "Stop", reset: "Reset" },
-    he: { metroTitle: "מטרונום (Metronome)", metroHint: "התחילו לאט; הגבירו את הקצב (Tempo) רק כשהנגינה נקייה.",
-      timerTitle: "טיימר אימון (Practice)", timerHint: "אימון (Practice) קצר וממוקד בכל יום עדיף מאימון (Practice) ארוך ולא סדיר.",
+    he: { metroTitle: "מטרונום", metroHint: "התחילו לאט; הגבירו את הקצב (Tempo) רק כשהנגינה נקייה.",
+      timerTitle: "טיימר אימון", timerHint: "אימון קצר וממוקד בכל יום עדיף מאימון ארוך ולא סדיר.",
       start: "התחלה", stop: "עצירה", reset: "איפוס" }
   };
   var metroOn = false, metroTimer = null, ctx = null;

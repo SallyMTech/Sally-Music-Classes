@@ -47,7 +47,7 @@ test("dynamic modules speak Hebrew: booking, practice, music, harmony, admin", (
   assert.match(read("js/booking.js"), /he-IL/);
   assert.match(read("js/booking.js"), /אל תשלמו ב-Bit עדיין/);
   assert.match(read("js/practice-tools.js"), /מטרונום/);
-  assert.match(read("js/background-music.js"), /מוזיקה קלאסית \(Classical Music\) ברקע/);
+  assert.match(read("js/background-music.js"), /מוזיקה קלאסית ברקע/);
   assert.match(read("js/harmony.js"), /data-why-/);
   assert.match(read("js/admin.js"), /ממתין לאישורך/);
   assert.match(read("js/admin.js"), /sally-lang/);
@@ -71,7 +71,7 @@ test("games data is trilingual incl. generated questions", () => {
   const lq = makeLogicQuestion("advanced", () => 0.1);
   assert.ok(lq.prompt.he && lq.choices.every(c => c.he) && lq.why.he);
   const games = read("js/games.js");
-  assert.match(games, /he:\{dir:"rtl",title:"עולם המוזיקה של סאלי \(Sally Music World\)"/);
+  assert.match(games, /he:\{dir:"rtl",title:"עולם המוזיקה של סאלי"/);
   assert.match(games, /sally-lang/);
 });
 

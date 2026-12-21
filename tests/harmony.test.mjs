@@ -87,7 +87,7 @@ test("harmony page: bilingual lessons, explanation before practice, games", () =
   assert.match(html, /الإتقان الحقيقي أهم من العملات|الإتقان يُقاس بالفهم/);
   // Coverage honesty + maqam/Bagrut distinctions.
   assert.match(html, /قيد الإعداد/);
-  assert.match(html, /لا يُختزل إلى سلالم \(Scale\) غربية/);
+  assert.match(html, /لا يُختزل إلى سلالم غربية/);
   assert.match(html, /حوزير مفم/);
   // Original curriculum; textbook cited as reading only, never reproduced.
   assert.match(html, /Harmony and Voice Leading \(Aldwell \/ Schachter \/ Cadwallader\)/);

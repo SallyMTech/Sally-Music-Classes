@@ -14,8 +14,8 @@ test("piano education page exists with site chrome",()=>{
 test("nav includes piano education (aria-current) and registration",()=>{
  assert.match(html,/class="mainnav"/);
  assert.match(html,/href="piano-education\.html" aria-current="page"/);
- assert.match(html,/تعليم البيانو \(Piano Education\)/);
- assert.match(html,/חינוך לפסנתר \(Piano Education\)/);
+ assert.match(html,/تعليم البيانو/);
+ assert.match(html,/חינוך לפסנתר/);
  assert.match(html,/href="index\.html#register"/);
  assert.match(html,/href="classical-music\.html"/);
  assert.match(html,/href="games\.html"/);});

@@ -36,16 +36,16 @@
     return out;
   }
   var PIECES = [
-    { id: "bwv846", ar: "يوهان سيباستيان باخ (Bach) — مقدمة (Prelude) في دو الكبير (C Major)، BWV 846",
-      en: "J.S. Bach — Prelude in C major, BWV 846", he: "יוהאן סבסטיאן באך (Bach) — פרלוד (Prelude) בדו מז׳ור (C Major), BWV 846",
+    { id: "bwv846", ar: "يوهان سيباستيان باخ — مقدمة (Prelude) في دو الكبير (C Major)، BWV 846",
+      en: "J.S. Bach — Prelude in C major, BWV 846", he: "יוהאן סבסטיאן באך — פרלוד (Prelude) בדו מז׳ור (C Major), BWV 846",
       url: "https://imslp.org/wiki/Prelude_and_Fugue_in_C_major,_BWV_846_(Bach,_Johann_Sebastian)",
       beat: 0.42, gain: 0.8,
       // Broken-chord pattern of the opening bars (C, Dm7/C, G7/B, C, Am/C, D7/C).
       arp: { step: 0.5, repeats: 2, vel: 0.34, dur: 1.4, pattern: "updown",
         chords: [[60,64,67,72,76],[60,62,69,74,77],[59,62,67,74,77],
                  [60,64,67,72,76],[60,64,69,76,81],[60,62,66,69,74]] } },
-    { id: "clair-de-lune", ar: "كلود ديبوسي (Debussy) — ضوء القمر (Clair de lune) من متتالية بيرغاماسك (Suite bergamasque)",
-      en: "Claude Debussy — Clair de lune (Suite bergamasque, No. 3)", he: "קלוד דביסי (Debussy) — אור ירח (Clair de lune) מתוך סוויטה ברגמסק (Suite bergamasque)",
+    { id: "clair-de-lune", ar: "كلود ديبوسي — ضوء القمر (Clair de lune) من متتالية بيرغاماسك (Suite bergamasque)",
+      en: "Claude Debussy — Clair de lune (Suite bergamasque, No. 3)", he: "קלוד דביסי — אור ירח (Clair de lune) מתוך סוויטה ברגמסק (Suite bergamasque)",
       url: "https://imslp.org/wiki/Suite_Bergamasque_(Debussy,_Claude)",
       beat: 0.38, gain: 1.0,
       // Opening in D-flat major (9/8, beats = eighth notes): the melody in
@@ -59,8 +59,8 @@
         [36,[61,63],5,0.34],[36,[72],1,0.5],[37,[70],1,0.46],[38,[72],1,0.5],[39,[70],1,0.46],
         [40,[75],1,0.52],[41,[60,63],4,0.32],[41,[70],1,0.46],[42,[68],1,0.46],[43,[70],1,0.46],[44,[68],2,0.46],
         [45,[58,61],5,0.32],[45,[68],1,0.46],[46,[66],1,0.44],[47,[68],1,0.46],[48,[66],1,0.44],[49,[65],5,0.48]] },
-    { id: "chopin-op9-no2", ar: "فريديريك شوبان (Chopin) — مقطوعة ليلية (Nocturne) في مي بيمول الكبير (E-flat Major)، Op. 9 No. 2",
-      en: "Frédéric Chopin — Nocturne in E-flat major, Op. 9 No. 2", he: "פרדריק שופן (Chopin) — נוקטורן (Nocturne) במי במול מז׳ור (E-flat Major), Op. 9 No. 2",
+    { id: "chopin-op9-no2", ar: "فريديريك شوبان — مقطوعة ليلية (Nocturne) في مي بيمول الكبير (E-flat Major)، Op. 9 No. 2",
+      en: "Frédéric Chopin — Nocturne in E-flat major, Op. 9 No. 2", he: "פרדריק שופן — נוקטורן (Nocturne) במי במול מז׳ור (E-flat Major), Op. 9 No. 2",
       url: "https://imslp.org/wiki/Nocturnes_Op.9_(Chopin,_Frederic)",
       beat: 0.36, gain: 0.95,
       // Opening phrase (12/8, beats = eighth notes): Bb pickup rising to the
@@ -107,8 +107,8 @@
       events: swayEvents(12).concat([
         [13,[78],1,0.52],[14,[81],1,0.54],[15,[79],1,0.52],[16,[78],1,0.5],[17,[73],1,0.48],
         [18,[71],1,0.48],[19,[73],1,0.48],[20,[74],1,0.5],[21,[69],3,0.5],[24,[66],12,0.46]]) },
-    { id: "pathetique-adagio", ar: "لودفيغ فان بيتهوفن (Beethoven) — أداجيو كانتابيلي (Adagio cantabile) من سوناتا (Sonata) الباثيتيك (Pathétique)، Op. 13",
-      en: "L. van Beethoven — Adagio cantabile (Pathétique Sonata, Op. 13)", he: "לודוויג ואן בטהובן (Beethoven) — אדג׳יו קנטבילה (Adagio cantabile) מתוך סונטת הפתטית (Pathétique), Op. 13",
+    { id: "pathetique-adagio", ar: "لودفيغ فان بيتهوفن — أداجيو كانتابيلي (Adagio cantabile) من سوناتا (Sonata) الباثيتيك (Pathétique)، Op. 13",
+      en: "L. van Beethoven — Adagio cantabile (Pathétique Sonata, Op. 13)", he: "לודוויג ואן בטהובן — אדג׳יו קנטבילה (Adagio cantabile) מתוך סונטת הפתטית (Pathétique), Op. 13",
       url: "https://imslp.org/wiki/Piano_Sonata_No.8,_Op.13_(Beethoven,_Ludwig_van)",
       beat: 0.9, gain: 0.95,
       // Lyrical A-flat major theme (C-Bb-Eb-Db-C-Eb-Ab-Bb...) over the gentle
@@ -121,8 +121,8 @@
         [4,[63],1,0.54],[5,[68],1,0.56],[6,[70],2,0.56],[8,[75],1,0.54],[9,[76],1,0.52],
         [10,[77],2,0.56],[12,[75],0.5,0.5],[12.5,[73],0.5,0.48],[13,[72],1,0.5],
         [14,[70],2,0.52],[16,[68],4,0.54]] },
-    { id: "k545", ar: "فولفغانغ أماديوس موتسارت (Mozart) — سوناتا البيانو (Piano Sonata) في دو الكبير (C Major)، K.545 (الحركة الأولى / 1st Movement)",
-      en: "W.A. Mozart — Piano Sonata in C major, K.545 (1st movement)", he: "וולפגנג אמדאוס מוצרט (Mozart) — סונטה לפסנתר (Piano Sonata) בדו מז׳ור (C Major), K.545 (פרק ראשון / 1st Movement)",
+    { id: "k545", ar: "فولفغانغ أماديوس موتسارت — سوناتا البيانو (Piano Sonata) في دو الكبير (C Major)، K.545 (الحركة الأولى / 1st Movement)",
+      en: "W.A. Mozart — Piano Sonata in C major, K.545 (1st movement)", he: "וולפגנג אמדאוס מוצרט — סונטה לפסנתר (Piano Sonata) בדו מז׳ור (C Major), K.545 (פרק ראשון / 1st Movement)",
       url: "https://imslp.org/wiki/Piano_Sonata_No.16,_K.545_(Mozart,_Wolfgang_Amadeus)",
       beat: 0.55, gain: 0.85, notesVel: 0.5,
       // Alberti-bass left hand under the opening C-major melody, heard twice.
@@ -146,8 +146,8 @@
         [7,[68],1,0.5],[8,[70],2,0.54],[10,[68],1,0.5],[11,[66],1,0.48],[12,[65],1,0.48],
         [13,[63],1,0.46],[14,[61],2,0.48],[16,[66],2,0.52],[18,[70],2,0.54],
         [20,[68],1,0.5],[21,[69],1,0.48],[22,[70],2,0.52]] },
-    { id: "woo59", ar: "لودفيغ فان بيتهوفن (Beethoven) — من أجل إليز (Für Elise)، WoO 59",
-      en: "L. van Beethoven — Für Elise, WoO 59", he: "לודוויג ואן בטהובן (Beethoven) — לאליזה (Für Elise), WoO 59",
+    { id: "woo59", ar: "لودفيغ فان بيتهوفن — من أجل إليز (Für Elise)، WoO 59",
+      en: "L. van Beethoven — Für Elise, WoO 59", he: "לודוויג ואן בטהובן — לאליזה (Für Elise), WoO 59",
       url: "https://imslp.org/wiki/Fur_elise",
       beat: 0.6, gain: 0.9, notesVel: 0.52,
       events: [
@@ -214,10 +214,10 @@
         ? (L === "he" ? "מתנגן כעת: " : L === "en" ? "Now playing: " : "يُعزف الآن: ")
         : (L === "he" ? "ברשימת ההשמעה: " : L === "en" ? "In the playlist: " : "في قائمة التشغيل: ")) +
       (piece[L] || piece.en) +
-      (L === "he" ? " · ביצוע (Performance) מקורי מסונתז באתר" : L === "en" ? " · original synthesized performance" : " · أداء أصلي مُركَّب داخل الموقع");
+      (L === "he" ? " · ביצוע מקורי מסונתז באתר" : L === "en" ? " · original synthesized performance" : " · أداء أصلي مُركَّب داخل الموقع");
     var a = document.createElement("a");
     a.href = piece.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.textContent = L === "he" ? "האזינו ליצירה (Piece) המלאה" : L === "en" ? "Listen to the full piece" : "استمع إلى المقطوعة كاملة";
+    a.textContent = L === "he" ? "האזינו ליצירה המלאה" : L === "en" ? "Listen to the full piece" : "استمع إلى المقطوعة كاملة";
     credit.title = span.textContent;
     credit.appendChild(span); credit.appendChild(document.createTextNode(" · "));
     credit.appendChild(a);
@@ -237,8 +237,8 @@
     btn.setAttribute("aria-label", playing
       ? (L === "he" ? "⏸ השהיית מוזיקת הרקע" : L === "en" ? "⏸ Pause background music" : "⏸ إيقاف الموسيقى الخلفية")
       : enabled
-        ? (L === "he" ? "🎼 פסנתר (Piano) קלאסי (Classical) ברקע — באך (Bach) תחילה, יתחיל במגע הראשון" : L === "en" ? "🎼 Classical piano in the background — Bach first, starts on first tap" : "🎼 بيانو (Piano) كلاسيكي (Classical) في الخلفية — باخ (Bach) أولًا، بيبدأ عند أول لمسة")
-        : (L === "he" ? "🎼 ניגון מוזיקה קלאסית (Classical Music) ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية (Classical Music) خلفية"));
+        ? (L === "he" ? "🎼 פסנתר קלאסי ברקע — באך תחילה, יתחיל במגע הראשון" : L === "en" ? "🎼 Classical piano in the background — Bach first, starts on first tap" : "🎼 بيانو كلاسيكي في الخلفية — باخ أولًا، بيبدأ عند أول لمسة")
+        : (L === "he" ? "🎼 ניגון מוזיקה קלאסית ברקע" : L === "en" ? "🎼 Play classical background music" : "🎼 تشغيل موسيقى كلاسيكية خلفية"));
     prevBtn.textContent = L === "he" ? "⏮ הקודם" : L === "en" ? "⏮ Previous" : "⏮ السابق";
     nextBtn.textContent = L === "he" ? "הבא ⏭" : L === "en" ? "Next ⏭" : "التالي ⏭";
     muteBtn.textContent = muted
@@ -248,7 +248,7 @@
     nextBtn.setAttribute("aria-label", nextBtn.textContent);
     muteBtn.setAttribute("aria-label", muteBtn.textContent);
     muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
-    volLabel.textContent = L === "he" ? "עוצמה" : L === "en" ? "Volume" : "الصوت (Voice)";
+    volLabel.textContent = L === "he" ? "עוצמה" : L === "en" ? "Volume" : "الصوت";
     vol.setAttribute("aria-label", volLabel.textContent);
     btn.setAttribute("aria-pressed", (playing || enabled) ? "true" : "false");
     renderCredit();

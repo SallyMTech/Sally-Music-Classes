@@ -105,29 +105,29 @@ export const HARMONY_QUESTIONS = [
     why: { ar: "فا–لا–دو هو IV، والانتقال IV–I هو القفلة (Cadence) البلاغالية، مثل «آمين» في التراتيل.", en: "F–A–C is IV; IV–I is the plagal cadence, like the 'Amen' in hymns.", he: "F–A–C הוא IV; המעבר IV–I הוא הקדנצה הפלגאלית (Plagal Cadence), כמו 'אמן' במזמורים." } },
   { id: "roman-1", game: "roman-numeral", notes: [[50, 53, 57]],
     q: { ar: "في دو الكبير، أكورد (Chord) ري–فا–لا درجته؟", en: "In C major, the chord D–F–A is which degree?", he: "בדו מז'ור (Major), האקורד (Chord) D–F–A הוא איזו דרגה?" },
-    choices: [{ ar: "ii (صغير (Minor))", en: "ii (minor)", he: "ii (מינור (Minor))" }, { ar: "II (كبير (Major))", en: "II (major)", he: "II (מז'ור (Major))" },
+    choices: [{ ar: "ii (صغير (Minor))", en: "ii (minor)", he: "ii (מינור (Minor))" }, { ar: "II (كبير (Major))", en: "II (major)", he: "II (מז'ור)" },
               { ar: "iv (صغير (Minor))", en: "iv (minor)", he: "iv (מינור (Minor))" }],
     answer: 0,
     why: { ar: "ري هي الدرجة (Scale Degree) الثانية، والثالثة (Third) ري–فا صغيرة، لذا نكتب ii بأحرف صغيرة.", en: "D is scale degree 2 and D–F is a minor third, so we write ii in lowercase.", he: "D היא דרגה 2 בסולם (Scale) ו־D–F היא טרצה (Third) קטנה, ולכן כותבים ii באותיות קטנות." } },
   { id: "roman-2", game: "roman-numeral", notes: [[59, 62, 65]],
-    q: { ar: "في دو الكبير، أكورد (Chord) سي–ري–فا درجته؟", en: "In C major, the chord B–D–F is which degree?", he: "בדו מז'ור (Major), האקורד (Chord) B–D–F הוא איזו דרגה?" },
+    q: { ar: "في دو الكبير، أكورد (Chord) سي–ري–فا درجته؟", en: "In C major, the chord B–D–F is which degree?", he: "בדו מז'ור, האקורד (Chord) B–D–F הוא איזו דרגה?" },
     choices: [{ ar: "V", en: "V", he: "V" }, { ar: "vii° (ناقص (Diminished))", en: "vii° (diminished)", he: "vii° (מוקטן (Diminished))" }, { ar: "iii", en: "iii", he: "iii" }],
     answer: 1,
-    why: { ar: "سي هي الدرجة (Scale Degree) السابعة، وخامستها سي–فا ناقصة، لذا vii° — أكورد (Chord) متوتر يريد الحل إلى I.", en: "B is degree 7 and B–F is a diminished fifth, so vii° — a tense chord wanting to resolve to I.", he: "B היא דרגה 7, ו־B–F היא קווינטה (Fifth) מוקטנת (Diminished), ולכן vii° — אקורד (Chord) מתוח שמבקש להיפתר אל I." } },
+    why: { ar: "سي هي الدرجة (Scale Degree) السابعة، وخامستها سي–فا ناقصة، لذا vii° — أكورد (Chord) متوتر يريد الحل إلى I.", en: "B is degree 7 and B–F is a diminished fifth, so vii° — a tense chord wanting to resolve to I.", he: "B היא דרגה 7, ו־B–F היא קווינטה (Fifth) מוקטנת (Diminished), ולכן vii° — אקורד מתוח שמבקש להיפתר אל I." } },
   { id: "repair-1", game: "voice-leading-repair", notes: [[72, 64, 55, 48], [74, 65, 57, 50]],
-    q: { ar: "من I (دو في الباص (Bass) والسوبرانو (Soprano)) إلى ii بحركة كل الأصوات (Voice) صعودًا بخطوة: ما المشكلة؟", en: "From I (C in bass and soprano) to ii with every voice stepping up: what is the problem?", he: "מ־I (C בבס ובסופרן (Soprano)) ל־ii כשכל הקולות (Voice) עולים בצעד: מה הבעיה?" },
+    q: { ar: "من I (دو في الباص (Bass) والسوبرانو (Soprano)) إلى ii بحركة كل الأصوات صعودًا بخطوة: ما المشكلة؟", en: "From I (C in bass and soprano) to ii with every voice stepping up: what is the problem?", he: "מ־I (C בבס ובסופרן (Soprano)) ל־ii כשכל הקולות עולים בצעד: מה הבעיה?" },
     choices: [{ ar: "خامسات/ثامنات متوازية (Parallel Octaves) بين الباص (Bass) والسوبرانو (Parallel octaves/fifths / e.g. bass–soprano)", en: "Parallel octaves/fifths (e.g. bass–soprano)", he: "אוקטבות/קווינטות מקבילות (Parallel Fifths) (למשל בס–סופרן / Parallel octaves/fifths / e.g. bass–soprano)" },
               { ar: "لا مشكلة إطلاقًا (No problem at all)", en: "No problem at all", he: "אין שום בעיה (No problem at all)" },
               { ar: "الأصوات متقاطعة (The voices cross)", en: "The voices cross", he: "הקולות מצטלבים (The voices cross)" }],
     answer: 0,
-    why: { ar: "الباص (Bass) والسوبرانو (Soprano) كانا على بعد ثامنة (دو–دو) وبقيا على بعد ثامنة (ري–ري): ثامنات متوازية (Parallel Octaves). الإصلاح: حرّكوا السوبرانو (Soprano) عكس الباص (Bass) أو أبقوا نغمة مشتركة (Common Tone).", en: "Bass and soprano were an octave apart (C–C) and stay an octave apart (D–D): parallel octaves. Fix: move the soprano against the bass or keep a common tone.", he: "הבס (Bass) והסופרן (Soprano) היו במרחק אוקטבה (Octave) (C–C) ונשארו במרחק אוקטבה (Octave) (D–D): אוקטבות מקבילות (Parallel Octaves). תיקון: הזיזו את הסופרן (Soprano) בכיוון מנוגד לבס או שמרו על צליל משותף (Common Tone)." } },
+    why: { ar: "الباص (Bass) والسوبرانو (Soprano) كانا على بعد ثامنة (دو–دو) وبقيا على بعد ثامنة (ري–ري): ثامنات متوازية (Parallel Octaves). الإصلاح: حرّكوا السوبرانو (Soprano) عكس الباص (Bass) أو أبقوا نغمة مشتركة (Common Tone).", en: "Bass and soprano were an octave apart (C–C) and stay an octave apart (D–D): parallel octaves. Fix: move the soprano against the bass or keep a common tone.", he: "הבס והסופרן היו במרחק אוקטבה (Octave) (C–C) ונשארו במרחק אוקטבה (Octave) (D–D): אוקטבות מקבילות (Parallel Octaves). תיקון: הזיזו את הסופרן בכיוון מנוגד לבס או שמרו על צליל משותף (Common Tone)." } },
   { id: "satb-1", game: "four-voice-puzzle", notes: [[67, 64, 60, 48]],
-    q: { ar: "أي توزيع رباعي صحيح لأكورد (Chord) I في دو الكبير (Major) (سوبرانو، ألتو، تينور، باص)؟", en: "Which four-voice layout is a correct I chord in C major (S, A, T, B)?", he: "איזו פריסה בארבעה קולות (Voice) היא אקורד (Chord) I נכון בדו מז'ור (Major) (S, A, T, B)?" },
+    q: { ar: "أي توزيع رباعي صحيح لأكورد I في دو الكبير (سوبرانو، ألتو، تينور، باص)؟", en: "Which four-voice layout is a correct I chord in C major (S, A, T, B)?", he: "איזו פריסה בארבעה קולות היא אקורד I נכון בדו מז'ור (S, A, T, B)?" },
     choices: [{ ar: "صول – مي – دو – دو (G – E – C – C)", en: "G – E – C – C", he: "G – E – C – C" },
               { ar: "مي – صول – دو – دو: الألتو (Alto) أعلى من السوبرانو (E – G – C – C: the alto is above the soprano)", en: "E – G – C – C: the alto is above the soprano", he: "E – G – C – C: האלט (Alto) נמצא מעל הסופרן (E – G – C – C: the alto is above the soprano)" },
               { ar: "مي – دو – صول – سي (E – C – G – B)", en: "E – C – G – B", he: "E – C – G – B" }],
     answer: 0,
-    why: { ar: "صول–مي–دو–دو: كل النغمات (Note) من أكورد (Chord) دو الكبير، ضمن المدى، وبلا فجوات أكبر من ثامنة بين الأصوات (Voice) العليا. الخيار الأخير فيه سي ليست من الأكورد (Chord).", en: "G–E–C–C: all notes belong to the C-major chord, in range, with no upper-voice gap over an octave. The last option has B, which is not in the chord.", he: "G–E–C–C: כל הצלילים (Note) שייכים לאקורד (Chord) דו מז'ור (Major), בתוך המנעד (Range), בלי פער בין הקולות (Voice) העליונים הגדול מאוקטבה (Octave). באפשרות האחרונה יש B, שאינו שייך לאקורד (Chord)." } },
+    why: { ar: "صول–مي–دو–دو: كل النغمات (Note) من أكورد دو الكبير، ضمن المدى، وبلا فجوات أكبر من ثامنة بين الأصوات العليا. الخيار الأخير فيه سي ليست من الأكورد.", en: "G–E–C–C: all notes belong to the C-major chord, in range, with no upper-voice gap over an octave. The last option has B, which is not in the chord.", he: "G–E–C–C: כל הצלילים (Note) שייכים לאקורד דו מז'ור, בתוך המנעד (Range), בלי פער בין הקולות העליונים הגדול מאוקטבה (Octave). באפשרות האחרונה יש B, שאינו שייך לאקורד." } },
 ];
 
 // ---------------------------------------------------------------------------
@@ -140,128 +140,128 @@ export const HARMONY_QUESTIONS = [
 
 export const HARMONY_LEVELS = [
   { level: 1, id: "triads-roman", xp: 10,
-    name: { ar: "المستوى 1: الأكوردات (Chord) الثلاثية (Triad) والدرجات (Scale Degree)", en: "Level 1: Triads & scale degrees", he: "רמה 1: אקורדים (Chord) משולשים (Triad) ודרגות (Scale Degree)" },
-    focus: { ar: "بناء الأكورد (Chord) الثلاثي (Triad) وقراءة الرقم الروماني (Roman Numeral).", en: "Build triads and read Roman numerals.", he: "בניית אקורדים (Chord) משולשים (Triad) וקריאת ספרות רומיות (Roman Numeral)." } },
+    name: { ar: "المستوى 1: الأكوردات الثلاثية (Triad) والدرجات (Scale Degree)", en: "Level 1: Triads & scale degrees", he: "רמה 1: אקורדים משולשים (Triad) ודרגות (Scale Degree)" },
+    focus: { ar: "بناء الأكورد الثلاثي (Triad) وقراءة الرقم الروماني (Roman Numeral).", en: "Build triads and read Roman numerals.", he: "בניית אקורדים משולשים (Triad) וקריאת ספרות רומיות (Roman Numeral)." } },
   { level: 2, id: "inversions-cadences", xp: 15,
     name: { ar: "المستوى 2: الانقلابات (Inversion) والقفلات (Cadence)", en: "Level 2: Inversions & cadences", he: "רמה 2: היפוכים (Inversion) וקדנצות (Cadence)" },
-    focus: { ar: "أي نغمة (Note) في الباص (Bass)، والباص (Bass) المرقّم (Figured Bass)، وأنواع القفلة (Cadence).", en: "Which note is in the bass, figured bass, and cadence types.", he: "איזה צליל (Note) בבס (Bass), בס (Bass) ממוספר (Figured Bass), וסוגי קדנצה (Cadence)." } },
+    focus: { ar: "أي نغمة (Note) في الباص، والباص المرقّم (Figured Bass)، وأنواع القفلة (Cadence).", en: "Which note is in the bass, figured bass, and cadence types.", he: "איזה צליל (Note) בבס, בס ממוספר (Figured Bass), וסוגי קדנצה." } },
   { level: 3, id: "satb-spacing", xp: 20,
-    name: { ar: "المستوى 3: الأصوات (Voice) الأربعة والتباعد (Spacing)", en: "Level 3: Four voices & spacing", he: "רמה 3: ארבעה קולות (Voice) ורווחים (Spacing)" },
-    focus: { ar: "مدى (Range) السوبرانو (Soprano) والألتو (Alto) والتينور (Tenor) والباص (Bass) دون تقاطع (Voice Crossing).", en: "Soprano, alto, tenor and bass ranges with no voice crossing.", he: "מנעדי (Range) סופרן (Soprano), אלט (Alto), טנור (Tenor) ובס (Bass) בלי הצטלבות קולות (Voice Crossing)." } },
+    name: { ar: "المستوى 3: الأصوات الأربعة والتباعد (Spacing)", en: "Level 3: Four voices & spacing", he: "רמה 3: ארבעה קולות ורווחים (Spacing)" },
+    focus: { ar: "مدى (Range) السوبرانو والألتو (Alto) والتينور (Tenor) والباص دون تقاطع (Voice Crossing).", en: "Soprano, alto, tenor and bass ranges with no voice crossing.", he: "מנעדי (Range) סופרן, אלט (Alto), טנור (Tenor) ובס בלי הצטלבות קולות (Voice Crossing)." } },
   { level: 4, id: "voice-leading", xp: 25,
     name: { ar: "المستوى 4: قيادة الأصوات (Voice Leading) والمتوازيات (Parallels)", en: "Level 4: Voice leading & parallels", he: "רמה 4: הולכת קולות (Voice Leading) ומקבילות (Parallels)" },
     focus: { ar: "تجنّب الخامسات (Parallel Fifths) والثامنات المتوازية (Parallel Octaves)، والنغمة (Note) المشتركة (Common Tone)، وحلّ النغمة القائدة (Leading Tone).", en: "Avoid parallel fifths/octaves, keep common tones, resolve the leading tone.", he: "הימנעות מקווינטות מקבילות (Parallel Fifths) ואוקטבות מקבילות (Parallel Octaves), צליל משותף (Common Tone), ופתרון הצליל המוביל (Leading Tone)." } },
   { level: 5, id: "function-color", xp: 30,
     name: { ar: "المستوى 5: الوظيفة الهارمونية (Harmonic Function) والألوان", en: "Level 5: Harmonic function & colour", he: "רמה 5: תפקוד הרמוני (Harmonic Function) וצבע" },
-    focus: { ar: "القفلة (Cadence) الخادعة (Deceptive Cadence)، والأكورد (Chord) السابع (Seventh Chord)، والمسيطر الثانوي (Secondary Dominant).", en: "Deceptive cadences, seventh chords and secondary dominants.", he: "קדנצה (Cadence) מטעה (Deceptive Cadence), אקורד (Chord) ספטימה (Seventh Chord), ודומיננטה משנית (Secondary Dominant)." } },
+    focus: { ar: "القفلة الخادعة (Deceptive Cadence)، والأكورد السابع (Seventh Chord)، والمسيطر الثانوي (Secondary Dominant).", en: "Deceptive cadences, seventh chords and secondary dominants.", he: "קדנצה מטעה (Deceptive Cadence), אקורד ספטימה (Seventh Chord), ודומיננטה משנית (Secondary Dominant)." } },
 ];
 
 // Per-choice mistake explanations for the original six questions: entry i
 // explains why choice i is wrong (null for the correct choice).
 const LEGACY_META = {
   "cadence-1": { level: 2, mistakes: [null,
-    { ar: "غلطكم: سمّيتم الأكورد (Chord) الأول IV، لكن صول–سي–ري جذره صول وهو V، لا فا. القفلة (Cadence) البلاغالية (Plagal Cadence) تحتاج IV–I.", en: "Your mistake: you called the first chord IV, but G–B–D has root G, so it is V, not F. A plagal cadence needs IV–I.", he: "הטעות: קראתם לאקורד (Chord) הראשון IV, אבל שורש G–B–D הוא G ולכן זה V, לא F. קדנצה (Cadence) פלגאלית (Plagal Cadence) צריכה IV–I." },
-    { ar: "غلطكم: القفلة (Cadence) الخادعة (Deceptive Cadence) تنتهي على vi، وهنا انتهينا على I (دو–مي–صول)، فلا خدعة.", en: "Your mistake: a deceptive cadence ends on vi; here we end on I (C–E–G), so there is no deception.", he: "הטעות: קדנצה (Cadence) מטעה (Deceptive Cadence) מסתיימת על vi; כאן סיימנו על I (C–E–G), אז אין הטעיה." },
+    { ar: "غلطكم: سمّيتم الأكورد الأول IV، لكن صول–سي–ري جذره صول وهو V، لا فا. القفلة البلاغالية (Plagal Cadence) تحتاج IV–I.", en: "Your mistake: you called the first chord IV, but G–B–D has root G, so it is V, not F. A plagal cadence needs IV–I.", he: "הטעות: קראתם לאקורד הראשון IV, אבל שורש G–B–D הוא G ולכן זה V, לא F. קדנצה פלגאלית צריכה IV–I." },
+    { ar: "غلطكم: القفلة الخادعة (Deceptive Cadence) تنتهي على vi، وهنا انتهينا على I (دو–مي–صول)، فلا خدعة.", en: "Your mistake: a deceptive cadence ends on vi; here we end on I (C–E–G), so there is no deception.", he: "הטעות: קדנצה מטעה (Deceptive Cadence) מסתיימת על vi; כאן סיימנו על I (C–E–G), אז אין הטעיה." },
     { ar: "غلطكم: نصف القفلة (Half Cadence) تقف على V، لكن الموسيقى هنا أكملت إلى I، فالجملة أُغلقت.", en: "Your mistake: a half cadence stops on V, but the music continued to I, so the phrase closed.", he: "הטעות: חצי קדנצה (Half Cadence) עוצרת על V, אבל המוזיקה המשיכה אל I, אז המשפט נסגר." }] },
   "cadence-2": { level: 2, mistakes: [
-    { ar: "غلطكم: الأكورد (Chord) الأول فا–لا–دو هو IV لا V؛ القفلة التامة (Perfect Cadence) تحتاج صول في الجذر.", en: "Your mistake: F–A–C is IV, not V; an authentic cadence needs G as the root.", he: "הטעות: F–A–C הוא IV, לא V; קדנצה אותנטית (Perfect Cadence) צריכה G כשורש." }, null,
-    { ar: "غلطكم: انتهينا على I لا على V، فليست نصف قفلة (Half Cadence).", en: "Your mistake: we ended on I, not V, so it is not a half cadence.", he: "הטעות: סיימנו על I, לא על V, אז זו לא חצי קדנצה (Half Cadence)." }] },
+    { ar: "غلطكم: الأكورد الأول فا–لا–دو هو IV لا V؛ القفلة التامة تحتاج صول في الجذر.", en: "Your mistake: F–A–C is IV, not V; an authentic cadence needs G as the root.", he: "הטעות: F–A–C הוא IV, לא V; קדנצה אותנטית צריכה G כשורש." }, null,
+    { ar: "غلطكم: انتهينا على I لا على V، فليست نصف قفلة.", en: "Your mistake: we ended on I, not V, so it is not a half cadence.", he: "הטעות: סיימנו על I, לא על V, אז זו לא חצי קדנצה." }] },
   "roman-1": { level: 1, mistakes: [null,
-    { ar: "غلطكم: كتبتم II كبيرًا (Major)، لكن الثالثة (Third) ري–فا صغيرة (Minor Third)، فالأكورد (Chord) صغير (Minor) ويُكتب ii.", en: "Your mistake: you wrote major II, but D–F is a minor third, so the chord is minor and written ii.", he: "הטעות: כתבתם II מז'ור (Major), אבל D–F היא טרצה (Third) קטנה (Minor Third), אז האקורד (Chord) מינור (Minor) ונכתב ii." },
-    { ar: "غلطكم: iv جذره فا (الدرجة (Scale Degree) الرابعة)، وهنا الجذر ري، أي الدرجة (Scale Degree) الثانية.", en: "Your mistake: iv has root F (degree 4); here the root is D, degree 2.", he: "הטעות: שורש iv הוא F (דרגה (Scale Degree) 4); כאן השורש הוא D, דרגה (Scale Degree) 2." }] },
+    { ar: "غلطكم: كتبتم II كبيرًا، لكن الثالثة (Third) ري–فا صغيرة (Minor Third)، فالأكورد صغير (Minor) ويُكتب ii.", en: "Your mistake: you wrote major II, but D–F is a minor third, so the chord is minor and written ii.", he: "הטעות: כתבתם II מז'ור, אבל D–F היא טרצה (Third) קטנה (Minor Third), אז האקורד מינור (Minor) ונכתב ii." },
+    { ar: "غلطكم: iv جذره فا (الدرجة (Scale Degree) الرابعة)، وهنا الجذر ري، أي الدرجة (Scale Degree) الثانية.", en: "Your mistake: iv has root F (degree 4); here the root is D, degree 2.", he: "הטעות: שורש iv הוא F (דרגה 4); כאן השורש הוא D, דרגה 2." }] },
   "roman-2": { level: 1, mistakes: [
     { ar: "غلطكم: V جذره صول، وهنا الجذر سي. انتبهوا: سي–ري–فا لا يحتوي صول أصلًا.", en: "Your mistake: V has root G; here the root is B. Notice B–D–F contains no G at all.", he: "הטעות: שורש V הוא G; כאן השורש הוא B. שימו לב: B–D–F אינו מכיל G כלל." }, null,
     { ar: "غلطكم: iii جذره مي، وهنا الجذر سي، والخامسة (Fifth) سي–فا ناقصة (Diminished Fifth) لا تامة.", en: "Your mistake: iii has root E; here the root is B, and B–F is a diminished fifth, not perfect.", he: "הטעות: שורש iii הוא E; כאן השורש הוא B, ו־B–F היא קווינטה (Fifth) מוקטנת (Diminished Fifth), לא זכה." }] },
   "repair-1": { level: 4, mistakes: [null,
-    { ar: "غلطكم: فاتتكم المتوازيات (Parallels) — الباص (Bass) والسوبرانو (Soprano) انتقلا من ثامنة (Octave) إلى ثامنة (Octave) بنفس الاتجاه.", en: "Your mistake: you missed the parallels — bass and soprano moved octave to octave in the same direction.", he: "הטעות: פספסתם את המקבילות (Parallels) — הבס (Bass) והסופרן (Soprano) נעו מאוקטבה (Octave) לאוקטבה (Octave) באותו כיוון." },
-    { ar: "غلطكم: لا تقاطع (Voice Crossing) هنا؛ كل صوت (Voice) بقي فوق الذي تحته. المشكلة هي المتوازيات (Parallels).", en: "Your mistake: there is no voice crossing; each voice stayed above the one below. The problem is parallels.", he: "הטעות: אין כאן הצטלבות קולות (Voice Crossing); כל קול (Voice) נשאר מעל זה שמתחתיו. הבעיה היא מקבילות (Parallels)." }] },
+    { ar: "غلطكم: فاتتكم المتوازيات (Parallels) — الباص والسوبرانو انتقلا من ثامنة (Octave) إلى ثامنة (Octave) بنفس الاتجاه.", en: "Your mistake: you missed the parallels — bass and soprano moved octave to octave in the same direction.", he: "הטעות: פספסתם את המקבילות (Parallels) — הבס והסופרן נעו מאוקטבה (Octave) לאוקטבה באותו כיוון." },
+    { ar: "غلطكم: لا تقاطع (Voice Crossing) هنا؛ كل صوت بقي فوق الذي تحته. المشكلة هي المتوازيات (Parallels).", en: "Your mistake: there is no voice crossing; each voice stayed above the one below. The problem is parallels.", he: "הטעות: אין כאן הצטלבות קולות (Voice Crossing); כל קול נשאר מעל זה שמתחתיו. הבעיה היא מקבילות (Parallels)." }] },
   "satb-1": { level: 3, mistakes: [null,
-    { ar: "غلطكم: الألتو (Alto) (صول) صار أعلى من السوبرانو (Soprano) (مي): تقاطع أصوات (Voice Crossing).", en: "Your mistake: the alto (G) ended up above the soprano (E): voice crossing.", he: "הטעות: האלט (Alto) (G) נמצא מעל הסופרן (Soprano) (E): הצטלבות קולות (Voice Crossing)." },
-    { ar: "غلطكم: سي ليست من أكورد (Chord) دو الكبير (Major) (دو–مي–صول)؛ أدخلتم نغمة (Note) غريبة عن الأكورد (Chord).", en: "Your mistake: B is not in the C-major chord (C–E–G); you introduced a foreign note.", he: "הטעות: B אינו שייך לאקורד (Chord) דו מז'ור (Major) (C–E–G); הכנסתם צליל (Note) זר לאקורד (Chord)." }] },
+    { ar: "غلطكم: الألتو (صول) صار أعلى من السوبرانو (مي): تقاطع أصوات (Voice Crossing).", en: "Your mistake: the alto (G) ended up above the soprano (E): voice crossing.", he: "הטעות: האלט (G) נמצא מעל הסופרן (E): הצטלבות קולות (Voice Crossing)." },
+    { ar: "غلطكم: سي ليست من أكورد دو الكبير (دو–مي–صول)؛ أدخلتم نغمة (Note) غريبة عن الأكورد.", en: "Your mistake: B is not in the C-major chord (C–E–G); you introduced a foreign note.", he: "הטעות: B אינו שייך לאקורד דו מז'ור (C–E–G); הכנסתם צליל זר לאקורד." }] },
 };
 for (const q of HARMONY_QUESTIONS) Object.assign(q, LEGACY_META[q.id] || { level: 1, mistakes: q.choices.map(() => null) });
 
 // New graded questions, two per level, original to Sally Music Classes.
 HARMONY_QUESTIONS.push(
   { id: "triad-1", game: "roman-numeral", level: 1, notes: [[57, 60, 64]],
-    q: { ar: "في دو الكبير (Major)، أكورد (Chord) لا–دو–مي درجته؟", en: "In C major, A–C–E is which degree?", he: "בדו מז'ור (Major), A–C–E הוא איזו דרגה?" },
-    choices: [{ ar: "vi (صغير (Minor))", en: "vi (minor)", he: "vi (מינור (Minor))" }, { ar: "VI (كبير (Major))", en: "VI (major)", he: "VI (מז'ור (Major))" }, { ar: "iv (صغير (Minor))", en: "iv (minor)", he: "iv (מינור (Minor))" }],
+    q: { ar: "في دو الكبير، أكورد لا–دو–مي درجته؟", en: "In C major, A–C–E is which degree?", he: "בדו מז'ור, A–C–E הוא איזו דרגה?" },
+    choices: [{ ar: "vi (صغير)", en: "vi (minor)", he: "vi (מינור)" }, { ar: "VI (كبير)", en: "VI (major)", he: "VI (מז'ור)" }, { ar: "iv (صغير)", en: "iv (minor)", he: "iv (מינור)" }],
     answer: 0,
-    why: { ar: "لا هي الدرجة (Scale Degree) السادسة، والثالثة (Third) لا–دو صغيرة، لذا vi.", en: "A is degree 6 and A–C is a minor third, so vi.", he: "A היא דרגה (Scale Degree) 6, ו־A–C היא טרצה (Third) קטנה, ולכן vi." },
+    why: { ar: "لا هي الدرجة السادسة، والثالثة (Third) لا–دو صغيرة، لذا vi.", en: "A is degree 6 and A–C is a minor third, so vi.", he: "A היא דרגה 6, ו־A–C היא טרצה (Third) קטנה, ולכן vi." },
     mistakes: [null,
-      { ar: "غلطكم: الثالثة (Third) لا–دو صغيرة (Minor Third) لا كبيرة، فلا نكتب VI.", en: "Your mistake: A–C is a minor third, not major, so we never write VI here.", he: "הטעות: A–C היא טרצה (Third) קטנה (Minor Third), לא גדולה, אז לא כותבים VI." },
-      { ar: "غلطكم: iv جذره فا؛ هنا الجذر لا، أي الدرجة (Scale Degree) السادسة.", en: "Your mistake: iv has root F; here the root is A, degree 6.", he: "הטעות: שורש iv הוא F; כאן השורש הוא A, דרגה (Scale Degree) 6." }] },
+      { ar: "غلطكم: الثالثة لا–دو صغيرة (Minor Third) لا كبيرة، فلا نكتب VI.", en: "Your mistake: A–C is a minor third, not major, so we never write VI here.", he: "הטעות: A–C היא טרצה קטנה (Minor Third), לא גדולה, אז לא כותבים VI." },
+      { ar: "غلطكم: iv جذره فا؛ هنا الجذر لا، أي الدرجة السادسة.", en: "Your mistake: iv has root F; here the root is A, degree 6.", he: "הטעות: שורש iv הוא F; כאן השורש הוא A, דרגה 6." }] },
   { id: "triad-2", game: "roman-numeral", level: 1, notes: [[53, 57, 60]],
-    q: { ar: "ما نغمات (Note) أكورد (Chord) IV في دو الكبير (Major)؟", en: "Which notes make IV in C major?", he: "אילו צלילים (Note) מרכיבים את IV בדו מז'ור (Major)?" },
+    q: { ar: "ما نغمات أكورد IV في دو الكبير؟", en: "Which notes make IV in C major?", he: "אילו צלילים מרכיבים את IV בדו מז'ור?" },
     choices: [{ ar: "فا–لا–دو (F–A–C)", en: "F–A–C", he: "F–A–C" }, { ar: "صول–سي–ري (G–B–D)", en: "G–B–D", he: "G–B–D" }, { ar: "فا–لا♭–دو (F–A♭–C)", en: "F–A♭–C", he: "F–A♭–C" }],
     answer: 0,
-    why: { ar: "الدرجة (Scale Degree) الرابعة فا، ونبني ثالثات (Third) من السلم (Scale): فا–لا–دو.", en: "Degree 4 is F; stacking thirds from the scale gives F–A–C.", he: "דרגה (Scale Degree) 4 היא F; בניית טרצות (Third) מהסולם (Scale) נותנת F–A–C." },
+    why: { ar: "الدرجة الرابعة فا، ونبني ثالثات من السلم (Scale): فا–لا–دو.", en: "Degree 4 is F; stacking thirds from the scale gives F–A–C.", he: "דרגה 4 היא F; בניית טרצות מהסולם (Scale) נותנת F–A–C." },
     mistakes: [null,
-      { ar: "غلطكم: صول–سي–ري هو V (الدرجة (Scale Degree) الخامسة)، لا IV.", en: "Your mistake: G–B–D is V (degree 5), not IV.", he: "הטעות: G–B–D הוא V (דרגה (Scale Degree) 5), לא IV." },
-      { ar: "غلطكم: لا♭ ليست في سلم (Scale) دو الكبير (Major)؛ لا طبيعية هنا.", en: "Your mistake: A♭ is not in the C-major scale; A natural belongs here.", he: "הטעות: A♭ אינו בסולם (Scale) דו מז'ור (Major); כאן שייך A טבעי." }] },
+      { ar: "غلطكم: صول–سي–ري هو V (الدرجة الخامسة)، لا IV.", en: "Your mistake: G–B–D is V (degree 5), not IV.", he: "הטעות: G–B–D הוא V (דרגה 5), לא IV." },
+      { ar: "غلطكم: لا♭ ليست في سلم (Scale) دو الكبير؛ لا طبيعية هنا.", en: "Your mistake: A♭ is not in the C-major scale; A natural belongs here.", he: "הטעות: A♭ אינו בסולם (Scale) דו מז'ור; כאן שייך A טבעי." }] },
   { id: "inv-1", game: "figured-bass", level: 2, notes: [[52, 55, 60]],
-    q: { ar: "أكورد (Chord) مي–صول–دو في دو الكبير (Major): ما الانقلاب (Inversion)؟", en: "E–G–C in C major: which inversion?", he: "E–G–C בדו מז'ור (Major): איזה היפוך (Inversion)?" },
-    choices: [{ ar: "انقلاب (Inversion) أول I⁶", en: "First inversion I⁶", he: "היפוך (Inversion) ראשון I⁶" }, { ar: "وضع الجذر (Root Position) I", en: "Root position I", he: "מצב שורש (Root Position) I" }, { ar: "انقلاب (Inversion) ثانٍ I⁶⁄₄", en: "Second inversion I⁶⁄₄", he: "היפוך (Inversion) שני I⁶⁄₄" }],
+    q: { ar: "أكورد مي–صول–دو في دو الكبير: ما الانقلاب (Inversion)؟", en: "E–G–C in C major: which inversion?", he: "E–G–C בדו מז'ור: איזה היפוך (Inversion)?" },
+    choices: [{ ar: "انقلاب (Inversion) أول I⁶", en: "First inversion I⁶", he: "היפוך (Inversion) ראשון I⁶" }, { ar: "وضع الجذر (Root Position) I", en: "Root position I", he: "מצב שורש (Root Position) I" }, { ar: "انقلاب ثانٍ I⁶⁄₄", en: "Second inversion I⁶⁄₄", he: "היפוך שני I⁶⁄₄" }],
     answer: 0,
-    why: { ar: "الثالثة (Third) مي في الباص (Bass)، فهذا انقلاب (Inversion) أول ويُكتب I⁶.", en: "The third, E, is in the bass, so first inversion, written I⁶.", he: "הטרצה (Third) E בבס (Bass), אז זה היפוך (Inversion) ראשון ונכתב I⁶." },
+    why: { ar: "الثالثة مي في الباص، فهذا انقلاب أول ويُكتب I⁶.", en: "The third, E, is in the bass, so first inversion, written I⁶.", he: "הטרצה E בבס, אז זה היפוך ראשון ונכתב I⁶." },
     mistakes: [null,
-      { ar: "غلطكم: وضع الجذر (Root Position) يحتاج دو في الباص (Bass)، وهنا مي في الباص (Bass).", en: "Your mistake: root position needs C in the bass; here E is in the bass.", he: "הטעות: מצב שורש (Root Position) צריך C בבס (Bass); כאן E בבס (Bass)." },
-      { ar: "غلطكم: الانقلاب (Inversion) الثاني خامسته (Fifth) صول في الباص (Bass)، لا مي.", en: "Your mistake: second inversion puts the fifth, G, in the bass, not E.", he: "הטעות: בהיפוך (Inversion) שני הקווינטה (Fifth) G בבס (Bass), לא E." }] },
+      { ar: "غلطكم: وضع الجذر (Root Position) يحتاج دو في الباص، وهنا مي في الباص.", en: "Your mistake: root position needs C in the bass; here E is in the bass.", he: "הטעות: מצב שורש (Root Position) צריך C בבס; כאן E בבס." },
+      { ar: "غلطكم: الانقلاب الثاني خامسته (Fifth) صول في الباص، لا مي.", en: "Your mistake: second inversion puts the fifth, G, in the bass, not E.", he: "הטעות: בהיפוך שני הקווינטה (Fifth) G בבס, לא E." }] },
   { id: "cadence-3", game: "cadence-detective", level: 2, notes: [[55, 59, 62], [57, 60, 64]],
-    q: { ar: "صول–سي–ري ثم لا–دو–مي في دو الكبير (Major): ما القفلة (Cadence)؟", en: "G–B–D then A–C–E in C major: which cadence?", he: "G–B–D ואז A–C–E בדו מז'ור (Major): איזו קדנצה (Cadence)?" },
-    choices: [{ ar: "قفلة (Cadence) خادعة (Deceptive Cadence) V–vi", en: "Deceptive V–vi", he: "קדנצה (Cadence) מטעה (Deceptive Cadence) V–vi" }, { ar: "قفلة تامة (Perfect Cadence) V–I", en: "Authentic V–I", he: "קדנצה אותנטית (Perfect Cadence) V–I" }, { ar: "نصف قفلة (Half Cadence)", en: "Half cadence", he: "חצי קדנצה (Half Cadence)" }],
+    q: { ar: "صول–سي–ري ثم لا–دو–مي في دو الكبير: ما القفلة؟", en: "G–B–D then A–C–E in C major: which cadence?", he: "G–B–D ואז A–C–E בדו מז'ור: איזו קדנצה?" },
+    choices: [{ ar: "قفلة خادعة V–vi", en: "Deceptive V–vi", he: "קדנצה מטעה V–vi" }, { ar: "قفلة تامة V–I", en: "Authentic V–I", he: "קדנצה אותנטית V–I" }, { ar: "نصف قفلة", en: "Half cadence", he: "חצי קדנצה" }],
     answer: 0,
-    why: { ar: "توقعنا I بعد V فجاء vi: قفلة (Cadence) خادعة (Deceptive Cadence) تبقي التوتر.", en: "We expected I after V but got vi: a deceptive cadence that keeps the tension alive.", he: "ציפינו ל־I אחרי V וקיבלנו vi: קדנצה (Cadence) מטעה (Deceptive Cadence) שמשאירה את המתח." },
+    why: { ar: "توقعنا I بعد V فجاء vi: قفلة خادعة تبقي التوتر.", en: "We expected I after V but got vi: a deceptive cadence that keeps the tension alive.", he: "ציפינו ל־I אחרי V וקיבלנו vi: קדנצה מטעה שמשאירה את המתח." },
     mistakes: [null,
-      { ar: "غلطكم: الأكورد (Chord) الأخير لا–دو–مي هو vi لا I؛ الخدعة هي بالضبط عدم الوصول إلى I.", en: "Your mistake: the last chord A–C–E is vi, not I; the deception is precisely not arriving at I.", he: "הטעות: האקורד (Chord) האחרון A–C–E הוא vi, לא I; ההטעיה היא בדיוק אי־ההגעה אל I." },
-      { ar: "غلطكم: نصف القفلة (Half Cadence) تنتهي على V، وهنا بدأنا بـV وانتهينا على vi.", en: "Your mistake: a half cadence ends on V; here we began on V and ended on vi.", he: "הטעות: חצי קדנצה (Half Cadence) מסתיימת על V; כאן התחלנו ב־V וסיימנו על vi." }] },
+      { ar: "غلطكم: الأكورد الأخير لا–دو–مي هو vi لا I؛ الخدعة هي بالضبط عدم الوصول إلى I.", en: "Your mistake: the last chord A–C–E is vi, not I; the deception is precisely not arriving at I.", he: "הטעות: האקורד האחרון A–C–E הוא vi, לא I; ההטעיה היא בדיוק אי־ההגעה אל I." },
+      { ar: "غلطكم: نصف القفلة تنتهي على V، وهنا بدأنا بـV وانتهينا على vi.", en: "Your mistake: a half cadence ends on V; here we began on V and ended on vi.", he: "הטעות: חצי קדנצה מסתיימת על V; כאן התחלנו ב־V וסיימנו על vi." }] },
   { id: "satb-2", game: "four-voice-puzzle", level: 3, notes: [[72, 67, 64, 55]],
-    q: { ar: "توزيع I: سوبرانو (Soprano) دو٥، ألتو (Alto) صول٤، تينور (Tenor) مي٤، باص (Bass) صول٣. ما المشكلة؟", en: "I layout: soprano C5, alto G4, tenor E4, bass G3. What is wrong?", he: "פריסת I: סופרן (Soprano) C5, אלט (Alto) G4, טנור (Tenor) E4, בס (Bass) G3. מה הבעיה?" },
-    choices: [{ ar: "لا مشكلة؛ انقلاب (Inversion) ثانٍ سليم", en: "Nothing; a valid second inversion", he: "אין בעיה; היפוך (Inversion) שני תקין" }, { ar: "تقاطع أصوات (Voice Crossing)", en: "Voice crossing", he: "הצטלבות קולות (Voice Crossing)" }, { ar: "فجوة تباعد (Spacing) أكبر من ثامنة (Octave)", en: "Spacing gap over an octave", he: "פער רווחים (Spacing) גדול מאוקטבה (Octave)" }],
+    q: { ar: "توزيع I: سوبرانو دو٥، ألتو صول٤، تينور (Tenor) مي٤، باص صول٣. ما المشكلة؟", en: "I layout: soprano C5, alto G4, tenor E4, bass G3. What is wrong?", he: "פריסת I: סופרן C5, אלט G4, טנור (Tenor) E4, בס G3. מה הבעיה?" },
+    choices: [{ ar: "لا مشكلة؛ انقلاب ثانٍ سليم", en: "Nothing; a valid second inversion", he: "אין בעיה; היפוך שני תקין" }, { ar: "تقاطع أصوات", en: "Voice crossing", he: "הצטלבות קולות" }, { ar: "فجوة تباعد (Spacing) أكبر من ثامنة", en: "Spacing gap over an octave", he: "פער רווחים (Spacing) גדול מאוקטבה" }],
     answer: 0,
-    why: { ar: "كل صوت (Voice) ضمن مداه (Range) وفوق الذي تحته، والفجوات صغيرة؛ صول في الباص (Bass) يعني انقلابًا (Inversion) ثانيًا.", en: "Every voice is in range and above the next, gaps are small; G in the bass means second inversion.", he: "כל קול (Voice) בתוך המנעד (Range) שלו ומעל הבא אחריו, הפערים קטנים; G בבס (Bass) פירושו היפוך (Inversion) שני." },
+    why: { ar: "كل صوت ضمن مداه (Range) وفوق الذي تحته، والفجوات صغيرة؛ صول في الباص يعني انقلابًا ثانيًا.", en: "Every voice is in range and above the next, gaps are small; G in the bass means second inversion.", he: "כל קול בתוך המנעד (Range) שלו ומעל הבא אחריו, הפערים קטנים; G בבס פירושו היפוך שני." },
     mistakes: [null,
-      { ar: "غلطكم: لا صوت (Voice) تجاوز جاره؛ دو٥ فوق صول٤ فوق مي٤ فوق صول٣ بترتيب سليم.", en: "Your mistake: no voice crossed its neighbour; C5 > G4 > E4 > G3 is in proper order.", he: "הטעות: שום קול (Voice) לא חצה את שכנו; C5 > G4 > E4 > G3 הוא סדר תקין." },
-      { ar: "غلطكم: أكبر فجوة بين الأصوات (Voice) العليا خمسة أنصاف نغمة (Note) فقط، لا ثامنة (Octave).", en: "Your mistake: the largest upper-voice gap is only five semitones, not an octave.", he: "הטעות: הפער הגדול ביותר בין הקולות (Voice) העליונים הוא חמישה חצאי טון (Semitone) בלבד, לא אוקטבה (Octave)." }] },
+      { ar: "غلطكم: لا صوت تجاوز جاره؛ دو٥ فوق صول٤ فوق مي٤ فوق صول٣ بترتيب سليم.", en: "Your mistake: no voice crossed its neighbour; C5 > G4 > E4 > G3 is in proper order.", he: "הטעות: שום קול לא חצה את שכנו; C5 > G4 > E4 > G3 הוא סדר תקין." },
+      { ar: "غلطكم: أكبر فجوة بين الأصوات العليا خمسة أنصاف نغمة فقط، لا ثامنة.", en: "Your mistake: the largest upper-voice gap is only five semitones, not an octave.", he: "הטעות: הפער הגדול ביותר בין הקולות העליונים הוא חמישה חצאי טון (Semitone) בלבד, לא אוקטבה." }] },
   { id: "satb-3", game: "four-voice-puzzle", level: 3, notes: [[79, 60, 55, 48]],
-    q: { ar: "سوبرانو (Soprano) صول٥ وألتو (Alto) دو٤ في أكورد (Chord) I: ما المشكلة؟", en: "Soprano G5 and alto C4 in a I chord: what is wrong?", he: "סופרן (Soprano) G5 ואלט (Alto) C4 באקורד (Chord) I: מה הבעיה?" },
-    choices: [{ ar: "تباعد (Spacing): فجوة أكبر من ثامنة (Octave) بين السوبرانو (Soprano) والألتو (Alto)", en: "Spacing: gap over an octave between soprano and alto", he: "רווחים (Spacing): פער גדול מאוקטבה (Octave) בין סופרן (Soprano) לאלט (Alto)" }, { ar: "نغمة (Note) غريبة عن الأكورد (Chord)", en: "A note foreign to the chord", he: "צליל (Note) זר לאקורד (Chord)" }, { ar: "لا مشكلة", en: "No problem", he: "אין בעיה" }],
+    q: { ar: "سوبرانو صول٥ وألتو دو٤ في أكورد I: ما المشكلة؟", en: "Soprano G5 and alto C4 in a I chord: what is wrong?", he: "סופרן G5 ואלט C4 באקורד I: מה הבעיה?" },
+    choices: [{ ar: "تباعد (Spacing): فجوة أكبر من ثامنة بين السوبرانو والألتو", en: "Spacing: gap over an octave between soprano and alto", he: "רווחים (Spacing): פער גדול מאוקטבה בין סופרן לאלט" }, { ar: "نغمة غريبة عن الأكورد", en: "A note foreign to the chord", he: "צליל זר לאקורד" }, { ar: "لا مشكلة", en: "No problem", he: "אין בעיה" }],
     answer: 0,
-    why: { ar: "بين صول٥ ودو٤ أكثر من ثامنة (Octave)؛ الأصوات (Voice) العليا الثلاثة تبقى متقاربة.", en: "G5 to C4 is more than an octave; the upper three voices stay close together.", he: "בין G5 ל־C4 יש יותר מאוקטבה (Octave); שלושת הקולות (Voice) העליונים נשארים קרובים." },
+    why: { ar: "بين صول٥ ودو٤ أكثر من ثامنة؛ الأصوات العليا الثلاثة تبقى متقاربة.", en: "G5 to C4 is more than an octave; the upper three voices stay close together.", he: "בין G5 ל־C4 יש יותר מאוקטבה; שלושת הקולות העליונים נשארים קרובים." },
     mistakes: [null,
-      { ar: "غلطكم: صول ودو من أكورد (Chord) I فعلًا؛ المشكلة المسافة (Interval) بينهما لا النغمات (Note).", en: "Your mistake: G and C do belong to I; the problem is the distance between them, not the notes.", he: "הטעות: G ו־C אכן שייכים ל־I; הבעיה היא המרחק ביניהם, לא הצלילים (Note)." },
-      { ar: "غلطكم: فاتتكم فجوة التباعد (Spacing) الكبيرة بين السوبرانو (Soprano) والألتو (Alto).", en: "Your mistake: you missed the wide spacing gap between soprano and alto.", he: "הטעות: פספסתם את פער הרווחים (Spacing) הרחב בין הסופרן (Soprano) לאלט (Alto)." }] },
+      { ar: "غلطكم: صول ودو من أكورد I فعلًا؛ المشكلة المسافة (Interval) بينهما لا النغمات.", en: "Your mistake: G and C do belong to I; the problem is the distance between them, not the notes.", he: "הטעות: G ו־C אכן שייכים ל־I; הבעיה היא המרחק ביניהם, לא הצלילים." },
+      { ar: "غلطكم: فاتتكم فجوة التباعد الكبيرة بين السوبرانو والألتو.", en: "Your mistake: you missed the wide spacing gap between soprano and alto.", he: "הטעות: פספסתם את פער הרווחים הרחב בין הסופרן לאלט." }] },
   { id: "vl-1", game: "voice-leading-repair", level: 4, notes: [[71, 67, 62, 55], [67, 64, 60, 48]],
-    q: { ar: "في V–I، السوبرانو (Soprano) سي٤ (النغمة القائدة (Leading Tone)) نزلت إلى صول٤. ما الغلط؟", en: "In V–I the soprano B4 (leading tone) fell to G4. What is the mistake?", he: "ב־V–I הסופרן (Soprano) B4 (הצליל המוביל (Leading Tone)) ירד ל־G4. מה הטעות?" },
-    choices: [{ ar: "النغمة القائدة (Leading Tone) يجب أن تصعد إلى دو (التونيك (Tonic))", en: "The leading tone must rise to C (the tonic)", he: "הצליל המוביל (Leading Tone) חייב לעלות ל־C (הטוניקה (Tonic))" }, { ar: "لا غلط؛ أي حركة مسموحة", en: "No mistake; any motion is allowed", he: "אין טעות; כל תנועה מותרת" }, { ar: "الباص (Bass) يجب أن يبقى", en: "The bass must stay put", he: "הבס (Bass) חייב להישאר" }],
+    q: { ar: "في V–I، السوبرانو سي٤ (النغمة القائدة (Leading Tone)) نزلت إلى صول٤. ما الغلط؟", en: "In V–I the soprano B4 (leading tone) fell to G4. What is the mistake?", he: "ב־V–I הסופרן B4 (הצליל המוביל (Leading Tone)) ירד ל־G4. מה הטעות?" },
+    choices: [{ ar: "النغمة القائدة (Leading Tone) يجب أن تصعد إلى دو (التونيك (Tonic))", en: "The leading tone must rise to C (the tonic)", he: "הצליל המוביל (Leading Tone) חייב לעלות ל־C (הטוניקה (Tonic))" }, { ar: "لا غلط؛ أي حركة مسموحة", en: "No mistake; any motion is allowed", he: "אין טעות; כל תנועה מותרת" }, { ar: "الباص يجب أن يبقى", en: "The bass must stay put", he: "הבס חייב להישאר" }],
     answer: 0,
-    why: { ar: "سي نغمة (Note) مائلة (Tendency Tone) تشدّ نصف نغمة (Note) إلى دو؛ نزولها يكسر الحلّ (Resolution).", en: "B is a tendency tone pulling a semitone up to C; dropping it breaks the resolution.", he: "B הוא צליל (Note) נטייה (Tendency Tone) שמושך חצי טון (Semitone) למעלה ל־C; הורדתו שוברת את הפתרון (Resolution)." },
+    why: { ar: "سي نغمة مائلة (Tendency Tone) تشدّ نصف نغمة إلى دو؛ نزولها يكسر الحلّ (Resolution).", en: "B is a tendency tone pulling a semitone up to C; dropping it breaks the resolution.", he: "B הוא צליל נטייה (Tendency Tone) שמושך חצי טון (Semitone) למעלה ל־C; הורדתו שוברת את הפתרון (Resolution)." },
     mistakes: [null,
       { ar: "غلطكم: قيادة الأصوات (Voice Leading) ليست حرة تمامًا؛ النغمات المائلة (Tendency Tones) لها حلّ (Resolution) متوقع.", en: "Your mistake: voice leading is not fully free; tendency tones have an expected resolution.", he: "הטעות: הולכת קולות (Voice Leading) אינה חופשית לגמרי; לצלילי נטייה (Tendency Tones) יש פתרון (Resolution) צפוי." },
-      { ar: "غلطكم: الباص (Bass) صول–دو حركة صحيحة في القفلة التامة (Perfect Cadence)؛ الغلط في السوبرانو (Soprano).", en: "Your mistake: bass G–C is correct in an authentic cadence; the error is in the soprano.", he: "הטעות: בס (Bass) G–C נכון בקדנצה אותנטית (Perfect Cadence); הטעות בסופרן (Soprano)." }] },
+      { ar: "غلطكم: الباص صول–دو حركة صحيحة في القفلة التامة؛ الغلط في السوبرانو.", en: "Your mistake: bass G–C is correct in an authentic cadence; the error is in the soprano.", he: "הטעות: בס G–C נכון בקדנצה אותנטית; הטעות בסופרן." }] },
   { id: "vl-2", game: "voice-leading-repair", level: 4, notes: [[67, 64, 60, 48], [67, 62, 59, 43]],
-    q: { ar: "من I إلى V أبقينا صول في السوبرانو (Soprano) وحرّكنا الباقي بخطوات صغيرة. لماذا هذا جيد؟", en: "From I to V we kept G in the soprano and moved the rest by small steps. Why is this good?", he: "מ־I ל־V שמרנו G בסופרן (Soprano) והזזנו את השאר בצעדים קטנים. למה זה טוב?" },
-    choices: [{ ar: "نغمة مشتركة (Common Tone) وحركة صغيرة تمنع المتوازيات (Parallels)", en: "A common tone and small motion prevent parallels", he: "צליל משותף (Common Tone) ותנועה קטנה מונעים מקבילות (Parallels)" }, { ar: "لأنه أعلى صوتًا", en: "Because it is louder", he: "כי זה חזק יותר" }, { ar: "لأنه يضيف نغمات (Note) جديدة", en: "Because it adds new notes", he: "כי זה מוסיף צלילים (Note) חדשים" }],
+    q: { ar: "من I إلى V أبقينا صول في السوبرانو وحرّكنا الباقي بخطوات صغيرة. لماذا هذا جيد؟", en: "From I to V we kept G in the soprano and moved the rest by small steps. Why is this good?", he: "מ־I ל־V שמרנו G בסופרן והזזנו את השאר בצעדים קטנים. למה זה טוב?" },
+    choices: [{ ar: "نغمة مشتركة (Common Tone) وحركة صغيرة تمنع المتوازيات", en: "A common tone and small motion prevent parallels", he: "צליל משותף (Common Tone) ותנועה קטנה מונעים מקבילות" }, { ar: "لأنه أعلى صوتًا", en: "Because it is louder", he: "כי זה חזק יותר" }, { ar: "لأنه يضيف نغمات جديدة", en: "Because it adds new notes", he: "כי זה מוסיף צלילים חדשים" }],
     answer: 0,
-    why: { ar: "صول مشتركة بين I وV؛ إبقاؤها مع خطوات صغيرة يحفظ استقلال الأصوات (Voice) ويمنع المتوازيات (Parallels).", en: "G is common to I and V; keeping it with small steps preserves voice independence and avoids parallels.", he: "G משותף ל־I ול־V; שמירתו עם צעדים קטנים שומרת על עצמאות הקולות (Voice) ומונעת מקבילות (Parallels)." },
+    why: { ar: "صول مشتركة بين I وV؛ إبقاؤها مع خطوات صغيرة يحفظ استقلال الأصوات ويمنع المتوازيات.", en: "G is common to I and V; keeping it with small steps preserves voice independence and avoids parallels.", he: "G משותף ל־I ול־V; שמירתו עם צעדים קטנים שומרת על עצמאות הקולות ומונעת מקבילות." },
     mistakes: [null,
-      { ar: "غلطكم: قيادة الأصوات (Voice Leading) تُقاس بسلاسة الحركة لا بقوة الصوت (Voice).", en: "Your mistake: voice leading is judged by smooth motion, not loudness.", he: "הטעות: הולכת קולות (Voice Leading) נמדדת בחלקות התנועה, לא בעוצמה." },
-      { ar: "غلطكم: لم نضف نغمات (Note)؛ أعدنا توزيع نغمات (Note) الأكوردين (Chord) باقتصاد.", en: "Your mistake: no notes were added; we redistributed the two chords' notes economically.", he: "הטעות: לא הוספנו צלילים (Note); חילקנו מחדש את צלילי שני האקורדים (Chord) בחיסכון." }] },
+      { ar: "غلطكم: قيادة الأصوات (Voice Leading) تُقاس بسلاسة الحركة لا بقوة الصوت.", en: "Your mistake: voice leading is judged by smooth motion, not loudness.", he: "הטעות: הולכת קולות (Voice Leading) נמדדת בחלקות התנועה, לא בעוצמה." },
+      { ar: "غلطكم: لم نضف نغمات؛ أعدنا توزيع نغمات الأكوردين باقتصاد.", en: "Your mistake: no notes were added; we redistributed the two chords' notes economically.", he: "הטעות: לא הוספנו צלילים; חילקנו מחדש את צלילי שני האקורדים בחיסכון." }] },
   { id: "func-1", game: "cadence-detective", level: 5, notes: [[62, 66, 69], [55, 59, 62]],
-    q: { ar: "في دو الكبير (Major): ري–فا♯–لا ثم صول–سي–ري. ما الأكورد (Chord) الأول؟", en: "In C major: D–F♯–A then G–B–D. What is the first chord?", he: "בדו מז'ור (Major): D–F♯–A ואז G–B–D. מה האקורד (Chord) הראשון?" },
+    q: { ar: "في دو الكبير: ري–فا♯–لا ثم صول–سي–ري. ما الأكورد الأول؟", en: "In C major: D–F♯–A then G–B–D. What is the first chord?", he: "בדו מז'ור: D–F♯–A ואז G–B–D. מה האקורד הראשון?" },
     choices: [{ ar: "مسيطر ثانوي (Secondary Dominant) V/V", en: "Secondary dominant V/V", he: "דומיננטה משנית (Secondary Dominant) V/V" }, { ar: "ii عادي", en: "Plain ii", he: "ii רגיל" }, { ar: "IV", en: "IV", he: "IV" }],
     answer: 0,
-    why: { ar: "فا♯ غريبة عن السلم (Scale) وتعمل نغمة (Note) قائدة (Leading Tone) إلى صول: مسيطر ثانوي (Secondary Dominant) V/V.", en: "F♯ is foreign to the scale and acts as a leading tone to G: secondary dominant V/V.", he: "F♯ זר לסולם (Scale) ופועל כצליל (Note) מוביל (Leading Tone) אל G: דומיננטה משנית (Secondary Dominant) V/V." },
+    why: { ar: "فا♯ غريبة عن السلم (Scale) وتعمل نغمة قائدة إلى صول: مسيطر ثانوي (Secondary Dominant) V/V.", en: "F♯ is foreign to the scale and acts as a leading tone to G: secondary dominant V/V.", he: "F♯ זר לסולם ופועל כצליל מוביל אל G: דומיננטה משנית (Secondary Dominant) V/V." },
     mistakes: [null,
       { ar: "غلطكم: ii العادي ري–فا–لا بلا ♯؛ الفا♯ غيّرت الوظيفة الهارمونية (Harmonic Function).", en: "Your mistake: plain ii is D–F–A with no sharp; F♯ changed the harmonic function.", he: "הטעות: ii רגיל הוא D–F–A בלי דיאז (Sharp); ה־F♯ שינה את התפקוד ההרמוני (Harmonic Function)." },
       { ar: "غلطكم: IV جذره فا، وهنا الجذر ري والفا مرفوعة ♯.", en: "Your mistake: IV has root F; here the root is D and F is sharpened.", he: "הטעות: שורש IV הוא F; כאן השורש הוא D וה־F מוגבה בדיאז (Sharp)." }] },
   { id: "func-2", game: "roman-numeral", level: 5, notes: [[55, 59, 62, 65]],
-    q: { ar: "صول–سي–ري–فا في دو الكبير (Major): ما الأكورد (Chord)؟", en: "G–B–D–F in C major: which chord?", he: "G–B–D–F בדו מז'ור (Major): איזה אקורד (Chord)?" },
-    choices: [{ ar: "أكورد (Chord) سابع (Seventh Chord) V⁷", en: "Dominant seventh V⁷", he: "אקורד (Chord) ספטימה (Seventh Chord) V⁷" }, { ar: "V عادي", en: "Plain V", he: "V רגיל" }, { ar: "vii°", en: "vii°", he: "vii°" }],
+    q: { ar: "صول–سي–ري–فا في دو الكبير: ما الأكورد؟", en: "G–B–D–F in C major: which chord?", he: "G–B–D–F בדו מז'ור: איזה אקורד?" },
+    choices: [{ ar: "أكورد سابع (Seventh Chord) V⁷", en: "Dominant seventh V⁷", he: "אקורד ספטימה (Seventh Chord) V⁷" }, { ar: "V عادي", en: "Plain V", he: "V רגיל" }, { ar: "vii°", en: "vii°", he: "vii°" }],
     answer: 0,
     why: { ar: "أضفنا فا، سابعة (Seventh) فوق صول، إلى ثلاثية (Triad) V فصار V⁷ ويحلّ إلى I.", en: "Adding F, a seventh above G, to the V triad makes V⁷, resolving to I.", he: "הוספת F, ספטימה (Seventh) מעל G, למשולש (Triad) V יוצרת V⁷, שנפתר אל I." },
     mistakes: [null,
-      { ar: "غلطكم: تجاهلتم فا؛ أربع نغمات (Note) تعني أكوردًا (Chord) سابعًا (Seventh Chord) لا ثلاثية (Triad).", en: "Your mistake: you ignored F; four notes mean a seventh chord, not a triad.", he: "הטעות: התעלמתם מ־F; ארבעה צלילים (Note) פירושם אקורד (Chord) ספטימה (Seventh Chord), לא משולש (Triad)." },
+      { ar: "غلطكم: تجاهلتم فا؛ أربع نغمات تعني أكوردًا سابعًا (Seventh Chord) لا ثلاثية.", en: "Your mistake: you ignored F; four notes mean a seventh chord, not a triad.", he: "הטעות: התעלמתם מ־F; ארבעה צלילים פירושם אקורד ספטימה (Seventh Chord), לא משולש." },
       { ar: "غلطكم: vii° هو سي–ري–فا بلا صول؛ هنا صول هو الجذر.", en: "Your mistake: vii° is B–D–F without G; here G is the root.", he: "הטעות: vii° הוא B–D–F בלי G; כאן G הוא השורש." }] },
 );
 
@@ -320,3 +320,431 @@ export function explainHarmonyAnswer(question, choiceIndex, lang = "ar") {
   const label = l === "he" ? "התשובה הנכונה" : l === "en" ? "Correct answer" : "الإجابة الصحيحة";
   return { correct, text: [mistake, why, `${label}: ${rightChoice}`].filter(Boolean).join(" ") };
 }
+
+// Worked-example SATB data, mirroring harmony.html exactly (verified by tests).
+export const WORKED_EXAMPLES = [
+ {
+  "id": "worked-progression",
+  "examples": [
+   {
+    "id": "progression-c-major",
+    "kind": "correct",
+    "tonicPc": 0,
+    "roman": [
+     "I",
+     "IV",
+     "V",
+     "I"
+    ],
+    "chords": [
+     [
+      72,
+      67,
+      64,
+      48
+     ],
+     [
+      69,
+      65,
+      60,
+      53
+     ],
+     [
+      67,
+      62,
+      59,
+      55
+     ],
+     [
+      67,
+      64,
+      60,
+      48
+     ]
+    ]
+   },
+   {
+    "id": "progression-f-major",
+    "kind": "correct",
+    "tonicPc": 5,
+    "roman": [
+     "I",
+     "IV",
+     "V",
+     "I"
+    ],
+    "chords": [
+     [
+      69,
+      65,
+      60,
+      53
+     ],
+     [
+      70,
+      65,
+      62,
+      46
+     ],
+     [
+      67,
+      64,
+      60,
+      48
+     ],
+     [
+      69,
+      65,
+      60,
+      41
+     ]
+    ]
+   }
+  ],
+  "comparisons": [
+   {
+    "id": "progression-mistake",
+    "kind": "mistake",
+    "tonicPc": 0,
+    "roman": [
+     "IV",
+     "V"
+    ],
+    "chords": [
+     [
+      69,
+      65,
+      60,
+      53
+     ],
+     [
+      71,
+      67,
+      62,
+      55
+     ]
+    ]
+   },
+   {
+    "id": "progression-corrected",
+    "kind": "corrected",
+    "tonicPc": 0,
+    "roman": [
+     "IV",
+     "V"
+    ],
+    "chords": [
+     [
+      69,
+      65,
+      60,
+      53
+     ],
+     [
+      67,
+      62,
+      59,
+      55
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "worked-v7",
+  "examples": [
+   {
+    "id": "v7-c-major",
+    "kind": "correct",
+    "tonicPc": 0,
+    "roman": [
+     "V7",
+     "I"
+    ],
+    "chords": [
+     [
+      65,
+      59,
+      55,
+      43
+     ],
+     [
+      64,
+      60,
+      55,
+      48
+     ]
+    ]
+   },
+   {
+    "id": "v7-g-major",
+    "kind": "correct",
+    "tonicPc": 7,
+    "roman": [
+     "V7",
+     "I"
+    ],
+    "chords": [
+     [
+      72,
+      66,
+      62,
+      50
+     ],
+     [
+      71,
+      67,
+      62,
+      55
+     ]
+    ]
+   }
+  ],
+  "comparisons": [
+   {
+    "id": "v7-mistake",
+    "kind": "mistake",
+    "tonicPc": 0,
+    "roman": [
+     "V7",
+     "I"
+    ],
+    "chords": [
+     [
+      65,
+      59,
+      55,
+      43
+     ],
+     [
+      67,
+      60,
+      55,
+      48
+     ]
+    ]
+   },
+   {
+    "id": "v7-corrected",
+    "kind": "corrected",
+    "tonicPc": 0,
+    "roman": [
+     "V7",
+     "I"
+    ],
+    "chords": [
+     [
+      65,
+      59,
+      55,
+      43
+     ],
+     [
+      64,
+      60,
+      55,
+      48
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "worked-cadences",
+  "examples": [
+   {
+    "id": "cadence-authentic-c",
+    "kind": "correct",
+    "tonicPc": 0,
+    "roman": [
+     "V",
+     "I"
+    ],
+    "chords": [
+     [
+      71,
+      67,
+      62,
+      55
+     ],
+     [
+      72,
+      67,
+      64,
+      48
+     ]
+    ]
+   },
+   {
+    "id": "cadence-half-g",
+    "kind": "correct",
+    "tonicPc": 7,
+    "roman": [
+     "I",
+     "V"
+    ],
+    "chords": [
+     [
+      71,
+      67,
+      62,
+      55
+     ],
+     [
+      69,
+      66,
+      62,
+      50
+     ]
+    ]
+   }
+  ],
+  "comparisons": [
+   {
+    "id": "cadence-mistake",
+    "kind": "mistake",
+    "tonicPc": 0,
+    "roman": [
+     "I",
+     "V"
+    ],
+    "chords": [
+     [
+      67,
+      64,
+      60,
+      48
+     ],
+     [
+      67,
+      62,
+      59,
+      55
+     ]
+    ]
+   },
+   {
+    "id": "cadence-corrected",
+    "kind": "corrected",
+    "tonicPc": 0,
+    "roman": [
+     "V",
+     "I"
+    ],
+    "chords": [
+     [
+      71,
+      67,
+      62,
+      55
+     ],
+     [
+      72,
+      67,
+      64,
+      48
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "worked-parallels",
+  "examples": [
+   {
+    "id": "parallels-fifths",
+    "kind": "mistake",
+    "tonicPc": 0,
+    "roman": [
+     "I",
+     "ii"
+    ],
+    "chords": [
+     [
+      67,
+      64,
+      60,
+      48
+     ],
+     [
+      69,
+      65,
+      62,
+      50
+     ]
+    ]
+   },
+   {
+    "id": "parallels-octaves",
+    "kind": "mistake",
+    "tonicPc": 0,
+    "roman": [
+     "I",
+     "IV"
+    ],
+    "chords": [
+     [
+      72,
+      64,
+      60,
+      48
+     ],
+     [
+      77,
+      69,
+      65,
+      53
+     ]
+    ]
+   }
+  ],
+  "comparisons": [
+   {
+    "id": "parallels-fifths-corrected",
+    "kind": "corrected",
+    "tonicPc": 0,
+    "roman": [
+     "I",
+     "ii"
+    ],
+    "chords": [
+     [
+      67,
+      64,
+      60,
+      48
+     ],
+     [
+      65,
+      62,
+      57,
+      50
+     ]
+    ]
+   },
+   {
+    "id": "parallels-octaves-corrected",
+    "kind": "corrected",
+    "tonicPc": 0,
+    "roman": [
+     "I",
+     "IV"
+    ],
+    "chords": [
+     [
+      72,
+      64,
+      60,
+      48
+     ],
+     [
+      69,
+      65,
+      60,
+      53
+     ]
+    ]
+   }
+  ]
+ }
+];

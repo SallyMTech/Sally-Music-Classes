@@ -830,3 +830,17 @@ official/authorized channels. Deadline today 20:00 IST.
   to "Choose an available Friday time" (AR/EN/HE), and removed the
   "Why do I see only two times?" FAQ. Slot picker still shows available
   hours; booking logic, agreement, price and approval-before-Bit unchanged.
+
+## 2026-12-21 English terms only where logical (Sally request)
+- Sally: «حسب المنطق وين مش لازم يكون مكتوب بالنجليزي قيمه» — remove
+  English where it is not logically needed.
+- Removed English parentheticals from everyday words (Lesson, Practice,
+  Piano, Singing, Song, Voice, Instrument, Composer, Era, Piece…),
+  page/brand names (Arabic Music, Sally Music World, Piano Education…),
+  same-sounding loanwords (Metronome, Jazz, Recital, Oud…) and UI labels
+  (Listen, Objective, Hint, Mistake…), across all pages and JS strings.
+- Genuine musical terms keep English at first mentions per page and in
+  the glossary (Harmony, Voice Leading, Maqam, Cadence, Interval…);
+  repeats beyond that were stripped. Exact agreement untouched.
+- `js/musical-terms.mjs` now lists only helpful technical terms;
+  `tests/terms.test.mjs` audits the refined rule. Tests 119/119.

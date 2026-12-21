@@ -18,7 +18,7 @@ test("unified one-site navigation everywhere",()=>{
 
 test("Arabic music page: artists, maqam, rhythm, tarab, no lyrics",()=>{
  for(const n of ["فيروز","زكي ناصيف","الأخوان رحباني","أم كلثوم","محمد عبد الوهاب","سيد درويش",
-  "مقام الراست \\(Maqam Rast\\)","مقام الحجاز \\(Maqam Hijaz\\)","مقام البياتي \\(Maqam Bayati\\)","مقام النهوند \\(Maqam Nahawand\\)","الإيقاع \\(Rhythm\\) العربي","الطرب \\(Tarab\\)","العود \\(Oud\\)","القانون \\(Qanun\\)","الناي \\(Nay\\)"])
+  "مقام الراست \\(Maqam Rast\\)","مقام الحجاز \\(Maqam Hijaz\\)","مقام البياتي \\(Maqam Bayati\\)","مقام النهوند \\(Maqam Nahawand\\)","الإيقاع العربي","الطرب \\(Tarab\\)","العود","القانون","الناي"])
   assert.match(arabic,new RegExp(n));
  for(const n of ["Fairuz","Zaki Nassif","Umm Kulthum","Maqam Rast","quarter-tone"])
   assert.match(arabic,new RegExp(n));
@@ -31,8 +31,8 @@ test("Classical page: eras, composers, forms, listening guide, game link",()=>{
 
 test("Knowledge encyclopedia: everything a musician must know",()=>{
  for(const n of ["النغمة \\(Note\\) ودرجة الصوت \\(Pitch\\)","المدرج \\(Staff\\) والمفاتيح \\(Clefs\\)","الإيقاع \\(Rhythm\\) والميزان \\(Metre\\)","السلالم \\(Scale\\)","المسافات \\(Interval\\)","الأكوردات \\(Chord\\)",
-  "الهارموني \\(Harmony\\) والدرجات \\(Scale Degree\\)","الديناميكية \\(Dynamics\\) والتعبير","الشكل الموسيقي \\(Musical Form\\)","الآلات \\(Instrument\\) وعائلاتها","تدريب الأذن \\(Ear Training\\)",
-  "القراءة الفورية \\(Sight-Reading\\)","التمرين \\(Practice\\) الذكي","تاريخ الموسيقى \\(Music History\\)","قاموس","المستوى الأول","المستوى الثاني","المستوى الثالث"])
+  "الهارموني \\(Harmony\\) والدرجات \\(Scale Degree\\)","الديناميكية \\(Dynamics\\) والتعبير","الشكل الموسيقي \\(Musical Form\\)","الآلات وعائلاتها","تدريب الأذن \\(Ear Training\\)",
+  "القراءة الفورية \\(Sight-Reading\\)","التمرين الذكي","تاريخ الموسيقى","قاموس","المستوى الأول","المستوى الثاني","المستوى الثالث"])
   assert.match(knowledge,new RegExp(n));
  assert.match(knowledge,/data-check=/);assert.match(site,/sally-checklists/);
  assert.match(knowledge,/class="quiz"/);assert.match(knowledge,/href="games\.html"/);

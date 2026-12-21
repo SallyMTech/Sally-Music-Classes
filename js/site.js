@@ -6,9 +6,9 @@
   var KEY = "sally-lang";
   var LANGS = ["ar", "en", "he"];
   var TITLES = {
-    ar: "Sally Music Classes — دروس (Lesson) بيانو (Piano) وغناء (Singing) ونظريات موسيقى (Music Theory)",
+    ar: "Sally Music Classes — دروس بيانو وغناء ونظريات موسيقى (Music Theory)",
     en: "Sally Music Classes — Piano, Singing & Music Theory",
-    he: "Sally Music Classes — שיעורי פסנתר (Piano), שירה (Singing) ותאוריית מוזיקה"
+    he: "Sally Music Classes — שיעורי פסנתר, שירה ותאוריית מוזיקה"
   };
   function norm(lang) { return LANGS.indexOf(lang) >= 0 ? lang : "ar"; }
   function apply(lang) {
@@ -109,13 +109,13 @@
       ["index.html#programs","البرامج","Programs","תוכניות הלימוד"],
       ["index.html#register","التسجيل","Registration","הרשמה"],
       ["index.html#students","منطقة الطلاب","Student Area","אזור התלמידים"],
-      ["arabic-music.html","الموسيقى العربية (Arabic Music)","Arabic Music","מוזיקה ערבית (Arabic Music)"],
-      ["classical-music.html","الموسيقى الكلاسيكية (Classical Music)","Classical Music","מוזיקה קלאסית (Classical Music)"],
-      ["piano-education.html","تعليم البيانو (Piano Education)","Piano Education","חינוך לפסנתר (Piano Education)"],
-      ["knowledge.html","موسوعة الموسيقى (Music Encyclopedia)","Music Knowledge","אנציקלופדיית המוזיקה (Music Encyclopedia)"],
+      ["arabic-music.html","الموسيقى العربية","Arabic Music","מוזיקה ערבית"],
+      ["classical-music.html","الموسيقى الكلاسيكية","Classical Music","מוזיקה קלאסית"],
+      ["piano-education.html","تعليم البيانو","Piano Education","חינוך לפסנתר"],
+      ["knowledge.html","موسوعة الموسيقى","Music Knowledge","אנציקלופדיית המוזיקה"],
       ["harmony.html","الهارموني (Harmony)","Harmony","הרמוניה (Harmony)"],
-      ["bagrut.html","تحضير البجروت (Bagrut)","Bagrut Prep","הכנה לבגרות (Bagrut)"],
-      ["games.html","عالم سالي الموسيقي (Sally Music World)","Sally Music World","עולם המוזיקה של סאלי (Sally Music World)"]
+      ["bagrut.html","تحضير البجروت","Bagrut Prep","הכנה לבגרות"],
+      ["games.html","عالم سالي الموسيقي","Sally Music World","עולם המוזיקה של סאלי"]
     ].forEach(function (item) {
       var a = document.createElement("a");
       a.href = item[0];
@@ -142,10 +142,10 @@
   var cta = document.createElement("a");
   cta.className = "btn btn-primary register-cta";
   cta.href = registerHref;
-  cta.setAttribute("data-ar", "التسجيل في الدروس (Lesson)");
+  cta.setAttribute("data-ar", "التسجيل في الدروس");
   cta.setAttribute("data-en", "Register for lessons");
-  cta.setAttribute("data-he", "הרשמה לשיעורים (Lesson)");
-  cta.textContent = "التسجيل في الدروس (Lesson)";
+  cta.setAttribute("data-he", "הרשמה לשיעורים");
+  cta.textContent = "التسجيل في الدروس";
 
   if (topbar) {
     topbar.classList.add("topbar-minimal");
@@ -236,7 +236,7 @@
   var gamesControls = document.querySelector("header .row");
   if (gamesControls && document.getElementById("soundBtn")) {
     gamesControls.classList.add("drawer-games-controls");
-    drawerSection("الصوت (Voice)", "Sound", "צליל (Note)").appendChild(gamesControls);
+    drawerSection("الصوت", "Sound", "צליל (Note)").appendChild(gamesControls);
   }
 
   var drawerCta = cta.cloneNode(true);

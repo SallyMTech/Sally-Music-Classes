@@ -16,9 +16,9 @@
 (function () {
   if (!("speechSynthesis" in window)) return;
   var LABELS = {
-    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو (Piano) هادئ", noVoice: "الصوت النسائي غير متوفر على هذا الجهاز لهذا القسم بعد" },
+    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو هادئ", noVoice: "الصوت النسائي غير متوفر على هذا الجهاز لهذا القسم بعد" },
     en: { listen: "Listen", pause: "Pause", resume: "Resume", stop: "Stop", speed: "Speed", piano: "Soft piano", noVoice: "A female voice is not available on this device for this section yet" },
-    he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר (Piano) רך", noVoice: "קול נשי אינו זמין במכשיר זה לחלק זה עדיין" }
+    he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר רך", noVoice: "קול נשי אינו זמין במכשיר זה לחלק זה עדיין" }
   };
   var LANGS = { ar: "ar-SA", en: "en-US", he: "he-IL" };
   function lang() {

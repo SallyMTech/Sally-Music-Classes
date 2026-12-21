@@ -15,7 +15,7 @@ test("Issue #3 IA: semantic bilingual nav + sections, Sally's name only",()=>{
  assert.doesNotMatch(html,/Juilliard|Royal Conservatory|Encore Music/i);});
 
 test("programs piano/voice/theory, no invented claims",()=>{
- for(const ar of ["البيانو \\(Piano\\)","الغناء \\(Singing\\) وتطوير الصوت \\(Voice Development\\)","نظريات الموسيقى \\(Music Theory\\)"])
+ for(const ar of ["البيانو","الغناء وتطوير الصوت","نظريات الموسيقى \\(Music Theory\\)"])
   assert.match(html,new RegExp(ar));
  assert.doesNotMatch(html,/شهادة جامعية|testimonial|آراء الطلاب|testimonial years claim/i);
  // voice/theory availability not invented: ask Sally
@@ -68,7 +68,7 @@ test("top items in side לשונית + Registration everywhere (Sally 2026-12-21
  assert.match(site,/e\.key !== "Tab"/);
  // trilingual labels for menu, close and the Registration CTA
  for(const s of ["فتح قائمة التنقل","Open navigation menu","פתיחת תפריט הניווט",
-   "التسجيل في الدروس \\(Lesson\\)","Register for lessons","הרשמה לשיעורים \\(Lesson\\)"])
+   "التسجيل في الدروس","Register for lessons","הרשמה לשיעורים"])
   assert.match(site,new RegExp(s));
  // CTA points at registration from index and from sub-pages alike
  assert.match(site,/#register/);assert.match(site,/index\.html#register/);
