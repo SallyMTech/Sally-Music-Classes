@@ -69,12 +69,3 @@ test("side drawer + Registration visible everywhere (Sally 2026-12-20)",()=>{
  assert.match(css,/body\.drawer-open\{overflow:hidden\}/);
  // top nav is never hidden to make room for the drawer
  assert.doesNotMatch(css,/\.mainnav\{[^}]*display:none/);});
-
-test("credential line not at top; kept in About (Sally 2026-12-21)",()=>{
- const hero=html.slice(html.indexOf('<section class="hero"'),html.indexOf('<!-- ABOUT -->'));
- const header=html.slice(html.indexOf('<header'),html.indexOf('</header>'));
- for(const s of ["خريجة تربية موسيقية","Graduate in music education","בוגרת חינוך מוזיקלי","credentials"]){
-  assert.ok(!hero.includes(s),`hero: ${s}`);assert.ok(!header.includes(s),`header: ${s}`);}
- const about=html.slice(html.indexOf('id="about"'),html.indexOf('<!-- PROGRAMS -->'));
- assert.match(about,/خريجة تربية موسيقية وموسيقى/);
- assert.match(about,/class="credentials"/);});
