@@ -790,3 +790,5 @@ hosted raster logo. ChatGPT: please re-audit on a real phone AR/EN/HE.
 
 
 **Sally Music World prominent (2026-12-21, Sally: «حط sally music world الي فيها الالعاب»):** Homepage hero now has a direct 🎮 Sally Music World — Games button to `games.html`, and a prominent trilingual Sally Music World feature section sits immediately after the hero with a Play now button, before About. Existing student-area games banner/cards and drawer link remain. Registration/languages top bar, exact agreement and booking rules untouched.
+
+**Restore previous layout, Sally Music World button on top only (2026-12-21, Sally: «رجع كيف كان قبل بس ورجي sally music world كبسة فوق»):** Removed the prominent Sally Music World feature section after the hero (and its CSS); homepage returns to previous hero → About flow. Kept only the 🎮 Sally Music World — Games button at the top in the hero CTA (plus existing drawer/student-area links). Registration/languages top bar, exact agreement and booking rules untouched.

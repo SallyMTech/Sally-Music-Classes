@@ -635,12 +635,5 @@ input,select,textarea{font-size:1rem}
 body.drawer-open{overflow:hidden}
 
 
-/* Sally Music World prominent feature (2026-12-21) */
-.music-world-feature{max-width:880px;margin:0 auto;padding:0 1.4rem 3.2rem}
-.music-world-feature-inner{display:flex;align-items:center;gap:1.25rem;background:linear-gradient(135deg,#fffaf1,#f6e7d2);border:2px solid var(--gold);border-radius:24px;padding:1.4rem;box-shadow:0 10px 28px rgba(92,31,46,.10)}
-.music-world-feature-inner>div:nth-child(2){flex:1;min-width:0}
-.music-world-feature-inner h2{margin:.1rem 0 .35rem}
-.music-world-feature-inner p{margin:.25rem 0}
-.music-world-feature-icon{flex:none;width:72px;height:72px;display:grid;place-items:center;border-radius:50%;background:var(--burgundy);font-size:2rem}
+/* Sally Music World button at top only (2026-12-21, Sally: restore previous layout, no big section) */
 .music-world-hero-cta{border-color:var(--gold);font-weight:700}
-@media(max-width:640px){.music-world-feature{padding-inline:1rem}.music-world-feature-inner{flex-direction:column;text-align:center;padding:1.25rem}.music-world-feature-inner .btn{width:100%}}
