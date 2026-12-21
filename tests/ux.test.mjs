@@ -169,3 +169,13 @@ test('no detailed slot-filling explanation; only available hours (Sally 2026-12-
  assert.match(html,/id="slots"/);
  for(const bad of ["أبكر موعدين","two earliest available","لماذا أرى موعدين","Why do I see only two","تُملأ المواعيد"])
   assert.doesNotMatch(html,new RegExp(bad));});
+
+test('sticky three-line menu while scrolling + All rights reserved footer (Sally 2026-12-21)',()=>{
+ // overflow-x:hidden on body breaks position:sticky on mobile; clip keeps it working
+ assert.match(css,/html,body\{overflow-x:clip\}/);
+ assert.match(css,/\.topbar,\.games-topbar\{position:sticky;top:0;z-index:49\}/);
+ for(const p of ["index.html","games.html","arabic-music.html","classical-music.html",
+   "knowledge.html","bagrut.html","harmony.html","piano-education.html","privacy.html","admin.html","404.html"]){
+  const s=readFileSync(new URL("../"+p,import.meta.url),"utf8");
+  assert.ok(s.includes("© 2027 Sally Gharzuzi. All rights reserved."),p);
+  assert.ok(s.indexOf("All rights reserved.")<s.indexOf("</footer>"),p+" rights line inside footer");}});

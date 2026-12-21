@@ -715,3 +715,16 @@ body{background:linear-gradient(180deg,#f6ead9,var(--cream) 320px)}
 footer{background:linear-gradient(180deg,var(--burgundy),var(--burgundy-deep));border-top:3px solid var(--gold)}
 ::selection{background:var(--burgundy);color:var(--cream)}
 @media print{.hero{background:#fff;color:#000}.hero-copy h1,.hero .lede{color:#000}}
+
+/* Sticky three-line menu + footer rights (2026-12-21, Sally:
+   «٣ شحطات كل الوقت تكون موجودة حتى لو بنزل» + «باخر الموقع
+   all rights reserved»). overflow-x:hidden on body breaks
+   position:sticky in mobile browsers; clip prevents sideways
+   scroll without creating a scroll container, so the top bar
+   (three-line button, languages, Registration) stays visible
+   while scrolling on every public page. */
+html,body{overflow-x:clip}
+.topbar,.games-topbar{position:sticky;top:0;z-index:49}
+.topbar .menu-btn{flex:none}
+footer .rights-reserved{text-align:center;direction:ltr;margin:.6rem 0 0;font-weight:700}
+@media print{.topbar,.games-topbar{display:none!important}}

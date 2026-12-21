@@ -864,3 +864,17 @@ official/authorized channels. Deadline today 20:00 IST.
   "LinkedIn Sally Gharzuzi" in the footer contact line on index.html
   (next to Instagram/email) and in the footer of the main content pages.
 - Guard test in tests/content.test.mjs.
+
+## 2026-12-21 Sticky three-line menu + All rights reserved footer (Sally request)
+- Sally: «بنفع يكون باخر الموقع all rights reserved و٣ شحطات كل الوقت
+  تكون موجودة حتى لو بنزل».
+- Root cause: `body{overflow-x:hidden}` breaks `position:sticky` for the
+  top bar in mobile browsers, so the three-line button scrolled away.
+  Final CSS block switches to `overflow-x:clip` (no scroll container)
+  and re-asserts `.topbar,.games-topbar{position:sticky;top:0;z-index:49}`
+  (below drawer 60/61, above content/music), so the three-line menu,
+  languages and Registration stay visible while scrolling everywhere.
+- Added final footer line on every page (incl. games/privacy/admin;
+  404 already had it): `© 2027 Sally Gharzuzi. All rights reserved.`
+  Existing trilingual copyright/licence line kept above it.
+- Guard test in tests/ux.test.mjs.
