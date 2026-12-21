@@ -444,3 +444,19 @@ export function starsForMastery(correctInGame){
 export function levelProgress(xp){
  const level=levelForXp(xp),floor=Math.pow(level-1,2)*100,next=Math.pow(level,2)*100;
  return {level,into:xp-floor,span:next-floor,ratio:Math.min(1,(xp-floor)/(next-floor))};}
+
+// --- Polished musical SFX (ChatGPT note 2026-12-21, Sally priority) ---
+// Every cue is an ORIGINAL synthesized figure (no samples, no recordings,
+// nothing to license): soft piano/celesta-like sine+triangle tones, short
+// envelopes, consistent low gain, never a harsh buzzer. `notes` are MIDI,
+// `step` seconds between notes, `dur` per-note seconds, `gain` peak 0..1.
+export const SFX_CUES={
+ jump:{notes:[67,72],step:.07,dur:.22,gain:.10},
+ land:{notes:[60],step:0,dur:.18,gain:.08},
+ coin:{notes:[88,91],step:.06,dur:.30,gain:.09},
+ checkpoint:{notes:[72,76,79],step:.09,dur:.45,gain:.11},
+ correct:{notes:[72,76,79,84],step:.09,dur:.55,gain:.12},
+ gentleWrong:{notes:[64,62],step:.14,dur:.40,gain:.08},
+ gate:{notes:[65,69,72],step:.11,dur:.60,gain:.11},
+ levelComplete:{notes:[72,76,79,84,88],step:.11,dur:.70,gain:.12}};
+export const SFX_NAMES=Object.keys(SFX_CUES);

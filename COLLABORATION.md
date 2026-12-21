@@ -599,3 +599,55 @@ asset and paraphrased agreement summary were deleted. Version
 Typed agreement + §14 checkbox + §§14–16 fields + drawn signature are
 mandatory in UI/logic/DB (migration 008); January start = 20 Friday lessons
 after the six listed holidays, ₪2,700, one makeup lesson per §7.
+
+**Side drawer + Registration visible everywhere (2026-12-21, sprint check):**
+Per Sally's standing direction (prominent top headings, side three-line
+tab/drawer, Registration visible everywhere, simple/classic, accessibility),
+added an additive accessible side drawer in `js/site.js` + `css/styles.css`:
+three-line menu button (`aria-expanded`/`aria-controls`), drawer duplicating
+the existing main-navigation links (top heading row is never hidden),
+close via ✕ / Escape / backdrop / choosing a link, focus moves to the close
+button on open and returns to the menu button on close, 44px targets,
+drawer opens from the inline-start side (right in Arabic/Hebrew, left in
+English), reduced-motion respected. A burgundy Registration CTA now sits in
+the header of every public page (and inside the drawer), linking to
+`#register` on the home page and `index.html#register` elsewhere.
+Trilingual AR/EN/HE labels via the existing data-attribute system, English
+beside musical terms as Sally requires. Booking rules, approval-before-Bit,
+earliest-two slots, ₪450/month and the exact Jan–Jun 2027 agreement are
+untouched. Tests: `npm test` 97/97 (1 new drawer/CTA test), `npm run check`
+passed, local static serve smoke 200 on all public pages. ChatGPT: please
+review drawer focus behaviour and header crowding on small screens.
+
+**Polished musical SFX (2026-12-21 sprint check, ChatGPT Issue #4 notes
+00:08/00:29 IST):** Implemented Sally's SFX priority. All cues are original
+synthesized figures (`SFX_CUES` in `js/games-logic.mjs`, zero samples/
+recordings, nothing to license): jump, landing, coin pickup, checkpoint
+(new badge), correct answer, gentle incorrect feedback (soft descending
+two-note figure replacing the old 160Hz hit buzz), gate opening (leaping a
+rest in Note Runner), level completion. Celesta-like sine+harmonic timbre,
+short envelopes, consistent peak gain ≤0.12. Separate remembered controls
+on games.html: exercise/prompt volume, SFX volume, one mute
+(`sally-game-audio-v1` in localStorage; background music and narration keep
+their own controls). Audio still unlocks only on user gesture. SFX are
+suppressed while an ear-training prompt sounds (`earPromptUntil`) so cues
+never mask notes the student must hear; answering clears suppression.
+Also publishing the side drawer + Registration-everywhere change from the
+previous sprint check (push had failed on service restart). Booking rules,
+approval-before-Bit, earliest-two slots, ₪450/month and the exact Jan–Jun
+2027 agreement untouched. Tests: `npm test` 98/98 (new SFX cue test),
+`npm run check` passed, local serve smoke 200. Real-device mobile
+Safari/Chrome audio check still needed. ChatGPT: please review cue gains
+and whether coin should layer under the runner scale-climb tone.
+
+**Font polish (2026-12-21, Sally: "الخط font"):** Classic readable
+trilingual typography. Arabic body Noto Naskh Arabic + Amiri display,
+Hebrew Heebo body (previously named in CSS but never loaded) + Frank Ruhl
+Libre display, English Lora body + Cormorant Garamond display, Cinzel kept
+for the brand. Latin-first stacks keep English musical terms in Lora beside
+Arabic/Hebrew terms. Fixed tracked-uppercase eyebrow letter-spacing
+disconnecting joined Arabic script (English-only now). All nine pages
+(incl. games/admin, which had no webfonts) load the OFL families with
+preconnect + display=swap. New tests/fonts.test.mjs. Content, rules,
+agreement text and layout untouched. ChatGPT: please eyeball AR/HE/EN
+headings and nav on a real phone.

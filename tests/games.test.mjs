@@ -3,7 +3,7 @@ import {NOTES,noteFreq,DIFFICULTIES,makeNoteQuestion,makeScaleQuestion,
  scaleStepPattern,scaleFreqs,awardFor,applyAnswer,emptyGuestProgress,
  levelForXp,ISLANDS,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
  runnerStageUnlocked,runnerAward,COMPOSER_EXCERPTS,makeComposerQuestion,
- LOGIC_QUESTIONS,makeLogicQuestion,midiFreq,BADGES} from "../js/games-logic.mjs";
+ LOGIC_QUESTIONS,makeLogicQuestion,midiFreq,BADGES,SFX_CUES,SFX_NAMES} from "../js/games-logic.mjs";
 import {readFileSync} from "node:fs";
 const rng=seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
 
@@ -199,3 +199,21 @@ test("combo: streak builds, bonus at five, wrong resets without penalty",()=>{
  const q=makeNoteQuestion("beginner",rng(99));
  prog=applyAnswer(prog,q,false).progress;
  assert.equal(prog.streak,0);assert.ok(prog.coins>0);});
+
+test("SFX cues: original synthesized, gentle consistent gain, short envelopes",()=>{
+ assert.deepEqual([...SFX_NAMES].sort(),
+  ["checkpoint","coin","correct","gate","gentleWrong","jump","land","levelComplete"]);
+ for(const cue of Object.values(SFX_CUES)){
+  assert.ok(cue.gain>0&&cue.gain<=0.12,"no harsh/loud cue");
+  assert.ok(cue.dur<=0.7&&cue.step<=0.14,"short envelope, no clutter");
+  assert.ok(cue.notes.every(m=>m>=55&&m<=96));}
+ // wrong feedback descends gently, never a low buzzer
+ assert.ok(SFX_CUES.gentleWrong.notes[1]<SFX_CUES.gentleWrong.notes[0]);
+ assert.ok(Math.min(...SFX_CUES.gentleWrong.notes)>=60);
+ const js=readFileSync(new URL("../js/games.js",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../games.html",import.meta.url),"utf8");
+ assert.match(html,/id="sfxVol"/);
+ assert.match(js,/sally-game-audio-v1/); // separate persisted prefs
+ assert.match(js,/earPromptUntil/);     // suppressed under ear prompts
+ assert.doesNotMatch(js,/tone\(160/);   // old harsh hit buzz removed
+});

@@ -52,3 +52,20 @@ test("accessibility + responsive breakpoints",()=>{
  assert.match(css,/@media\(max-width:820px\)/);
  assert.match(css,/@media\(max-width:560px\)/);
  assert.match(html,/name="viewport"/);});
+
+test("side drawer + Registration visible everywhere (Sally 2026-12-20)",()=>{
+ // additive drawer: top heading row stays, drawer duplicates its links
+ assert.match(site,/siteDrawer/);assert.match(site,/aria-expanded/);
+ assert.match(site,/aria-controls/);assert.match(site,/Escape/);
+ assert.match(site,/drawer-backdrop/);assert.match(site,/cloneNode/);
+ // trilingual labels for menu, close and the Registration CTA
+ for(const s of ["فتح قائمة التنقل","Open navigation menu","פתיחת תפריט הניווט",
+   "التسجيل في الدروس \\(Lesson\\)","Register for lessons","הרשמה לשיעורים \\(Lesson\\)"])
+  assert.match(site,new RegExp(s));
+ // CTA points at registration from index and from sub-pages alike
+ assert.match(site,/#register/);assert.match(site,/index\.html#register/);
+ assert.match(css,/\.site-drawer\{[^}]*inset-inline-start:0/);
+ assert.match(css,/\.menu-btn\{[^}]*min-height:44px/);
+ assert.match(css,/body\.drawer-open\{overflow:hidden\}/);
+ // top nav is never hidden to make room for the drawer
+ assert.doesNotMatch(css,/\.mainnav\{[^}]*display:none/);});

@@ -3,7 +3,7 @@ import {NOTES,ISLANDS,BADGES,noteFreq,scaleFreqs,scaleStepPattern,
  levelForXp,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
  runnerStageUnlocked,makeComposerQuestion,makeLogicQuestion,midiFreq,
  makeIntervalQuestion,makeRhythmQuestion,scoreRhythmTaps,makePianoQuestion,
- pianoKeyMidi,PIANO_KEYS,makeMemoryQuestion,dailyChallenge,starsForMastery,levelProgress} from "./games-logic.mjs";
+ pianoKeyMidi,PIANO_KEYS,makeMemoryQuestion,dailyChallenge,starsForMastery,levelProgress,SFX_CUES} from "./games-logic.mjs";
 const $=id=>document.getElementById(id);
 const LS_KEY="sally-music-world-guest-v1";
 let lang=["ar","en","he"].includes(localStorage.getItem("sally-lang"))?localStorage.getItem("sally-lang"):["ar","en","he"].includes(localStorage.getItem("sally-music-world-lang"))?localStorage.getItem("sally-music-world-lang"):"ar";
@@ -12,7 +12,7 @@ let progress=(()=>{try{return {...emptyGuestProgress(),
 const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(progress));}catch{}};
 const T={
  ar:{dir:"rtl",title:"عالم سالي الموسيقي (Sally Music World)",sub:"العبوا، اسمعوا، واجمعوا النجوم الموسيقية",
-  langBtn:"English",soundOn:"الصوت (Voice) يعمل",soundOff:"الصوت (Voice) صامت",vol:"مستوى الصوت (Voice)",
+  langBtn:"English",soundOn:"الصوت (Voice) يعمل",soundOff:"الصوت (Voice) صامت",vol:"مستوى صوت التمارين (Voice / Exercise Volume)",sfxVol:"مستوى المؤثرات (SFX Volume)",
   guest:"وضع الضيف",guestNote:"تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.",
   avatar:"لون الشخصية:",map:"خريطة الجزر الموسيقية",
   mapNote:"تسع جزر مفتوحة الآن. لا توجد محادثة ولا ملفات عامة للأطفال.",
@@ -37,7 +37,7 @@ const T={
   accessories:["بدون إكسسوار","تاج","قبعة","نجمة"],
   stats:(p,l)=>`المستوى ${l} · ${p.xp} نقطة خبرة · ${p.coins} عملة افتراضية · إجابات صحيحة ${p.correct}/${p.answered}`},
  en:{dir:"ltr",title:"Sally Music World",sub:"Play, listen, and collect music stars",
-  langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Volume",
+  langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Exercise volume",sfxVol:"Effects (SFX) volume",
   guest:"Guest mode",guestNote:"Guest progress (XP, coins, badges) is saved on this device only — not a student account. Coins are virtual, for play only: no purchases, no real prizes.",
   avatar:"Avatar color:",map:"Music Islands Map",
   mapNote:"Nine islands are open now. No chat, no public child profiles.",
@@ -62,7 +62,7 @@ const T={
   accessories:["No accessory","Crown","Hat","Star"],
   stats:(p,l)=>`Level ${l} · ${p.xp} XP · ${p.coins} virtual coins · correct ${p.correct}/${p.answered}`},
  he:{dir:"rtl",title:"עולם המוזיקה של סאלי (Sally Music World)",sub:"שחקו, האזינו ואספו כוכבי מוזיקה",
-  langBtn:"עברית",soundOn:"הצליל (Note) פועל",soundOff:"הצליל (Note) מושתק",vol:"עוצמת הצליל (Note)",
+  langBtn:"עברית",soundOn:"הצליל (Note) פועל",soundOff:"הצליל (Note) מושתק",vol:"עוצמת תרגילי השמיעה (Exercise Volume)",sfxVol:"עוצמת האפקטים (SFX Volume)",
   guest:"מצב אורח",guestNote:"התקדמות האורח (נקודות ניסיון, מטבעות ותגים) נשמרת במכשיר זה בלבד — לא בחשבון תלמיד. המטבעות וירטואליים למשחק בלבד: אין רכישות ואין פרסים אמיתיים.",
   avatar:"צבע הדמות:",map:"מפת איי המוזיקה",
   mapNote:"תשעה איים פתוחים כעת. אין צ׳אט ואין פרופילים ציבוריים לילדים.",
@@ -90,7 +90,15 @@ const t=()=>T[lang];
 const noteName=id=>{const n=NOTES.find(x=>x.id===id);return n[lang]||n.en;};
 
 // --- Web Audio: created/resumed ONLY inside a user gesture (button tap) ---
-let ctx=null,muted=false;
+let ctx=null;
+// Separate, remembered audio preferences: exercise/prompt volume, SFX
+// volume, and one mute. Music/narration keep their own controls elsewhere.
+const AUDIO_KEY="sally-game-audio-v1";
+const audioPrefs=(()=>{try{return {muted:false,prompt:70,sfx:60,
+ ...JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}")};}catch{return {muted:false,prompt:70,sfx:60};}})();
+let muted=!!audioPrefs.muted,earPromptUntil=0;
+const saveAudioPrefs=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(
+ {muted,prompt:Number($("vol").value),sfx:Number($("sfxVol").value)}));}catch{}};
 function audio(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
  if(ctx.state==="suspended")ctx.resume();return ctx;}
 function tone(freq,delay=0,dur=0.9){
@@ -109,7 +117,21 @@ function tone(freq,delay=0,dur=0.9){
 const playNote=id=>tone(noteFreq(id));
 const playMidi=(m,delay=0,dur=.8)=>tone(midiFreq(m),delay,dur);
 const playMelody=ids=>ids.forEach((id,i)=>tone(noteFreq(id),i*.48,.75));
-const fanfare=()=>[60,64,67,72].forEach((m,i)=>playMidi(m,i*.11,.6));
+const fanfare=()=>sfx("correct");
+// Original synthesized SFX (see SFX_CUES): celesta-like sine+harmonic,
+// short envelope, consistent gain scaled by the SFX slider. Suppressed
+// while an ear-training prompt is sounding so cues never mask the notes
+// the student must hear; answering clears the suppression first.
+function sfx(name){
+ if(muted||performance.now()<earPromptUntil)return;
+ const cue=SFX_CUES[name];if(!cue)return;
+ const ac=audio(),peak=cue.gain*(Number($("sfxVol").value)/100);
+ cue.notes.forEach((m,i)=>{const t0=ac.currentTime+i*cue.step,f=midiFreq(m);
+  [[f,"sine",peak],[f*2,"triangle",peak*.35]].forEach(([fr,type,g])=>{
+   const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=fr;
+   gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(g,t0+.015);
+   gn.gain.exponentialRampToValueAtTime(.0001,t0+cue.dur);
+   o.connect(gn).connect(ac.destination);o.start(t0);o.stop(t0+cue.dur+.05);});});}
 const playScale=(root,kind)=>scaleFreqs(root,kind).forEach((f,i)=>tone(f,i*0.42,0.8));
 
 // --- Profile / map ---
@@ -141,7 +163,7 @@ function renderLang(){
  document.documentElement.lang=lang;document.documentElement.dir=t().dir;
  $("worldTitle").textContent=t().title;$("worldSub").textContent=t().sub;
  $("soundLabel").textContent=muted?t().soundOff:t().soundOn;
- $("volLabel").textContent=t().vol;$("vol").setAttribute("aria-label",t().vol);$("guestLabel").textContent=t().guest;
+ $("volLabel").textContent=t().vol;$("vol").setAttribute("aria-label",t().vol);$("sfxVolLabel").textContent=t().sfxVol;$("sfxVol").setAttribute("aria-label",t().sfxVol);$("guestLabel").textContent=t().guest;
  $("guestNote").textContent=t().guestNote;$("avatarLabel").textContent=t().avatar;
  $("mapTitle").textContent=t().map;$("mapNote").textContent=t().mapNote;
  $("backBtn").textContent=t().back;$("diffLabel").textContent=t().diff;
@@ -158,7 +180,11 @@ document.addEventListener("sally-lang",e=>{
  try{localStorage.setItem("sally-music-world-lang",lang);}catch{}
  renderLang();
  if(currentGame==="note_runner"){renderQuestMap();drawRunner();}});
-$("soundBtn").onclick=()=>{muted=!muted;
+$("vol").value=audioPrefs.prompt;$("sfxVol").value=audioPrefs.sfx;
+$("soundBtn").setAttribute("aria-pressed",String(!muted));
+$("vol").addEventListener("input",saveAudioPrefs);
+$("sfxVol").addEventListener("input",saveAudioPrefs);
+$("soundBtn").onclick=()=>{muted=!muted;saveAudioPrefs();
  $("soundBtn").setAttribute("aria-pressed",String(!muted));renderLang();};
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{
  progress.avatar={...progress.avatar,color:b.dataset.color};save();renderProfile();});
@@ -250,6 +276,7 @@ function renderQuestion(){
   b.onclick=()=>buildAnswer(b.dataset.step,b));}
 function playQuestion(){
  if(!question)return;audio();
+ earPromptUntil=performance.now()+2600; // SFX stay silent under the prompt
  if(currentGame==="composer_detective"){
   let at=0;for(const [midi,beats] of question.notes){
    tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
@@ -275,14 +302,16 @@ $("nextBtn").onclick=newQuestion;
 $("hintBtn").onclick=()=>{if(question?.hint)
  $("feedback").innerHTML=`<div class="msg warn">💡 ${(question.hint[lang]||question.hint.en)} (${(question.era[lang]||question.era.en)})</div>`;};
 function finish(correct,correctLabel,btn){
- answered=true;
+ answered=true;earPromptUntil=0;
  const r=applyAnswer(progress,question,correct);
  progress=r.progress;
  if(question.daily&&correct){progress.dailyDone=[...(progress.dailyDone||[]),question.daily];}
  save();renderProfile();renderMap();
  document.querySelectorAll(".choice,.piano-key").forEach(c=>c.disabled=true);
  if(btn)btn.classList.add(correct?"right":"wrong");
- if(correct)fanfare();
+ if(correct){fanfare();setTimeout(()=>sfx("coin"),380);}
+ else sfx("gentleWrong");
+ if(r.newBadges.length)setTimeout(()=>sfx("checkpoint"),650);
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(b[lang]||b.en)}</div>`;}).join("");
  $("feedback").innerHTML=`<div class="msg ${correct?"ok":"err"}">${
@@ -307,7 +336,7 @@ function answer(value,btn){
 function pianoTap(key,btn){
  if(answered)return;audio();playMidi(pianoKeyMidi(key),0,.8);
  if(key!==question.sequence[pianoStep]){
-  btn.classList.add("wrong");setTimeout(()=>btn.classList.remove("wrong"),450);
+  btn.classList.add("wrong");sfx("gentleWrong");setTimeout(()=>btn.classList.remove("wrong"),450);
   pianoStep=0;renderQuestion();return;} // gentle restart, no penalty
  btn.classList.add("right");pianoStep++;
  if(pianoStep>=question.sequence.length)
@@ -427,17 +456,22 @@ function stopRunner(){if(runRaf)cancelAnimationFrame(runRaf);runRaf=null;
  $("runnerPauseBtn").disabled=true;}
 function runnerLoop(){
  if(!run||runPaused)return;
+ const wasAirborne=run.airborne>0,move=pendingMove;
  const step=stepRunner(run,pendingMove,5);pendingMove=null;run=step.run;
+ if(move==="jump"&&run.airborne>0)sfx("jump");
+ if(wasAirborne&&run.airborne<=0)sfx("land");
  for(const ev of step.events){
   if(ev.type==="note"){scaleClimb=(scaleClimb+1)%8;
-   tone(noteFreq(NOTES[scaleClimb%7].id,scaleClimb===7?5:4),0,0.5);}
-  if(ev.type==="hit")tone(160,0,0.35);
+   tone(noteFreq(NOTES[scaleClimb%7].id,scaleClimb===7?5:4),0,0.5);sfx("coin");}
+  if(ev.type==="jumped_rest")sfx("gate");
+  if(ev.type==="hit")sfx("gentleWrong");
   if(ev.type==="finished"||ev.type==="failed")return endRun();}
  drawRunner();updateRunnerHud();
  runRaf=requestAnimationFrame(runnerLoop);}
 function endRun(){
  stopRunner();drawRunner();updateRunnerHud();
  const r=applyRunnerRun(progress,run);progress=r.progress;save();
+ if(run.finished)sfx("levelComplete");
  renderProfile();renderQuestMap();
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(b[lang]||b.en)}</div>`;}).join("");
