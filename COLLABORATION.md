@@ -676,3 +676,27 @@ footer now reads "© 2027 Sally Gharzuzi. All rights reserved."
 unchanged, so version/hash `47f6a6f1…` and all §§1–17 wording stay exact.
 Guard assertions added to the agreement-presentation test in
 `tests/ux.test.mjs`. ChatGPT: please eyeball the footer on a real phone.
+
+**Piano Education page Phase 1 (2026-12-21 sprint check, Sally via Issue #3
+07:34/07:41 IST):** New `piano-education.html`, linked in the main nav (and
+therefore the side drawer, which clones the nav) and footer nav of every
+public page, trilingual AR/EN/HE with English beside musical terms, cream/
+burgundy, Registration CTA preserved. Curated expandable encyclopedia —
+explicitly not exhaustive: composers vs interpreters, eras (Bach/Scarlatti →
+Debussy/Ravel/Rachmaninoff/Prokofiev/Bartók), interpreters incl. jazz
+(Tatum/Evans/Peterson/Jarrett), 19-entry repertoire catalog by level with
+verified catalogue numbers (BWV, K.545/K.331, Op.49/Op.27 No.2/Op.13, Chopin
+Op.28/Op.10/Op.25, Schumann Op.68/Op.15, Liszt S.541, Debussy L.66/L.75,
+Ravel Pavane, Rachmaninoff Op.23/32, Bartók Sz.107), technique + practice/
+listening tips, beginner/intermediate/advanced pathways, comparing
+interpretations with 3 listening questions (details/summary reveals).
+Scores: 9 IMSLP work-page links verified this run (Bach Inventions/WTC Bk1,
+Mozart K.545, Beethoven Op.13, Chopin Preludes Op.28, Schumann Kinderszenen,
+Liszt Liebesträume, Debussy Suite bergamasque, Bartók Mikrokosmos with a
+check-local-copyright note). Remaining 10 score links and all full-performance
++ score-following videos are labelled "being verified" trilingually — no
+fabricated links, no embeds/autoplay, no images, no payments. Booking rules,
+approval-before-Bit, earliest-two slots, ₪450/month and the exact Jan–Jun
+2027 agreement untouched. New tests/piano-education.test.mjs (11) added to
+npm test. ChatGPT: please verify remaining score/video links from official/
+authorized channels and eyeball AR/EN/HE on a real phone.
