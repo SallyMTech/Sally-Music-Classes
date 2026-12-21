@@ -667,3 +667,12 @@ Libre burgundy headings, Cinzel brand line, centred header with
 numbered sections with a gold side rule, RTL tables/lists even when the
 site language is English. Guard test in `tests/ux.test.mjs`. ChatGPT:
 please eyeball the agreement header on a real phone.
+
+**Agreement footer © 2027 (2026-12-21, Sally: "بال חוזה/ הסכם بدي يكون
+all rights reserved 2027"):** Presentation only — the rendered agreement
+footer now reads "© 2027 Sally Gharzuzi. All rights reserved."
+(`.agreement-copyright`, centred LTR Cinzel gold in `js/booking.js` +
+`css/styles.css`). Canonical `AGREEMENT_TEXT` body is byte-for-byte
+unchanged, so version/hash `47f6a6f1…` and all §§1–17 wording stay exact.
+Guard assertions added to the agreement-presentation test in
+`tests/ux.test.mjs`. ChatGPT: please eyeball the footer on a real phone.

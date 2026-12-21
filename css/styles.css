@@ -542,6 +542,10 @@ strong,b{font-weight:700}
   font-size:1.28rem;font-weight:700;color:var(--burgundy);
   margin:1.5rem 0 .45rem;padding-inline-start:.7rem;
   border-inline-start:4px solid var(--gold)}
+#agreementText .agreement-copyright{text-align:center;direction:ltr;
+  font-family:"Cinzel","Cormorant Garamond",Georgia,serif;
+  font-size:.98rem;font-weight:600;letter-spacing:.04em;
+  color:var(--gold);margin:1rem 0 .2rem}
 @media(max-width:560px){
   #agreementText{font-size:1.02rem;line-height:1.85}
   #agreementText .agreement-year{font-size:1.8rem}

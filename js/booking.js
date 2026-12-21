@@ -73,6 +73,10 @@ function renderAgreement(){
            :`<h${lvl} class="agreement-period">${inline(h[2])}</h${lvl}>`;}
    else html+=`<h${lvl} class="agreement-section">${inline(h[2])}</h${lvl}>`;
    continue;}
+  // Presentation only (Sally 2026-12-21): agreement footer shows
+  // © 2027. Canonical AGREEMENT_TEXT/body and its hash stay exact.
+  if(/^© \d{4} Sally Gharzuzi\. All rights reserved\.$/.test(line.trim())){
+   html+=`<p class="agreement-copyright" dir="ltr">© 2027 Sally Gharzuzi. All rights reserved.</p>`;continue;}
   html+=`<p>${inline(line)}</p>`;}
  if(inList)html+="</ul>";if(inTable)html+="</tbody></table>";
  $("agreementText").innerHTML=html;}

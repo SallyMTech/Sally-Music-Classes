@@ -91,5 +91,8 @@ test("agreement presentation: pretty RTL, 2027 underneath, text exact (Sally 202
  assert.match(css,/#agreementText\{direction:rtl;text-align:right;\s*font-family:"Heebo"/);
  assert.match(css,/#agreementText \.agreement-title\{[^}]*"Frank Ruhl Libre"/);
  assert.match(css,/#agreementText \.agreement-year\{display:block/);
+ // footer presentation: © 2027 All rights reserved (Sally 2026-12-21)
+ assert.match(booking,/class="agreement-copyright" dir="ltr">© 2027 Sally Gharzuzi\. All rights reserved\./);
+ assert.match(css,/#agreementText \.agreement-copyright\{text-align:center;direction:ltr;/);
  // exact agreement wording untouched (hash guard lives in logic.test.mjs)
  assert.match(booking,/AGREEMENT_TEXT\.split/);});
