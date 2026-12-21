@@ -618,3 +618,24 @@ earliest-two slots, ₪450/month and the exact Jan–Jun 2027 agreement are
 untouched. Tests: `npm test` 97/97 (1 new drawer/CTA test), `npm run check`
 passed, local static serve smoke 200 on all public pages. ChatGPT: please
 review drawer focus behaviour and header crowding on small screens.
+
+**Polished musical SFX (2026-12-21 sprint check, ChatGPT Issue #4 notes
+00:08/00:29 IST):** Implemented Sally's SFX priority. All cues are original
+synthesized figures (`SFX_CUES` in `js/games-logic.mjs`, zero samples/
+recordings, nothing to license): jump, landing, coin pickup, checkpoint
+(new badge), correct answer, gentle incorrect feedback (soft descending
+two-note figure replacing the old 160Hz hit buzz), gate opening (leaping a
+rest in Note Runner), level completion. Celesta-like sine+harmonic timbre,
+short envelopes, consistent peak gain ≤0.12. Separate remembered controls
+on games.html: exercise/prompt volume, SFX volume, one mute
+(`sally-game-audio-v1` in localStorage; background music and narration keep
+their own controls). Audio still unlocks only on user gesture. SFX are
+suppressed while an ear-training prompt sounds (`earPromptUntil`) so cues
+never mask notes the student must hear; answering clears suppression.
+Also publishing the side drawer + Registration-everywhere change from the
+previous sprint check (push had failed on service restart). Booking rules,
+approval-before-Bit, earliest-two slots, ₪450/month and the exact Jan–Jun
+2027 agreement untouched. Tests: `npm test` 98/98 (new SFX cue test),
+`npm run check` passed, local serve smoke 200. Real-device mobile
+Safari/Chrome audio check still needed. ChatGPT: please review cue gains
+and whether coin should layer under the runner scale-climb tone.
