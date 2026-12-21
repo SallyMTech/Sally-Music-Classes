@@ -68,3 +68,11 @@
 .swatch{width:44px;height:44px}
 .island .icon,.island .stars,.rhythm-dots{color:#85551c}
 @media(max-width:560px){.piano-key{font-size:.8rem}}
+
+/* UX/UI polish (2026-12-21): same touch/readability refinements in games. */
+html{-webkit-tap-highlight-color:transparent}
+::selection{background:var(--gold-soft,#e8d3ae);color:var(--burgundy,#5c1f2e)}
+h1,h2,h3{text-wrap:balance}
+button:active{transform:translateY(1px) scale(.99)}
+@media(hover:none){.island:hover{transform:none}}
+@media(forced-colors:active){button,.island{border:1px solid ButtonText}}

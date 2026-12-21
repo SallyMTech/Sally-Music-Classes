@@ -637,3 +637,26 @@ body.drawer-open{overflow:hidden}
 
 /* Sally Music World button at top only (2026-12-21, Sally: restore previous layout, no big section) */
 .music-world-hero-cta{border-color:var(--gold);font-weight:700}
+
+/* UX/UI polish (2026-12-21, Sally): layout unchanged, feel refined.
+   Touch devices: no sticky hover lift; clear press feedback instead.
+   Readability: balanced headings, pretty paragraphs, no orphan overflow.
+   Accessibility: forced-colors + print support. */
+html{-webkit-tap-highlight-color:transparent;text-size-adjust:100%}
+::selection{background:var(--gold-soft);color:var(--burgundy)}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty;overflow-wrap:break-word}
+a,button,.btn,.slot{touch-action:manipulation}
+.btn:active,button:active{transform:translateY(1px) scale(.99)}
+@media(hover:none){
+  .btn:hover,.program:hover,.game-card:hover{transform:none}
+}
+@media(forced-colors:active){
+  .btn,.program,.register-card,.slot,.bg-music-fab{border:1px solid ButtonText}
+  :focus-visible{outline:3px solid Highlight}
+}
+@media print{
+  .topbar,.bg-music,.skip{display:none!important}
+  body{padding-bottom:0;background:#fff}
+  .section{padding:1.2rem 0}
+}

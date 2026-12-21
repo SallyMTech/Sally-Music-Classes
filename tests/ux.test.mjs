@@ -142,3 +142,16 @@ test("QA/UX audit fixes (2026-12-21)",()=>{
  assert.match(html,/rel="icon" href="assets\/favicon\.svg"/);
  assert.match(notFound,/\/Sally-Music-Classes\/#register/);
  assert.match(notFound,/© 2027 Sally Gharzuzi\. All rights reserved\./);});
+
+test("UX/UI polish layer, layout preserved (Sally 2026-12-21)",()=>{
+ const gamesCss=readFileSync(new URL("../css/games.css",import.meta.url),"utf8");
+ for(const sheet of [css,gamesCss]){
+  assert.match(sheet,/-webkit-tap-highlight-color:transparent/);
+  assert.match(sheet,/text-wrap:balance/);
+  assert.match(sheet,/@media\(hover:none\)/);
+  assert.match(sheet,/forced-colors:active/);
+  assert.match(sheet,/button:active\{transform:translateY\(1px\)/);}
+ assert.match(css,/@media print\{[^}]*\.topbar,\.bg-music,\.skip\{display:none!important\}/);
+ // approved layout untouched: top Sally Music World button, no big section
+ assert.match(html,/music-world-hero-cta/);
+ assert.doesNotMatch(html,/music-world-feature/);});

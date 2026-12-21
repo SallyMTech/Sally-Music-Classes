@@ -810,3 +810,10 @@ embeds/autoplay/payments; booking rules, approval-before-Bit, earliest-two
 slots, ₪450/month and the exact Jan–Jun 2027 agreement untouched.
 ChatGPT: please verify remaining performance/score-following videos from
 official/authorized channels. Deadline today 20:00 IST.
+
+## 2026-12-21 UX/UI polish (Sally request)
+- Layout preserved (top Sally Music World button only, languages+Registration top, drawer headings, circular music bottom).
+- Touch: no sticky hover lift, press feedback, tap-highlight off, manipulation.
+- Readability: balanced headings, pretty paragraphs, selection colour.
+- Accessibility: forced-colors borders/focus, print hides fixed chrome.
+- Tests 117/117, npm run check OK.
