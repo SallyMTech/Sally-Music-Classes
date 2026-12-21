@@ -451,3 +451,98 @@ body.drawer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .site-drawer,.drawer-backdrop{transition:none;animation:none}
 }
+
+/* Font polish (Sally, 2026-12-21): classic, readable, pretty in AR/HE/EN.
+   Arabic body: Noto Naskh Arabic (clear at text sizes), display: Amiri.
+   Hebrew body: Heebo (now actually loaded), display: Frank Ruhl Libre.
+   English body: Lora, display: Cormorant Garamond; brand keeps Cinzel.
+   Latin-first stacks so English musical terms beside Arabic/Hebrew terms
+   render in Lora/Cormorant while AR/HE glyphs fall through per character.
+   All families are OFL-licensed via Google Fonts, font-display:swap. */
+:root{
+  --font-body:"Lora","Noto Naskh Arabic","Heebo",Georgia,serif;
+  --font-display:"Cormorant Garamond","Amiri","Frank Ruhl Libre",Georgia,serif;
+  --font-brand:"Cinzel","Amiri","Frank Ruhl Libre",Georgia,serif;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);font-size:1.05rem;line-height:1.8;
+  letter-spacing:0;font-kerning:normal;text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;font-optical-sizing:auto}
+html[lang="ar"] body{font-size:1.09rem;line-height:1.92}
+html[lang="he"] body{font-family:"Lora","Heebo","Assistant","Noto Sans Hebrew",Arial,sans-serif;
+  font-size:1.05rem;line-height:1.78}
+html[lang="en"] body{line-height:1.75}
+h1,h2,h3,.slogan,.music-world-wordmark,.footer-name{
+  font-family:var(--font-display);font-weight:600;line-height:1.3;letter-spacing:0}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,
+html[lang="ar"] .slogan{font-weight:700;line-height:1.45}
+html[lang="he"] h1,html[lang="he"] h2,html[lang="he"] h3,
+html[lang="he"] .slogan,html[lang="he"] .footer-name{
+  font-family:"Frank Ruhl Libre","Cormorant Garamond",Georgia,serif;font-weight:600}
+.brand-name,.logo b{font-family:var(--font-brand);letter-spacing:.02em}
+html[lang="ar"] .brand-name,html[lang="he"] .brand-name{letter-spacing:0}
+.mainnav a,.drawer-nav a,.btn,button,input,select,textarea,label,
+.lang-switch button,.credentials li,.slot{font-family:inherit}
+.mainnav a,.drawer-nav a{line-height:1.45}
+html[lang="ar"] .mainnav a,html[lang="ar"] .drawer-nav a{font-size:1.05rem}
+/* Letter-spacing disconnects joined Arabic script and harms Hebrew:
+   keep the tracked-uppercase eyebrow style for English only. */
+html[lang="ar"] .eyebrow,html[lang="he"] .eyebrow{
+  letter-spacing:0;text-transform:none;font-size:.98rem}
+html[lang="en"] .eyebrow{letter-spacing:.18em}
+.lede{line-height:1.8}
+.small,.image-credits,.bg-music-credit{font-size:.95rem;line-height:1.65}
+.notation,.practice-bpm,.practice-clock{font-family:"Lora",Georgia,serif;
+  font-variant-numeric:tabular-nums}
+#agreementViewer{font-family:"Frank Ruhl Libre","Heebo",Georgia,serif}
+#agreementText{font-size:1.06rem;line-height:1.85}
+.glossary td,.glossary th{line-height:1.7}
+strong,b{font-weight:700}
+@media(max-width:560px){
+  body{font-size:1.02rem}
+  html[lang="ar"] body{font-size:1.06rem;line-height:1.9}
+  html[lang="he"] body{font-size:1.02rem}
+  .mainnav a{font-size:1rem}
+  html[lang="ar"] .mainnav a{font-size:1.02rem}
+}
+
+/* Agreement presentation (Sally 2026-12-21): pretty font, right-to-left,
+   year 2027 underneath the heading. Exact agreement text unchanged. */
+#agreementViewer{direction:rtl;unicode-bidi:isolate;text-align:right;
+  background:linear-gradient(180deg,#fffdf8,var(--paper));
+  border:1.5px solid var(--gold-soft);border-radius:18px;
+  box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px var(--gold-soft);
+  padding:1.6rem clamp(1.1rem,4vw,2.4rem) 1.8rem}
+#agreementText{direction:rtl;text-align:right;
+  font-family:"Heebo","Assistant","Noto Sans Hebrew",Arial,sans-serif;
+  font-size:1.05rem;line-height:1.9;color:var(--ink)}
+#agreementText p{margin:.55rem 0;unicode-bidi:plaintext}
+#agreementText ul{margin:.4rem 0 .8rem;padding-inline-start:1.4rem}
+#agreementText li{margin:.3rem 0;unicode-bidi:plaintext}
+#agreementText hr{border:0;border-top:1px solid var(--gold-soft);margin:1.2rem 0}
+#agreementText table{direction:rtl;margin:.8rem 0;background:#fff}
+#agreementText td{text-align:right;padding:.55rem .8rem}
+#agreementText .agreement-brand{text-align:center;direction:ltr;
+  font-family:"Cinzel","Cormorant Garamond",Georgia,serif;
+  font-size:1.35rem;font-weight:600;letter-spacing:.06em;
+  color:var(--gold);margin:.2rem 0 .1rem}
+#agreementText .agreement-title{text-align:center;
+  font-family:"Frank Ruhl Libre","Heebo",Georgia,serif;
+  font-size:clamp(1.7rem,5vw,2.3rem);font-weight:700;line-height:1.35;
+  color:var(--burgundy);margin:.1rem 0 .2rem}
+#agreementText .agreement-period{text-align:center;
+  font-family:"Frank Ruhl Libre","Heebo",Georgia,serif;
+  color:var(--burgundy2);margin:0 0 1.3rem;padding-bottom:1rem;
+  border-bottom:2px solid var(--gold-soft)}
+#agreementText .agreement-months{display:block;font-size:1.3rem;font-weight:600}
+#agreementText .agreement-year{display:block;font-size:2rem;font-weight:700;
+  line-height:1.25;color:var(--gold);font-variant-numeric:tabular-nums}
+#agreementText .agreement-section{
+  font-family:"Frank Ruhl Libre","Heebo",Georgia,serif;
+  font-size:1.28rem;font-weight:700;color:var(--burgundy);
+  margin:1.5rem 0 .45rem;padding-inline-start:.7rem;
+  border-inline-start:4px solid var(--gold)}
+@media(max-width:560px){
+  #agreementText{font-size:1.02rem;line-height:1.85}
+  #agreementText .agreement-year{font-size:1.8rem}
+}

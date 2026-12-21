@@ -69,3 +69,27 @@ test("side drawer + Registration visible everywhere (Sally 2026-12-20)",()=>{
  assert.match(css,/body\.drawer-open\{overflow:hidden\}/);
  // top nav is never hidden to make room for the drawer
  assert.doesNotMatch(css,/\.mainnav\{[^}]*display:none/);});
+
+test("credential line not at top; kept in About (Sally 2026-12-21)",()=>{
+ const hero=html.slice(html.indexOf('<section class="hero"'),html.indexOf('<!-- ABOUT -->'));
+ const header=html.slice(html.indexOf('<header'),html.indexOf('</header>'));
+ for(const s of ["خريجة تربية موسيقية","Graduate in music education","בוגרת חינוך מוזיקלי","credentials"]){
+  assert.ok(!hero.includes(s),`hero: ${s}`);assert.ok(!header.includes(s),`header: ${s}`);}
+ const about=html.slice(html.indexOf('id="about"'),html.indexOf('<!-- PROGRAMS -->'));
+ assert.match(about,/خريجة تربية موسيقية وموسيقى/);
+ assert.match(about,/class="credentials"/);});
+
+test("agreement presentation: pretty RTL, 2027 underneath, text exact (Sally 2026-12-21)",()=>{
+ // viewer is Hebrew RTL regardless of site language
+ assert.match(html,/id="agreementViewer" class="hidden" dir="rtl" lang="he"/);
+ // presentation classes + year split onto its own line under the heading
+ for(const s of ["agreement-brand","agreement-title","agreement-period",
+   "agreement-months","agreement-year","agreement-section"])
+  assert.match(booking,new RegExp(s));
+ assert.match(booking,/class="agreement-year">\$\{p\[2\]\}/);
+ // pretty fonts: Frank Ruhl Libre headings, Heebo body, RTL enforced in CSS
+ assert.match(css,/#agreementText\{direction:rtl;text-align:right;\s*font-family:"Heebo"/);
+ assert.match(css,/#agreementText \.agreement-title\{[^}]*"Frank Ruhl Libre"/);
+ assert.match(css,/#agreementText \.agreement-year\{display:block/);
+ // exact agreement wording untouched (hash guard lives in logic.test.mjs)
+ assert.match(booking,/AGREEMENT_TEXT\.split/);});

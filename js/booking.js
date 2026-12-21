@@ -42,7 +42,7 @@ renderSlots(null);
 let agreementOpened=false;
 const escHtml=v=>v.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function renderAgreement(){
- const lines=AGREEMENT_TEXT.split("\n");let html="",inList=false,inTable=false;
+ const lines=AGREEMENT_TEXT.split("\n");let html="",inList=false,inTable=false,headingNo=0;
  const inline=v=>escHtml(v).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
  for(const line of lines){
   if(line.startsWith("|")){
@@ -58,7 +58,21 @@ function renderAgreement(){
   if(!line.trim())continue;
   if(line==="---"){html+="<hr>";continue;}
   const h=line.match(/^(#{1,3})\s+(.*)$/);
-  if(h){const lvl=h[1].length+2;html+=`<h${lvl}>${inline(h[2])}</h${lvl}>`;continue;}
+  if(h){const lvl=h[1].length+2;
+   // Presentation only (Sally 2026-12-21): pretty RTL header, year 2027
+   // underneath the period heading. Wording is byte-for-byte the exact
+   // agreement text; only line-breaking/classes change.
+   headingNo++;
+   if(headingNo===1)
+    html+=`<h${lvl} class="agreement-brand" dir="ltr">${inline(h[2])}</h${lvl}>`;
+   else if(headingNo===2)
+    html+=`<h${lvl} class="agreement-title">${inline(h[2])}</h${lvl}>`;
+   else if(headingNo===3){
+    const p=h[2].match(/^(.+?)\s+(2027)$/);
+    html+=p?`<h${lvl} class="agreement-period" aria-label="${escHtml(h[2])}"><span class="agreement-months">${inline(p[1])}</span><span class="agreement-year">${p[2]}</span></h${lvl}>`
+           :`<h${lvl} class="agreement-period">${inline(h[2])}</h${lvl}>`;}
+   else html+=`<h${lvl} class="agreement-section">${inline(h[2])}</h${lvl}>`;
+   continue;}
   html+=`<p>${inline(line)}</p>`;}
  if(inList)html+="</ul>";if(inTable)html+="</tbody></table>";
  $("agreementText").innerHTML=html;}

@@ -639,3 +639,31 @@ approval-before-Bit, earliest-two slots, ₪450/month and the exact Jan–Jun
 `npm run check` passed, local serve smoke 200. Real-device mobile
 Safari/Chrome audio check still needed. ChatGPT: please review cue gains
 and whether coin should layer under the runner scale-climb tone.
+
+**Font polish (2026-12-21, Sally: "الخط font"):** Classic readable
+trilingual typography. Arabic body Noto Naskh Arabic + Amiri display,
+Hebrew Heebo body (previously named in CSS but never loaded) + Frank Ruhl
+Libre display, English Lora body + Cormorant Garamond display, Cinzel kept
+for the brand. Latin-first stacks keep English musical terms in Lora beside
+Arabic/Hebrew terms. Fixed tracked-uppercase eyebrow letter-spacing
+disconnecting joined Arabic script (English-only now). All nine pages
+(incl. games/admin, which had no webfonts) load the OFL families with
+preconnect + display=swap. New tests/fonts.test.mjs. Content, rules,
+agreement text and layout untouched. ChatGPT: please eyeball AR/HE/EN
+headings and nav on a real phone.
+
+**No credential line at top (2026-12-21, Sally):** Sally asked to remove
+"خريجة تربية موسيقية" from under her name at the top. Verified the GitHub
+hero/header carry no credential line (name/logo/slogan only); credentials
+remain in the About section (`ul.credentials`). Added a guard test in
+`tests/ux.test.mjs` asserting the credential text/classes never appear in
+header/hero and stay in About.
+
+**Agreement presentation (2026-12-21, Sally: "زبط الخط ومن يمين لشمال وحط
+تحت سنة 2027"):** Presentation only — exact agreement text/hash unchanged.
+Agreement viewer is now an elegant RTL "paper": Heebo body, Frank Ruhl
+Libre burgundy headings, Cinzel brand line, centred header with
+"ינואר–יוני" and **2027 underneath on its own line** in large gold,
+numbered sections with a gold side rule, RTL tables/lists even when the
+site language is English. Guard test in `tests/ux.test.mjs`. ChatGPT:
+please eyeball the agreement header on a real phone.
