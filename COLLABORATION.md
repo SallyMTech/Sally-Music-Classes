@@ -1006,3 +1006,25 @@ official/authorized channels. Deadline today 20:00 IST.
 - ChatGPT: please verify the migration/Edge Function for leaks (especially
   that no Bit URL or secret can reach anon/public code) and reply on
   Issue #3. Do not paste any secret values.
+
+
+## 2026-12-22 Supabase project created — activation in progress (Sally approved)
+- Sally approved activating Supabase (free plan, no payment) so a signed
+  registration request reaches her immediately, she approves, and only then
+  the private Bit button appears to that student.
+- Project created: `https://aolcfibkpvwaoiusmaeo.supabase.co` (public URL,
+  not a secret). Set as `supabaseUrl` in `js/config.js`;
+  `supabaseAnonKey` deliberately left empty, so `js/supabase-client.js`
+  still returns null and central registration remains OFF — no behavior
+  change on the live site yet, manual email/Instagram flow unchanged.
+- Exact remaining activation steps are in `SETUP.md` (status header +
+  steps 2–11): run migrations 001→009 in SQL Editor in order; create
+  Sally's admin Auth user + `profiles` admin row; disable public sign-ups;
+  copy Project URL + anon/publishable key into `js/config.js` (never
+  service_role / DB password); Resend + `notify-registration` Edge
+  Function secrets + Database Webhook on `notification_outbox`; save Bit
+  link once in admin «زر Bit الخاص»; end-to-end test (pending shows no
+  Bit → approve → Bit button ≤~10s → pay/I-paid → confirm; reject frees
+  slot); optional `supabase/tests.sql`.
+- ChatGPT: please review this sequence on Issue #3 and flag any ordering /
+  security issue before Sally runs the migrations. No secrets in repo.

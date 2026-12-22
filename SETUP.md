@@ -3,8 +3,15 @@
 The code is complete, but the central database is **not live** until these
 steps are done. Nothing here requires sharing passwords or secret keys.
 
-1. Create a free project at supabase.com (choose a strong DB password and
-   keep it private — never send it to Muse/ChatGPT or commit it).
+**Status 2026-12-22:** Sally created the free Supabase project.
+Project URL (public, not a secret):
+`https://aolcfibkpvwaoiusmaeo.supabase.co` — already set as
+`supabaseUrl` in `js/config.js`. `supabaseAnonKey` is intentionally
+still empty, so central registration stays OFF (manual email/Instagram
+flow) until step 6 below. Next action is step 2 (migrations).
+
+1. ✅ DONE 2026-12-22 — free project created (DB password stays private;
+   never send it to Muse/ChatGPT or commit it).
 2. In Supabase → SQL Editor, paste and run, in order:
    `supabase/migrations/202612200001_registration_system.sql`, then
    `supabase/migrations/202612200002_terms_agreement.sql`
