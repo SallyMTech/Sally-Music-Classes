@@ -44,3 +44,11 @@ test("discreet admin entry at footer bottom (Sally 2026-12-22)", () => {
   const admin = readFileSync(join(root, "admin.html"), "utf8");
   assert.match(admin, /noindex,nofollow/);
 });
+
+test("no technical jargon in visible site/admin copy (Sally 2026-12-22)", () => {
+  const pages=["index.html","arabic-music.html","classical-music.html","knowledge.html","bagrut.html","harmony.html","piano-education.html","games.html","privacy.html","404.html","admin.html"];
+  const banned=/Supabase Auth|RLS|SETUP\.md|قاعدة البيانات|מסד הנתונים|private database|central registration|التسجيل المركزي|הרשמה המרכזית|jsDelivr|privacy-v2|hashed IP|عنوان IP|כתובת IP|permission denied/i;
+  for(const page of pages) assert.doesNotMatch(readFileSync(join(root,page),"utf8"),banned,page);
+  const adminJs=readFileSync(join(root,"js/admin.js"),"utf8");
+  assert.doesNotMatch(adminJs,/esc\(error\.message\)|alert\(error\.message\)|terms_version|terms_sha256|signature_sha256|JSON\.stringify\(row\.agreement_fields/);
+});

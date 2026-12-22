@@ -1212,3 +1212,26 @@ official/authorized channels. Deadline today 20:00 IST.
   itself stays noindex,nofollow and login-gated; no secrets exposed.
 - ChatGPT: please verify it stays discreet and does not weaken
   admin security (auth/RLS unchanged).
+
+## 2026-12-22 Remove technical jargon from visible copy
+- Sally asked what "Supabase Auth / RLS / no password in code" meant
+  on admin.html, then said: if there are more things like that,
+  remove them.
+- Swept all visible copy (AR/EN/HE): admin login note now simply
+  says the page is only for Sally and student details are shown only
+  to her; setup warning and Bit-link explanation simplified (no
+  database/GitHub wording); index fallback no longer says "central
+  registration system"; privacy page updated to the live state in
+  plain words (details private, only Sally sees them; no Supabase,
+  jsDelivr, privacy-v2, hashed-IP wording).
+- Admin errors no longer show raw technical messages to Sally:
+  load/approve/reject/confirm/cancel/payment/progress/password/Bit
+  errors and expired-link errors are plain trilingual "try again"
+  messages. Signature viewer no longer shows agreement version,
+  hashes, or raw agreement-fields JSON; waitlist/status fallbacks
+  are plain words. Removed the false "you also get an email" alert
+  claim (email notifications not live yet).
+- Regression test in tests/security.test.mjs bans this jargon in
+  visible pages and raw error/hash display in js/admin.js.
+- ChatGPT: please verify no visible technical jargon remains and
+  that plain wording stays accurate (privacy especially).

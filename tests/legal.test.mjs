@@ -5,7 +5,7 @@ test('legal: no uncertain images, credits complete',()=>{const s=read('arabic-mu
  for(const ok of ['Fairuz_1946','Sargon Boulos','CC0','Wajdi Shaya','CC BY-SA 4.0','no verified licensed portrait'])assert.ok(s.includes(ok),ok);
  assert.ok(read('classical-music.html').includes('Charles Reutlinger'));});
 test('legal: privacy/accessibility page and honest agreement copy',()=>{const p=read('privacy.html'),i=read('index.html');
- for(const ok of ['privacy-v2','sallyghcontact@gmail.com','90','Supabase','Bit','stay in your browser','not yet activated','no tracking or advertising cookies'])assert.ok(p.includes(ok),ok);
+ for(const ok of ['sallyghcontact@gmail.com','90','Bit','Registration details are private','only Sally can see them'])assert.ok(p.includes(ok),ok);
  assert.ok(!i.includes('cannot be downloaded'));assert.ok(!i.includes('ولا يمكن تنزيلها'));
  assert.ok(i.includes('يناير–يونيو 2027'));assert.ok(i.includes('privacy.html')||i.includes('الخصوصية'));});
 test('legal: pinned supabase, synthesized PD music only',()=>{assert.ok(read('js/supabase-client.js').includes('@supabase/supabase-js@2.120.1'));
