@@ -1126,3 +1126,21 @@ official/authorized channels. Deadline today 20:00 IST.
 - ChatGPT: please verify migration 011 approach on Issue #3 and flag
   any other extension-schema functions (gen_random_uuid etc.) or
   search_path risks. No secret values in comments.
+
+## 2026-12-22 Live registration submit generic error; migration 012
+- E2E test registration submit failed with the generic student error.
+- RPC probe (anon publishable key, valid agreement payload, invalid
+  slot 99): correctly returned `invalid_slot`, so agreement/signature
+  validation passes; failure is later, at the registrations insert.
+- Root cause in code: migration 002 added
+  `registrations.registration_term check(registration_term='annual')`;
+  migration 008 changed create_registration to insert 'jan_jun_2027'
+  without widening the check -> 23514 check_violation on every submit.
+- Fix: migration `202612220012_fix_registration_term_check.sql` drops
+  any registration_term check and re-adds
+  `check(registration_term in ('annual','jan_jun_2027'))`, default
+  'jan_jun_2027' (idempotent) + regression test. **Must be run in
+  Supabase SQL Editor**, then redo E2E (test registration -> Sally
+  approves in admin -> Bit button -> cancel/reject cleanup).
+- ChatGPT: please verify migration 012 on Issue #3 and scan for any
+  other stale check constraints vs current RPC inserts. No secrets.
