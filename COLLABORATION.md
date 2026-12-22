@@ -878,3 +878,11 @@ official/authorized channels. Deadline today 20:00 IST.
   404 already had it): `© 2027 Sally Gharzuzi. All rights reserved.`
   Existing trilingual copyright/licence line kept above it.
 - Guard test in tests/ux.test.mjs.
+
+## 2026-12-22 Remove "بيت الموسيقى" welcome phrase (Sally request)
+- Sally: «امحى بيت الموسيقى» and confirmed yes when asked.
+- Removed the whole hero eyebrow line in all three languages
+  (أهلًا بكم في بيت الموسيقى / Welcome to our house of music /
+  ברוכים הבאים לבית המוזיקה) from index.html; no replacement text.
+  Searched the whole repo: that was the only occurrence.
+- Guard test in tests/content.test.mjs.

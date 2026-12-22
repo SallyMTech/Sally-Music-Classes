@@ -56,6 +56,10 @@ test("identity + rules preserved on content pages",()=>{
  assert.match(index,/توافق سالي أولًا/);assert.match(index,/يناير–يونيو 2027/);
  assert.match(site,/data-title-/);assert.match(site,/he/);});
 
+test("welcome house-of-music phrase removed in all languages",()=>{
+ for(const html of [index,...Object.values(pages)]){
+  assert.doesNotMatch(html,/بيت الموسيقى|house of music|בית המוזיקה/i);}});
+
 test("Sally LinkedIn in footer contact",()=>{
  for(const f of ["index.html","arabic-music.html","classical-music.html","knowledge.html","bagrut.html","harmony.html","piano-education.html"])
   assert.match(read(f),/https:\/\/www\.linkedin\.com\/in\/sally-gharzuzi-67b698233/,f);});
