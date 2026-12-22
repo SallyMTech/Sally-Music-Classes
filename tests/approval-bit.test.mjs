@@ -7,6 +7,7 @@ const mig = read("supabase/migrations/202612220009_private_bit_notifications.sql
 const mig10 = read("supabase/migrations/202612220010_fix_status_rpc_ambiguity.sql");
 const mig11 = read("supabase/migrations/202612220011_fix_pgcrypto_search_path.sql");
 const mig12 = read("supabase/migrations/202612220012_fix_registration_term_check.sql");
+const mig13 = read("supabase/migrations/202612220013_fix_status_ambiguity.sql");
 const mig08 = read("supabase/migrations/202612210008_exact_agreement_jan_jun_2027.sql");
 const mig02 = read("supabase/migrations/202612200002_terms_agreement.sql");
 const edge = read("supabase/functions/notify-registration/index.ts");
@@ -102,4 +103,15 @@ test("registration_term check allows jan_jun_2027 (live submit 23514)", () => {
   assert.match(mig08, /'jan_jun_2027'/);
   assert.match(mig12, /registration_term in \('annual','jan_jun_2027'\)/);
   assert.match(mig12, /drop constraint/);
+});
+
+test("status ambiguity qualified in registration RPCs (live 42702)", () => {
+  // Exact-payload live probe after 012: 42702 "status" is ambiguous --
+  // RETURNS TABLE(status) vs unqualified slot_assignments.status.
+  assert.match(mig13, /slot_assignments\.status in \('held','active'\)/);
+  assert.doesNotMatch(mig13, /where slot_id=p_slot_id and status in/);
+  assert.match(mig13, /r\.status='pending_approval'/);
+  assert.match(mig13, /coalesce\(r\.payment_submitted_at,v_at\)/);
+  assert.match(mig13, /search_path=public,extensions/);
+  assert.doesNotMatch(mig08, /where slot_id=p_slot_id and status in/);
 });

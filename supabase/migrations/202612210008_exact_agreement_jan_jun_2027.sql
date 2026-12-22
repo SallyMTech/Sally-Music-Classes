@@ -110,7 +110,7 @@ begin
  perform 1 from public.slots where id=p_slot_id for update;
  if not found then raise exception 'invalid_slot'; end if;
  if exists(select 1 from public.slot_assignments
-           where slot_id=p_slot_id and status in ('held','active'))
+           where slot_assignments.slot_id=p_slot_id and slot_assignments.status in ('held','active'))
    then raise exception 'slot_unavailable'; end if;
  declare v_first_gap int;
  begin

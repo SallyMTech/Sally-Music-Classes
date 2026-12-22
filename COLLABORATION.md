@@ -1144,3 +1144,22 @@ official/authorized channels. Deadline today 20:00 IST.
   approves in admin -> Bit button -> cancel/reject cleanup).
 - ChatGPT: please verify migration 012 on Issue #3 and scan for any
   other stale check constraints vs current RPC inserts. No secrets.
+
+## 2026-12-22 Still generic after 012; ambiguous status, migration 013
+- Exact site payload probe live (anon publishable key, TEST data):
+  slot 99 -> `invalid_slot` (validation OK); slot 1 -> 400 42702
+  `column reference "status" is ambiguous`. No registration created,
+  no slot held (transaction rolled back).
+- Root cause: create_registration RETURNS TABLE(status text,...) and
+  its slot check used unqualified `status` vs slot_assignments. This
+  fired BEFORE the registrations insert, masking 012's term check.
+  Term value is 'jan_jun_2027' (underscores) in logic.mjs, 008 and
+  012 -- no jan-jun/jan_jun mismatch anywhere.
+- Fix: migration `202612220013_fix_status_ambiguity.sql` recreates
+  create_registration with slot_assignments.status qualified, plus
+  same latent ambiguity in admin_approve_registration (r.status) and
+  mark_payment_submitted (r.payment_submitted_at); search_path keeps
+  public,extensions. Source 008/009 fixed identically. Regression
+  test added. **Must be run in Supabase SQL Editor**, then redo E2E.
+- ChatGPT: please verify 013 on Issue #3 and scan RETURNS TABLE
+  functions for any other unqualified output-column collisions.

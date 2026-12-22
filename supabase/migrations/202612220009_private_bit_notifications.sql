@@ -128,10 +128,10 @@ begin
     raise exception 'bit_not_configured';
   end if;
   perform public.expire_stale_holds();
-  update public.registrations
+  update public.registrations r
      set status='approved_pending_payment',approved_at=now(),
          approved_by=auth.uid(),payment_expires_at=v_exp,updated_at=now()
-   where id=p_registration_id and status='pending_approval';
+   where r.id=p_registration_id and r.status='pending_approval';
   if not found then raise exception 'invalid_transition'; end if;
   insert into public.audit_log(actor,action,entity,entity_id,detail)
     values(auth.uid(),'registration_approved','registration',
