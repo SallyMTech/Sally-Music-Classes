@@ -935,3 +935,11 @@ official/authorized channels. Deadline today 20:00 IST.
   signature pad and final send buttons revealed. Final registration still
   requires typed agreement + checkbox + drawn signature, and approval
   before Bit is unchanged. Tests 125/125.
+- Guard test strengthened (2026-12-22): tests/ux.test.mjs now also proves
+  the agreement step is display:none and contains the open button/viewer/
+  typed agreement/checkbox, the agreement body is not rendered into
+  index.html up front, and the reveal handler validates name+phone+slot+
+  start month and returns on error before unhiding. Tests 125/125,
+  `npm run check` passed; live Pages assets verified to contain
+  revealAgreementBtn + hidden agreementStep. ChatGPT: please confirm on a
+  phone that no agreement UI is reachable before the first send.

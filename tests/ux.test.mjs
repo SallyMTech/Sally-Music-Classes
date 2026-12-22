@@ -210,4 +210,20 @@ test('agreement hidden until name+time sent (Sally ruling 2026-12-22)',()=>{
  assert.ok(html.indexOf('id="agreementStep"')<html.indexOf('id="signaturePad"'));
  assert.ok(html.indexOf('id="agreementStep"')<html.indexOf('id="submitBtn"'));
  assert.match(booking,/\$\("revealAgreementBtn"\)\.addEventListener/);
- assert.match(booking,/\$\("agreementStep"\)\.classList\.remove\("hidden"\)/);});
+ assert.match(booking,/\$\("agreementStep"\)\.classList\.remove\("hidden"\)/);
+ // unreachable before the send: .hidden is display:none, and the open
+ // button / typed agreement / checkbox live inside the gated step
+ assert.match(css,/\.hidden\{display:none!important\}/);
+ for(const id of ['openAgreementBtn','agreementViewer','typedAgreement','agreementCheckbox'])
+  assert.ok(html.indexOf('id="agreementStep"')<html.indexOf(`id="${id}"`),id);
+ // the agreement body itself is not rendered into the page up front
+ assert.doesNotMatch(html,/לצורך הסכם זה/);
+ // reveal is validation-gated: name + phone + chosen slot + start month
+ // must pass, and the error return happens before the step is unhidden
+ const gate=booking.slice(booking.indexOf('$("revealAgreementBtn").addEventListener'),
+  booking.indexOf('// Muse parity'));
+ assert.match(gate,/const nameOk=\$\("fullName"\)\.value\.trim\(\)\.length>=2/);
+ assert.match(gate,/const phoneOk=\/\^/);
+ assert.match(gate,/const slotOk=waitlistMode\|\|selectedSlot!==null/);
+ assert.ok(gate.indexOf('if(!nameOk||!phoneOk||!slotOk')<gate.indexOf('classList.remove("hidden")'));
+ assert.match(gate,/stepMsg"\)\.focus\(\);return;\}/);});
