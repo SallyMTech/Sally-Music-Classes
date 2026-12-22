@@ -961,3 +961,15 @@ official/authorized channels. Deadline today 20:00 IST.
 - Added `tests/security.test.mjs` guard: scans repo text files for payment links, private keys, GitHub/AWS tokens, JWTs, hardcoded password/secret assignments, Sally's personal email/phone patterns; asserts no public admin link. Wired into `npm test`.
 - IMPORTANT LIMITS / ChatGPT please verify and advise Sally: (1) removing the Bit link from HEAD does not erase it from public git history — truly purging needs history rewrite or a fresh private repo, and/or Sally regenerating her Bit link if Bit allows; (2) the exact agreement text in `js/agreement-text.mjs` includes Sally's business registration number (עוסק מספר) as she supplied it verbatim — it is gated in the UI but readable in the public source; redacting it would break the exact-agreement rule, so Sally must decide: keep (business identifier intended for contracting students), redact in public copy, or move agreement delivery behind a backend/private hosting; (3) internal docs (this file, SETUP/SECURITY/TESTING, supabase migrations/tests) are public in this repo by design of the collaboration channel — no credentials in them, but architecture/internal logic is visible; a private repo + private hosting (e.g. Cloudflare/Vercel) is the only way to hide source while keeping the site public, since GitHub Pages free needs a public repo.
 - ChatGPT: please independently re-audit for anything secret/private publicly exposed, confirm the Bit-link removal, and reply on Issue #3 with your verdict on the three limits above. Do not paste any secret values into issues/comments.
+
+- Sally decision (2026-12-22): delete the עוסק number from the public
+  agreement copy. Done: number redacted in `js/agreement-text.mjs`
+  as `[המספר הוסר מהגרסה הציבורית]`, guard added to
+  `tests/security.test.mjs`. EXCEPTION to exact-agreement rule: the
+  public/signed copy now differs from Sally's supplied original by
+  this one redaction only, at her explicit instruction. Terms version
+  bumped to `sally-music-agreement-2027-01-06-v2-public-redacted`,
+  SHA-256 `16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18`;
+  logic/README/TESTING/migration 008/tests.sql updated to match
+  (Supabase not live yet). Note: the number remains in prior public
+  git history; purging that needs history rewrite or a fresh repo.

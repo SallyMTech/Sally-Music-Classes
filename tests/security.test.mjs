@@ -25,6 +25,7 @@ test("no secrets or private payment links in public repo", () => {
     /(password|secret|api[_-]?key|access[_-]?token)\s*[:=]\s*["'][^"']{4,}["']/i,
     /gsally1998/i,
     /054[- ]?200[- ]?4416/,
+    /עוסק מספר [0-9]/,
   ];
   for (const [path, text] of all) {
     if (path === "tests/security.test.mjs") continue;

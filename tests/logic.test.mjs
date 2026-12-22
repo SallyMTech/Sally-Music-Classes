@@ -69,7 +69,7 @@ test("exact agreement is mandatory to register (Jan-Jun 2027)",()=>{
 test("exact agreement text hash, only agreement, no PDF/download",async()=>{
  const {AGREEMENT_TEXT}=await import("../js/agreement-text.mjs");
  assert.equal(createHash("sha256").update(AGREEMENT_TEXT).digest("hex"),TERMS_SHA256);
- for(const exact of ["עוסק מספר 206393233","20 שיעורי פסנתר פרטניים","01.01.2027","12.03.2027","30.04.2027","שיעור השלמה אחד לכל היותר","### 17. פרטיות ושמירת מידע","© 2026 Sally Gharzuzi. All rights reserved."])assert.ok(AGREEMENT_TEXT.includes(exact),exact);
+ for(const exact of ["עוסק מספר [המספר הוסר מהגרסה הציבורית]","20 שיעורי פסנתר פרטניים","01.01.2027","12.03.2027","30.04.2027","שיעור השלמה אחד לכל היותר","### 17. פרטיות ושמירת מידע","© 2026 Sally Gharzuzi. All rights reserved."])assert.ok(AGREEMENT_TEXT.includes(exact),exact);
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  assert.doesNotMatch(html,/Sally_Music_Classes\.pdf|ملخص الفترة|period\/payment summary/);});
 test("exact agreement viewer + fields present in UI",()=>{
@@ -149,7 +149,7 @@ test("signed agreement mandatory: opened+typed+signer+signature, minor needs par
  const ok={fullName:"Test Student",phone:"0501234567",email:"",slotId:1,
   startMonth:"2027-01-01",consent:true,termsAgreed:true,
   termsVersion:TERMS_VERSION,...SIG};
- assert.equal(TERMS_VERSION,"sally-music-agreement-2027-01-06-v1");
+ assert.equal(TERMS_VERSION,"sally-music-agreement-2027-01-06-v2-public-redacted");
  assert.equal(validateRegistration(ok,from).ok,true);
  for(const bad of [{agreementOpened:false},{typedAgreement:"ok"},
    {typedAgreement:""},{signerName:""},{signerId:"12"},
@@ -178,5 +178,5 @@ test("migration 007: agreement Jan-Jun 2027 only, server recalculation",()=>{
 
 test("migration 008: exact agreement, fields, 20 lessons/holidays/makeup",()=>{
  const sql=readFileSync(new URL("../supabase/migrations/202612210008_exact_agreement_jan_jun_2027.sql",import.meta.url),"utf8");
- for(const ok of [/sally-music-agreement-2027-01-06-v1/,/47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5/,/agreement_fields jsonb/,/validate_exact_agreement/,/lessons_for_start_month/,/2027-03-12/,/2027-04-30/,/p_agreement_fields/,/drop function if exists public\.create_registration/])assert.match(sql,ok);
+ for(const ok of [/sally-music-agreement-2027-01-06-v2-public-redacted/,/16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18/,/agreement_fields jsonb/,/validate_exact_agreement/,/lessons_for_start_month/,/2027-03-12/,/2027-04-30/,/p_agreement_fields/,/drop function if exists public\.create_registration/])assert.match(sql,ok);
  assert.doesNotMatch(sql,/37\.0|f154dce6/);});

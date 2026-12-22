@@ -1,8 +1,8 @@
 -- Sally Music Classes: EXACT agreement Jan-Jun 2027 (2026-12-21)
 -- Sally supplied the full 17-section Hebrew text verbatim; it is the ONLY
 -- agreement (js/agreement-text.mjs), view-only in site, no download.
--- version: sally-music-agreement-2027-01-06-v1
--- sha256(AGREEMENT_TEXT): 47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5
+-- version: sally-music-agreement-2027-01-06-v2-public-redacted
+-- sha256(AGREEMENT_TEXT): 16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18
 -- 20 Friday lessons Jan-Jun 2027 after holidays 01/01,08/01,12/03,02/04,
 -- 09/04,30/04; one makeup lesson (section 7). Run after 001-007.
 
@@ -22,7 +22,7 @@ returns bytea language plpgsql security definer set search_path=public as $$
 declare v_png bytea; f jsonb:=coalesce(p_agreement_fields,'{}'::jsonb);
 begin
  if p_terms_agreed is distinct from true
-    or p_terms_version is distinct from 'sally-music-agreement-2027-01-06-v1'
+    or p_terms_version is distinct from 'sally-music-agreement-2027-01-06-v2-public-redacted'
    then raise exception 'terms_not_agreed'; end if;
  if trim(coalesce(p_typed_agreement,'')) not in
     ('אני מאשר/ת','אני מאשר','אני מאשרת','أنا موافق','أنا موافقة','انا موافق','انا موافقة')
@@ -128,7 +128,7 @@ begin
    terms_sha256,status_token_hash)
    values(v_student,p_slot_id,p_start_month,'pending_approval',v_exp,'jan_jun_2027',
      v_agreed,p_terms_version,
-     '47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5',
+     '16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18',
      encode(digest(v_token,'sha256'),'hex'))
    returning id into v_reg;
  begin
@@ -143,7 +143,7 @@ begin
    coalesce(p_student_is_minor,false),trim(p_typed_agreement),p_signature_date,
    v_png,encode(digest(v_png,'sha256'),'hex'),p_signature_strokes,
    p_terms_version,
-   '47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5',
+   '16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18',
    v_agreed,public.request_ip_hash(),p_start_month,v_months,v_months*450,v_lessons,coalesce(p_agreement_fields,'{}'::jsonb),p_agreement_checkbox);
  insert into public.audit_log(action,entity,entity_id,detail)
    values('registration_pending_approval','registration',v_reg::text,
@@ -191,7 +191,7 @@ begin
    terms_agreed_at,terms_version,terms_sha256)
   values(trim(p_full_name),trim(p_phone),nullif(trim(coalesce(p_email,'')),''),p_start_month,
     v_agreed,p_terms_version,
-    '47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5')
+    '16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18')
   returning id into v_id;
  insert into public.agreement_signatures(waitlist_id,signer_name,
    signer_id_number,signer_relationship,student_is_minor,typed_agreement,
@@ -201,7 +201,7 @@ begin
    coalesce(p_student_is_minor,false),trim(p_typed_agreement),p_signature_date,
    v_png,encode(digest(v_png,'sha256'),'hex'),p_signature_strokes,
    p_terms_version,
-   '47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5',
+   '16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18',
    v_agreed,public.request_ip_hash(),p_start_month,v_months,v_months*450,v_lessons,coalesce(p_agreement_fields,'{}'::jsonb),p_agreement_checkbox);
  insert into public.audit_log(action,entity,entity_id,detail)
   values('waitlist_joined','waitlist',v_id::text,

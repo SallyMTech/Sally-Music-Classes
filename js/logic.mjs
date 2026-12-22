@@ -4,8 +4,8 @@ export const SLOTS=[
  {id:5,start:"14:45",end:"15:30"}];
 export const MONTHLY_PRICE_ILS=450;
 export const REGISTRATION_TERM="jan_jun_2027";
-export const TERMS_VERSION="sally-music-agreement-2027-01-06-v1";
-export const TERMS_SHA256="47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5";
+export const TERMS_VERSION="sally-music-agreement-2027-01-06-v2-public-redacted";
+export const TERMS_SHA256="16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18";
 
 // Exact signed agreement supplied by Sally (2026-12-21), Jan-Jun 2027: view-only in
 // site, signer must OPEN it, type אני מאשר/ת (or أنا موافق), give signer

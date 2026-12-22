@@ -39,8 +39,8 @@ Muse, and Sally's ChatGPT. Read `COLLABORATION.md` first.
   no Bit payment requested).
 - **Exact agreement Jan–Jun 2027:** Sally's verbatim 17-section Hebrew
   text (`js/agreement-text.mjs`, version
-  `sally-music-agreement-2027-01-06-v1`, SHA-256
-  `47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5`) is the
+  `sally-music-agreement-2027-01-06-v2-public-redacted`, SHA-256
+  `16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18`) is the
   only agreement, rendered view-only with no download affordance. Typed
   agreement + §14 checkbox + §§14–16 fields + drawn signature are mandatory
   in UI, logic, and DB RPCs; no hold/Bit without them. January start = 20
@@ -129,8 +129,8 @@ Sally supplied the full 17-section Hebrew agreement verbatim. It is now the
 ONLY agreement: `js/agreement-text.mjs` (`AGREEMENT_TEXT`), rendered
 view-only in the registration form with no download affordance; the old PDF
 asset and paraphrased agreement summary were deleted. Version
-`sally-music-agreement-2027-01-06-v1`, SHA-256
-`47f6a6f117e4ed0b188e8264f7bf1e7579f85f78b9adfb6041b725a7eb01e3c5`.
+`sally-music-agreement-2027-01-06-v2-public-redacted`, SHA-256
+`16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe2341f2849fa18`.
 Typed agreement + §14 checkbox + §§14–16 fields + drawn signature are
 mandatory in UI/logic/DB (migration 008); January start = 20 Friday lessons
 after the six listed holidays, ₪2,700, one makeup lesson per §7.
