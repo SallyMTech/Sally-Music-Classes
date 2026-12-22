@@ -3,7 +3,7 @@
 window.SALLY_CONFIG={
  supabaseUrl:"",           // e.g. https://YOURPROJECT.supabase.co
  supabaseAnonKey:"",       // publishable / anon key only
- bitPaymentUrl:"https://www.bitpay.co.il/app/me/E6E0F997-8D2F-CF9B-971D-1DF06A00A99CFA21",
+ // No payment link in public code: Sally sends Bit details privately after approval.
  monthlyPriceIls:450,
  approvalHoldHours:48, // pending_approval window for Sally
  paymentWindowHours:24 // after approval, to pay via Bit

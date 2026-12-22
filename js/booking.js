@@ -290,18 +290,16 @@ async function checkStatus(ref){
  const slot=`${L("الجمعة","Friday","יום שישי")} ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
  if(st.status==="pending_approval"){
   box.innerHTML=`<div class="msg warn">${L(
-   `<strong>طلبكم بانتظار موافقة سالي.</strong><br>الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}. <strong>لا تدفعوا عبر Bit بعد</strong> — يظهر زر الدفع هنا فقط بعد موافقة سالي. احفظوا رابط المتابعة الخاص بكم وارجعوا إليه لاحقًا.`,
-   `<strong>Your request is awaiting Sally's approval.</strong><br>The time ${slot} is held temporarily in your name until ${fmtDT(st.hold_expires_at)}. <strong>Do not pay by Bit yet</strong> — the payment button appears here only after Sally approves. Save your private status link and return to it later.`,
-   `<strong>בקשתכם ממתינה לאישור סאלי.</strong><br>המועד ${slot} שמור זמנית על שמכם עד ${fmtDT(st.hold_expires_at)}. <strong>אל תשלמו ב-Bit עדיין</strong> — כפתור התשלום יופיע כאן רק לאחר אישור סאלי. שמרו את קישור המעקב הפרטי שלכם וחזרו אליו מאוחר יותר.`)}</div>
+   `<strong>طلبكم بانتظار موافقة سالي.</strong><br>الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}. <strong>لا تدفعوا عبر Bit بعد</strong> — ترسل سالي تفاصيل الدفع بشكل خاص فقط بعد موافقتها. احفظوا رابط المتابعة الخاص بكم وارجعوا إليه لاحقًا.`,
+   `<strong>Your request is awaiting Sally's approval.</strong><br>The time ${slot} is held temporarily in your name until ${fmtDT(st.hold_expires_at)}. <strong>Do not pay by Bit yet</strong> — Sally sends the payment details privately only after she approves. Save your private status link and return to it later.`,
+   `<strong>בקשתכם ממתינה לאישור סאלי.</strong><br>המועד ${slot} שמור זמנית על שמכם עד ${fmtDT(st.hold_expires_at)}. <strong>אל תשלמו ב-Bit עדיין</strong> — סאלי תשלח את פרטי התשלום באופן פרטי רק לאחר אישורה. שמרו את קישור המעקב הפרטי שלכם וחזרו אליו מאוחר יותר.`)}</div>
    <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
  }else if(st.status==="approved_pending_payment"&&canShowBit(st)){
   const pay=paymentSummary(st.start_month);
   box.innerHTML=`<div class="msg ok">${L(
-   `<strong>وافقت سالي على تسجيلكم ✓</strong><br>الموعد ${slot} محجوز لكم. ادفعوا أول دفعة <strong>450 شيكل عن شهر ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل ${fmtDT(st.payment_expires_at)}، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ حتى نهاية يونيو 2027.`,
-   `<strong>Sally approved your registration ✓</strong><br>The time ${slot} is held for you. Pay the first <strong>₪450 for ${monthName(pay.firstDueMonth)}</strong> (your start month) by Bit before ${fmtDT(st.payment_expires_at)}, writing the student's name and Friday time in the payment note if available. Then ₪450 on the 1st of each following month through June 2027.`,
-   `<strong>סאלי אישרה את הרשמתכם ✓</strong><br>המועד ${slot} שמור עבורכם. שלמו את התשלום הראשון <strong>₪450 עבור ${monthName(pay.firstDueMonth)}</strong> (חודש ההתחלה) ב-Bit לפני ${fmtDT(st.payment_expires_at)}, וכתבו את שם התלמיד/ה ומועד יום שישי בהערת התשלום אם אפשר. לאחר מכן ₪450 ב-1 בכל חודש הבא עד סוף יוני 2027.`)}</div>
-   <a class="btn bit" target="_blank" rel="noopener"
-     href="${window.SALLY_CONFIG.bitPaymentUrl}">${L("الدفع عبر Bit — ‏450 شيكل","Pay by Bit — ₪450","תשלום ב-Bit — ₪450")}</a>
+   `<strong>وافقت سالي على تسجيلكم ✓</strong><br>الموعد ${slot} محجوز لكم. ادفعوا أول دفعة <strong>450 شيكل عن شهر ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل ${fmtDT(st.payment_expires_at)}، سترسل سالي رابط/تفاصيل Bit بشكل خاص؛ ادفعوا من خلاله واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ حتى نهاية يونيو 2027.`,
+   `<strong>Sally approved your registration ✓</strong><br>The time ${slot} is held for you. Pay the first <strong>₪450 for ${monthName(pay.firstDueMonth)}</strong> (your start month) by Bit before ${fmtDT(st.payment_expires_at)}, Sally will send the Bit link/details privately; pay through it and write the student's name and Friday time in the payment note if available. Then ₪450 on the 1st of each following month through June 2027.`,
+   `<strong>סאלי אישרה את הרשמתכם ✓</strong><br>המועד ${slot} שמור עבורכם. שלמו את התשלום הראשון <strong>₪450 עבור ${monthName(pay.firstDueMonth)}</strong> (חודש ההתחלה) ב-Bit לפני ${fmtDT(st.payment_expires_at)}, סאלי תשלח את קישור/פרטי ה-Bit באופן פרטי; שלמו דרכו וכתבו את שם התלמיד/ה ומועד יום שישי בהערת התשלום אם אפשר. לאחר מכן ₪450 ב-1 בכל חודש הבא עד סוף יוני 2027.`)}</div>
    <button type="button" id="paidBtn">${L("دفعت عبر Bit","I paid by Bit","שילמתי ב-Bit")}</button>
    <div id="paidMsg" aria-live="polite"></div>`;
   $("paidBtn").onclick=async()=>{
@@ -368,9 +366,9 @@ $("regForm").addEventListener("submit",async e=>{
  $("regForm").classList.add("hidden");
  const box=$("statusBox");box.classList.remove("hidden");
  box.innerHTML=`<div class="msg ok">${L(
-  `<strong>تم استلام طلب التسجيل ✓</strong><br>موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${input.fullName.trim()} حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>. لا تدفعوا عبر Bit بعد — بعد موافقة سالي يظهر زر الدفع في رابط المتابعة الخاص بكم، وتكون مهلة الدفع 24 ساعة من الموافقة.`,
-  `<strong>Registration request received ✓</strong><br>Friday ${slot.start}–${slot.end} is held temporarily for ${input.fullName.trim()} until ${fmtDT(reg.hold_expires_at)}, <strong>awaiting Sally's approval</strong>. Do not pay by Bit yet — after Sally approves, the payment button appears in your private status link, with 24 hours to pay.`,
-  `<strong>בקשת ההרשמה התקבלה ✓</strong><br>יום שישי ${slot.start}–${slot.end} שמור זמנית עבור ${input.fullName.trim()} עד ${fmtDT(reg.hold_expires_at)}, <strong>בציפייה לאישור סאלי</strong>. אל תשלמו ב-Bit עדיין — לאחר אישור סאלי יופיע כפתור התשלום בקישור המעקב הפרטי שלכם, עם 24 שעות לתשלום.`)}</div>
+  `<strong>تم استلام طلب التسجيل ✓</strong><br>موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${input.fullName.trim()} حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>. لا تدفعوا عبر Bit بعد — بعد موافقة سالي ترسل لكم تفاصيل الدفع بشكل خاص، وتكون مهلة الدفع 24 ساعة من الموافقة.`,
+  `<strong>Registration request received ✓</strong><br>Friday ${slot.start}–${slot.end} is held temporarily for ${input.fullName.trim()} until ${fmtDT(reg.hold_expires_at)}, <strong>awaiting Sally's approval</strong>. Do not pay by Bit yet — after Sally approves, she sends you the payment details privately, with 24 hours to pay.`,
+  `<strong>בקשת ההרשמה התקבלה ✓</strong><br>יום שישי ${slot.start}–${slot.end} שמור זמנית עבור ${input.fullName.trim()} עד ${fmtDT(reg.hold_expires_at)}, <strong>בציפייה לאישור סאלי</strong>. אל תשלמו ב-Bit עדיין — לאחר אישור סאלי היא תשלח לכם את פרטי התשלום באופן פרטי, עם 24 שעות לתשלום.`)}</div>
   <p><strong>${L("رابط المتابعة الخاص بكم","Your private status link","קישור המעקב הפרטי שלכם")}</strong> (${L("احفظوه ولا تشاركوه","save it and do not share it","שמרו אותו ואל תשתפו אותו")}):</p>
   <input readonly dir="ltr" value="${statusUrl(reg)}" onclick="this.select()">
   <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
