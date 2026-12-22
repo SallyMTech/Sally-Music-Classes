@@ -81,7 +81,7 @@ function renderAgreement(){
   // Presentation only (Sally 2026-12-21): agreement footer shows
   // © 2027. Canonical AGREEMENT_TEXT/body and its hash stay exact.
   if(/^© \d{4} Sally Gharzuzi\. All rights reserved\.$/.test(line.trim())){
-   html+=`<p class="agreement-copyright" dir="ltr">© 2027 Sally Gharzuzi. All rights reserved.</p>`;continue;}
+   html+=`<p class="agreement-copyright" dir="ltr">© 2027 Sally Gharzuzi — Sally Music Classes. All rights reserved.</p>`;continue;}
   html+=`<p>${inline(line)}</p>`;}
  if(inList)html+="</ul>";if(inTable)html+="</tbody></table>";
  $("agreementText").innerHTML=html;}
@@ -148,8 +148,127 @@ const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
  ?L("الطالب تحت 18: يجب أن يوقّع أحد الوالدين أو الوصي.","Student under 18: a parent or guardian must sign.","תלמיד/ה מתחת לגיל 18: הורה או אפוטרופוס חייבים לחתום.")
  :errors.some(e=>e.startsWith("agreementField")||e==="agreementCheckbox")?L("أكملوا كل حقول الاتفاقية المطلوبة ووافقوا على مربع الإقرار.","Complete all required agreement fields and tick the declaration box.","השלימו את כל שדות ההסכם הנדרשים וסמנו את תיבת ההצהרה.")
  :L("أكملوا بيانات الموقّع: الاسم ورقم الهوية والتاريخ والصفة.","Complete the signer details: name, ID number, date and relationship.","השלימו את פרטי החותם/ת: שם, מספר תעודת זהות, תאריך וקרבה.");
+
+
+// Sally ruling (2026-12-22): the agreement (חוזה) is not shown until the
+// student has chosen a time, registered their name and sent that first
+// step; only then is it revealed for reading/signing. Final registration
+// still requires typed agreement + checkbox + drawn signature.
+$("revealAgreementBtn").addEventListener("click",()=>{
+ const nameOk=$("fullName").value.trim().length>=2;
+ const phoneOk=/^\+?[0-9][0-9\s-]{7,17}$/.test($("phone").value.trim());
+ const slotOk=waitlistMode||selectedSlot!==null;
+ if(!nameOk||!phoneOk||!slotOk||!$("startMonth").value){
+  $("stepMsg").innerHTML=`<div class="msg err">${L("أكملوا الاسم ورقم الهاتف واختاروا موعدًا متاحًا أولًا، ثم أرسلوا للمتابعة إلى الاتفاقية.","Complete your name and phone and choose an available time first, then send to continue to the agreement.","השלימו שם וטלפון ובחרו מועד פנוי תחילה, ולאחר מכן שלחו כדי להמשיך להסכם.")}</div>`;
+  $("stepMsg").focus();return;}
+ $("agreementStep").classList.remove("hidden");
+ $("revealAgreementBtn").classList.add("hidden");
+ $("openAgreementBtn").focus();});
+// Muse parity (2026-12-22): while central (Supabase) registration is not
+// live, the signed request can be sent by the student themselves via
+// email / Instagram / share, with the drawn signature as an image.
+// Details stay in the browser until the student sends them; sending is
+// NOT a hold and NOT a payment — Sally approves first, Bit only after.
+function collectInput(){return {fullName:$("fullName").value,phone:$("phone").value,
+ email:$("email").value,slotId:selectedSlot,startMonth:$("startMonth").value,
+ consent:$("consent").checked,termsAgreed:agreementOpened,
+ termsVersion:TERMS_VERSION,...agreementInput()};}
+function fallbackInput(){
+ const input=collectInput();const v=validateRegistration(input);
+ if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(v.errors)}</div>`;
+  $("formMsg").focus();return null;}
+ return input;}
+function requestBody(input){
+ const slot=SLOTS.find(s=>s.id===input.slotId),pay=paymentSummary(input.startMonth),
+  f=input.agreementFields;
+ const lines=[
+  L("طلب تسجيل — Sally Music Classes (يناير–يونيو 2027)","Registration request — Sally Music Classes (January–June 2027)","בקשת הרשמה — Sally Music Classes (ינואר–יוני 2027)"),
+  `${L("الطالب","Student","תלמיד/ה")}: ${input.fullName.trim()}`,
+  `${L("الهاتف","Phone","טלפון")}: ${input.phone.trim()}`];
+ if(input.email.trim())lines.push(`${L("البريد","Email","אימייל")}: ${input.email.trim()}`);
+ lines.push(
+  `${L("شهر البدء","Start month","חודש התחלה")}: ${monthName(input.startMonth)}`,
+  `${L("موعد الجمعة المطلوب","Requested Friday time","מועד יום שישי מבוקש")}: ${slot.start}–${slot.end}`,
+  `${L("الرسوم","Tuition","שכר לימוד")}: ${pay.monthsCount} × ₪450 = ₪${pay.totalTuitionIls.toLocaleString(locale())} (${pay.lessonsEntitlement} ${L("درسًا","lessons","שיעורים")})`,
+  `${L("اسم الطالب (الاتفاقية)","Student name (agreement)","שם התלמיד/ה (הסכם)")}: ${f.studentFirstName} ${f.studentLastName}`,
+  `${L("تاريخ الولادة","Date of birth","תאריך לידה")}: ${f.studentBirthDate}`,
+  `${L("رقم هوية الطالب","Student ID","תעודת זהות של התלמיד/ה")}: ${f.studentId}`,
+  `${L("المدرسة / الصف","School / class","בית ספר / כיתה")}: ${f.studentSchool} / ${f.studentClass}`,
+  `${L("سنوات بيانو سابقة","Previous piano years","שנות פסנתר קודמות")}: ${f.priorPianoYears}`,
+  `${L("الموقّع/ة","Signer","חותם/ת")}: ${input.signerName.trim()} (${input.signerRelationship})`,
+  `${L("رقم هوية الموقّع/ة","Signer ID","תעודת זהות של החותם/ת")}: ${input.signerId.trim()}`,
+  `${L("الموافقة المكتوبة","Typed agreement","הסכמה בכתב")}: ${input.typedAgreement.trim()} · ${input.signatureDate}`);
+ if(input.studentIsMinor)lines.push(
+  `${L("الأب","Father","אב")}: ${f.fatherName}`,`${L("الأم","Mother","אם")}: ${f.motherName}`,
+  `${L("العنوان","Address","כתובת")}: ${f.parentAddress}`,
+  `${L("هاتف الأهل","Parent phone","טלפון הורים")}: ${f.parentPhone}${f.parentPhone2?" / "+f.parentPhone2:""}`);
+ if(f.parentEmail)lines.push(`${L("بريد الأهل","Parent email","אימייל הורים")}: ${f.parentEmail}`);
+ lines.push(L("صورة التوقيع المرسوم مرفقة / ستُرفق مع هذه الرسالة. لا دفع قبل موافقة سالي — الدفع عبر Bit فقط بعد موافقتها.",
+  "The drawn signature image is attached / will be attached to this message. No payment before Sally approves — Bit payment only after her approval.",
+  "תמונת החתימה המצוירת מצורפת / תצורף להודעה זו. אין תשלום לפני אישור סאלי — תשלום ב-Bit רק לאחר אישורה."));
+ return lines.join("\n");}
+function signatureImageFile(input){
+ const W=1000,H=560,c=document.createElement("canvas");c.width=W;c.height=H;
+ const x=c.getContext("2d");x.fillStyle="#fffaf0";x.fillRect(0,0,W,H);
+ x.strokeStyle="#6b0f27";x.lineWidth=4;x.strokeRect(14,14,W-28,H-28);
+ x.fillStyle="#6b0f27";x.textAlign="center";x.font="700 40px Cinzel,serif";
+ x.fillText("Sally Music Classes",W/2,78);
+ x.font="600 30px Heebo,sans-serif";x.fillStyle="#3d1220";
+ x.fillText(input.signerName.trim(),W/2,132);
+ x.font="500 26px Heebo,sans-serif";x.fillStyle="#6f4a50";
+ x.fillText(`${input.typedAgreement.trim()}  ·  ${input.signatureDate}`,W/2,176);
+ x.drawImage(pad,180,210,W-360,300);
+ const bin=atob(c.toDataURL("image/png").split(",")[1]);
+ const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new File([bytes],"sally-music-classes-signature.png",{type:"image/png"});}
+function downloadSignature(input){
+ try{const file=signatureImageFile(input),url=URL.createObjectURL(file);
+  const a=document.createElement("a");a.href=url;a.download=file.name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);return true;}catch(e){return false;}}
+async function copyRequest(text){
+ try{await navigator.clipboard.writeText(text);return true;}catch(e){
+  const ta=document.createElement("textarea");ta.value=text;
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+  ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}
+  ta.remove();return ok;}}
+function fallbackMsg(ar,enT,heT){$("formMsg").innerHTML=`<div class="msg ok">${L(ar,enT,heT)}</div>`;}
+$("sendEmailBtn").addEventListener("click",()=>{
+ const input=fallbackInput();if(!input)return;downloadSignature(input);
+ fallbackMsg("نزّلنا صورة التوقيع عندكم — أرفقوها مع إيميل الطلب قبل الإرسال. لا دفع قبل موافقة سالي.",
+  "We downloaded the signature image to your device — attach it to the request email before sending. No payment before Sally approves.",
+  "הורדנו את תמונת החתימה למכשיר שלכם — צרפו אותה לאימייל הבקשה לפני השליחה. אין תשלום לפני אישור סאלי.");
+ const a=document.createElement("a");
+ a.href=`mailto:sallyghcontact@gmail.com?subject=${encodeURIComponent(L("طلب تسجيل","Registration request","בקשת הרשמה")+" — "+input.fullName.trim())}&body=${encodeURIComponent(requestBody(input))}`;
+ document.body.appendChild(a);a.click();a.remove();});
+$("sendInstagramBtn").addEventListener("click",async()=>{
+ const input=fallbackInput();if(!input)return;downloadSignature(input);
+ window.open("https://www.instagram.com/sally_music_classes/","_blank","noopener");
+ const ok=await copyRequest(requestBody(input));
+ fallbackMsg(ok?"نسخنا نص الطلب ونزّلنا صورة التوقيع — الصقوا النص في رسالة إنستغرام وأرفقوا صورة التوقيع. لا دفع قبل موافقة سالي."
+   :"نزّلنا صورة التوقيع — أرسلوا بيانات الطلب في رسالة إنستغرام وأرفقوا صورة التوقيع. لا دفع قبل موافقة سالي.",
+  ok?"We copied the request text and downloaded the signature image — paste the text into an Instagram message and attach the signature image. No payment before Sally approves."
+   :"We downloaded the signature image — send your request details in an Instagram message and attach the signature image. No payment before Sally approves.",
+  ok?"העתקנו את נוסח הבקשה והורדנו את תמונת החתימה — הדביקו את הנוסח בהודעת אינסטגרם וצרפו את תמונת החתימה. אין תשלום לפני אישור סאלי."
+   :"הורדנו את תמונת החתימה — שלחו את פרטי הבקשה בהודעת אינסטגרם וצרפו את תמונת החתימה. אין תשלום לפני אישור סאלי.");});
+$("sendShareBtn").addEventListener("click",async()=>{
+ const input=fallbackInput();if(!input)return;
+ let file=null;try{file=signatureImageFile(input);}catch(e){}
+ const payload=file?{title:L("طلب تسجيل","Registration request","בקשת הרשמה"),
+  text:requestBody(input),files:[file]}:null;
+ if(payload&&navigator.share&&navigator.canShare&&navigator.canShare(payload)){
+  fallbackMsg("اختاروا الإيميل أو إنستغرام لإرسال الطلب مع صورة التوقيع. لا دفع قبل موافقة سالي.",
+   "Choose email or Instagram to send the request with the signature image. No payment before Sally approves.",
+   "בחרו אימייל או אינסטגרם כדי לשלוח את הבקשה עם תמונת החתימה. אין תשלום לפני אישור סאלי.");
+  try{await navigator.share(payload);}catch(e){}
+ }else{downloadSignature(input);await copyRequest(requestBody(input));
+  fallbackMsg("جهازكم لا يدعم إرسال صورة التوقيع مباشرة — نزّلنا صورة التوقيع ونسخنا نص الطلب؛ أرفقوا الصورة مع إيميل الطلب أو رسالة إنستغرام.",
+   "Your device does not support sending the signature image directly — we downloaded the signature image and copied the request text; attach the image to the request email or Instagram message.",
+   "המכשיר שלכם אינו תומך בשליחת תמונת החתימה ישירות — הורדנו את תמונת החתימה והעתקנו את נוסח הבקשה; צרפו את התמונה לאימייל הבקשה או להודעת האינסטגרם.");}});
 const sb=getSupabase();
-if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;}
+if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;
+ $("submitBtn").classList.add("hidden");$("fallbackActions").classList.remove("hidden");}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
  if(error){$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;}
  else renderSlots(data);});}

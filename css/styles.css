@@ -728,3 +728,10 @@ html,body{overflow-x:clip}
 .topbar .menu-btn{flex:none}
 footer .rights-reserved{text-align:center;direction:ltr;margin:.6rem 0 0;font-weight:700}
 @media print{.topbar,.games-topbar{display:none!important}}
+
+/* Muse parity (2026-12-22): logo at top of agreement + email/Instagram
+   signature submission while central registration is not yet live. */
+.agreement-logo{display:block;width:124px;height:124px;object-fit:cover;border-radius:50%;margin:2px auto 14px;background:var(--cream,#fff8ec);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold,#b8862f),0 12px 26px rgba(74,8,25,.25)}
+@media(max-width:560px){.agreement-logo{width:104px;height:104px}}
+.fallback-actions{margin-top:1rem;border:1.5px dashed var(--gold,#b8862f);border-radius:14px;padding:1rem}
+.fallback-actions .row{flex-wrap:wrap;gap:.6rem}

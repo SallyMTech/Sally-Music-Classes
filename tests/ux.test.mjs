@@ -110,7 +110,7 @@ test("agreement presentation: pretty RTL, 2027 underneath, text exact (Sally 202
  assert.match(css,/#agreementText \.agreement-title\{[^}]*"Frank Ruhl Libre"/);
  assert.match(css,/#agreementText \.agreement-year\{display:block/);
  // footer presentation: © 2027 All rights reserved (Sally 2026-12-21)
- assert.match(booking,/class="agreement-copyright" dir="ltr">© 2027 Sally Gharzuzi\. All rights reserved\./);
+ assert.match(booking,/class="agreement-copyright" dir="ltr">© 2027 Sally Gharzuzi — Sally Music Classes\. All rights reserved\./);
  assert.match(css,/#agreementText \.agreement-copyright\{text-align:center;direction:ltr;/);
  // exact agreement wording untouched (hash guard lives in logic.test.mjs)
  assert.match(booking,/AGREEMENT_TEXT\.split/);});
@@ -141,7 +141,7 @@ test("QA/UX audit fixes (2026-12-21)",()=>{
  // favicon + branded 404 with absolute project paths
  assert.match(html,/rel="icon" href="assets\/favicon\.svg"/);
  assert.match(notFound,/\/Sally-Music-Classes\/#register/);
- assert.match(notFound,/© 2027 Sally Gharzuzi\. All rights reserved\./);});
+ assert.match(notFound,/© 2027 Sally Gharzuzi — Sally Music Classes\. All rights reserved\./);});
 
 test("UX/UI polish layer, layout preserved (Sally 2026-12-21)",()=>{
  const gamesCss=readFileSync(new URL("../css/games.css",import.meta.url),"utf8");
@@ -177,5 +177,37 @@ test('sticky three-line menu while scrolling + All rights reserved footer (Sally
  for(const p of ["index.html","games.html","arabic-music.html","classical-music.html",
    "knowledge.html","bagrut.html","harmony.html","piano-education.html","privacy.html","admin.html","404.html"]){
   const s=readFileSync(new URL("../"+p,import.meta.url),"utf8");
-  assert.ok(s.includes("© 2027 Sally Gharzuzi. All rights reserved."),p);
+  assert.ok(s.includes("© 2027 Sally Gharzuzi — Sally Music Classes. All rights reserved."),p);
   assert.ok(s.indexOf("All rights reserved.")<s.indexOf("</footer>"),p+" rights line inside footer");}});
+
+test('Muse parity: agreement logo + email/Instagram signature submission (Sally 2026-12-22)',()=>{
+ // logo on top inside the agreement viewer, filled by site.js .logo-img
+ assert.match(html,/id="agreementViewer"[^>]*>\s*<img class="agreement-logo logo-img"/);
+ assert.match(css,/\.agreement-logo\{display:block;width:124px;height:124px;object-fit:cover;border-radius:50%/);
+ // fallback actions exist, hidden until central registration is known off
+ assert.match(html,/id="fallbackActions" class="fallback-actions hidden"/);
+ for(const id of ["sendEmailBtn","sendInstagramBtn","sendShareBtn"])
+  assert.match(html,new RegExp(`id="${id}"`));
+ assert.match(booking,/\$\("fallbackActions"\)\.classList\.remove\("hidden"\)/);
+ // same validation as central registration; signature image composed+sent
+ assert.match(booking,/function fallbackInput\(\)\{[\s\S]*validateRegistration\(input\)/);
+ assert.match(booking,/sally-music-classes-signature\.png/);
+ assert.match(booking,/mailto:sallyghcontact@gmail\.com/);
+ assert.match(booking,/instagram\.com\/sally_music_classes/);
+ assert.match(booking,/navigator\.share/);
+ // browser-only privacy + no hold/payment before Sally approves; no Bit in fallback
+ assert.match(html,/your details stay in your browser/);
+ assert.match(html,/does not hold the time and is not a payment/);
+ const fb=booking.slice(booking.indexOf("Muse parity"),booking.indexOf("const sb=getSupabase()"));
+ assert.doesNotMatch(fb,/bitPaymentUrl|bitpay\.co\.il/);
+ assert.match(fb,/No payment before Sally approves/);});
+
+test('agreement hidden until name+time sent (Sally ruling 2026-12-22)',()=>{
+ assert.match(html,/id="revealAgreementBtn"/);
+ assert.match(html,/id="agreementStep" class="hidden">\s*<div class="msg warn" id="agreementBox">/);
+ // agreement/signature/submit all inside the gated step, after the button
+ assert.ok(html.indexOf('id="revealAgreementBtn"')<html.indexOf('id="agreementStep"'));
+ assert.ok(html.indexOf('id="agreementStep"')<html.indexOf('id="signaturePad"'));
+ assert.ok(html.indexOf('id="agreementStep"')<html.indexOf('id="submitBtn"'));
+ assert.match(booking,/\$\("revealAgreementBtn"\)\.addEventListener/);
+ assert.match(booking,/\$\("agreementStep"\)\.classList\.remove\("hidden"\)/);});

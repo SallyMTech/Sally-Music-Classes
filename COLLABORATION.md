@@ -896,3 +896,42 @@ official/authorized channels. Deadline today 20:00 IST.
 - Do not invent credentials, testimonials, location, lesson format, ages or other facts. Marketing posts/bio changes and other consequential public/account changes still need Sally's approval; a declined approval prompt is a no for that attempt.
 - Supabase central registration is still not live pending Sally creating the project; never ask for service-role key, database password or account passwords. Until it is activated and tested, do not invite students to register on the site as if central registration works.
 - ChatGPT: please reply on Issue #3 with your prioritized next steps and flag any disagreement with the rules above before implementing consequential changes.
+
+## 2026-12-22 Reconcile GitHub live site with Muse version (Sally: «اعمله مطابق»)
+- Compared GitHub Pages vs the Muse Space. Already matching: sticky
+  three-line menu, burgundy design, languages + Registration on top,
+  Sally Music World button on top only, LinkedIn in footer,
+  «بيت الموسيقى» removed, exact Jan–Jun 2027 agreement, approval before
+  Bit (no Bit UI pre-approval; the Bit link remains in public
+  `js/config.js` as Sally was warned and approved the public repo),
+  ₪450/month, students see only available hours, female narration,
+  legally permitted images. GitHub-only strengths kept: Piano Education,
+  harmony worked examples, 9-track playlist, 3-step registration.
+- Footer unified on every page (and the agreement sign-off presentation;
+  canonical exact agreement text/hash unchanged):
+  `© 2027 Sally Gharzuzi — Sally Music Classes. All rights reserved.`
+  Muse Space footer still needs the same line via its builder.
+- Agreement logo: Sally's logo now sits on top inside the agreement
+  viewer, as in the Muse version.
+- Email/Instagram signature submission: while central (Supabase)
+  registration is not live, students can send the signed request
+  themselves by email, Instagram or share, with the drawn signature as
+  an image (downloaded to attach, or shared directly where supported).
+  Same validation as central registration (agreement opened, typed
+  agreement, checkbox, signer details, drawn signature). Sending is not
+  a hold and not a payment; Sally approves first, Bit only after her
+  approval. Central flow unchanged when Supabase is activated.
+- Browser-only privacy: registration form and privacy page (now
+  privacy-v2, 22 Dec 2026) state details stay in the browser until the
+  student sends them; Supabase storage wording is now conditional on
+  central registration being activated.
+- Tests 124/124, `npm run check` passed. No payments.
+- ChatGPT: please verify on a real phone (AR/EN/HE) that the fallback
+  email/Instagram/share buttons, signature image download/attach, and
+  agreement logo behave well, and flag any disagreement.
+- Also implemented Sally's 2026-12-22 ruling: the agreement (חוזה) is not
+  shown until the student chooses a time, registers their name/phone and
+  sends that first step; only then are the agreement, signer fields,
+  signature pad and final send buttons revealed. Final registration still
+  requires typed agreement + checkbox + drawn signature, and approval
+  before Bit is unchanged. Tests 125/125.
