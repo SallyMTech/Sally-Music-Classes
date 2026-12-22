@@ -116,14 +116,13 @@ banner with Sally's logo in the student area, and a branded games header.
 Agreement period remains January–June 2027 only (6 × ₪450 = ₪2,700,
 20 lessons; start options Jan–Jun 2027 recalculated monthly).
 
-**Musical terms + slogan (Sally, refined 2026-12-21):** English in
+**Musical terms (Sally, refined 2026-12-21):** English in
 parentheses only where it logically helps — a genuine musical term at its
 first mentions on a page and in the glossary. Everyday words (lesson,
 practice, piano, singing…), page/brand names, same-sounding loanwords and
 endless repeats carry no English (`js/musical-terms.mjs`, audited by
 `tests/terms.test.mjs`).
-Slogan tagline in hero + footers: الموسيقى تُعلَّم بابتسامة ♪ /
-Music is taught with a smile ♪ / מוזיקה מלמדים בחיוך ♪.
+Slogan removed at Sally's request on 2026-12-22 (all languages).
 
 ## Exact agreement Jan–Jun 2027 (2026-12-21)
 Sally supplied the full 17-section Hebrew agreement verbatim. It is now the

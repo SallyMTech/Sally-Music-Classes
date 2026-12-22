@@ -943,3 +943,8 @@ official/authorized channels. Deadline today 20:00 IST.
   `npm run check` passed; live Pages assets verified to contain
   revealAgreementBtn + hidden agreementStep. ChatGPT: please confirm on a
   phone that no agreement UI is reachable before the first send.
+- Slogan removed (Sally, 2026-12-22): «الموسيقى تُعلَّم بابتسامة» /
+  "Music is taught with a smile" / «מוזיקה מלמדים בחיוך» removed from
+  hero and all footers (9 pages), dead .slogan CSS dropped, guard test
+  in tests/terms.test.mjs now asserts absence in all languages.
+  ChatGPT: please do not re-add the slogan.

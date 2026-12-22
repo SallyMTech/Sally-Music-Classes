@@ -60,8 +60,6 @@ a{color:var(--burgundy2)}
   box-shadow:var(--shadow),0 0 0 12px rgba(255,250,241,.75);background:var(--paper)}
 .hero-copy h1{font-size:clamp(1.9rem,5vw,3rem);margin:.3rem 0 .8rem}
 .lede{font-size:1.16rem;color:#54403a;max-width:36rem}
-.slogan{font-family:Cinzel,"Amiri",Georgia,serif;font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:700;color:var(--burgundy);margin:.2rem 0 .9rem}
-footer .slogan{color:var(--gold-soft);font-size:1.15rem;margin:.8rem 0 .4rem}
 .hero-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.4rem 0 1rem}
 .hero-points{list-style:none;padding:0;margin:0;display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;color:var(--muted)}
 .hero-points li::before{content:"♪ ";color:var(--gold);font-weight:700}
@@ -344,7 +342,6 @@ h1,h2,h3{font-weight:600;letter-spacing:.01em}
 .hero-inner{max-width:880px;padding:3.4rem 1.4rem 3rem;gap:2.6rem;grid-template-columns:minmax(160px,200px) 1fr}
 .hero-logo{width:min(190px,58vw);border:1px solid var(--gold-soft);box-shadow:none}
 .hero-copy h1{font-size:clamp(1.65rem,3.8vw,2.35rem);margin:.2rem 0 .7rem}
-.slogan{font-size:clamp(1.05rem,2.2vw,1.3rem);font-weight:600}
 .lede{font-size:1.08rem;color:var(--muted)}
 .hero-points li::before{content:"— ";color:var(--gold)}
 .piano-keys{display:none}
@@ -472,12 +469,11 @@ html[lang="ar"] body{font-size:1.09rem;line-height:1.92}
 html[lang="he"] body{font-family:"Lora","Heebo","Assistant","Noto Sans Hebrew",Arial,sans-serif;
   font-size:1.05rem;line-height:1.78}
 html[lang="en"] body{line-height:1.75}
-h1,h2,h3,.slogan,.music-world-wordmark,.footer-name{
+h1,h2,h3,.music-world-wordmark,.footer-name{
   font-family:var(--font-display);font-weight:600;line-height:1.3;letter-spacing:0}
-html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,
-html[lang="ar"] .slogan{font-weight:700;line-height:1.45}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{font-weight:700;line-height:1.45}
 html[lang="he"] h1,html[lang="he"] h2,html[lang="he"] h3,
-html[lang="he"] .slogan,html[lang="he"] .footer-name{
+html[lang="he"] .footer-name{
   font-family:"Frank Ruhl Libre","Cormorant Garamond",Georgia,serif;font-weight:600}
 .brand-name,.logo b{font-family:var(--font-brand);letter-spacing:.02em}
 html[lang="ar"] .brand-name,html[lang="he"] .brand-name{letter-spacing:0}
@@ -692,7 +688,6 @@ body{background:linear-gradient(180deg,#f6ead9,var(--cream) 320px)}
 .hero-copy h1{color:var(--cream)}
 .hero .eyebrow{color:var(--gold-soft)}
 .hero .lede{color:#f3e3cb}
-.hero .slogan{color:var(--gold-soft)}
 .hero-points{color:#ecdcc2}
 .hero .btn-ghost{color:var(--cream);border-color:var(--gold-soft)}
 .hero .btn-ghost:hover{background:rgba(232,211,174,.16)}

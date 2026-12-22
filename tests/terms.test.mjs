@@ -122,15 +122,12 @@ test("glossary and game labels carry Arabic / Hebrew (English)", () => {
     for (const l of ["ar","he"]) assert.ok(v[l].includes(`(${v.en})`), v.en + l);
 });
 
-test("Sally's slogan is the hero and footer tagline, trilingual", () => {
-  const index = read("index.html");
-  assert.equal((index.match(/class="slogan"/g) || []).length, 2); // hero + footer
-  for (const page of PAGES) {
+test("slogan removed in all languages (Sally, 2026-12-22)", () => {
+  for (const page of [...PAGES, "piano-education.html", "privacy.html", "404.html"]) {
     const html = read(page);
-    assert.ok(html.includes('data-ar="الموسيقى تُعلَّم بابتسامة ♪"'), page);
-    assert.ok(html.includes('data-en="Music is taught with a smile ♪"'), page);
-    assert.ok(html.includes('data-he="מוזיקה מלמדים בחיוך ♪"'), page);
+    assert.ok(!html.includes('class="slogan"'), page);
+    assert.ok(!html.includes("الموسيقى تُعلَّم بابتسامة"), page);
+    assert.ok(!html.includes("Music is taught with a smile"), page);
+    assert.ok(!html.includes("מוזיקה מלמדים בחיוך"), page);
   }
-  assert.match(read("css/styles.css"), /\.slogan\{/);
-  assert.match(read("css/styles.css"), /footer \.slogan\{/);
 });
