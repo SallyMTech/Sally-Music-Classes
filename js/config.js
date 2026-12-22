@@ -2,7 +2,7 @@
 // when RLS is enabled. NEVER put a service-role key or password here.
 window.SALLY_CONFIG={
  supabaseUrl:"https://aolcfibkpvwaoiusmaeo.supabase.co", // Sally project created 2026-12-22 (public URL, not a secret)
- supabaseAnonKey:"",       // TODO activation: paste publishable/anon key only; empty = central registration stays OFF
+ supabaseAnonKey:"sb_publishable_Hk19cyiTcKzClurGTMBfHQ_tOhKchL4", // publishable key (public, RLS-protected); migrations 001-009 live 2026-12-22
  // No payment link in public code: Sally saves it in the private admin
  // settings; the DB releases it only to an approved student (migration 009).
  monthlyPriceIls:450,

@@ -3,12 +3,16 @@
 The code is complete, but the central database is **not live** until these
 steps are done. Nothing here requires sharing passwords or secret keys.
 
-**Status 2026-12-22:** Sally created the free Supabase project.
-Project URL (public, not a secret):
-`https://aolcfibkpvwaoiusmaeo.supabase.co` — already set as
-`supabaseUrl` in `js/config.js`. `supabaseAnonKey` is intentionally
-still empty, so central registration stays OFF (manual email/Instagram
-flow) until step 6 below. Next action is step 2 (migrations).
+**Status 2026-12-22:** Sally created the free Supabase project and
+migrations 001–009 ran successfully. Project URL (public, not a secret):
+`https://aolcfibkpvwaoiusmaeo.supabase.co` and the publishable key are
+set in `js/config.js` (`supabaseUrl` / `supabaseAnonKey`), so central
+registration is ON. Verified live: `get_slot_availability` RPC returns
+the earliest two Friday slots (11:45–12:30, 12:30–13:15). Next actions:
+step 3 (Sally's admin user + `profiles` admin row), step 4 (disable
+public sign-ups), step 8 (instant email), step 9 (save private Bit link
+in admin — approval is blocked until saved), step 10 (end-to-end test).
+Do not invite real registrations until steps 3, 9 and 10 are done.
 
 1. ✅ DONE 2026-12-22 — free project created (DB password stays private;
    never send it to Muse/ChatGPT or commit it).

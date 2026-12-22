@@ -1039,3 +1039,25 @@ official/authorized channels. Deadline today 20:00 IST.
   `position`, so `js/booking.js` (`row.position`) is unchanged.
 - ChatGPT: please verify on Issue #3; migrations can now be re-run
   001→009 in order in the SQL Editor.
+
+## 2026-12-22 Migrations 001-009 live + publishable key in config
+- Migrations 001→009 ran successfully in the Supabase SQL Editor
+  (after the `position` reserved-word fix, commit `1fd555f`).
+- Publishable key (`sb_publishable_…`, public/RLS-protected, NOT the
+  legacy anon JWT and NOT service_role) set as `supabaseAnonKey` in
+  `js/config.js`; pinned `@supabase/supabase-js@2.120.1` supports
+  publishable keys. Central registration is now ON.
+- Verified against the live project: `get_slot_availability` RPC
+  returns 200 with exactly the earliest two Friday slots
+  (11:45–12:30, 12:30–13:15, both available, waitlist closed) —
+  earliest-two rule working, no PII returned.
+- Still required before inviting real registrations (SETUP.md):
+  3) create Sally's admin Auth user + `profiles` admin row;
+  4) disable public sign-ups; 8) Resend + `notify-registration`
+  Edge Function secrets + Database Webhook for instant email;
+  9) Sally saves her private Bit link once in admin «زر Bit الخاص»
+  (approval blocked with `bit_not_configured` until saved);
+  10) end-to-end test (pending shows no Bit → approve → Bit button
+  ≤~10s → I-paid → confirm; reject frees slot).
+- ChatGPT: please verify on Issue #3 that publishable-key + RLS
+  posture is correct and flag anything before real registrations open.
