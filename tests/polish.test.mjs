@@ -43,7 +43,12 @@ test("background music: varied synthesized playlist with verified links", () => 
   assert.ok(s.includes("استمع إلى المقطوعة كاملة"));
   assert.ok(s.includes("Listen to the full piece"));
   assert.ok(s.includes("האזינו ליצירה"));
-  assert.ok(!s.includes("autoplay"));
+  assert.ok(!/autoplay\s*=/.test(s), "no autoplay attribute");
+  // Quality hold (Sally rejected synthesized quality, 2026-12-22, fac1191):
+  // background playback disabled by default and start() is a no-op until
+  // licensed, professionally reviewed recordings replace synthesis.
+  assert.ok(s.includes("enabled = false; // Quality hold"));
+  assert.ok(s.includes("Quality hold until licensed"));
   assert.ok(!/\.(mp3|wav|ogg|m4a)/.test(s), "no audio recordings");
   // Bach first, then a non-repeating shuffle; reshuffle avoids an immediate
   // repeat. Next/previous/mute controls with trilingual labels, cross-fades

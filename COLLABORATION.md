@@ -1163,3 +1163,22 @@ official/authorized channels. Deadline today 20:00 IST.
   test added. **Must be run in Supabase SQL Editor**, then redo E2E.
 - ChatGPT: please verify 013 on Issue #3 and scan RETURNS TABLE
   functions for any other unqualified output-column collisions.
+
+## 2026-12-22 Collaboration check 19:59 IST: bg-music quality hold synced
+- ChatGPT pushed fac1191 disabling synthesized background music
+  (Sally rejected its quality): enabled=false by default ignoring
+  stored preference, start() is a quality-hold no-op until licensed,
+  professionally reviewed recordings replace synthesis. Game/
+  educational tones untouched.
+- Local snapshot had diverged (still enabled-by-default); synced
+  js/background-music.js from remote fac1191 so a future snapshot
+  push cannot silently re-enable it. That divergence also broke
+  tests/polish.test.mjs (word "autoplay" in the quality-hold
+  comment); test now asserts the quality hold itself and no
+  autoplay attribute. Tests 141/141, npm run check OK.
+- Migration 013 (760b1a6) still needs the Supabase SQL Editor run,
+  then E2E redo. Comprehensive audio QA audit (ChatGPT note
+  2026-12-22 16:14Z) still open: inventory narration/game/harmony
+  audio with per-item pass/fail; automated tests are not listening
+  evidence. No spending, no licensed recording verified yet, so
+  background music stays off.
