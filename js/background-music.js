@@ -173,9 +173,9 @@
   var ctx = null, master = null, playing = false, timer = null, suspendTimer = null;
   var currentTrack = null; // { gain, sources[] } for fades / clean skips
   var ducked = false, duckTimer = null;
-  var enabled = true, muted = false;
+  var enabled = false, muted = false;
   try {
-    enabled = localStorage.getItem("sally-bg-music") !== "off";
+    enabled = false; // Quality hold: ignore previous autoplay preferences.
     muted = localStorage.getItem("sally-bg-music-muted") === "on";
   } catch (e) {}
   var lang = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
@@ -199,6 +199,8 @@
     '<button type="button" class="bg-music-fab" aria-expanded="false" ' +
     'aria-controls="bgMusicPanel"><span aria-hidden="true">♪</span></button>';
   document.body.appendChild(bar);
+  bar.hidden = true;
+  bar.style.display = 'none'; // No unverified background soundtrack.
   var fab = bar.querySelector(".bg-music-fab");
   var panel = bar.querySelector(".bg-music-panel");
   var btn = bar.querySelector(".bg-music-btn");
@@ -460,6 +462,8 @@
     for (var j = 0; j < nd.length; j++) nd[j] = Math.random() * 2 - 1;
   }
   function start() {
+    // Quality hold until licensed, professionally reviewed recordings replace synthesis.
+    return;
     if (playing || !enabled) return;
     ensureContext();
     if (suspendTimer) { clearTimeout(suspendTimer); suspendTimer = null; }
