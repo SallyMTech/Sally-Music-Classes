@@ -260,3 +260,13 @@ test("major/minor lab: glosses, original images, music, expanded questions", () 
   assert.doesNotMatch(section, /لا الصغير(?!\s*(?:\(|الطبيعي|الهارموني))/);
   assert.match(read("css/styles.css"), /harmony-figure/);
 });
+
+test("harmony examples never overlap: stop toggle, master limiter", () => {
+  const js = read("js/harmony.js");
+  assert.match(js, /createDynamicsCompressor/);
+  assert.match(js, /function stopPlayback/);
+  assert.match(js, /wasPlaying/);
+  assert.match(js, /aria-pressed/);
+  assert.match(js, /playGroups\(current\.notes/);
+  assert.match(read("css/styles.css"), /is-playing/);
+});

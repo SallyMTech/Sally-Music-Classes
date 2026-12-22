@@ -769,3 +769,4 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 .harmony-figure figcaption{margin-top:.5rem;color:var(--muted);text-align:center}
 .harmony-visual-lesson .btn{margin:.25rem .15rem}
 @media(max-width:560px){.harmony-figure{padding:.45rem}.harmony-visual-lesson .btn{width:100%}}
+[data-play].is-playing,[data-path-play].is-playing{background:var(--burgundy,#5c1220);color:#fff;border-color:var(--burgundy,#5c1220)}

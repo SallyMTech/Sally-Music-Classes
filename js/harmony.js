@@ -3,21 +3,57 @@
 // Explanations stay visible before practice and after answering.
 import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQuestion, explainHarmonyAnswer } from "./harmony-logic.mjs";
 (function () {
-  var ctx = null;
+  var ctx = null, master = null, active = [], playingBtn = null, playTimer = null;
   function audio() {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // One gentle master chain: chords never stack into clipping, however
+      // many notes sound together.
+      master = ctx.createGain(); master.gain.value = 0.8;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 6;
+      master.connect(comp).connect(ctx.destination);
+    }
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
   }
-  function tone(midi, start, dur) {
+  function tone(midi, start, dur, level) {
     var ac = audio(), o = ac.createOscillator(), g = ac.createGain();
     o.type = "triangle";
     o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
     g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(0.16, start + 0.03);
+    g.gain.exponentialRampToValueAtTime(level, start + 0.03);
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    o.connect(g).connect(ac.destination);
+    o.connect(g).connect(master);
     o.start(start); o.stop(start + dur + 0.05);
+    active.push(o);
+    o.onended = function () { active = active.filter(function (n) { return n !== o; }); };
+  }
+  function stopPlayback() {
+    active.forEach(function (o) { try { o.stop(); } catch (e) {} });
+    active = [];
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    if (playingBtn) {
+      playingBtn.classList.remove("is-playing");
+      playingBtn.setAttribute("aria-pressed", "false");
+      playingBtn = null;
+    }
+  }
+  // Play chord groups; tapping the same button again stops, tapping another
+  // example replaces it — examples never overlap or pile up.
+  function playGroups(groups, btn) {
+    var wasPlaying = playingBtn === btn;
+    stopPlayback();
+    if (wasPlaying) return;
+    var t = audio().currentTime + 0.05;
+    groups.forEach(function (group, i) {
+      var level = 0.16 / Math.sqrt(Math.max(1, group.length));
+      group.forEach(function (n) { tone(n, t + i * 0.95, 0.9, level); });
+    });
+    playingBtn = btn;
+    btn.classList.add("is-playing");
+    btn.setAttribute("aria-pressed", "true");
+    playTimer = setTimeout(stopPlayback, groups.length * 950 + 150);
   }
   function lang() {
     return ["en", "he"].includes(document.documentElement.lang)
@@ -28,10 +64,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-play]");
     if (!btn) return;
-    var t = audio().currentTime + 0.05;
-    btn.getAttribute("data-play").split(";").forEach(function (group, i) {
-      group.split(",").forEach(function (n) { tone(Number(n), t + i * 0.95, 0.9); });
-    });
+    playGroups(btn.getAttribute("data-play").split(";").map(function (group) {
+      return group.split(",").map(Number);
+    }), btn);
   });
   // Practice: each .harmony-q has choice buttons; feedback explains why in
   // the current language. A wrong answer is marked without revealing the
@@ -161,11 +196,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           progress.level = Number(b.getAttribute("data-level")); current = null; save(); render();
         });
       });
-      pathEl.querySelector("[data-path-play]").addEventListener("click", function () {
-        var t = audio().currentTime + 0.05;
-        current.notes.forEach(function (group, i) {
-          group.forEach(function (n) { tone(n, t + i * 0.95, 0.9); });
-        });
+      pathEl.querySelector("[data-path-play]").addEventListener("click", function (e) {
+        playGroups(current.notes, e.currentTarget);
       });
       pathEl.querySelectorAll("[data-path-choice]").forEach(function (btn) {
         btn.addEventListener("click", function () {

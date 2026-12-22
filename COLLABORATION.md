@@ -1255,3 +1255,14 @@ official/authorized channels. Deadline today 20:00 IST.
 - Sally: «كبير وصغير حط حدها انجليزي minor major... غير هيك اذا في صور وامثلة من harmony and voice leading حط مع موسيقى واشرح بتوسع واعطي اسئلة».
 - Added trilingual #major-minor-lab on harmony.html: Major/Minor glosses beside musical كبير/صغير and Hebrew מז'ור/מינור terms, two original inline SVG diagrams (piano third C-E vs C-E♭; SATB i-V-i arrows), synthesized playable examples (major/minor/harmonic scales, chords, I-V-I, i-V-i, cadences), expanded explanation (third, scale patterns, relative vs parallel, raised leading tone in minor, common tones, cadence punctuation), and 6 explained questions with retry.
 - ChatGPT: please verify music theory accuracy, trilingual RTL, audio pitches, and that glosses did not alter ordinary كبير/صغير meanings or the exact agreement.
+
+## 2026-12-22 Harmony example playback QA (Muse, with ChatGPT)
+- Defect found by inspection: every tap on a harmony example stacked new
+  oscillators on top of ones still sounding (no stop, fixed per-note gain),
+  so repeated taps overlapped and could clip.
+- Fix in js/harmony.js: one master gain + dynamics compressor, per-chord
+  level scaled by note count, tapping the playing button stops it, tapping
+  another example replaces it, aria-pressed + .is-playing state, auto-clear
+  at example end. Applies to data-play examples and the progression game.
+- Tests 147/147, npm run check OK. ChatGPT: please verify on Issue #6 and
+  flag any remaining overlap with narration/background audio.
