@@ -48,7 +48,9 @@ function renderRegs(){
  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("الموافقة على الطالب وفتح دفع Bit له لمدة 24 ساعة؟","Approve the student and open Bit payment for 24 hours?","לאשר את התלמיד/ה ולפתוח תשלום Bit ל-24 שעות?")))return;
   const{error}=await sb.rpc("admin_approve_registration",{p_registration_id:b.dataset.approve});
-  if(error)alert(error.message);load();});
+  if(error)alert(String(error.message).includes("bit_not_configured")
+   ?L("احفظي رابط Bit الخاص أولًا من قسم «زر Bit الخاص» فوق، بعدين وافقي — هيك بيظهر الزر للطالب دغري.","Save your private Bit link first in the Private Bit button section above, then approve — the button then appears to the student right away.","שמרי תחילה את קישור ה-Bit הפרטי בחלק כפתור Bit פרטי למעלה, ואז אשרי — הכפתור יופיע לתלמיד/ה מיד.")
+   :error.message);load();});
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("رفض الطلب وتحرير الموعد؟ لن يظهر للطالب أي دفع.","Reject the request and release the time? No payment will be shown to the student.","לדחות את הבקשה ולשחרר את המועד? לא יוצג לתלמיד/ה כל תשלום.")))return;
   const{error}=await sb.rpc("admin_reject_registration",{p_registration_id:b.dataset.reject});
@@ -69,7 +71,7 @@ async function show(){const{data:{user}}=await sb.auth.getUser();if(!user)return
  if(prof?.role!=="admin"){$("loginMsg").innerHTML=`<div class="msg err">${L("هذا الحساب ليس حساب إدارة.","This account is not an admin account.","חשבון זה אינו חשבון ניהול.")}</div>`;
   await sb.auth.signOut();return;}
  $("loginCard").classList.add("hidden");
- ["dash","sigCard","waitCard","payCard","progCard"].forEach(id=>$(id).classList.remove("hidden"));load();}
+ ["dash","bitCard","sigCard","waitCard","payCard","progCard"].forEach(id=>$(id).classList.remove("hidden"));load();loadBitStatus();startRealtime();}
 $("logout").onclick=async()=>{await sb.auth.signOut();location.reload();};
 $("refresh").onclick=load;
 $("progForm").addEventListener("submit",async e=>{e.preventDefault();
@@ -113,3 +115,38 @@ document.addEventListener("click",e=>{
    :{p_waitlist_id:b.dataset.wsig});});
 
 document.addEventListener("sally-lang",()=>{if(sb&&!$("dash").classList.contains("hidden"))load();});
+
+
+// Private Bit button settings: Sally pastes her Bit link once; it is stored
+// only in the DB (migration 009) and never shown back in full here.
+async function loadBitStatus(){
+ const{data,error}=await sb.rpc("admin_bit_payment_status");
+ const row=Array.isArray(data)?data[0]:data;
+ $("bitStatus").innerHTML=error?`<div class="msg err">${esc(error.message)}</div>`
+  :row?.configured?`<div class="msg ok">${L("رابط Bit محفوظ ✓ بيظهر للطالب بس بعد موافقتك.","Bit link saved ✓ It is shown to a student only after your approval.","קישור Bit שמור ✓ הוא מוצג לתלמיד/ה רק לאחר אישורך.")}</div>`
+  :`<div class="msg warn">${L("لسه ما في رابط Bit محفوظ — احفظيه قبل الموافقة على أي طالب.","No Bit link saved yet — save it before approving any student.","עדיין לא נשמר קישור Bit — שמרי אותו לפני אישור כל תלמיד/ה.")}</div>`;}
+$("bitForm").addEventListener("submit",async e=>{e.preventDefault();
+ const{error}=await sb.rpc("admin_set_bit_payment_url",{p_url:$("bitUrl").value.trim()});
+ if(error){$("bitStatus").innerHTML=`<div class="msg err">${String(error.message).includes("invalid_bit_url")
+  ?L("الرابط مش صحيح — الصقي رابط Bit الكامل تبعك.","That link is not valid — paste your full Bit link.","הקישור אינו תקין — הדביקי את קישור ה-Bit המלא שלך."):esc(error.message)}</div>`;return;}
+ $("bitUrl").value="";loadBitStatus();});
+
+// Instant alerts while the admin page is open: Supabase Realtime (RLS still
+// applies) reloads the list and, with Sally's permission, notifies her.
+let realtimeStarted=false;
+function startRealtime(){
+ if(realtimeStarted||!sb.channel)return;realtimeStarted=true;
+ sb.channel("sally-registrations")
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"registrations"},()=>{
+    load();
+    if("Notification" in window&&Notification.permission==="granted")
+      new Notification("Sally Music Classes",{body:L("طلب تسجيل جديد بانتظار موافقتك","A new registration request is awaiting your approval","בקשת הרשמה חדשה ממתינה לאישורך")});
+  })
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"registrations"},()=>load())
+  .subscribe();}
+$("alertsBtn").onclick=async()=>{
+ if(!("Notification" in window)){$("alertsMsg").innerHTML=`<div class="msg warn">${L("هالمتصفح ما بيدعم التنبيهات — الطلبات بتظهر هون دغري وبيوصلك إيميل.","This browser does not support notifications — requests appear here instantly and you also get an email.","דפדפן זה אינו תומך בהתראות — בקשות מופיעות כאן מיד וגם נשלח אימייל.")}</div>`;return;}
+ const perm=await Notification.requestPermission();
+ $("alertsMsg").innerHTML=perm==="granted"
+  ?`<div class="msg ok">${L("التنبيهات مفعّلة ✓","Alerts enabled ✓","ההתראות הופעלו ✓")}</div>`
+  :`<div class="msg warn">${L("ما تفعّلت التنبيهات — الطلبات بتظهر هون دغري وبيوصلك إيميل.","Alerts not enabled — requests appear here instantly and you also get an email.","ההתראות לא הופעלו — בקשות מופיעות כאן מיד וגם נשלח אימייל.")}</div>`;};

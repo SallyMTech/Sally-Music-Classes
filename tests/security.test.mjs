@@ -17,7 +17,7 @@ const all = files().map((p) => [p.slice(root.length), readFileSync(p, "utf8")]);
 
 test("no secrets or private payment links in public repo", () => {
   const banned = [
-    /bitpay\.co\.il/i,
+    /bitpay\.co\.il\/app\/me\//i,
     /BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY/,
     /gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}/,
     /AKIA[0-9A-Z]{16}/,

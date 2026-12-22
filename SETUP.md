@@ -17,7 +17,10 @@ steps are done. Nothing here requires sharing passwords or secret keys.
    `supabase/migrations/202612200007_agreement_jan_jun_2027.sql`
    (agreement Jan–Jun 2027 only; Jan start 6×₪450=₪2,700, 20 lessons), then
    `supabase/migrations/202612210008_exact_agreement_jan_jun_2027.sql`
-   (exact verbatim agreement, §§14-16 fields, holidays/makeup)
+   (exact verbatim agreement, §§14-16 fields, holidays/makeup), then
+   `supabase/migrations/202612220009_private_bit_notifications.sql`
+   (private Bit button released only after Sally approves + instant
+   new-request notification outbox)
    (view-only signed 2026-2027 agreement + proportional renewal)
    (Music World student progress/coin ledger; guest games work without it).
 3. Supabase → Authentication → Users: create Sally's admin user
@@ -33,12 +36,36 @@ steps are done. Nothing here requires sharing passwords or secret keys.
 7. Deploy the static files (GitHub Pages from this repo, or Vercel).
    Note: GitHub Pages on a private repo needs a paid GitHub plan; Vercel
    free tier can deploy from the private repo.
-8. Test the approval flow: register a test student → status link shows
-   "waiting for Sally's approval" and **no Bit button** → approve in
-   `admin.html` → reopen the status link → Bit button appears (24h window)
-   → pay/tap "I paid" → confirm Bit receipt in admin → `confirmed`.
-   Also test reject (slot frees, no Bit ever shown).
-9. Optional: run `supabase/tests.sql` in the SQL editor (rolls back).
+8. Instant request email (so Sally can approve right away):
+   a. Create a free Resend account, verify a sender, create an API key.
+      (Resend is only the email sender; no student payment goes through it.)
+   b. Deploy the Edge Function: Supabase dashboard → Edge Functions →
+      deploy `notify-registration` from
+      `supabase/functions/notify-registration/index.ts` (or
+      `supabase functions deploy notify-registration` with the CLI).
+   c. Edge Functions → Secrets: set `NOTIFY_WEBHOOK_SECRET` (invent a long
+      random value), `RESEND_API_KEY`, `NOTIFY_EMAIL_TO` (Sally's inbox),
+      `NOTIFY_EMAIL_FROM` (verified sender). Never commit these values.
+   d. Database → Webhooks → create webhook: table `notification_outbox`,
+      event INSERT, type Supabase Edge Function `notify-registration`,
+      add header `x-notify-secret` with the same secret value.
+   Until this is done, requests still appear instantly in `admin.html`
+   (Realtime + optional browser alerts) and outbox rows stay `pending` —
+   nothing is lost, but no email is sent.
+9. Save the private Bit link: log in to `admin.html`, paste Sally's Bit
+   receive-money link once in «زر Bit الخاص» and save. It is stored only
+   in the database, never in this repo or the public site. Approval is
+   blocked until it is saved, so an approved student always sees the
+   Bit button immediately on their private status link.
+10. Test the approval flow: register a test student → Sally gets the email
+    at once and the request appears in `admin.html` → student status link
+    shows "waiting for Sally's approval" and **no Bit button** → approve in
+    `admin.html` → the Bit button appears on the student's status page
+    within ~10 seconds without refreshing (24h window) → pay/tap "I paid"
+    → Sally gets a second email → confirm Bit receipt in admin →
+    `confirmed`. Also test reject (slot frees, no Bit ever shown) and that
+    the Bit URL appears nowhere in the public site/repo source.
+11. Optional: run `supabase/tests.sql` in the SQL editor (rolls back).
 
 Safe to give Muse: Project URL + anon/publishable key.
 Never give anyone: DB password, service_role key, admin password.

@@ -40,3 +40,33 @@
   security-definer RPCs, read only via `admin_get_agreement_signature`).
   Only an IP hash is kept. Agreement PDF is view-only in site (no download
   affordance; screenshots cannot be fully prevented).
+
+
+## Private Bit button + instant approval notifications (2026-12-22)
+
+- Sally's Bit receive-money URL is stored only in
+  `private_payment_settings` (RLS on, no direct anon/authenticated grants,
+  no policies). She saves it once in the authenticated admin page via
+  `admin_set_bit_payment_url`; `admin_bit_payment_status` returns only a
+  boolean. The URL is never in public code, GitHub, or page source.
+- `get_registration_status` (private token required, no PII) returns
+  `bit_payment_url` only while `approved_pending_payment` inside the 24h
+  window; pending/rejected/expired/cancelled/confirmed get NULL.
+  `admin_approve_registration` refuses (`bit_not_configured`) until the URL
+  is saved, so approval always reveals the button immediately. The student
+  status page polls quietly every 10s while pending, so the button appears
+  without a refresh. The button is labelled only "Bit" with an original
+  app-style tile icon (not Bit's logo/artwork).
+- New registrations and "I paid" taps enqueue `notification_outbox` rows in
+  the same transaction (payload: no student PII). A Database Webhook calls
+  the `notify-registration` Edge Function (shared-secret header), which
+  reads name/phone with the service role only to email Sally instantly via
+  Resend (secrets live in Supabase function secrets, never in the repo).
+  Admin Realtime (RLS-gated) also surfaces requests instantly in
+  `admin.html`, with optional browser notifications.
+- Interim until Supabase is live: the signed request reaches Sally by the
+  student's own email/Instagram/share send; she approves in reply and sends
+  Bit details privately in that same conversation. There is no way for a
+  static public page to reveal a secret button after approval without a
+  backend — that is exactly what migration 009 + the Edge Function provide
+  once activated.

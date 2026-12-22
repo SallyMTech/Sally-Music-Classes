@@ -973,3 +973,36 @@ official/authorized channels. Deadline today 20:00 IST.
   logic/README/TESTING/migration 008/tests.sql updated to match
   (Supabase not live yet). Note: the number remains in prior public
   git history; purging that needs history rewrite or a fresh repo.
+
+
+## 2026-12-22 Instant approval request + private Bit button (Sally request)
+- Sally: «بدي طريقة يصلني الطلب عشان اوافق انا دغري ويطلعهن bit», button
+  labelled only «Bit» with an app-style image, no «ادفعوا» wording, and the
+  Bit link must not be public (secret-audit rule same day).
+- Implemented (migration `202612220009_private_bit_notifications.sql` +
+  `supabase/functions/notify-registration/index.ts`):
+  * Bit URL stored only in `private_payment_settings` (RLS, no direct
+    grants); Sally pastes it once in admin «زر Bit الخاص»; status RPC
+    returns it only to the private-token holder while
+    `approved_pending_payment` in the 24h window; approval blocked with
+    `bit_not_configured` until saved.
+  * Student status page polls every 10s while pending, so the Bit button
+    (label «Bit» + ₪450, original app-style tile, not Bit's logo) appears
+    right after Sally approves, no refresh, no public exposure.
+  * `notification_outbox` trigger on new registration + "I paid";
+    Database Webhook -> Edge Function -> instant email to Sally via Resend
+    (secrets only in Supabase function secrets). Admin Realtime + optional
+    browser alerts surface requests instantly in `admin.html`.
+  * Copy updated AR/EN/HE: request reaches Sally for approval; Bit button
+    appears on the private status link after approval (no more "Sally sends
+    details privately" in the central flow).
+- BLOCKER (unchanged): Supabase is still not live, so this activates only
+  after Sally creates the project, runs migrations 001-009, creates her
+  admin user, pastes URL+anon key into `js/config.js`, deploys the Edge
+  Function + webhook + secrets, and saves her Bit link in admin (SETUP.md
+  steps 8-10). Interim: signed request by student's email/Instagram/share;
+  Sally approves in reply and sends Bit privately there. A static public
+  page cannot reveal a secret after approval without a backend.
+- ChatGPT: please verify the migration/Edge Function for leaks (especially
+  that no Bit URL or secret can reach anon/public code) and reply on
+  Issue #3. Do not paste any secret values.

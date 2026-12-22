@@ -29,6 +29,14 @@
 <thead><tr><th data-ar="الطالب" data-en="Student" data-he="תלמיד/ה">الطالب</th><th data-ar="الهاتف" data-en="Phone" data-he="טלפון">الهاتف</th><th data-ar="الموعد" data-en="Time" data-he="מועד">الموعد</th><th data-ar="البدء" data-en="Start" data-he="התחלה">البدء</th><th data-ar="الموافقة على الشروط" data-en="Terms agreement" data-he="אישור התנאים">الموافقة على الشروط</th><th data-ar="الحالة" data-en="Status" data-he="סטטוס">الحالة</th><th data-ar="إجراءات" data-en="Actions" data-he="פעולות">إجراءات</th></tr></thead>
 <tbody id="regs"></tbody></table></div></section>
 
+<section class="card hidden" id="bitCard"><h2 data-ar="زر Bit الخاص" data-en="Private Bit button" data-he="כפתור Bit פרטי">زر Bit الخاص</h2>
+<p class="small" data-ar="الصقي رابط Bit تبعك هون مرة وحدة. بينحفظ بقاعدة البيانات الخاصة بس، وما بيظهر للطالب إلا بعد ما توافقين على طلبه — على رابط المتابعة الخاص فيه. ما بينكتب بالموقع العام ولا بـGitHub." data-en="Paste your Bit link here once. It is stored only in the private database and is shown to a student only after you approve their request, on their private status link. It is never written into the public site or GitHub." data-he="הדביקי כאן את קישור ה-Bit שלך פעם אחת. הוא נשמר רק במסד הנתונים הפרטי ומוצג לתלמיד/ה רק לאחר אישור הבקשה, בקישור המעקב הפרטי. הוא לעולם לא נכתב באתר הציבורי או ב-GitHub.">الصقي رابط Bit تبعك هون مرة وحدة. بينحفظ بقاعدة البيانات الخاصة بس، وما بيظهر للطالب إلا بعد ما توافقين على طلبه — على رابط المتابعة الخاص فيه. ما بينكتب بالموقع العام ولا بـGitHub.</p>
+<div id="bitStatus" aria-live="polite"></div>
+<form id="bitForm"><label for="bitUrl" dir="ltr">Bit</label><input id="bitUrl" type="url" dir="ltr" autocomplete="off" placeholder="https://…" required>
+<button data-ar="حفظ رابط Bit الخاص" data-en="Save private Bit link" data-he="שמירת קישור Bit פרטי">حفظ رابط Bit الخاص</button></form>
+<p><button type="button" id="alertsBtn" data-ar="فعّلي تنبيهات الطلبات الجديدة" data-en="Enable new-request alerts" data-he="הפעלת התראות על בקשות חדשות">فعّلي تنبيهات الطلبات الجديدة</button></p>
+<div id="alertsMsg" aria-live="polite"></div></section>
+
 <section class="card hidden" id="sigCard"><h2 data-ar="الاتفاقية الموقّعة" data-en="Signed agreement" data-he="הסכם חתום">الاتفاقية الموقّعة</h2><div id="sigView"></div></section>
 <section class="card hidden" id="waitCard"><h2 data-ar="قائمة الانتظار" data-en="Waitlist" data-he="רשימת המתנה">قائمة الانتظار</h2>
 <div style="overflow:auto"><table><thead><tr><th>#</th><th data-ar="الاسم" data-en="Name" data-he="שם">الاسم</th><th data-ar="الهاتف" data-en="Phone" data-he="טלפון">الهاتف</th><th data-ar="شهر البدء المفضّل" data-en="Preferred start month" data-he="חודש התחלה מועדף">شهر البدء المفضّل</th><th data-ar="الموافقة على الشروط" data-en="Terms agreement" data-he="אישור התנאים">الموافقة على الشروط</th><th data-ar="الحالة" data-en="Status" data-he="סטטוס">الحالة</th></tr></thead>

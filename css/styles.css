@@ -730,3 +730,18 @@ footer .rights-reserved{text-align:center;direction:ltr;margin:.6rem 0 0;font-we
 @media(max-width:560px){.agreement-logo{width:104px;height:104px}}
 .fallback-actions{margin-top:1rem;border:1.5px dashed var(--gold,#b8862f);border-radius:14px;padding:1rem}
 .fallback-actions .row{flex-wrap:wrap;gap:.6rem}
+
+
+/* Private Bit button (Sally 2026-12-22): labelled only "Bit" with an
+   original app-style tile; rendered only on an approved student's
+   private status page, href released by the DB after approval. */
+.bit-pay-btn{display:inline-flex;align-items:center;gap:.7rem;margin:.8rem 0;
+ padding:.65rem 1.2rem;border-radius:16px;background:var(--burgundy,#5c1f2e);
+ color:var(--cream,#fff8ec);text-decoration:none;font-size:1.15rem;
+ min-height:56px;box-shadow:0 4px 14px rgba(92,31,46,.35)}
+.bit-pay-btn:hover,.bit-pay-btn:focus-visible{filter:brightness(1.12)}
+.bit-pay-btn strong{letter-spacing:.02em}
+.bit-app-icon{display:inline-flex;width:40px;height:40px;border-radius:11px;
+ align-items:center;justify-content:center;background:var(--cream,#fff8ec);
+ color:var(--burgundy,#5c1f2e)}
+.bit-app-icon svg{width:30px;height:30px}
