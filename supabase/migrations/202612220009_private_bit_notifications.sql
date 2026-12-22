@@ -109,8 +109,8 @@ returns table(configured boolean,updated_at timestamptz)
 language plpgsql security definer set search_path=public as $$
 begin
   if not public.is_admin() then raise exception 'forbidden'; end if;
-  return query select bit_payment_url is not null,updated_at
-    from public.private_payment_settings where id=true;
+  return query select pps.bit_payment_url is not null,pps.updated_at
+    from public.private_payment_settings pps where pps.id=true;
 end $$;
 revoke all on function public.admin_bit_payment_status() from public,anon;
 grant execute on function public.admin_bit_payment_status() to authenticated;
@@ -161,8 +161,9 @@ begin
           (r.status='approved_pending_payment' and r.payment_expires_at>now()),
           case when r.status='approved_pending_payment'
                     and r.payment_expires_at>now()
-               then (select bit_payment_url
-                       from public.private_payment_settings where id=true)
+               then (select pps.bit_payment_url
+                       from public.private_payment_settings pps
+                      where pps.id=true)
                else null end
      from public.registrations r join public.slots s on s.id=r.slot_id
     where r.id=p_registration_id

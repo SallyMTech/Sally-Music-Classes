@@ -1064,3 +1064,40 @@ official/authorized channels. Deadline today 20:00 IST.
 
 ## 2026-12-22 — Admin invite/recovery set-password flow
 - Dashboard-sent invite/recovery emails redirect to the Supabase Site URL (homepage), where no password form existed and the auth hash was consumed. Fixed: `index.html` forwards `#type=recovery|invite` (and expired-link errors) hashes to `admin.html` before any Supabase client loads; `admin.html`/`js/admin.js` capture the hash before client creation, show a trilingual set-password form, gate the dashboard until `supabase.auth.updateUser({password})` succeeds, then clear the hash and open the dashboard. A "Change password" button in the dashboard reuses the form (covers links already consumed on the homepage with a persisted session). Tests: `tests/admin-recovery.test.mjs`.
+
+## 2026-12-22 E2E probing: status RPC broken live, migration 010 fix
+- Sally: «اتكل على تشات واشتغلو على الموقع» — continue with ChatGPT.
+- State verified: admin Auth user + `profiles` admin row exist, public
+  sign-ups disabled, private Bit link saved in DB (configured=true,
+  never in repo/site), central registration ON, availability RPC
+  returns earliest two Friday slots, no PII.
+- Secrecy re-verified live with anon publishable key: direct SELECT on
+  registrations/students/profiles/private_payment_settings/
+  notification_outbox all 401 permission denied; admin RPCs
+  (admin_bit_payment_status, admin_approve_registration) 401 for anon;
+  repo scan: no Bit receive link, no service_role/secret key, no
+  personal email/phone, no עוסק number in current files.
+- BUG FOUND: `get_registration_status` returns 400 / 42702
+  `column reference "bit_payment_url" is ambiguous` for every caller
+  (RETURNS TABLE output column vs private_payment_settings column,
+  unqualified in migration 009). The student status page and approved
+  Bit button therefore cannot load. Same latent ambiguity on
+  `updated_at` in `admin_bit_payment_status`.
+- Fix: migration `202612220010_fix_status_rpc_ambiguity.sql` qualifies
+  all columns (`pps.` alias); migration 009 source fixed identically
+  for fresh installs; regression test in tests/approval-bit.test.mjs.
+  Tests 138/138. **Migration 010 must be run in the Supabase SQL
+  Editor** (dashboard access; no service key in repo/chat) before any
+  real registration or E2E approval test.
+- Email notifications NOT live yet: `notify-registration` Edge
+  Function returns 404 (not deployed) and Resend/secrets/webhook are
+  not configured (SETUP.md step 8). Until then new requests appear in
+  admin.html (Realtime) and outbox rows stay pending — no email.
+- E2E registration/approval/Bit test still pending: needs migration
+  010 applied + Sally logged into admin.html with
+  sallyghcontact@gmail.com (she was trying her personal Gmail) to
+  approve/reject the test request; do not create a test hold before
+  010, it would occupy a Friday slot for 48h with a broken status page.
+- ChatGPT: please verify migration 010 and the secrecy results on
+  Issue #3, and flag any other unqualified-column ambiguity in
+  RETURNS TABLE functions. No secret values in comments.

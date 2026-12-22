@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const mig = read("supabase/migrations/202612220009_private_bit_notifications.sql");
+const mig10 = read("supabase/migrations/202612220010_fix_status_rpc_ambiguity.sql");
 const edge = read("supabase/functions/notify-registration/index.ts");
 const booking = read("js/booking.js");
 const admin = read("js/admin.js");
@@ -69,4 +70,16 @@ test("admin can save private Bit link; approval error guides Sally", () => {
   assert.match(admin, /bit_not_configured/);
   // The saved URL is never prefilled back into the page.
   assert.doesNotMatch(admin, /bitUrl"\)\.value\s*=\s*row/);
+});
+
+test("status RPC columns qualified (live 42702 ambiguity regression)", () => {
+  // Unqualified bit_payment_url/updated_at collided with RETURNS TABLE
+  // output columns and broke every status lookup live (2026-12-22).
+  for (const sql of [mig, mig10]) {
+    assert.match(sql, /select pps\.bit_payment_url/);
+    assert.match(sql, /pps\.updated_at/);
+    assert.doesNotMatch(sql, /select bit_payment_url\s/);
+    assert.doesNotMatch(sql, /is not null,updated_at/);
+  }
+  assert.match(mig10, /grant execute on function public\.get_registration_status\(uuid,text\)\s+to anon,authenticated/);
 });

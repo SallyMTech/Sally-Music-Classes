@@ -8,11 +8,15 @@ migrations 001–009 ran successfully. Project URL (public, not a secret):
 `https://aolcfibkpvwaoiusmaeo.supabase.co` and the publishable key are
 set in `js/config.js` (`supabaseUrl` / `supabaseAnonKey`), so central
 registration is ON. Verified live: `get_slot_availability` RPC returns
-the earliest two Friday slots (11:45–12:30, 12:30–13:15). Next actions:
-step 3 (Sally's admin user + `profiles` admin row), step 4 (disable
-public sign-ups), step 8 (instant email), step 9 (save private Bit link
-in admin — approval is blocked until saved), step 10 (end-to-end test).
-Do not invite real registrations until steps 3, 9 and 10 are done.
+the earliest two Friday slots (11:45–12:30, 12:30–13:15). Admin user + `profiles` admin row created, public sign-ups disabled,
+and Sally's private Bit link saved in the DB (configured=true) on
+2026-12-22. Live E2E probing then found `get_registration_status`
+failing for every caller (42702 ambiguous `bit_payment_url`), so the
+approved Bit button could never appear: run migration
+`202612220010_fix_status_rpc_ambiguity.sql` in the SQL Editor FIRST,
+then step 8 (instant email — Edge Function not deployed yet, returns
+404) and step 10 (end-to-end test). Do not invite real registrations
+until migration 010 is applied and step 10 passes.
 
 1. ✅ DONE 2026-12-22 — free project created (DB password stays private;
    never send it to Muse/ChatGPT or commit it).
