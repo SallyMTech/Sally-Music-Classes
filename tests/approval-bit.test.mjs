@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const mig = read("supabase/migrations/202612220009_private_bit_notifications.sql");
 const mig10 = read("supabase/migrations/202612220010_fix_status_rpc_ambiguity.sql");
+const mig11 = read("supabase/migrations/202612220011_fix_pgcrypto_search_path.sql");
 const edge = read("supabase/functions/notify-registration/index.ts");
 const booking = read("js/booking.js");
 const admin = read("js/admin.js");
@@ -82,4 +83,11 @@ test("status RPC columns qualified (live 42702 ambiguity regression)", () => {
     assert.doesNotMatch(sql, /is not null,updated_at/);
   }
   assert.match(mig10, /grant execute on function public\.get_registration_status\(uuid,text\)\s+to anon,authenticated/);
+});
+
+test("pgcrypto digest resolves: extensions on pinned search_path (live 42883)", () => {
+  // Supabase installs pgcrypto in `extensions`; functions pinning
+  // search_path=public broke digest() in status/registration RPCs.
+  assert.match(mig11, /set search_path = public, extensions/);
+  assert.match(mig11, /pg_proc/);
 });

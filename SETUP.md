@@ -12,11 +12,16 @@ the earliest two Friday slots (11:45–12:30, 12:30–13:15). Admin user + `prof
 and Sally's private Bit link saved in the DB (configured=true) on
 2026-12-22. Live E2E probing then found `get_registration_status`
 failing for every caller (42702 ambiguous `bit_payment_url`), so the
-approved Bit button could never appear: run migration
-`202612220010_fix_status_rpc_ambiguity.sql` in the SQL Editor FIRST,
-then step 8 (instant email — Edge Function not deployed yet, returns
-404) and step 10 (end-to-end test). Do not invite real registrations
-until migration 010 is applied and step 10 passes.
+approved Bit button could never appear. Migration 010 was applied
+2026-12-22; re-probing then found `digest()` unresolved (42883 —
+pgcrypto lives in the `extensions` schema, functions pin
+search_path=public), which also breaks registration submit. Run
+migration `202612220011_fix_pgcrypto_search_path.sql` in the SQL
+Editor next, then re-probe status with a fake id/token (expect
+`registration_not_found`, not 42883), then step 8 (instant email —
+Edge Function not deployed yet, returns 404) and step 10
+(end-to-end test, plan in TESTING.md). Do not invite real
+registrations until migration 011 is applied and step 10 passes.
 
 1. ✅ DONE 2026-12-22 — free project created (DB password stays private;
    never send it to Muse/ChatGPT or commit it).

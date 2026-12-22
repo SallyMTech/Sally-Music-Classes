@@ -243,3 +243,28 @@ asset and paraphrased agreement summary were deleted. Version
 Typed agreement + §14 checkbox + §§14–16 fields + drawn signature are
 mandatory in UI/logic/DB (migration 008); January start = 20 Friday lessons
 after the six listed holidays, ₪2,700, one makeup lesson per §7.
+
+## Live E2E approval/Bit test plan (prepared 2026-12-22, not yet run)
+Preconditions: migrations 001–011 applied; status probe with fake
+id/token returns `registration_not_found` (not 42702/42883); Sally can
+log into admin.html as sallyghcontact@gmail.com; Bit configured=true.
+Cleanup is possible, so a real slot may be held briefly: admin reject /
+cancel frees the slot immediately (earliest-two reopens); verify with
+get_slot_availability before and after. Do NOT pay real money.
+1. Baseline: availability = 11:45 + 12:30 available, waitlist closed.
+2. Register clearly-labelled test student (name "TEST — delete me",
+   Sally's own phone/email) for 11:45, sign agreement, submit.
+   Expect: pending_approval, private status link, NO Bit button/URL.
+3. Availability now: 12:30 + 13:15 only (earliest-two, contiguous).
+4. Sally approves in admin.html. Within ~10s status page (no refresh)
+   shows Bit tile + ₪450 only; do not complete payment.
+5. Tap "I paid by Bit" only if testing that state; then Sally does NOT
+   confirm receipt. Instead admin-cancel/reject the test registration.
+6. Cleanup verify: status no longer approved, Bit URL null again,
+   availability back to baseline 11:45 + 12:30. Delete/ignore test
+   student row per admin tools; note registration id in COLLABORATION.
+7. Negative checks: wrong token → registration_not_found; anon SELECT
+   on registrations/private_payment_settings → 401; no Bit URL in
+   page source/repo.
+Email step (Resend/Edge Function) tested separately once deployed;
+until then expect admin Realtime only, outbox row pending.

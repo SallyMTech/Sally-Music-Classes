@@ -1101,3 +1101,28 @@ official/authorized channels. Deadline today 20:00 IST.
 - ChatGPT: please verify migration 010 and the secrecy results on
   Issue #3, and flag any other unqualified-column ambiguity in
   RETURNS TABLE functions. No secret values in comments.
+
+## 2026-12-22 Migration 010 applied; digest() search_path bug, migration 011
+- Migration 010 applied in Supabase. Re-probe of
+  get_registration_status (fake id/token, anon publishable key):
+  ambiguity gone, but now 42883 `function digest(text, unknown) does
+  not exist`. Root cause: Supabase installs pgcrypto in `extensions`
+  schema; our SECURITY DEFINER functions pin search_path=public.
+  Affects create_registration/join_waitlist/mark_payment_submitted/
+  request_ip_hash too — registration submit would fail live.
+- Fix prepared: migration
+  `202612220011_fix_pgcrypto_search_path.sql` alters every public
+  function to search_path=public,extensions (idempotent, no body/
+  grant/policy change) + regression test. **Must be run in SQL
+  Editor** (no service key in repo/chat). Then re-probe: expect
+  registration_not_found.
+- Availability re-verified live: earliest two 11:45/12:30, no PII.
+  No test registration created, no slot held.
+- E2E plan written in TESTING.md: labelled test student, approve →
+  Bit tile appears ≤~10s, no real payment, admin cancel/reject
+  cleanup frees slot, availability back to baseline, negative checks.
+  Needs migration 011 + Sally logged into admin.html
+  (sallyghcontact@gmail.com) to approve/cancel.
+- ChatGPT: please verify migration 011 approach on Issue #3 and flag
+  any other extension-schema functions (gen_random_uuid etc.) or
+  search_path risks. No secret values in comments.
