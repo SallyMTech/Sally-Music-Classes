@@ -21,7 +21,7 @@ Editor next, then re-probe status with a fake id/token (expect
 `registration_not_found`, not 42883), then step 8 (instant email —
 Edge Function not deployed yet, returns 404) and step 10
 (end-to-end test, plan in TESTING.md). Do not invite real
-registrations until migrations 011+012+013 are applied and step 10 passes.
+registrations until migrations 011+012+013+014 are applied and step 10 passes.
 Migration 011 applied 2026-12-22; E2E submit then failed generic:
 root cause registration_term check still ='annual' (002) while 008
 inserts 'jan_jun_2027' (23514). Run migration
@@ -31,6 +31,13 @@ revealed 42702 ambiguous `status` in create_registration (RETURNS
 TABLE(status) vs unqualified slot_assignments.status) -- this masked
 012. Run migration `202612220013_fix_status_ambiguity.sql` next
 (also qualifies admin approve + mark-payment), then E2E.
+Migrations 013 applied 2026-12-22; TEST registration then submitted OK
+(pending approval, no Bit). Sally's admin dashboard then failed with
+`permission denied for table slots` (005 revoked slots from everyone;
+admin.js embeds slots(starts_at,ends_at)). Run migration
+`202612220014_admin_slots_read.sql` next (authenticated SELECT gated by
+admin-only RLS policy; anon stays revoked), then Sally refreshes
+admin.html and approves the TEST registration.
 
 1. ✅ DONE 2026-12-22 — free project created (DB password stays private;
    never send it to Muse/ChatGPT or commit it).

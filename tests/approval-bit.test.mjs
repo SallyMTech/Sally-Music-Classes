@@ -8,6 +8,8 @@ const mig10 = read("supabase/migrations/202612220010_fix_status_rpc_ambiguity.sq
 const mig11 = read("supabase/migrations/202612220011_fix_pgcrypto_search_path.sql");
 const mig12 = read("supabase/migrations/202612220012_fix_registration_term_check.sql");
 const mig13 = read("supabase/migrations/202612220013_fix_status_ambiguity.sql");
+const mig14 = read("supabase/migrations/202612220014_admin_slots_read.sql");
+const mig05 = read("supabase/migrations/202612200005_security_hardening.sql");
 const mig08 = read("supabase/migrations/202612210008_exact_agreement_jan_jun_2027.sql");
 const mig02 = read("supabase/migrations/202612200002_terms_agreement.sql");
 const edge = read("supabase/functions/notify-registration/index.ts");
@@ -114,4 +116,17 @@ test("status ambiguity qualified in registration RPCs (live 42702)", () => {
   assert.match(mig13, /coalesce\(r\.payment_submitted_at,v_at\)/);
   assert.match(mig13, /search_path=public,extensions/);
   assert.doesNotMatch(mig08, /where slot_id=p_slot_id and status in/);
+});
+
+test("admin dashboard can read slots; anon/public cannot (live permission denied)", () => {
+  // 005 revoked slots from everyone (timetable only via availability RPC),
+  // but admin.js embeds slots(starts_at,ends_at) -> Sally's dashboard died
+  // with "permission denied for table slots" (2026-12-22 screenshot).
+  assert.match(mig05, /revoke all on public\.slots from anon, authenticated/);
+  assert.match(admin, /slots\(starts_at,ends_at\)/);
+  assert.match(mig14, /create policy admin_read_slots on public\.slots\s+for select to authenticated\s+using \(public\.is_admin\(\)\)/);
+  assert.match(mig14, /grant select on public\.slots to authenticated/);
+  assert.match(mig14, /revoke all on public\.slots from public, anon/);
+  assert.doesNotMatch(mig14, /grant [^;]*on public\.slots to (anon|public)/);
+  assert.doesNotMatch(mig14, /using\s*\(\s*true\s*\)/);
 });

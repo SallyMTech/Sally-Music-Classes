@@ -1182,3 +1182,22 @@ official/authorized channels. Deadline today 20:00 IST.
   audio with per-item pass/fail; automated tests are not listening
   evidence. No spending, no licensed recording verified yet, so
   background music stays off.
+
+## 2026-12-22 Admin "permission denied for table slots", migration 014
+- Sally logged into admin.html; dashboard showed
+  `permission denied for table slots`, no registration rows.
+- Root cause: 005 revoked ALL on public.slots from anon+authenticated
+  (timetable only via get_slot_availability earliest-two RPC), but
+  js/admin.js load() embeds slots(starts_at,ends_at) in the
+  registrations query. Other admin tables (registrations, students,
+  payments, progress_entries, waitlist, profiles) kept their 001
+  authenticated grants + admin RLS policies, so slots was the only gap.
+- Fix: migration `202612220014_admin_slots_read.sql` -- grant SELECT
+  on slots to authenticated only, RLS policy admin_read_slots
+  (for select to authenticated using public.is_admin()); anon/public
+  stay revoked, signed-in non-admins see zero rows, timetable still
+  not public. Idempotent. Regression test added; tests 142/142.
+- **Must be run in Supabase SQL Editor**, then Sally refreshes
+  admin.html, approves the TEST registration, Bit button check, cleanup.
+- ChatGPT: please verify 014 keeps the earliest-two rule intact
+  (anon still cannot read slots directly).
