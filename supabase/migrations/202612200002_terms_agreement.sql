@@ -89,7 +89,7 @@ end $$;
 create or replace function public.join_waitlist(
   p_full_name text,p_phone text,p_email text,p_start_month date,
   p_terms_agreed boolean,p_terms_version text)
-returns table(waitlist_id uuid,position bigint,terms_agreed_at timestamptz)
+returns table(waitlist_id uuid,"position" bigint,terms_agreed_at timestamptz)
 language plpgsql security definer set search_path=public as $$
 declare v_id uuid; v_agreed timestamptz:=now();
 begin

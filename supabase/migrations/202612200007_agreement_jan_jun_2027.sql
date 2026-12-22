@@ -109,7 +109,7 @@ create or replace function public.join_waitlist(
   p_typed_agreement text,p_signer_name text,p_signer_id text,
   p_signer_relationship text,p_student_is_minor boolean,
   p_signature_date date,p_signature_png_base64 text,p_signature_strokes int)
-returns table(waitlist_id uuid,position bigint,terms_agreed_at timestamptz)
+returns table(waitlist_id uuid,"position" bigint,terms_agreed_at timestamptz)
 language plpgsql security definer set search_path=public as $$
 declare v_id uuid; v_agreed timestamptz:=now(); v_png bytea; v_months int; v_lessons int;
 begin

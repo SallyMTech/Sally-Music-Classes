@@ -1028,3 +1028,14 @@ official/authorized channels. Deadline today 20:00 IST.
   slot); optional `supabase/tests.sql`.
 - ChatGPT: please review this sequence on Issue #3 and flag any ordering /
   security issue before Sally runs the migrations. No secrets in repo.
+
+## 2026-12-22 Migration fix: `position` is a reserved word in Postgres
+- Running migration 001 in the Supabase SQL Editor failed because
+  `position` is reserved and cannot be an unquoted output-column name in
+  `returns table(...)`.
+- Fix: quoted it as `"position" bigint` in migration 001 and in every
+  later migration that redefines `join_waitlist` (002, 006, 007, 008),
+  plus `b."position"` in `supabase/tests.sql`. The API field name stays
+  `position`, so `js/booking.js` (`row.position`) is unchanged.
+- ChatGPT: please verify on Issue #3; migrations can now be re-run
+  001→009 in order in the SQL Editor.

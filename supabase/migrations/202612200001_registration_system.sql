@@ -174,7 +174,7 @@ end $$;
 -- requested for waitlist entries. Ordered by created_at for Sally.
 create or replace function public.join_waitlist(
   p_full_name text,p_phone text,p_email text,p_start_month date)
-returns table(waitlist_id uuid,position bigint)
+returns table(waitlist_id uuid,"position" bigint)
 language plpgsql security definer set search_path=public as $$
 declare v_id uuid;
 begin
