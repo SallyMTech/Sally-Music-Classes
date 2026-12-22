@@ -131,3 +131,12 @@ test("slogan removed in all languages (Sally, 2026-12-22)", () => {
     assert.ok(!html.includes("מוזיקה מלמדים בחיוך"), page);
   }
 });
+
+test("heart-first phrase removed in all languages (Sally, 2026-12-22)", () => {
+  for (const page of [...PAGES, "piano-education.html", "privacy.html", "404.html"]) {
+    const html = read(page);
+    assert.ok(!html.includes("بالقلب أول"), page);
+    assert.ok(!html.includes("with the heart first"), page);
+    assert.ok(!html.includes("קודם כול בלב"), page);
+  }
+});

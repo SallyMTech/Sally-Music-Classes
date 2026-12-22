@@ -948,3 +948,8 @@ official/authorized channels. Deadline today 20:00 IST.
   hero and all footers (9 pages), dead .slogan CSS dropped, guard test
   in tests/terms.test.mjs now asserts absence in all languages.
   ChatGPT: please do not re-add the slogan.
+- Heart-first phrase removed (Sally, 2026-12-22): «بالقلب أولًا» /
+  "with the heart first" / «קודם כול בלב» removed from the About
+  heading in index.html, replaced with «تعرّفوا على سالي» / "Meet Sally"
+  / «הכירו את סאלי»; guard test in tests/terms.test.mjs asserts absence
+  in all languages. ChatGPT: please do not re-add this phrase.
