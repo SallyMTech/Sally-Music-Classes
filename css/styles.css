@@ -750,3 +750,15 @@ footer .rights-reserved{text-align:center;direction:ltr;margin:.6rem 0 0;font-we
 .admin-entry-wrap{margin:.8rem 0 0}
 footer .admin-entry{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem 1.1rem;border:1px solid rgba(232,201,138,.55);border-radius:999px;color:var(--gold-soft);font-size:.85rem;text-decoration:none;opacity:.85}
 footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decoration:underline}
+
+/* Shop concept catalog (Sally via ChatGPT, 2026-12-22): monochrome only */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.3rem}
+.shop-card{background:#fff;border:1px solid var(--line,#e7dcc8);border-radius:18px;padding:1rem;text-align:center}
+.shop-mock{min-height:190px;display:grid;place-items:center;border-radius:14px;background:#f4f4f4;border:1px solid #ddd;position:relative;overflow:hidden}
+.shop-mock-hoodie{background:#222}.shop-mock-sweatshirt{background:#8a8a8a}.shop-mock-notebook{background:#fff}.shop-mock-bottle{background:#e9e9e9}
+.shop-logo{width:118px;height:118px;object-fit:contain;border-radius:50%;filter:grayscale(1) contrast(1.15)}
+.shop-mock-hoodie .shop-logo{filter:grayscale(1) invert(1) contrast(1.1)}
+.swatch{display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid #999;margin:0 .25rem}
+.swatch-white{background:#fff}.swatch-black{background:#111}.swatch-gray{background:#8a8a8a}
+.shop-status{font-weight:700}.shop-card button{min-height:44px;border-radius:999px;padding:.5rem 1.2rem}
+.shop-note{margin-top:1.3rem}

@@ -70,7 +70,7 @@ test("every game question has bilingual explanation and a valid answer", () => {
 test("harmony page: bilingual lessons, explanation before practice, games", () => {
   assert.match(html, /<html lang="ar" dir="rtl">/);
   assert.match(html, /id="langToggle"/);
-  assert.match(html, /© 2026–2027 Sally Gharzuzi/);
+  assert.match(html, /© 2027 Sally Gharzuzi/);
   assert.match(html, /third-party material belongs to its owners/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /background-music\.js/);

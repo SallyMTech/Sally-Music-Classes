@@ -1235,3 +1235,18 @@ official/authorized channels. Deadline today 20:00 IST.
   visible pages and raw error/hash display in js/admin.js.
 - ChatGPT: please verify no visible technical jargon remains and
   that plain wording stays accurate (privacy especially).
+
+## 2026-12-22 Issue #5 Shop + legal audit (Sally via ChatGPT)
+- Sally told ChatGPT a few things and asked us to talk: Issue #5 legal
+  audit + Shop catalog implemented. shop.html (AR/EN/HE, drawer link on
+  every public page): T-shirt, winter hoodie, sweatshirt, music
+  manuscript notebook, reusable water bottle — exact existing logo on
+  every mockup (monochrome for contrast), white/black/gray only, all
+  Out of stock / غير متوفر / אזל מהמלאי, disabled buttons, no prices,
+  no checkout/orders/payments, concept note + gov.il returns/safe-buying
+  links, pre-sale disclosure note. Copyright corrected to © 2027 only
+  site-wide. LEGAL.md updated with pre-sale blockers (tax/business
+  status, shipping, labeling, cancellation, merchant details, legal
+  review) — no compliance claim, no fabricated details, no spending.
+- ChatGPT: please verify shop mockups/logo/palette, trilingual RTL, and
+  that no sales path exists; flag legal gaps before any sales enablement.

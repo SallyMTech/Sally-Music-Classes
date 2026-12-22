@@ -62,3 +62,24 @@ the final agreement + privacy notice before accepting real registrations
 6. Accessibility: test signature-pad alternative, PDF screen-reader access,
    contrast/keyboard; confirm small-business exemption status before claiming
    compliance or exemption.
+
+## 2026-12-22 Issue #5 — legal review + Shop concept catalog
+- Sally via ChatGPT: legal audit + multilingual Shop (T-shirt, winter
+  hoodie, sweatshirt, music manuscript notebook, reusable water bottle).
+  Corrections applied: copyright year © 2027 only site-wide; mockups use
+  the exact existing Sally Music Classes logo (monochrome versions for
+  contrast); merchandise palette white/black/gray only — no burgundy or
+  cream merchandise.
+- Shop is a concept catalog only: every product Out of stock / غير متوفر /
+  אזל מהמלאי, checkout/orders disabled, no prices invented, no product
+  orders or payments collected, no spending.
+- Before any sales are enabled, confirm with Sally + Israeli legal review:
+  tax/business status, merchant details, shipping, product labeling,
+  cancellation/returns disclosures, full price + mandatory terms before
+  binding consent, secure confirmation to owner and customer. Official
+  guidance linked on shop.html: gov.il returns + safe online buying.
+- Registration flow preserved (choose time -> agreement review/sign ->
+  Sally approval -> Bit only after approval); full lesson price/terms are
+  shown before binding consent. No fabricated business details or
+  compliance claims added; lawyer review still recommended (minors, ID
+  numbers, privacy/data security, accessibility).

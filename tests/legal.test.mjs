@@ -29,7 +29,7 @@ test('TTS default speed 1.2x with speed control',()=>{const l=read('js/listen.js
 
 test('headings in side לשונית on every public page, minimalist kept (Sally 2026-12-21)',()=>{
  const pages=['index.html','arabic-music.html','classical-music.html','knowledge.html','harmony.html','bagrut.html','games.html','privacy.html'];
- const titles=['الرئيسية','عن سالي','البرامج','التسجيل','منطقة الطلاب','الموسيقى العربية','الموسيقى الكلاسيكية','تعليم البيانو','موسوعة الموسيقى','الهارموني (Harmony)','تحضير البجروت','عالم سالي الموسيقي'];
+ const titles=['الرئيسية','عن سالي','البرامج','التسجيل','منطقة الطلاب','الموسيقى العربية','الموسيقى الكلاسيكية','تعليم البيانو','موسوعة الموسيقى','الهارموني (Harmony)','تحضير البجروت','عالم سالي الموسيقي','المتجر'];
  for(const p of pages){const s=read(p);const nav=s.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)[0];
   const labels=[...nav.matchAll(/data-ar="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(labels,titles,p);
