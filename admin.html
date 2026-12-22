@@ -21,8 +21,14 @@
 <div id="loginMsg" aria-live="polite"></div><button data-ar="دخول" data-en="Log in" data-he="התחברות">دخول</button></form>
 <p class="small" data-ar="الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود." data-en="Login via Supabase Auth; data is protected by RLS policies. No password is in the code." data-he="ההתחברות דרך Supabase Auth; הנתונים מוגנים במדיניות RLS. אין סיסמה בקוד.">الدخول عبر Supabase Auth، والبيانات محمية بسياسات RLS. لا توجد كلمة مرور داخل الكود.</p></section>
 
+<section class="card hidden" id="setPasswordCard"><h2 data-ar="تعيين كلمة المرور" data-en="Set your password" data-he="קביעת סיסמה">تعيين كلمة المرور</h2>
+<p class="small" data-ar="وصلك رابط دعوة أو استعادة. اختاري كلمة مرور جديدة لحساب الإدارة، وبعدها بتفتح لوحة الإدارة دغري." data-en="You arrived from an invite or recovery link. Choose a new password for the admin account, then the dashboard opens right away." data-he="הגעת מקישור הזמנה או שחזור. בחרי סיסמה חדשה לחשבון הניהול, ולאחר מכן לוח הניהול ייפתח מיד.">وصلك رابط دعوة أو استعادة. اختاري كلمة مرور جديدة لحساب الإدارة، وبعدها بتفتح لوحة الإدارة دغري.</p>
+<form id="setPasswordForm"><label for="newPassword" data-ar="كلمة المرور الجديدة" data-en="New password" data-he="סיסמה חדשה">كلمة المرور الجديدة</label><input id="newPassword" type="password" required minlength="6" autocomplete="new-password">
+<label for="confirmPassword" data-ar="تأكيد كلمة المرور" data-en="Confirm password" data-he="אישור סיסמה">تأكيد كلمة المرور</label><input id="confirmPassword" type="password" required minlength="6" autocomplete="new-password">
+<div id="setPasswordMsg" aria-live="polite"></div><button data-ar="حفظ كلمة المرور والدخول" data-en="Save password and enter" data-he="שמירת הסיסמה וכניסה">حفظ كلمة المرور والدخول</button></form></section>
+
 <section class="card hidden" id="dash"><div class="row"><h2 style="flex:1" data-ar="التسجيلات والطلاب" data-en="Registrations and students" data-he="הרשמות ותלמידים">التسجيلات والطلاب</h2>
-<button id="refresh" data-ar="تحديث" data-en="Refresh" data-he="רענון">تحديث</button><button id="logout" data-ar="خروج" data-en="Log out" data-he="התנתקות">خروج</button></div>
+<button id="changePasswordBtn" data-ar="تغيير كلمة المرور" data-en="Change password" data-he="שינוי סיסמה">تغيير كلمة المرور</button><button id="refresh" data-ar="تحديث" data-en="Refresh" data-he="רענון">تحديث</button><button id="logout" data-ar="خروج" data-en="Log out" data-he="התנתקות">خروج</button></div>
 <div id="stats" class="row" aria-live="polite"></div>
 <input id="search" placeholder="بحث بالاسم أو الهاتف…" data-ar-placeholder="بحث بالاسم أو الهاتف…" data-en-placeholder="Search by name or phone…" data-he-placeholder="חיפוש לפי שם או טלפון…" aria-label="بحث" data-ar-aria="بحث" data-en-aria="Search" data-he-aria="חיפוש">
 <div id="dashMsg" aria-live="polite"></div><div style="overflow:auto"><table>

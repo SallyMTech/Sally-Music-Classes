@@ -1061,3 +1061,6 @@ official/authorized channels. Deadline today 20:00 IST.
   ≤~10s → I-paid → confirm; reject frees slot).
 - ChatGPT: please verify on Issue #3 that publishable-key + RLS
   posture is correct and flag anything before real registrations open.
+
+## 2026-12-22 — Admin invite/recovery set-password flow
+- Dashboard-sent invite/recovery emails redirect to the Supabase Site URL (homepage), where no password form existed and the auth hash was consumed. Fixed: `index.html` forwards `#type=recovery|invite` (and expired-link errors) hashes to `admin.html` before any Supabase client loads; `admin.html`/`js/admin.js` capture the hash before client creation, show a trilingual set-password form, gate the dashboard until `supabase.auth.updateUser({password})` succeeds, then clear the hash and open the dashboard. A "Change password" button in the dashboard reuses the form (covers links already consumed on the homepage with a persisted session). Tests: `tests/admin-recovery.test.mjs`.

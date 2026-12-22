@@ -1,4 +1,12 @@
 import {getSupabase} from "./supabase-client.js";
+// Capture invite/recovery link params BEFORE the Supabase client consumes
+// and clears the URL hash (detectSessionInUrl). Dashboard-sent recovery and
+// invite emails redirect to the Site URL; index.html forwards the hash here.
+const authHash=new URLSearchParams(location.hash.replace(/^#/,""));
+const authQuery=new URLSearchParams(location.search);
+const authLinkType=authHash.get("type")||authQuery.get("type")||"";
+const authLinkError=authHash.get("error_description")||authQuery.get("error_description")||"";
+let authLinkMode=["recovery","invite"].includes(authLinkType);
 const $=id=>document.getElementById(id);const sb=getSupabase();
 let regs=[],students=[],cache={payments:[],waitlist:[],progress:[]};
 const lang=()=>["ar","en","he"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
@@ -63,6 +71,32 @@ function renderRegs(){
   const{error}=await sb.rpc("admin_cancel_registration",{p_registration_id:b.dataset.cancel});
   if(error)alert(error.message);load();});}
 $("search").addEventListener("input",renderRegs);
+function showSetPassword(){
+ $("loginCard").classList.add("hidden");
+ $("setPasswordCard").classList.remove("hidden");
+ $("newPassword").focus();}
+if(sb&&authLinkMode)showSetPassword();
+if(sb&&authLinkError&&!authLinkMode){
+ $("loginMsg").innerHTML=`<div class="msg err">${esc(decodeURIComponent(authLinkError.replace(/\+/g," ")))}</div>`;}
+if(sb)sb.auth.onAuthStateChange(event=>{
+ if(event==="PASSWORD_RECOVERY"){authLinkMode=true;showSetPassword();}});
+$("changePasswordBtn").onclick=()=>{showSetPassword();
+ $("setPasswordCard").scrollIntoView({behavior:"smooth"});};
+$("setPasswordForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;
+ const pw=$("newPassword").value;
+ if(pw!==$("confirmPassword").value){
+  $("setPasswordMsg").innerHTML=`<div class="msg err">${L("كلمتا المرور مش متطابقتين.","The passwords do not match.","הסיסמאות אינן תואמות.")}</div>`;return;}
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session){
+  $("setPasswordMsg").innerHTML=`<div class="msg err">${L("الرابط انتهى أو غير صالح — اطلبي رابط استعادة جديد وحاولي مرة تانية.","This link has expired or is invalid — request a new recovery link and try again.","הקישור פג או אינו תקין — בקשי קישור שחזור חדש ונסי שוב.")}</div>`;return;}
+ const{error}=await sb.auth.updateUser({password:pw});
+ if(error){
+  $("setPasswordMsg").innerHTML=`<div class="msg err">${esc(error.message)}</div>`;return;}
+ e.target.reset();authLinkMode=false;
+ history.replaceState(null,"",location.pathname);
+ $("setPasswordCard").classList.add("hidden");
+ $("loginMsg").innerHTML=`<div class="msg ok">${L("انحفظت كلمة المرور ✓","Password saved ✓","הסיסמה נשמרה ✓")}</div>`;
+ show();});
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;
  const{error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});
  if(error){$("loginMsg").innerHTML=`<div class="msg err">${L("بيانات الدخول غير صحيحة.","Incorrect login details.","פרטי ההתחברות שגויים.")}</div>`;return;}show();});
@@ -79,7 +113,7 @@ $("progForm").addEventListener("submit",async e=>{e.preventDefault();
   lesson_date:$("progDate").value,focus:$("progFocus").value||null,
   notes:$("progNotes").value,practice_goal:$("progGoal").value||null});
  if(error)alert(error.message);else{e.target.reset();load();}});
-if(sb)show();
+if(sb&&!authLinkMode)show();
 
 function renderStats(payments,waitlist){
  const pending=regs.filter(r=>r.status==="pending_approval").length;
