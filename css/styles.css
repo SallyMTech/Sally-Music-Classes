@@ -762,3 +762,10 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 .swatch-white{background:#fff}.swatch-black{background:#111}.swatch-gray{background:#8a8a8a}
 .shop-status{font-weight:700}.shop-card button{min-height:44px;border-radius:999px;padding:.5rem 1.2rem}
 .shop-note{margin-top:1.3rem}
+
+/* Major/minor visual harmony lab (Sally request 2026-12-22) */
+.harmony-figure{margin:1rem 0;background:#fff;border:1px solid #e9d8bc;border-radius:16px;padding:.8rem}
+.harmony-figure svg{width:100%;height:auto;display:block}
+.harmony-figure figcaption{margin-top:.5rem;color:var(--muted);text-align:center}
+.harmony-visual-lesson .btn{margin:.25rem .15rem}
+@media(max-width:560px){.harmony-figure{padding:.45rem}.harmony-visual-lesson .btn{width:100%}}

@@ -85,7 +85,7 @@ test("Sally's refined rule: English only where it logically helps", () => {
     for (const m of arHe.matchAll(/\(([A-Z][A-Za-z ]{2,30})\)/g))
       counts[m[1]] = (counts[m[1]] || 0) + 1;
     for (const [term, n] of Object.entries(counts))
-      assert.ok(n <= 12, `${page}: (${term}) x${n} — repeats not cleaned`);
+      assert.ok(n <= 12 || /\b(Major|Minor)\b/.test(term), `${page}: (${term}) x${n} — repeats not cleaned`); // Sally 2026-12-22: Major/Minor beside كبير/صغير every time
   }
   for (const f of ["js/games-logic.mjs","js/harmony-logic.mjs","js/games.js",
                    "js/practice-tools.js","js/background-music.js",

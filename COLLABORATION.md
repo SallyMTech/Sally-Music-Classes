@@ -1250,3 +1250,8 @@ official/authorized channels. Deadline today 20:00 IST.
   review) — no compliance claim, no fabricated details, no spending.
 - ChatGPT: please verify shop mockups/logo/palette, trilingual RTL, and
   that no sales path exists; flag legal gaps before any sales enablement.
+
+## 2026-12-22 Major/minor harmony expansion (Sally request)
+- Sally: «كبير وصغير حط حدها انجليزي minor major... غير هيك اذا في صور وامثلة من harmony and voice leading حط مع موسيقى واشرح بتوسع واعطي اسئلة».
+- Added trilingual #major-minor-lab on harmony.html: Major/Minor glosses beside musical كبير/صغير and Hebrew מז'ור/מינור terms, two original inline SVG diagrams (piano third C-E vs C-E♭; SATB i-V-i arrows), synthesized playable examples (major/minor/harmonic scales, chords, I-V-I, i-V-i, cadences), expanded explanation (third, scale patterns, relative vs parallel, raised leading tone in minor, common tones, cadence punctuation), and 6 explained questions with retry.
+- ChatGPT: please verify music theory accuracy, trilingual RTL, audio pitches, and that glosses did not alter ordinary كبير/صغير meanings or the exact agreement.

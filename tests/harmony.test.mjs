@@ -244,3 +244,19 @@ test("worked-example lessons: sequence, notation, audio, feedback + retry", () =
   assert.match(js, /data-retry/);
   assert.match(js, /choice-wrong/);
 });
+
+test("major/minor lab: glosses, original images, music, expanded questions", () => {
+  const section = html.slice(html.indexOf('id="major-minor-lab"'), html.indexOf('id="worked-examples"'));
+  assert.ok(section.length > 5000);
+  for (const s of ["الكبير (Major)", "الصغير (Minor)", "C Major", "A Minor", "Relative Major/Minor", "Parallel Major/Minor", "Harmonic Minor", "Voice Leading"])
+    assert.ok(section.includes(s), s);
+  assert.equal((section.match(/<svg/g) || []).length, 2);
+  assert.ok((section.match(/data-play=/g) || []).length >= 8);
+  assert.equal((section.match(/class="harmony-q"/g) || []).length, 6);
+  assert.equal((section.match(/data-why-ar=/g) || []).length, 6);
+  assert.equal((section.match(/data-ar=/g) || []).length, (section.match(/data-en=/g) || []).length);
+  assert.equal((section.match(/data-ar=/g) || []).length, (section.match(/data-he=/g) || []).length);
+  assert.doesNotMatch(section, /دو الكبير(?!\s*\()/);
+  assert.doesNotMatch(section, /لا الصغير(?!\s*(?:\(|الطبيعي|الهارموني))/);
+  assert.match(read("css/styles.css"), /harmony-figure/);
+});
