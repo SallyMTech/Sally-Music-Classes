@@ -33,9 +33,14 @@ test("no secrets or private payment links in public repo", () => {
   }
 });
 
-test("admin login is not linked from the public homepage", () => {
+test("discreet admin entry at footer bottom (Sally 2026-12-22)", () => {
+  for (const page of ["index.html","arabic-music.html","classical-music.html","knowledge.html","bagrut.html","harmony.html","piano-education.html","games.html","privacy.html","404.html"]) {
+    const html = readFileSync(join(root, page), "utf8");
+    assert.match(html, /class="admin-entry" href="admin\.html" rel="nofollow"/, page);
+    assert.ok(html.indexOf('class="admin-entry"') > html.indexOf("<footer"), page+" in footer");
+    assert.ok(html.indexOf('class="admin-entry"') < html.indexOf("All rights reserved."), page+" above rights line");
+  }
   const index = readFileSync(join(root, "index.html"), "utf8");
-  assert.doesNotMatch(index, /href="admin\.html"/);
   const admin = readFileSync(join(root, "admin.html"), "utf8");
   assert.match(admin, /noindex,nofollow/);
 });

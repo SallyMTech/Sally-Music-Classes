@@ -745,3 +745,8 @@ footer .rights-reserved{text-align:center;direction:ltr;margin:.6rem 0 0;font-we
  align-items:center;justify-content:center;background:var(--cream,#fff8ec);
  color:var(--burgundy,#5c1f2e)}
 .bit-app-icon svg{width:30px;height:30px}
+
+/* Discreet owner entry at page bottom (Sally 2026-12-22) */
+.admin-entry-wrap{margin:.8rem 0 0}
+footer .admin-entry{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem 1.1rem;border:1px solid rgba(232,201,138,.55);border-radius:999px;color:var(--gold-soft);font-size:.85rem;text-decoration:none;opacity:.85}
+footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decoration:underline}

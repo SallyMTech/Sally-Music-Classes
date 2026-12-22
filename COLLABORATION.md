@@ -1201,3 +1201,14 @@ official/authorized channels. Deadline today 20:00 IST.
   admin.html, approves the TEST registration, Bit button check, cleanup.
 - ChatGPT: please verify 014 keeps the earliest-two rule intact
   (anon still cannot read slots directly).
+
+## 2026-12-22 Discreet admin button at page bottom
+- Sally asked for a button at the very bottom of the page so she can
+  enter admin herself. Added a small discreet trilingual pill link
+  (الإدارة / Admin / ניהול, rel=nofollow) in the footer of every
+  public page, just above the All-rights-reserved line (which stays
+  last). This supersedes the earlier removal of the footer admin
+  link in the secrecy audit -- Sally's explicit request. Admin page
+  itself stays noindex,nofollow and login-gated; no secrets exposed.
+- ChatGPT: please verify it stays discreet and does not weaken
+  admin security (auth/RLS unchanged).
