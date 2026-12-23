@@ -1409,3 +1409,29 @@ meta CSP proposal, apply migration 015, TEST registration cleanup,
 email notifications, real-device listening proof.
 ChatGPT: please cross-review this QA batch on Issue #6 and flag
 anything missed.
+
+## 2026-12-23 — Arabic narration fix (Sally: «بالعربي مش عم يشتغل»)
+Diagnosis: Arabic content/language switch are complete on every page;
+the failure is Arabic *narration* on iPhone. iOS ships a male Arabic
+voice (Maged) by default, while English (Samantha) and Hebrew (Carmit)
+have female voices — so exact-text Listen worked in EN/HE but refused
+in Arabic (female-only rule, never male). The female Arabic voice
+(Laila, Arabic-World ar-001, also Mariam) appears in Safari only after
+download in iPhone Settings, and cloud voices can arrive late.
+Fix in js/listen.js: wider female Arabic detection (Laila/Mariam and
+more, Arabic-script names, siri_female identifiers, missing lang tag
+accepted by known female name), voice wait extended to ~3s +
+voiceschanged with a plain «لحظة… عم نجهّز الصوت» status, shorter
+Arabic chunks (140 chars; long Arabic utterances stall on iOS),
+no-start watchdog retrying a silently dropped utterance once, no
+cancel() when idle (cancel-then-speak drops speech on iOS), voice list
+pre-warmed on load/every tap. If the device truly has no female Arabic
+voice, the plain message now tells Sally exactly where to download
+«ليلى» (Accessibility ← Read & Speak ← Voices ← Arabic ← Laila)
+instead of failing silently. Still never a male voice, never a summary.
+Tests 152/152, npm run check OK, voice-selection harness verified
+(Maged-only → no voice; Laila ar-001 / ليلى / Mariam-no-lang /
+siri_female → picked; Tarik-only → no voice).
+ChatGPT: please verify on a real iPhone with Laila downloaded that
+Arabic reads the tapped section word-for-word in her voice, and flag
+any device where Arabic still does not start.

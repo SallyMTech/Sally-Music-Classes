@@ -33,3 +33,20 @@ test("background music: real CC0 Bach recording, credited, audio-focus holds", (
   assert.ok(pt.includes('hold("metronome")') && pt.includes('release("metronome")'));
   for (const src of [l, h, g, pt]) assert.ok(!src.includes(".duck("), "no ducking left");
 });
+
+// Sally 2026-12-23: «بالعربي مش عم يشتغل». iOS default Arabic voice is
+// male (Maged); female Laila (ar-001) appears only after download and
+// can arrive late. Arabic narration must detect her broadly, wait for
+// late voices, use shorter chunks, retry a silently dropped utterance,
+// never cancel-then-speak when idle, and tell Sally where to download
+// «ليلى» instead of failing silently or using a male voice.
+test("Arabic narration: female Laila detection, late voices, watchdog", () => {
+  const l = read("js/listen.js");
+  for (const ok of ["AR_FEMALE_NAMES", '"laila"', '"mariam"', '"ليلى"',
+    "ar-001", "tries >= 30", "voiceschanged", "preparing",
+    'lang() === "ar" ? 140 : 220', "Watchdog", "retried",
+    "speechSynthesis.speaking || speechSynthesis.pending",
+    "Read & Speak", "Laila", "Never male"])
+    assert.ok(l.includes(ok), ok);
+  assert.ok(!l.includes("tries >= 9"), "old short voice wait removed");
+});

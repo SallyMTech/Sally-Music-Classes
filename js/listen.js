@@ -12,12 +12,23 @@
 // summary fallback — if no female voice is available, a message says so.
 // The piano bed is an original, gentle synthesized arpeggio (Web Audio),
 // kept very quiet under the voice (ducking) and started only on a click.
+// Sally (2026-12-23): «بالعربي مش عم يشتغل» — Arabic narration did not
+// work on her iPhone while English/Hebrew did. Root cause: iOS ships a
+// male Arabic voice (Maged) by default; the female Arabic voice (Laila,
+// Arabic-World ar-001, also Mariam) only appears in Safari after it is
+// downloaded in iPhone Settings, and cloud voices can also arrive late.
+// So Arabic gets: wider female-name detection (incl. Arabic-script names
+// and siri_female identifiers), a longer wait for late voices, shorter
+// chunks (long Arabic utterances stall on iOS), a no-start watchdog with
+// one retry, no cancel() when idle (cancel-then-speak drops speech on
+// iOS), and — if the device truly has no female Arabic voice — a plain
+// message telling Sally exactly where to download «ليلى». Never male.
 (function () {
   if (!("speechSynthesis" in window)) return;
   var LABELS = {
-    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو هادئ", noVoice: "الصوت النسائي غير متوفر على هذا الجهاز لهذا القسم بعد" },
-    en: { listen: "Listen", pause: "Pause", resume: "Resume", stop: "Stop", speed: "Speed", piano: "Soft piano", noVoice: "A female voice is not available on this device for this section yet" },
-    he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר רך", noVoice: "קול נשי אינו זמין במכשיר זה לחלק זה עדיין" }
+    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو هادئ", preparing: "لحظة… عم نجهّز الصوت", noVoice: "الصوت النسائي بالعربي مش موجود على هالجهاز بعد. نزّلي صوت «ليلى» من إعدادات الآيفون: Accessibility ← Read & Speak ← Voices ← Arabic ← Laila، وبعدها ارجعي كبسي «استمع»" },
+    en: { listen: "Listen", pause: "Pause", resume: "Resume", stop: "Stop", speed: "Speed", piano: "Soft piano", preparing: "One moment… preparing the voice", noVoice: "A female voice is not available on this device for this section yet" },
+    he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר רך", preparing: "רגע… מכינים את הקול", noVoice: "קול נשי אינו זמין במכשיר זה לחלק זה עדיין" }
   };
   var LANGS = { ar: "ar-SA", en: "en-US", he: "he-IL" };
   function lang() {
@@ -100,23 +111,40 @@
     // iPhones look as if they had no Arabic female voice at all.
     "laila", "zariyah", "mouna", "amina", "sanaa", "nora", "huda",
     "ava", "allison", "serena", "kathy", "nicky", "martha", "grandma",
-    "sandy", "shelley", "flo", "galit", "michal", "ronit", "osnat"
+    "sandy", "shelley", "flo", "galit", "michal", "ronit", "osnat",
+    // More female Arabic voices (Apple Arabic-World / Microsoft neural),
+    // incl. Arabic-script names as some devices report them localized.
+    "maryam", "amal", "iman", "farah", "asmaa", "hana", "noorah",
+    "amany", "aysha", "ghizlane", "abrar", "layan", "loubna", "zeena",
+    "ليلى", "مريم", "أميرة", "سلمى", "هدى", "رانيا", "فاطمة", "زينة",
+    "عائشة", "نورة", "أمل", "إيمان", "فرح", "أسماء"
   ];
+  // Female Arabic names strong enough to accept a voice whose lang tag
+  // is missing/odd (Safari sometimes reports ar-001 or no lang at all).
+  var AR_FEMALE_NAMES = ["laila", "layla", "mariam", "maryam", "amira",
+    "salma", "hoda", "huda", "rania", "fatima", "zeina", "zeena", "aisha",
+    "aysha", "noura", "noorah", "zariyah", "mouna", "amina", "sana",
+    "sanaa", "dina", "reem", "rana", "lama", "nour", "amal", "iman",
+    "farah", "asmaa", "hana", "amany", "ليلى", "مريم"];
+  function nameOf(v) {
+    return ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase()
+      .replace(/[_-]+/g, " ");
+  }
+  function hasName(name, list) {
+    return list.some(function (n) {
+      return new RegExp("(^|[^a-z])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(name);
+    });
+  }
   function pickVoice() {
     var L = lang();
     var voices = speechSynthesis.getVoices().filter(function (v) {
-      return v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(L);
+      var vl = (v.lang || "").toLowerCase().replace(/_/g, "-");
+      if (vl.startsWith(L)) return true; // ar-SA, ar-001, he-IL, en-US…
+      // Safari can report a downloaded female Arabic voice with a
+      // missing/odd lang tag; accept it by its known female name only.
+      return L === "ar" && !vl && hasName(nameOf(v), AR_FEMALE_NAMES);
     });
     if (!voices.length) return null;
-    function nameOf(v) {
-      return ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase()
-        .replace(/[_-]+/g, " ");
-    }
-    function hasName(name, list) {
-      return list.some(function (n) {
-        return new RegExp("(^|[^a-z])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(name);
-      });
-    }
     function score(v) {
       var name = nameOf(v);
       var s = 0;
@@ -125,7 +153,8 @@
       // Natural / neural engines sound closest to a real person.
       if (/natural|neural|premium|enhanced|wavenet|studio/.test(name)) s += 40;
       if (v.localService) s += 5;
-      if (v.lang.toLowerCase().replace("_", "-") === LANGS[L].toLowerCase()) s += 10;
+      if ((v.lang || "").toLowerCase().replace(/_/g, "-") === LANGS[L].toLowerCase()) s += 10;
+      if (L === "ar" && hasName(name, AR_FEMALE_NAMES)) s += 20;
       return s;
     }
     var female = voices.filter(function (v) {
@@ -141,13 +170,25 @@
     return new Promise(function (resolve) {
       var v = pickVoice();
       if (v) return resolve(v);
-      // Voices (especially a downloaded female voice) can arrive late;
-      // poll briefly instead of giving up on the first list.
+      // Voices (especially a downloaded/cloud female Arabic voice) can
+      // arrive seconds late on iOS; wait up to ~3s, and wake instantly
+      // on voiceschanged, instead of giving up on the first list.
+      var done = false;
+      function finish(val) {
+        if (done) return; done = true;
+        clearInterval(timer);
+        if (speechSynthesis.removeEventListener)
+          speechSynthesis.removeEventListener("voiceschanged", onChange);
+        resolve(val);
+      }
+      function onChange() { var nv = pickVoice(); if (nv) finish(nv); }
+      if (speechSynthesis.addEventListener)
+        speechSynthesis.addEventListener("voiceschanged", onChange);
       var tries = 0;
       var timer = setInterval(function () {
         v = pickVoice();
         tries += 1;
-        if (v || tries >= 9) { clearInterval(timer); resolve(v); }
+        if (v || tries >= 30) finish(v);
       }, 100);
     });
   }
@@ -242,7 +283,10 @@
   function stopAll() {
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
     generation += 1;
-    speechSynthesis.cancel();
+    // cancel() immediately before speak() can silently drop the new
+    // utterance on iOS; only cancel when something is actually queued.
+    if (speechSynthesis.speaking || speechSynthesis.pending ||
+        speechSynthesis.paused) speechSynthesis.cancel();
     stopPiano(); // piano stops in sync with the voice, always
     current = null;
     refresh();
@@ -272,24 +316,26 @@
     // Sentence/clause-sized chunks with natural pauses sound far more human
     // than one long utterance, and avoid device cut-offs on long sections.
     // Chunking only splits the exact text; it never drops or adds words.
+    // Arabic chunks are shorter: long Arabic utterances stall on iOS.
+    var MAX = lang() === "ar" ? 140 : 220;
     var parts = text.match(/[^.!?؟۔\n]+[.!?؟۔]?/g) || [text];
     var chunks = [], buf = "";
     function pushBuf() { if (buf) { chunks.push(buf); buf = ""; } }
     parts.forEach(function (part) {
       var s = part.trim();
       if (!s) return;
-      while (s.length > 220) {
-        var cut = Math.max(s.lastIndexOf("،", 220), s.lastIndexOf(",", 220),
-          s.lastIndexOf("؛", 220), s.lastIndexOf(";", 220),
-          s.lastIndexOf(":", 220), s.lastIndexOf(" ", 220));
-        if (cut < 80) cut = 220;
+      while (s.length > MAX) {
+        var cut = Math.max(s.lastIndexOf("،", MAX), s.lastIndexOf(",", MAX),
+          s.lastIndexOf("؛", MAX), s.lastIndexOf(";", MAX),
+          s.lastIndexOf(":", MAX), s.lastIndexOf(" ", MAX));
+        if (cut < 60) cut = MAX;
         var head = s.slice(0, cut + 1).trim();
-        if ((buf + " " + head).length > 240 && buf) pushBuf();
+        if ((buf + " " + head).length > MAX + 20 && buf) pushBuf();
         buf = buf ? buf + " " + head : head;
         pushBuf();
         s = s.slice(cut + 1).trim();
       }
-      if ((buf + " " + s).length > 220 && buf) pushBuf();
+      if ((buf + " " + s).length > MAX && buf) pushBuf();
       buf = buf ? buf + " " + s : s;
     });
     pushBuf();
@@ -326,28 +372,47 @@
           stopPiano(1.4); // gentle fade as the reading ends
           refresh(); return;
         }
-        var u = new SpeechSynthesisUtterance(chunks[idx]);
+        var chunkText = chunks[idx];
         idx += 1;
-        u.lang = voice.lang || LANGS[lang()];
-        u.rate = rate;
-        u.pitch = 0.95; // calm, warm, respectful delivery
-        u.volume = 1;
-        u.voice = voice;
-        u.onend = next;
-        u.onerror = function (e) {
-          if (e && (e.error === "interrupted" || e.error === "canceled")) return;
-          next();
-        };
-        speechSynthesis.speak(u);
+        var retried = false, started = false;
+        (function utter() {
+          var u = new SpeechSynthesisUtterance(chunkText);
+          u.lang = voice.lang || LANGS[lang()];
+          u.rate = rate;
+          u.pitch = 0.95; // calm, warm, respectful delivery
+          u.volume = 1;
+          u.voice = voice;
+          u.onstart = function () { started = true; if (st) st.textContent = ""; };
+          u.onend = next;
+          u.onerror = function (e) {
+            if (e && (e.error === "interrupted" || e.error === "canceled")) return;
+            next();
+          };
+          speechSynthesis.speak(u);
+          // Watchdog: iOS can silently drop an utterance (no start, no
+          // end, piano playing alone). Retry the same chunk once.
+          setTimeout(function () {
+            if (!current || current.token !== token || started || retried) return;
+            if (speechSynthesis.speaking || speechSynthesis.pending) return;
+            retried = true;
+            utter();
+          }, 1400);
+        })();
       })();
     };
     if (immediateVoice) begin(immediateVoice);
-    else pickVoiceAsync().then(begin);
+    else {
+      if (st) st.textContent = LABELS[lang()].preparing;
+      pickVoiceAsync().then(begin);
+    }
   }
 
+  // Pre-warm the voice list early and on every tap, so a downloaded
+  // female Arabic voice is already known when «استمع» is pressed.
+  try { speechSynthesis.getVoices(); } catch (e) {}
   document.addEventListener("pointerdown", function () {
     try { speechSynthesis.getVoices(); } catch (e) {}
-  }, { once: true, capture: true });
+  }, { capture: true });
   // Admin holds student details: no read-aloud bars there.
   if (/admin\.html$/.test(location.pathname)) return;
   var targets = document.querySelectorAll("main section, main article.lesson, main .knowledge-card");
