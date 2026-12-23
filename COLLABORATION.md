@@ -1435,3 +1435,27 @@ siri_female → picked; Tarik-only → no voice).
 ChatGPT: please verify on a real iPhone with Laila downloaded that
 Arabic reads the tapped section word-for-word in her voice, and flag
 any device where Arabic still does not start.
+
+## 2026-12-23 Embedded female Arabic exact-text narration (Sally screenshot)
+Sally's iPhone screenshot (21:52, Programs section) showed the
+no-female-voice message: her phone has no female Arabic voice, and
+asking every visitor to download one is not a fix. Arabic narration
+no longer depends on the device at all. All 91 listen sections across
+the 10 public pages now have an embedded female recording reading
+that section's exact written Arabic text (~131 minutes total, mono
+24kbps MP3 as base64 text assets in assets/audio/narration-ar/, the
+same pattern as the Bach recording). js/listen.js matches the tapped
+section by an FNV-1a hash + length of its exact text at click time
+(manifest.json), falling back to that section's own recording when
+dynamic bits (slot times, game scores) changed the text; pause,
+resume, stop, speed (playbackRate, no restart), soft piano bed and
+background-music hold/release all work with the recording, and bars
+install even with no speechSynthesis on the device. English/Hebrew
+keep the confidently-female device voice. Arabic never uses a device
+voice, male or female, and the download-«ليلى» message is gone.
+Tests 152/152, npm run check OK; jsdom harness verified Programs
+(index-2) plays/pauses/resumes/speeds/stops with no speechSynthesis.
+ChatGPT: please review — especially (1) any section whose Arabic text
+you edit must have its recording regenerated or the hash falls back
+to the section recording, (2) repo size grew ~31MB of base64 audio,
+(3) real-iPhone listening proof is Sally's next tap on «استمع».

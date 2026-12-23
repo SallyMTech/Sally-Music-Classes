@@ -34,19 +34,36 @@ test("background music: real CC0 Bach recording, credited, audio-focus holds", (
   for (const src of [l, h, g, pt]) assert.ok(!src.includes(".duck("), "no ducking left");
 });
 
-// Sally 2026-12-23: «بالعربي مش عم يشتغل». iOS default Arabic voice is
-// male (Maged); female Laila (ar-001) appears only after download and
-// can arrive late. Arabic narration must detect her broadly, wait for
-// late voices, use shorter chunks, retry a silently dropped utterance,
-// never cancel-then-speak when idle, and tell Sally where to download
-// «ليلى» instead of failing silently or using a male voice.
-test("Arabic narration: female Laila detection, late voices, watchdog", () => {
+// Sally 2026-12-23: «بالعربي مش عم يشتغل», then her screenshot showed
+// «الصوت النسائي غير متوفر على هذا الجهاز» on Programs. Arabic must
+// not depend on the visitor's phone voice at all: every listen section
+// has an embedded female recording reading its exact written Arabic
+// text, matched by hash with the section recording as fallback.
+test("Arabic narration: embedded female exact-text recordings, no device voice", () => {
   const l = read("js/listen.js");
-  for (const ok of ["AR_FEMALE_NAMES", '"laila"', '"mariam"', '"ليلى"',
-    "ar-001", "tries >= 30", "voiceschanged", "preparing",
-    'lang() === "ar" ? 140 : 220', "Watchdog", "retried",
-    "speechSynthesis.speaking || speechSynthesis.pending",
-    "Read & Speak", "Laila", "Never male"])
+  for (const ok of ["speakEmbedded", "assets/audio/narration-ar/manifest.json",
+    ".mp3.b64", "textHash", "data-narration-index",
+    'mode: lang() === "ar" ? "embedded" : "device"',
+    "تعذّر تحميل الصوت"])
     assert.ok(l.includes(ok), ok);
-  assert.ok(!l.includes("tries >= 9"), "old short voice wait removed");
+  assert.ok(!l.includes("Read & Speak"), "no download-a-voice instruction");
+  assert.ok(!l.includes("الصوت النسائي غير متوفر"), "no unavailable-voice message");
+  const manifest = JSON.parse(read("assets/audio/narration-ar/manifest.json"));
+  let count = 0;
+  for (const [page, entries] of Object.entries(manifest)) {
+    assert.ok(entries.length >= 2, page);
+    for (const e of entries) {
+      count += 1;
+      assert.match(e.h, /^[0-9a-f]{8}$/);
+      assert.ok(e.n > 0, e.f);
+      const buf = Buffer.from(
+        read("assets/audio/narration-ar/" + e.f + ".mp3.b64"), "base64");
+      assert.ok(buf.length > 5000, e.f + " size " + buf.length);
+      assert.ok(buf[0] === 0xff || buf.toString("latin1", 0, 3) === "ID3",
+        e.f + " mp3 header");
+    }
+  }
+  assert.equal(count, 91, "one recording per listen section");
+  // Programs section from Sally's screenshot is index 2 on the homepage.
+  assert.equal(manifest["index.html"][2].f, "index-2");
 });

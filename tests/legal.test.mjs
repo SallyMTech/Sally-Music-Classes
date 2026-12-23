@@ -42,15 +42,17 @@ test('headings in side לשונית on every public page, minimalist kept (Sally
 test('listen: soft piano behind calm female voice, toggle, stop sync',()=>{const l=read('js/listen.js');
  for(const ok of ['data-listen-piano','aria-pressed','PIANO_LEVEL = 0.03','startPiano','stopPiano','pausePiano','resumePiano','pickVoice','MALE_NAMES','FEMALE_NAMES','u.pitch = 0.95','sentences(text)','SallyBackgroundMusic'])assert.ok(l.includes(ok),ok);
  // stop / end / language change all stop piano with the voice
- assert.ok(l.includes('speechSynthesis.cancel();\n    stopPiano()'));
+ assert.ok(l.includes('synth.cancel();'));
+ assert.ok(l.includes('audioEl.pause()'),'embedded Arabic stops with piano');
  assert.ok(l.includes('stopPiano(1.4)'));
  assert.ok(l.includes('hasName(name, FEMALE_NAMES) && !hasName(name, MALE_NAMES)'),'female-only voice filter');
  assert.ok(read('css/styles.css').includes('listen-piano-off'))});
-test('listen: exact written text, female only, no summary recordings (Sally 2026-12-23)',()=>{
+test('listen: exact written text, female only, embedded Arabic, no summaries (Sally 2026-12-23)',()=>{
  const l=read('js/listen.js');
  for(const ok of ['exact written text','collectText','cleanText(el)','pickVoiceAsync','voiceschanged','no male fallback','data-listen-status','"laila"','never a summary recording','admin\\.html'])assert.ok(l.includes(ok),ok);
  // Old summary recordings must never be played instead of the written text.
- for(const bad of ['playNarration','NARRATION','assets/audio/','audioEl','.slice(0, 6000)'])assert.ok(!l.includes(bad),bad);
+ for(const bad of ['playNarration','NARRATION','-ar.mp3.b64','-en.mp3.b64','-he.mp3.b64','.slice(0, 6000)'])assert.ok(!l.includes(bad),bad);
+ assert.ok(l.includes('assets/audio/narration-ar/'),'embedded exact-text Arabic');
  // Every public written page loads the exact-text reader.
  for(const p of ['index.html','arabic-music.html','classical-music.html','knowledge.html','harmony.html','bagrut.html','games.html','piano-education.html','privacy.html','shop.html'])
   assert.ok(read(p).includes('js/listen.js'),p);
