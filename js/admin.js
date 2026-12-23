@@ -55,20 +55,22 @@ function renderRegs(){
   ||`<tr><td colspan="7">${L("لا تسجيلات بعد.","No registrations yet.","אין הרשמות עדיין.")}</td></tr>`;
  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("الموافقة على الطالب وفتح دفع Bit له لمدة 24 ساعة؟","Approve the student and open Bit payment for 24 hours?","לאשר את התלמיד/ה ולפתוח תשלום Bit ל-24 שעות?")))return;
-  const{error}=await sb.rpc("admin_approve_registration",{p_registration_id:b.dataset.approve});
+  b.disabled=true;const{error}=await sb.rpc("admin_approve_registration",{p_registration_id:b.dataset.approve});
   if(error)alert(String(error.message).includes("bit_not_configured")
    ?L("احفظي رابط Bit الخاص أولًا من قسم «زر Bit الخاص» فوق، بعدين وافقي — هيك بيظهر الزر للطالب دغري.","Save your private Bit link first in the Private Bit button section above, then approve — the button then appears to the student right away.","שמרי תחילה את קישור ה-Bit הפרטי בחלק כפתור Bit פרטי למעלה, ואז אשרי — הכפתור יופיע לתלמיד/ה מיד.")
    :L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("رفض الطلب وتحرير الموعد؟ لن يظهر للطالب أي دفع.","Reject the request and release the time? No payment will be shown to the student.","לדחות את הבקשה ולשחרר את המועד? לא יוצג לתלמיד/ה כל תשלום.")))return;
-  const{error}=await sb.rpc("admin_reject_registration",{p_registration_id:b.dataset.reject});
+  b.disabled=true;const{error}=await sb.rpc("admin_reject_registration",{p_registration_id:b.dataset.reject});
   if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
  document.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{
+  if(!confirm(L("تأكيد استلام Bit وتثبيت التسجيل؟","Confirm Bit receipt and finalise registration?","לאשר קבלת Bit ולסיים את ההרשמה?")))return;
+  b.disabled=true;
   const{error}=await sb.rpc("admin_confirm_registration",{p_registration_id:b.dataset.confirm});
   if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
  document.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("إلغاء التسجيل وتحرير الموعد؟","Cancel the registration and release the time?","לבטל את ההרשמה ולשחרר את המועד?")))return;
-  const{error}=await sb.rpc("admin_cancel_registration",{p_registration_id:b.dataset.cancel});
+  b.disabled=true;const{error}=await sb.rpc("admin_cancel_registration",{p_registration_id:b.dataset.cancel});
   if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});}
 $("search").addEventListener("input",renderRegs);
 function showSetPassword(){
@@ -140,6 +142,7 @@ async function viewSignature(params){
   <span class="small">${L("هوية الموقّع: ","Signer ID: ","תעודת זהות של החותם/ת: ")}${esc(row.signer_id_number)} · ${L("تاريخ التوقيع: ","Signature date: ","תאריך החתימה: ")}${esc(row.signature_date)}
   · ${L("سُجّل: ","Recorded: ","נרשם: ")}${esc(new Date(row.signed_at).toLocaleString(locale()))}<br>
   ${L("شهر البدء: ","Start month: ","חודש התחלה: ")}${esc(row.start_month||"")} · ${esc(row.months_count||"")} ${L("أشهر حتى يونيو 2027","months through June 2027","חודשים עד יוני 2027")} · ${L("المجموع: ","Total: ","סך הכול: ")}${esc(row.total_tuition_ils||"")} ${L("شيكل","ILS","₪")} · ${L("الدروس: ","Lessons: ","שיעורים: ")}${esc(row.lessons_entitlement||"")}</span></p>
+  ${row.agreement_fields?`<dl class="agreement-fields">${Object.entries(row.agreement_fields).filter(([,v])=>v!==""&&v!==null&&v!==undefined).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(typeof v==="object"?JSON.stringify(v):v)}</dd>`).join("")}</dl>`:""}
   <img class="sig-img" alt="${L("توقيع الموقّع","Signer signature","חתימת החותם/ת")}" src="data:image/png;base64,${row.signature_png_base64}">`;
  $("sigCard").scrollIntoView({behavior:"smooth"});}
 document.addEventListener("click",e=>{

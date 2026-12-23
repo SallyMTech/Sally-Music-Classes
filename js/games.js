@@ -8,8 +8,16 @@ const $=id=>document.getElementById(id);
 const LS_KEY="sally-music-world-guest-v1";
 const lsGet=k=>{try{return localStorage.getItem(k);}catch{return null;}};
 let lang=["ar","en","he"].includes(lsGet("sally-lang"))?lsGet("sally-lang"):["ar","en","he"].includes(lsGet("sally-music-world-lang"))?lsGet("sally-music-world-lang"):"ar";
-let progress=(()=>{try{return {...emptyGuestProgress(),
- ...JSON.parse(lsGet(LS_KEY)||"{}")};}catch{return emptyGuestProgress();}})();
+let progress=(()=>{try{const p={...emptyGuestProgress(),
+ ...JSON.parse(lsGet(LS_KEY)||"{}")};
+ if(!Array.isArray(p.badges))p.badges=[];if(!Array.isArray(p.awardedIds))p.awardedIds=[];
+ if(!Array.isArray(p.dailyDone))p.dailyDone=[];
+ if(!p.byGame||typeof p.byGame!=="object")p.byGame=emptyGuestProgress().byGame;
+ if(!p.runner||typeof p.runner!=="object")p.runner={completed:[],bestNotes:0};
+ if(!Array.isArray(p.runner.completed))p.runner.completed=[];
+ for(const k of ["xp","coins","correct","answered","streak","bestStreak"])if(!Number.isFinite(p[k])||p[k]<0)p[k]=0;
+ if(!p.avatar||typeof p.avatar!=="object")p.avatar={color:"burgundy",accessory:"none"};
+ return p;}catch{return emptyGuestProgress();}})();
 const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(progress));}catch{}};
 const T={
  ar:{dir:"rtl",title:"عالم سالي الموسيقي",sub:"العبوا، اسمعوا، واجمعوا النجوم الموسيقية",
@@ -97,7 +105,8 @@ let ctx=null;
 const AUDIO_KEY="sally-game-audio-v1";
 const audioPrefs=(()=>{try{return {muted:false,prompt:70,sfx:60,
  ...JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}")};}catch{return {muted:false,prompt:70,sfx:60};}})();
-let muted=!!audioPrefs.muted,earPromptUntil=0;
+let muted=!!audioPrefs.muted,earPromptUntil=0,promptNodes=[],promptTimers=[];
+function stopPrompt(){promptTimers.forEach(clearTimeout);promptTimers=[];promptNodes.forEach(n=>{try{n.stop();}catch{}try{n.disconnect();}catch{}});promptNodes=[];earPromptUntil=0;}
 const saveAudioPrefs=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(
  {muted,prompt:Number($("vol").value),sfx:Number($("sfxVol").value)}));}catch{}};
 let master=null;
@@ -117,11 +126,11 @@ function tone(freq,delay=0,dur=0.9){
  gain.gain.setValueAtTime(0,t0);
  gain.gain.linearRampToValueAtTime(vol,t0+0.03);
  gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
- osc.connect(gain).connect(master);osc.start(t0);osc.stop(t0+dur+0.05);
+ osc.connect(gain).connect(master);osc.start(t0);osc.stop(t0+dur+0.05);promptNodes.push(osc,gain);
  const harm=ac.createOscillator(),hg=ac.createGain();harm.type="sine";
  harm.frequency.value=freq*2;hg.gain.setValueAtTime(vol*0.35,t0);
  hg.gain.exponentialRampToValueAtTime(0.0001,t0+dur*0.6);
- harm.connect(hg).connect(master);harm.start(t0);harm.stop(t0+dur);}
+ harm.connect(hg).connect(master);harm.start(t0);harm.stop(t0+dur);promptNodes.push(harm,hg);}
 const playNote=id=>tone(noteFreq(id));
 const playMidi=(m,delay=0,dur=.8)=>tone(midiFreq(m),delay,dur);
 const playMelody=ids=>ids.forEach((id,i)=>tone(noteFreq(id),i*.48,.75));
@@ -201,10 +210,10 @@ $("accessory").onchange=e=>{progress.avatar={...progress.avatar,accessory:e.targ
 $("dailyBtn").onclick=()=>{const today=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;})();
  const d=dailyChallenge(today);$("difficulty").value=d.difficulty;
  if(d.game==="note_runner")return startGame(d.game);
- startGame(d.game);question.daily=today;};
+ pendingDaily=today;startGame(d.game);if(question)question.daily=today;};
 
 // --- Games ---
-let currentGame=null,question=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null;
+let currentGame=null,question=null,pendingDaily=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null;
 function startGame(id){
  if(id==="note_runner"){currentGame=id;$("gameCard").classList.add("hidden");
   $("runnerCard").classList.remove("hidden");renderQuestMap();drawRunner();
@@ -215,11 +224,12 @@ function startGame(id){
  $("gameTitle").textContent=isl[lang]||isl.en;
  $("modeWrap").classList.toggle("hidden",id!=="scale_explorer");
  newQuestion();$("gameCard").scrollIntoView({behavior:"smooth"});}
-$("backBtn").onclick=()=>{$("gameCard").classList.add("hidden");currentGame=null;};
+$("backBtn").onclick=()=>{stopPrompt();$("gameCard").classList.add("hidden");currentGame=null;pendingDaily=null;};
 $("runnerBackBtn").onclick=()=>{stopRunner();$("runnerCard").classList.add("hidden");currentGame=null;};
 $("difficulty").onchange=()=>{if(currentGame)newQuestion();};
 $("scaleMode").onchange=()=>{if(currentGame==="scale_explorer")newQuestion();};
 function newQuestion(){
+ stopPrompt();
  answered=false;buildStep=0;$("feedback").innerHTML="";
  $("nextBtn").classList.add("hidden");$("replayBtn").disabled=true;
  const diff=$("difficulty").value;
@@ -232,6 +242,7 @@ function newQuestion(){
   :currentGame==="piano_adventure"?makePianoQuestion(diff)
   :currentGame==="melodic_memory"?makeMemoryQuestion(diff)
   :makeScaleQuestion($("scaleMode").value,diff);
+ if(pendingDaily)question.daily=pendingDaily;
  $("hintBtn").classList.toggle("hidden",
   !(currentGame==="composer_detective"&&question.hint));
  renderQuestion(false);}
@@ -283,8 +294,8 @@ function renderQuestion(){
  document.querySelectorAll("[data-step]").forEach(b=>
   b.onclick=()=>buildAnswer(b.dataset.step,b));}
 function playQuestion(){
- if(!question)return;audio();
- earPromptUntil=performance.now()+2600; // SFX stay silent under the prompt
+ if(!question)return;audio();stopPrompt();
+ earPromptUntil=performance.now()+4500; // SFX stay silent under the prompt
  if(currentGame==="composer_detective"){
   let at=0;for(const [midi,beats] of question.notes){
    tone(midiFreq(midi),at,Math.max(.45,beats*.55));at+=beats*.55;}
@@ -295,12 +306,12 @@ function playQuestion(){
  }else if(currentGame==="rhythm_quest"){
   const beatMs=60000/question.bpm;
   question.offsetsMs.forEach(off=>tone(880,off/1000,.18));
-  setTimeout(()=>{const b=$("rhythmStartBtn");if(b)b.focus();},question.durationMs);
+  promptTimers.push(setTimeout(()=>{const b=$("rhythmStartBtn");if(b)b.focus();},question.durationMs));
  }else if(currentGame==="piano_adventure"||currentGame==="melodic_memory"){
   playMelody(currentGame==="piano_adventure"?question.sequence:question.target);
  }else if(currentGame==="note_detective"){
   if(question.reference){playNote(question.reference);
-   setTimeout(()=>playNote(question.target),1000);}
+   promptTimers.push(setTimeout(()=>playNote(question.target),1000));}
   else playNote(question.target);
  }else playScale(question.root,question.kind);
  $("replayBtn").disabled=false;}
@@ -313,7 +324,7 @@ function finish(correct,correctLabel,btn){
  answered=true;earPromptUntil=0;
  const r=applyAnswer(progress,question,correct);
  progress=r.progress;
- if(question.daily&&correct){progress.dailyDone=[...(progress.dailyDone||[]),question.daily];}
+ if(question.daily&&correct){progress.dailyDone=[...new Set([...(progress.dailyDone||[]),question.daily])];pendingDaily=null;}
  save();renderProfile();renderMap();
  document.querySelectorAll(".choice,.piano-key").forEach(c=>c.disabled=true);
  if(btn)btn.classList.add(correct?"right":"wrong");
@@ -500,7 +511,7 @@ document.querySelectorAll("[data-move]").forEach(b=>
 document.addEventListener("keydown",e=>{
  if(currentGame!=="note_runner"||!run)return;
  const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"jump",ArrowDown:"slide"};
- if(map[e.key]){pendingMove=map[e.key];e.preventDefault();}});
+ if(map[e.key]&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){pendingMove=map[e.key];e.preventDefault();}});
 let touchStart=null;
 $("runnerCanvas").addEventListener("touchstart",e=>{
  touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});

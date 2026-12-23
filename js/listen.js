@@ -385,7 +385,8 @@
   function loadManifest() {
     if (!manifestPromise) {
       manifestPromise = fetch("assets/audio/narration-ar/manifest.json")
-        .then(function (r) { if (!r.ok) throw new Error("manifest"); return r.json(); });
+        .then(function (r) { if (!r.ok) throw new Error("manifest"); return r.json(); })
+        .catch(function (e) { manifestPromise = null; throw e; });
     }
     return manifestPromise;
   }
@@ -429,6 +430,7 @@
         refresh();
       };
       audioEl.onerror = fail;
+      if (current.loadingPaused) { if (st) st.textContent = LABELS.ar.preparing; refresh(); return; }
       var played = audioEl.play();
       if (played && played.catch) played.catch(fail);
       if (st) st.textContent = "";
@@ -499,7 +501,13 @@
     if (immediateVoice) begin(immediateVoice);
     else {
       if (st) st.textContent = LABELS[lang()].preparing;
-      pickVoiceAsync().then(begin);
+      pickVoiceAsync().then(function (voice) {
+        if (current && current.token === token && current.loadingPaused) {
+          current.pendingBegin = function () { begin(voice); };
+          return;
+        }
+        begin(voice);
+      });
     }
   }
 
@@ -532,6 +540,13 @@
     if (head && head.parentNode === el) head.after(bar); else el.prepend(bar);
     bar.querySelector("[data-listen-play]").addEventListener("click", function () { speak(bar, cleanText(el), el); });
     bar.querySelector("[data-listen-pause]").addEventListener("click", function () {
+      if (current && current.bar === bar && !audioEl && !synth.speaking && !synth.pending) {
+        current.loadingPaused = !current.loadingPaused;
+        if (current.loadingPaused) { pausePiano(); if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration"); }
+        else if (current.pendingBegin) { var begin = current.pendingBegin; current.pendingBegin = null; if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("narration"); begin(); }
+        else if (current.mode === "embedded") { /* audio ready check in speakEmbedded */ }
+        refresh(); return;
+      }
       if (current && current.mode === "embedded" && audioEl) {
         if (audioEl.paused) {
           if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("narration");
@@ -571,7 +586,7 @@
     if (document.hidden && current && !isPaused()) {
       if (current.mode === "embedded" && audioEl) audioEl.pause(); else synth.pause();
       pausePiano();
-      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("listen");
+      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
       refresh();
     }
   });

@@ -21,3 +21,26 @@ test('QA 2026-12-23: audio/game fixes',()=>{
  assert.ok(!read('js/background-music.js').includes('addEventListener("keydown", firstInteraction'));
  assert.ok(read('js/games.js').includes('lsGet'));
  assert.ok(read('js/harmony.js').includes('if (!current) { current = nextHarmonyQuestion(progress); answered = false; }'));});
+test('QA focus 2026-12-23 late: harmony modal/path, contrast, shop aria',()=>{
+ const h=read('js/harmony.js');
+ assert.ok(h.includes('current = null; answered = false; render();'));
+ assert.ok(h.includes('aria-haspopup'));assert.ok(h.includes('modalOpener'));
+ assert.ok(h.includes('removeAttribute("id")'));
+ assert.ok(read('css/styles.css').includes('--gold-text:#7a521e'));
+ assert.ok(read('shop.html').includes('data-ar-aria="التنقل الرئيسي"'));
+ assert.ok(!read('shop.html').includes('data-ar-alt="التنقل الرئيسي"'));});
+test('QA focus: listen hold/pause/manifest, booking catches, admin fields',()=>{
+ const l=read('js/listen.js');
+ assert.ok(l.includes('release("narration")'));assert.ok(!l.includes('release("listen")'));
+ assert.ok(l.includes('loadingPaused'));assert.ok(l.includes('manifestPromise = null'));
+ const b=read('js/booking.js');
+ assert.ok(b.includes('catch(()=>{renderSlots([])'));
+ assert.ok((b.match(/catch\(e\)\{error/g)||[]).length>=2);
+ const a=read('js/admin.js');
+ assert.ok(a.includes('row.agreement_fields'));assert.ok(a.includes('Confirm Bit receipt'));});
+test('QA focus: games prompt stop, daily, slide, labels',()=>{
+ const g=read('js/games.js'),gl=read('js/games-logic.mjs');
+ assert.ok(g.includes('function stopPrompt()'));assert.ok(g.includes('pendingDaily'));
+ assert.ok(gl.includes('slid_under_rest'));
+ assert.ok(!gl.includes('Ode to Joy / Symphony No. 9 / Ode to Joy'));
+ assert.ok(!gl.includes('(Scale Degree) את'));});

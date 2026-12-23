@@ -114,10 +114,11 @@
     if (!holds.size && enabled && interacted) start();
     labels();
   }
+  var timedSeq = 0;
   function holdFor(ms) {
-    hold("timed");
-    if (holdTimer) clearTimeout(holdTimer);
-    holdTimer = setTimeout(function () { holdTimer = null; release("timed"); }, ms);
+    var name = "timed-" + (++timedSeq);
+    hold(name);
+    setTimeout(function () { release(name); }, ms);
   }
   function duck(on) { if (on) hold("duck"); else release("duck"); }
   function setPanelOpen(open, returnFocus) {
@@ -128,7 +129,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !panel.hidden) setPanelOpen(false, true);
   });
-  btn.addEventListener("click", function () { setEnabled(!(audio && !audio.paused)); });
+  btn.addEventListener("click", function () { setEnabled(!enabled); });
   muteBtn.addEventListener("click", function () { setMuted(!muted); });
   vol.addEventListener("input", function () {
     if (muted && vol.value > 0) setMuted(false); else applyGain();

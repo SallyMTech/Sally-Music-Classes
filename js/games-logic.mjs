@@ -100,7 +100,7 @@ export function applyAnswer(progress,question,correct){
  const p={...progress,byGame:{...progress.byGame},
   badges:[...progress.badges],awardedIds:[...progress.awardedIds]};
  if(p.awardedIds.includes(question.id))return {progress:p,award:{coins:0,xp:0},duplicate:true,newBadges:[]};
- p.awardedIds.push(question.id);p.answered++;
+ p.awardedIds.push(question.id);if(p.awardedIds.length>500)p.awardedIds=p.awardedIds.slice(-500);p.answered++;
  const award=awardFor(question,correct);
  if(correct){p.correct++;p.byGame[question.game]=(p.byGame[question.game]||0)+1;
   p.streak=(p.streak||0)+1;p.bestStreak=Math.max(p.bestStreak||0,p.streak);
@@ -163,7 +163,7 @@ export function stepRunner(run,action,dt=6){
   if(e.taken||e.at<=prev||e.at>r.distance)continue;
   if(e.lane!==r.lane)continue;
   if(e.kind==="note"){e.taken=true;r.notes++;events.push({type:"note",note:e.note,notes:r.notes});}
-  else if(r.airborne>0){e.taken=true;events.push({type:"jumped_rest"});}
+  else if(r.airborne>0||r.sliding>0){e.taken=true;events.push({type:r.airborne>0?"jumped_rest":"slid_under_rest"});}
   else{e.taken=true;r.hearts--;events.push({type:"hit",hearts:r.hearts});
    if(r.hearts<=0){r.failed=true;events.push({type:"failed"});}}}
  if(!r.failed&&r.distance>=r.goal){r.finished=true;events.push({type:"finished",notes:r.notes});}
@@ -180,7 +180,7 @@ export function applyRunnerRun(progress,run){
           bestNotes:progress.runner?.bestNotes||0}};
  if(p.awardedIds.includes(run.id))
   return {progress:p,award:{coins:0,xp:0},duplicate:true,newBadges:[]};
- p.awardedIds.push(run.id);
+ p.awardedIds.push(run.id);if(p.awardedIds.length>500)p.awardedIds=p.awardedIds.slice(-500);
  const award=runnerAward(run);
  if(run.finished){p.coins+=award.coins;p.xp+=award.xp;p.correct++;
   p.byGame.note_runner=(p.byGame.note_runner||0)+1;
@@ -198,9 +198,9 @@ export function applyRunnerRun(progress,run){
 export const midiFreq=midi=>440*Math.pow(2,(midi-69)/12);
 export const COMPOSER_EXCERPTS=[
  {id:"ode_to_joy",composer:{ar: "بيتهوفن", en: "Beethoven", he: "בטהובן"},
-  piece:{ar: "نشيد الفرح (السمفونية (Symphony) التاسعة / Ode to Joy / Symphony No. 9 / Ode to Joy / Symphony No. 9)", en: "Ode to Joy (Symphony No. 9)", he: "אודה לשמחה (הסימפוניה (Symphony) התשיעית / Ode to Joy / Symphony No. 9 / Ode to Joy / Symphony No. 9)"},
+  piece:{ar: "نشيد الفرح (السمفونية التاسعة / Ode to Joy)", en: "Ode to Joy (Symphony No. 9)", he: "אודה לשמחה (הסימפוניה התשיעית / Ode to Joy)"},
   era:{ar: "العصر الكلاسيكي/الرومانسي المبكر", en: "Classical / early Romantic", he: "התקופה הקלאסית / הרומנטית המוקדמת"},
-  hint:{ar: "ملحن ألماني فقد سمعه تدريجيًا وكتبها في آخر سمفونياته.", en: "A German composer who gradually lost his hearing; from his last symphony.", he: "מלחין גרמני שאיבד בהדרגה (Scale Degree) את שמיעתו; מתוך הסימפוניה (Symphony) האחרונה שלו."},
+  hint:{ar: "ملحن ألماني فقد سمعه تدريجيًا وكتبها في آخر سمفونياته.", en: "A German composer who gradually lost his hearing; from his last symphony.", he: "מלחין גרמני שאיבד בהדרגה את שמיעתו; מתוך הסימפוניה (Symphony) האחרונה שלו."},
   fact:{ar: "بيتهوفن كتب السمفونية (Symphony) التاسعة وهو شبه أصم تمامًا!", en: "Beethoven wrote the Ninth Symphony while almost completely deaf!", he: "בטהובן כתב את הסימפוניה (Symphony) התשיעית כשהיה חירש כמעט לחלוטין!"},
   notes:[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],
          [60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2]]},
@@ -232,7 +232,7 @@ export const COMPOSER_EXCERPTS=[
   fact:{ar: "في الكانون، تعزف الآلات اللحن نفسه لكن كل واحدة تبدأ بعد الأخرى.", en: "In a canon, instruments play the same melody, each starting after the last.", he: "בקנון, הכלים מנגנים את אותה מנגינה, וכל כלי מתחיל אחרי קודמו."},
   notes:[[78,2],[76,2],[74,2],[73,2],[71,2],[69,2],[71,2],[73,2]]},
  {id:"spring",composer:{ar: "فيفالدي", en: "Vivaldi", he: "ויוואלדי"},
-  piece:{ar: "الربيع (الفصول الأربعة / Spring / The Four Seasons / Spring / The Four Seasons)", en: "Spring (The Four Seasons)", he: "האביב (ארבע העונות / Spring / The Four Seasons / Spring / The Four Seasons)"},
+  piece:{ar: "الربيع (الفصول الأربعة / Spring)", en: "Spring (The Four Seasons)", he: "האביב (ארבע העונות / Spring)"},
   era:{ar: "عصر الباروك", en: "Baroque era", he: "תקופת הבארוק"},
   hint:{ar: "ملحن إيطالي كتب موسيقى تصف الفصول والطيور والجداول.", en: "An Italian composer who painted seasons, birds and streams in music.", he: "מלחין איטלקי שצייר במוזיקה עונות, ציפורים ופלגי מים."},
   fact:{ar: "فيفالدي كان يُلقَّب بـ«الكاهن الأحمر» بسبب لون شعره.", en: "Vivaldi was nicknamed 'the Red Priest' because of his hair.", he: "ויוואלדי כונה ״הכומר האדום״ בגלל צבע שערו."},

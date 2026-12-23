@@ -311,7 +311,7 @@
       <input type="checkbox" id="termsAgreed" class="hidden" aria-hidden="true" tabindex="-1">
       <label class="row check"><input type="checkbox" id="consent">
         <span data-ar="قرأت إشعار الخصوصية وأوافق على حفظ بياناتي للأغراض الموضحة فيه (إدارة التسجيل والدروس والدفع)."
-              data-en="I have read the Privacy Notice and agree to my details being stored for the purposes explained there (registration, lessons and payments)." data-he="אני מאשר/ת את שמירת פרטיי לצורך ניהול ההרשמה והשיעורים.">قرأت إشعار الخصوصية وأوافق على حفظ بياناتي للأغراض الموضحة فيه (إدارة التسجيل والدروس والدفع).</span></label>
+              data-en="I have read the Privacy Notice and agree to my details being stored for the purposes explained there (registration, lessons and payments)." data-he="קראתי את הודעת הפרטיות ואני מאשר/ת את שמירת פרטיי למטרות המוסברות בה (הרשמה, שיעורים ותשלומים).">قرأت إشعار الخصوصية وأوافق على حفظ بياناتي للأغراض الموضحة فيه (إدارة التسجيل والدروس والدفع).</span></label>
       <div id="formMsg" aria-live="polite" tabindex="-1"></div>
       <button id="submitBtn" type="submit" class="btn btn-primary btn-big"
         data-ar="إرسال طلب التسجيل لموافقة سالي" data-en="Send registration request for Sally's approval" data-he="שליחת בקשת ההרשמה לאישורה של סאלי">إرسال طلب التسجيل لموافقة سالي</button>
@@ -385,7 +385,7 @@
 <script src="js/config.js"></script>
 <script src="js/site.js"></script>
 <script type="module" src="js/booking.js"></script>
-<script>setTimeout(function(){if(window.__sallyBookingReady)return;var w=document.getElementById("setupWarn"),b=document.getElementById("submitBtn"),f=document.getElementById("fallbackActions");if(w)w.classList.remove("hidden");if(b){b.disabled=true;b.classList.add("hidden");}if(f)f.classList.remove("hidden");},8000);</script>
+<script>setTimeout(function(){if(window.__sallyBookingReady)return;var w=document.getElementById("setupWarn"),b=document.getElementById("submitBtn"),f=document.getElementById("fallbackActions"),a=document.getElementById("agreementStep");if(w)w.classList.remove("hidden");if(a)a.classList.remove("hidden");if(b){b.disabled=true;b.classList.add("hidden");}if(f)f.classList.remove("hidden");},8000);</script>
 <script src="js/background-music.js" defer></script>
 <script src="js/practice-tools.js" defer></script>
 <script src="js/listen.js" defer></script></body>

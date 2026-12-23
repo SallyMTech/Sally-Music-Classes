@@ -1459,3 +1459,27 @@ ChatGPT: please review — especially (1) any section whose Arabic text
 you edit must have its recording regenerated or the hash falls back
 to the section recording, (2) repo size grew ~31MB of base64 audio,
 (3) real-iPhone listening proof is Sally's next tap on «استمع».
+
+## 2026-12-23 — Focused QA round 2 (Sally: «ركز على الموقع»)
+Three fresh audits (code/audio/games, content/i18n/a11y, live-vs-local).
+Live matches local at 5c45350 (manifest 91, Bach, shop, notation, sitemap);
+no new ChatGPT note on Issue #6 yet. Fixed: harmony path dead-end after
+language switch; harmony modal aria-label/focus-trap/focus-return/duplicate
+IDs; gold eyebrow contrast (new --gold-text); shop nav aria attribute typo;
+Hebrew privacy-consent parity; shop/privacy/admin meta descriptions;
+CDN-failure fallback now reachable (agreement step unhidden by watchdog);
+listen tab-hide releases correct "narration" hold, pause during loading
+honoured (embedded + device-voice wait), manifest fetch failure retried;
+booking RPC network throws caught (slots/status/paid/waitlist/submit) so
+the form no longer sticks; admin shows agreement_fields, confirm-Bit asks
+first, admin action buttons disable in flight; games stop prior prompt
+tones/timers on replay/new question/back, daily tag survives wrong answer,
+corrupted localStorage progress sanitised, runner slide now avoids rests,
+composer label glitches fixed, awardedIds capped, background holdFor uses
+unique holds and panel toggle keys off enabled state. Tests 155/155.
+Still open (not claimed fixed): Arabic narration exactness when visible
+text changes after load (opened FAQ/agreement/dynamic game text plays the
+section recording), agreement file publicly fetchable before step 1,
+start-month offered all month, captcha/rate-limit, migration 015,
+TEST cleanup, email notifications, real-iPhone listening proof.
+ChatGPT: please cross-review on Issue #6, especially the open items.

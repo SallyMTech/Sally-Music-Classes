@@ -1,7 +1,7 @@
 /* Sally Music Classes — elegant, warm, playful. Cream / burgundy / gold. */
 :root{
   --cream:#f8f1e5; --paper:#fffaf1; --burgundy:#5c1f2e; --burgundy2:#7a2a3d;
-  --gold:#b98a4b; --gold-soft:#e8d3ae; --ink:#37261f; --muted:#7a665d;
+  --gold:#b98a4b; --gold-text:#7a521e; --gold-soft:#e8d3ae; --ink:#37261f; --muted:#7a665d;
   --ok:#276749; --bad:#9b2c2c; --radius:20px;
   --shadow:0 14px 40px rgba(92,31,46,.13);
 }
@@ -16,7 +16,7 @@ a{color:var(--burgundy2)}
 .hidden{display:none!important}
 .small{color:var(--muted);font-size:.94rem}
 .center{text-align:center}
-.eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;font-size:.86rem;margin:0 0 .4rem}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text);font-weight:700;font-size:.86rem;margin:0 0 .4rem}
 .section{max-width:1080px;margin:auto;padding:3.4rem 1.2rem}
 .section-alt{background:linear-gradient(180deg,transparent,rgba(232,211,174,.35),transparent);border-radius:36px}
 .section-head{text-align:center;max-width:720px;margin:0 auto 2rem}
@@ -30,7 +30,7 @@ a{color:var(--burgundy2)}
 .brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;margin-inline-end:auto}
 .brand-logo{border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:var(--paper)}
 .brand-name{font-size:1.12rem;font-weight:700}
-.brand-name em{font-style:normal;color:var(--gold)}
+.brand-name em{font-style:normal;color:var(--gold-text)}
 .mainnav{display:flex;gap:.35rem;flex-wrap:wrap}
 .mainnav a{text-decoration:none;color:var(--burgundy);padding:.45rem .8rem;border-radius:999px;font-weight:700}
 .mainnav a:hover{background:#f1e2cb}

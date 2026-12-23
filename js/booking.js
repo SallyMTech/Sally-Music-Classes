@@ -273,7 +273,7 @@ if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;
  $("submitBtn").classList.add("hidden");$("fallbackActions").classList.remove("hidden");}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
  if(error){renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;}
- else renderSlots(data);});}
+ else renderSlots(data);}).catch(()=>{renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;});}
 // Approval-before-Bit: after registering, the student gets a private status
 // link (registration id + one-time token; DB stores only the token hash).
 // Bit is rendered ONLY when the token-verified status RPC says Sally
@@ -291,8 +291,8 @@ const fmtDT=v=>new Date(v).toLocaleString(locale(),{dateStyle:"medium",timeStyle
 function statusUrl(reg){return `${location.origin}${location.pathname}?reg=${reg.registration_id}&token=${reg.status_token}#register`;}
 async function checkStatus(ref,quiet=false){
  if(!sb||!ref)return;
- const {data,error}=await sb.rpc("get_registration_status",
-  {p_registration_id:ref.registration_id,p_status_token:ref.status_token});
+ let data,error;try{({data,error}=await sb.rpc("get_registration_status",
+  {p_registration_id:ref.registration_id,p_status_token:ref.status_token}));}catch(e){error=e;}
  const st=Array.isArray(data)?data[0]:data;
  const box=$("statusBox");box.classList.remove("hidden");
  if(error||!st){box.innerHTML=`<div class="msg err">${L("تعذّر العثور على طلب التسجيل. تحققوا من الرابط الخاص بكم.","Could not find the registration request. Check your private link.","לא ניתן היה למצוא את בקשת ההרשמה. בדקו את הקישור הפרטי שלכם.")}</div>`;return;}
@@ -314,8 +314,8 @@ async function checkStatus(ref,quiet=false){
    <button type="button" id="paidBtn">${L("دفعت عبر Bit","I paid by Bit","שילמתי ב-Bit")}</button>
    <div id="paidMsg" aria-live="polite"></div>`;
   $("paidBtn").onclick=async()=>{
-   const {error:e2}=await sb.rpc("mark_payment_submitted",
-    {p_registration_id:ref.registration_id,p_status_token:ref.status_token});
+   let e2;try{({error:e2}=await sb.rpc("mark_payment_submitted",
+    {p_registration_id:ref.registration_id,p_status_token:ref.status_token}));}catch(e){e2=e;}
    $("paidMsg").innerHTML=e2?`<div class="msg err">${L("تعذّر تسجيل الدفع. حاولوا مجددًا.","Could not record the payment. Please try again.","לא ניתן היה לרשום את התשלום. נסו שוב.")}</div>`
     :`<div class="msg ok">${L("شكرًا! أُبلغت سالي بالدفع وستؤكّد الاستلام وتثبيت التسجيل.","Thank you! Sally has been notified and will confirm receipt and finalise registration.","תודה! סאלי קיבלה הודעה על התשלום ותאשר את הקבלה ואת ההרשמה.")}</div>`;};
  }else if(st.status==="confirmed"){
@@ -347,10 +347,10 @@ $("regForm").addEventListener("submit",async e=>{
   const wv=validateWaitlist(input);
   if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(wv.errors)}</div>`;$("formMsg").focus();return;}
   $("submitBtn").disabled=true;
-  const {data,error}=await sb.rpc("join_waitlist",{p_full_name:input.fullName.trim(),
+  let data,error;try{({data,error}=await sb.rpc("join_waitlist",{p_full_name:input.fullName.trim(),
    p_phone:input.phone.trim(),p_email:input.email.trim()||null,p_start_month:input.startMonth,
    p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion,
-   ...agreementRpcParams(input)});
+   ...agreementRpcParams(input)}));}catch(e){error=e;}
   $("submitBtn").disabled=false;
   if(error){$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر الانضمام لقائمة الانتظار. حاولوا مجددًا.","Could not join the waitlist. Please try again.","לא ניתן היה להצטרף לרשימת ההמתנה. נסו שוב.")}</div>`;return;}
   const row=Array.isArray(data)?data[0]:data;
@@ -365,18 +365,18 @@ $("regForm").addEventListener("submit",async e=>{
    :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;$("formMsg").focus();return;}
  $("submitBtn").disabled=true;$("formMsg").innerHTML=`<div class="msg warn">${L("جارٍ تأكيد توفّر الموعد…","Confirming the time is available…","מאשרים שהמועד פנוי…")}</div>`;
  // Availability is confirmed by the DB hold BEFORE any Bit button is shown.
- const {data,error}=await sb.rpc("create_registration",{p_full_name:input.fullName.trim(),
+ let data,error;try{({data,error}=await sb.rpc("create_registration",{p_full_name:input.fullName.trim(),
   p_phone:input.phone.trim(),p_email:input.email.trim()||null,
   p_slot_id:input.slotId,p_start_month:input.startMonth,
   p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion,
-  ...agreementRpcParams(input)});
+  ...agreementRpcParams(input)}));}catch(e){error={message:String(e&&e.message||e)};}
  if(error){$("submitBtn").disabled=false;
   $("formMsg").innerHTML=`<div class="msg err">${String(error.message).includes("terms_not_agreed")||String(error.message).includes("signature_required")
    ?L("يجب فتح الاتفاقية وكتابة الموافقة والتوقيع قبل التسجيل — بدون توقيع لا يمكن التسجيل.","You must open the agreement, type your agreement and sign before registering — registration is impossible without a signature.","יש לפתוח את ההסכם, לכתוב את ההסכמה ולחתום לפני ההרשמה — ללא חתימה לא ניתן להירשם.")
    :String(error.message).includes("slot_unavailable")
    ?L("عذرًا، هذا الموعد لم يعد متاحًا. اختاروا من المواعيد المعروضة.","Sorry, this time is no longer available. Choose from the times shown.","מצטערים, מועד זה כבר אינו פנוי. בחרו מהמועדים המוצגים.")
    :L("حدث خطأ. تحققوا من البيانات وحاولوا مجددًا.","An error occurred. Check your details and try again.","אירעה שגיאה. בדקו את הפרטים ונסו שוב.")}</div>`;
-  const {data:avail}=await sb.rpc("get_slot_availability");if(avail)renderSlots(avail);return;}
+  try{const {data:avail}=await sb.rpc("get_slot_availability");if(avail)renderSlots(avail);}catch(e){}return;}
  const reg=Array.isArray(data)?data[0]:data;
  // Sally must approve first: NO Bit button here, whatever the hold state.
  const slot=SLOTS.find(s=>s.id===input.slotId);
