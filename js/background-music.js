@@ -90,7 +90,7 @@
   }
   function start() {
     if (!enabled || holds.size) return;
-    load().then(function (a) { if (a && enabled) { applyGain(); a.play().catch(function () {}); } labels(); });
+    load().then(function (a) { if (a && enabled && !holds.size) { applyGain(); a.play().catch(function () {}); } labels(); });
   }
   function stop() { if (audio) audio.pause(); labels(); }
   function setEnabled(on) {
@@ -136,7 +136,6 @@
   function firstInteraction(e) {
     if (e.target && e.target.closest && e.target.closest(".bg-music")) return;
     document.removeEventListener("pointerdown", firstInteraction, true);
-    document.removeEventListener("keydown", firstInteraction, true);
     document.removeEventListener("touchstart", firstInteraction, true);
     interacted = true;
     if (!enabled) return;
@@ -147,8 +146,7 @@
     start();
   }
   document.addEventListener("pointerdown", firstInteraction, true);
-  document.addEventListener("keydown", firstInteraction, true);
-  document.addEventListener("touchstart", firstInteraction, true);
+    document.addEventListener("touchstart", firstInteraction, true);
   document.addEventListener("sally-lang", labels);
   labels();
   window.SallyBackgroundMusic = { stop: stop, start: start, duck: duck, hold: hold, release: release, holdFor: holdFor,

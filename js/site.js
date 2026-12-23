@@ -120,7 +120,8 @@
       ["knowledge.html","موسوعة الموسيقى","Music Knowledge","אנציקלופדיית המוזיקה"],
       ["harmony.html","الهارموني (Harmony)","Harmony","הרמוניה (Harmony)"],
       ["bagrut.html","تحضير البجروت","Bagrut Prep","הכנה לבגרות"],
-      ["games.html","عالم سالي الموسيقي","Sally Music World","עולם המוזיקה של סאלי"]
+      ["games.html","عالم سالي الموسيقي","Sally Music World","עולם המוזיקה של סאלי"],
+      ["shop.html","المتجر","Shop","חנות"]
     ].forEach(function (item) {
       var a = document.createElement("a");
       a.href = item[0];

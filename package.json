@@ -3,7 +3,7 @@
  "private": true,
  "type": "module",
  "scripts": {
-  "test": "node --test tests/logic.test.mjs tests/games.test.mjs tests/ux.test.mjs tests/content.test.mjs tests/polish.test.mjs tests/images.test.mjs tests/harmony.test.mjs tests/i18n.test.mjs tests/terms.test.mjs tests/legal.test.mjs tests/fonts.test.mjs tests/piano-education.test.mjs tests/audio-quality.test.mjs tests/security.test.mjs tests/approval-bit.test.mjs tests/admin-recovery.test.mjs tests/shop.test.mjs",
+  "test": "node --test tests/logic.test.mjs tests/games.test.mjs tests/ux.test.mjs tests/content.test.mjs tests/polish.test.mjs tests/images.test.mjs tests/harmony.test.mjs tests/i18n.test.mjs tests/terms.test.mjs tests/legal.test.mjs tests/fonts.test.mjs tests/piano-education.test.mjs tests/audio-quality.test.mjs tests/security.test.mjs tests/approval-bit.test.mjs tests/admin-recovery.test.mjs tests/shop.test.mjs tests/qa-2026-12-23.test.mjs",
   "check": "node --check js/booking.js && node --check js/admin.js && node --check js/logic.mjs && node --check js/games.js && node --check js/games-logic.mjs && node --check js/site.js && node --check js/background-music.js && node --check js/practice-tools.js && node --check js/harmony.js && node --check js/harmony-logic.mjs && node --check js/musical-terms.mjs && node --check js/listen.js && node --check js/agreement-text.mjs"
  }
 }

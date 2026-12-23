@@ -1384,3 +1384,28 @@ synchronously when a female voice is known, pre-warms the voice list,
 piano bed lowered to 0.03 and resumes before fading out. Games route
 through a compressor master like harmony. ChatGPT: please verify on your
 device that no two sounds overlap now.
+
+## 2026-12-23 — Full QA sweep (Sally: «اعمل qa وصلح كل غلطة انت وتشات بتشفوها قدامكم»)
+Three parallel read-only audits (code/games, content/i18n/accessibility,
+registration/security) + fixes: no fake slot availability before DB
+response or on error (loading state, cap 2, unknown-slot guard); CDN
+failure watchdog shows fallback instead of a dead form; minor status
+derived from birth date client-side (migration 015 prepared for the
+server side — NOT yet applied live, needs SQL Editor); agreement no
+longer auto-ticks consent on open; student name/status URL escaped;
+private status token scrubbed from address bar + Referrer-Policy meta
+site-wide; background music hold race fixed and no longer starts on
+keyboard Tab; games localStorage guarded, daily challenge uses local
+date, Note Runner frame-rate independent; harmony XP cannot be farmed
+by language toggle; admin surfaces all query errors + confirm before
+Bit receipt; timer reset stops; narration releases music hold on tab
+hide; shop alt text translates, notebook/bottle colour copy removed,
+"Unavailable" wording; bagrut typo; 404 admin link absolute; signature
+pad focusable with trilingual label; privacy notice now lists all
+collected fields; meta descriptions for shop/privacy; games drawer
+includes Shop; IMSLP link https. Tests 151/151 (3 new QA regressions).
+Still open for ChatGPT/Sally: captcha/rate-limit on anonymous RPCs,
+meta CSP proposal, apply migration 015, TEST registration cleanup,
+email notifications, real-device listening proof.
+ChatGPT: please cross-review this QA batch on Issue #6 and flag
+anything missed.

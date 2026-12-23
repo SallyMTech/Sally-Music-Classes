@@ -7,7 +7,7 @@ const authQuery=new URLSearchParams(location.search);
 const authLinkType=authHash.get("type")||authQuery.get("type")||"";
 const authLinkError=authHash.get("error_description")||authQuery.get("error_description")||"";
 let authLinkMode=["recovery","invite"].includes(authLinkType);
-const $=id=>document.getElementById(id);const sb=getSupabase();
+const $=id=>document.getElementById(id);window.__sallyAdminReady=true;const sb=getSupabase();
 let regs=[],students=[],cache={payments:[],waitlist:[],progress:[]};
 const lang=()=>["ar","en","he"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
 const L=(ar,en,he)=>lang()==="he"?he:lang()==="en"?en:ar;
@@ -15,20 +15,20 @@ const locale=()=>lang()==="he"?"he-IL":lang();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 if(!sb)$("setupWarn").classList.remove("hidden");
 async function load(){
- const [{data:r,error:e1},{data:p},{data:st},{data:pr},{data:wl}]=await Promise.all([
+ const [{data:r,error:e1},{data:p,error:e2},{data:st,error:e3},{data:pr,error:e4},{data:wl,error:e5}]=await Promise.all([
   sb.from("registrations").select("*,students(full_name,phone,email),slots(starts_at,ends_at)").order("created_at",{ascending:false}),
   sb.from("payments").select("*,registrations(start_month)").order("period_month",{ascending:false}),
   sb.from("students").select("*").order("full_name"),
   sb.from("progress_entries").select("*,students(full_name)").order("lesson_date",{ascending:false}).limit(50),
   sb.from("waitlist").select("*").order("created_at",{ascending:true})]);
- if(e1){$("dashMsg").innerHTML=`<div class="msg err">${L("ما قدرنا نحمّل الطلبات. حدّثي الصفحة وحاولي مرة تانية.","We could not load the requests. Refresh the page and try again.","לא הצלחנו לטעון את הבקשות. רענני את העמוד ונסי שוב.")}</div>`;return;}
+ if(e1||e2||e3||e4||e5){$("dashMsg").innerHTML=`<div class="msg err">${L("ما قدرنا نحمّل الطلبات. حدّثي الصفحة وحاولي مرة تانية.","We could not load the requests. Refresh the page and try again.","לא הצלחנו לטעון את הבקשות. רענני את העמוד ונסי שוב.")}</div>`;return;}
  regs=r||[];students=st||[];cache={payments:p||[],waitlist:wl||[],progress:pr||[]};renderRegs();renderStats(p||[],wl||[]);
  $("payments").innerHTML=(p||[]).map(x=>`<tr><td>${esc(x.period_month)}${x.period_month===x.registrations?.start_month?L(" (أول دفعة — شهر البدء)"," (first payment — start month)"," (תשלום ראשון — חודש ההתחלה)"):""}</td>
-  <td>${esc(x.registrations?.start_month||"")}</td><td>${x.amount_ils} ₪</td>
+  <td>${esc(x.registrations?.start_month||"")}</td><td>${esc(x.amount_ils)} ₪</td>
   <td>${x.status==="received"?L("تم الاستلام ✓","Received ✓","התקבל ✓"):L("مستحقة","Due","לתשלום")}</td>
   <td>${x.status==="due"?`<button data-pay="${x.id}">${L("تأكيد استلام Bit","Confirm Bit receipt","אישור קבלת Bit")}</button>`:""}</td></tr>`).join("")
   ||`<tr><td colspan="5">${L("لا دفعات بعد.","No payments yet.","אין תשלומים עדיין.")}</td></tr>`;
- document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{
+ document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{if(!confirm(L("تأكيد استلام دفعة Bit؟","Confirm Bit payment received?","לאשר קבלת תשלום Bit?")))return;
   const{error}=await sb.rpc("admin_mark_payment_received",{p_payment_id:b.dataset.pay});
   if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
  $("waitlist").innerHTML=(wl||[]).map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.full_name)}</td>

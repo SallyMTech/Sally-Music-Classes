@@ -76,7 +76,7 @@
     else clearInterval(timerInt);
     render();
   });
-  resetBtn.addEventListener("click", function () { seconds = 0; render(); });
+  resetBtn.addEventListener("click", function () { seconds = 0; timerOn = false; clearInterval(timerInt); render(); });
   document.addEventListener("sally-lang", render);
   render();
 })();

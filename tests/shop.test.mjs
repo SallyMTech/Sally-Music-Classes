@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 test('shop: concept catalog, exact logo, monochrome, all out of stock, no sales',()=>{
  const s=read('shop.html');
- for(const ok of ['T-shirt','Winter hoodie','Sweatshirt','Music manuscript notebook','Reusable water bottle','Out of stock','غير متوفر','אזל מהמלאי','white, black, gray','gov.il/he/pages/returns','المنتجات غير متوفرة حاليًا.','Products are currently unavailable.','המוצרים אינם זמינים כעת.'])assert.ok(s.includes(ok),ok);
+ for(const ok of ['T-shirt','Winter hoodie','Sweatshirt','Music manuscript notebook','Reusable water bottle','Unavailable','غير متوفر','אזל מהמלאי','white, black, gray','gov.il/he/pages/returns','المنتجات غير متوفرة حاليًا.','Products are currently unavailable.','המוצרים אינם זמינים כעת.'])assert.ok(s.includes(ok),ok);
  assert.equal((s.match(/class="shop-photo" data-b64-src="assets\/shop\//g)||[]).length,5);
  for(const img of ['tshirt','hoodie','sweatshirt','notebook','bottle'])assert.ok(fs.existsSync(new URL('../assets/shop/'+img+'.jpg.b64',import.meta.url)),img);
  assert.equal((s.match(/button type="button" disabled/g)||[]).length,5);

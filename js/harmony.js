@@ -203,8 +203,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     function save() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }
     function render() {
       var lang = L(), lvl = HARMONY_LEVELS[progress.level - 1];
-      if (!current) current = nextHarmonyQuestion(progress);
-      answered = false;
+      if (!current) { current = nextHarmonyQuestion(progress); answered = false; }
       var chips = HARMONY_LEVELS.map(function (l) {
         var state = l.level === progress.level ? " current" : l.level <= progress.unlocked ? " unlocked" : " locked";
         return '<button type="button" class="harmony-level-chip' + state + '" data-level="' + l.level + '"' +

@@ -6,9 +6,10 @@ import {NOTES,ISLANDS,BADGES,noteFreq,scaleFreqs,scaleStepPattern,
  pianoKeyMidi,PIANO_KEYS,makeMemoryQuestion,dailyChallenge,starsForMastery,levelProgress,SFX_CUES} from "./games-logic.mjs";
 const $=id=>document.getElementById(id);
 const LS_KEY="sally-music-world-guest-v1";
-let lang=["ar","en","he"].includes(localStorage.getItem("sally-lang"))?localStorage.getItem("sally-lang"):["ar","en","he"].includes(localStorage.getItem("sally-music-world-lang"))?localStorage.getItem("sally-music-world-lang"):"ar";
+const lsGet=k=>{try{return localStorage.getItem(k);}catch{return null;}};
+let lang=["ar","en","he"].includes(lsGet("sally-lang"))?lsGet("sally-lang"):["ar","en","he"].includes(lsGet("sally-music-world-lang"))?lsGet("sally-music-world-lang"):"ar";
 let progress=(()=>{try{return {...emptyGuestProgress(),
- ...JSON.parse(localStorage.getItem(LS_KEY)||"{}")};}catch{return emptyGuestProgress();}})();
+ ...JSON.parse(lsGet(LS_KEY)||"{}")};}catch{return emptyGuestProgress();}})();
 const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(progress));}catch{}};
 const T={
  ar:{dir:"rtl",title:"عالم سالي الموسيقي",sub:"العبوا، اسمعوا، واجمعوا النجوم الموسيقية",
@@ -148,7 +149,7 @@ function renderProfile(){
  $("stats").textContent=t().stats(progress,levelForXp(progress.xp))+
   (t().combo(progress.streak||0)?" · "+t().combo(progress.streak||0):"");
  const fill=$("xpFill");if(fill)fill.style.width=Math.round(levelProgress(progress.xp).ratio*100)+"%";
- const today=new Date().toISOString().slice(0,10);
+ const today=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;})();
  const db=$("dailyBtn");if(db){db.textContent=t().daily;
   $("dailyNote").textContent=(progress.dailyDone||[]).includes(today)?t().dailyDone:"";}
  $("badges").innerHTML=progress.badges.map(id=>{
@@ -197,7 +198,7 @@ document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{
  progress.avatar={...progress.avatar,color:b.dataset.color};save();renderProfile();});
 $("accessory").onchange=e=>{progress.avatar={...progress.avatar,accessory:e.target.value};
  save();renderProfile();};
-$("dailyBtn").onclick=()=>{const today=new Date().toISOString().slice(0,10);
+$("dailyBtn").onclick=()=>{const today=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;})();
  const d=dailyChallenge(today);$("difficulty").value=d.difficulty;
  if(d.game==="note_runner")return startGame(d.game);
  startGame(d.game);question.daily=today;};
@@ -461,10 +462,13 @@ function drawRunner(){
   g.fillStyle="#7a2a3d";g.fillRect(20,14,(W-40)*Math.min(1,run.distance/run.goal),10);}}
 function stopRunner(){if(runRaf)cancelAnimationFrame(runRaf);runRaf=null;
  $("runnerPauseBtn").disabled=true;}
-function runnerLoop(){
- if(!run||runPaused)return;
+let runnerLastTs=null;
+function runnerLoop(ts){
+ if(!run||runPaused){runnerLastTs=null;return;}
+ const dt=runnerLastTs&&ts?Math.min(3,Math.max(0.25,(ts-runnerLastTs)/16.667)):1;
+ runnerLastTs=ts||null;
  const wasAirborne=run.airborne>0,move=pendingMove;
- const step=stepRunner(run,pendingMove,5);pendingMove=null;run=step.run;
+ const step=stepRunner(run,pendingMove,5*dt);pendingMove=null;run=step.run;
  if(move==="jump"&&run.airborne>0)sfx("jump");
  if(wasAirborne&&run.airborne<=0)sfx("land");
  for(const ev of step.events){

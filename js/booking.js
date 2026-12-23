@@ -29,7 +29,9 @@ function renderSlots(avail){
   $("slots").innerHTML=`<div class="msg warn">${L("جميع مواعيد الجمعة محجوزة حاليًا. املأوا بياناتكم للانضمام إلى قائمة الانتظار — لا يُطلب أي دفع عبر Bit لقائمة الانتظار.","All Friday times are currently booked. Fill in your details to join the waitlist — no Bit payment is requested for the waitlist.","כל מועדי יום שישי תפוסים כרגע. מלאו את פרטיכם כדי להצטרף לרשימת ההמתנה — לא נדרש תשלום ב-Bit עבור רשימת ההמתנה.")}</div>`;
   $("submitBtn").textContent=L("الانضمام إلى قائمة الانتظار","Join the waitlist","הצטרפות לרשימת ההמתנה");return;}
  waitlistMode=false;$("submitBtn").textContent=L("إرسال طلب التسجيل لموافقة سالي","Send registration request for Sally's approval","שליחת בקשת הרשמה לאישור סאלי");
- const visible=avail?avail.filter(x=>x.available):SLOTS.slice(0,2).map(s=>({slot_id:s.id,starts_at:s.start,ends_at:s.end}));
+ if(!avail){$("slots").innerHTML=`<div class="msg warn" aria-live="polite">${L("جارٍ تحميل المواعيد المتاحة…","Loading available times…","טוען מועדים פנויים…")}</div>`;return;}
+ const visible=avail.filter(x=>x.available&&SLOTS.some(s=>s.id===x.slot_id)).slice(0,2);
+ if(!visible.length){$("slots").innerHTML=`<div class="msg warn">${L("لا مواعيد متاحة للعرض حاليًا. حاولوا لاحقًا أو تواصلوا مع سالي.","No times are available to show right now. Please try later or contact Sally.","אין מועדים פנויים להצגה כרגע. נסו מאוחר יותר או פנו לסאלי.")}</div>`;return;}
  $("slots").innerHTML=visible.map(a=>{const s=SLOTS.find(x=>x.id===a.slot_id);
   return `<button type="button" class="slot" role="radio" aria-checked="${selectedSlot===s.id}"
    data-slot="${s.id}">${L("الجمعة","Friday","יום שישי")}<br><strong>${s.start}–${s.end}</strong><br>
@@ -88,7 +90,7 @@ function renderAgreement(){
 function openAgreement(){
  const viewer=$("agreementViewer");
  renderAgreement();viewer.classList.remove("hidden");
- agreementOpened=true;$("termsAgreed").checked=true;
+ agreementOpened=true;
  $("agreementOpenedMsg").textContent=L("✓ فُتحت الاتفاقية — اقرأوها كاملة ثم اكتبوا الموافقة ووقّعوا بالأسفل.",
   "✓ Agreement opened — read it fully, then type your agreement and sign below.",
   "✓ ההסכם נפתח — קראו אותו במלואו, ולאחר מכן כתבו את הסכמתכם וחתמו למטה.");
@@ -266,11 +268,11 @@ $("sendShareBtn").addEventListener("click",async()=>{
   fallbackMsg("جهازكم لا يدعم إرسال صورة التوقيع مباشرة — نزّلنا صورة التوقيع ونسخنا نص الطلب؛ أرفقوا الصورة مع إيميل الطلب أو رسالة إنستغرام.",
    "Your device does not support sending the signature image directly — we downloaded the signature image and copied the request text; attach the image to the request email or Instagram message.",
    "המכשיר שלכם אינו תומך בשליחת תמונת החתימה ישירות — הורדנו את תמונת החתימה והעתקנו את נוסח הבקשה; צרפו את התמונה לאימייל הבקשה או להודעת האינסטגרם.");}});
-const sb=getSupabase();
+window.__sallyBookingReady=true;const sb=getSupabase();
 if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;
  $("submitBtn").classList.add("hidden");$("fallbackActions").classList.remove("hidden");}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
- if(error){$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;}
+ if(error){renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;}
  else renderSlots(data);});}
 // Approval-before-Bit: after registering, the student gets a private status
 // link (registration id + one-time token; DB stores only the token hash).
@@ -332,8 +334,10 @@ async function checkStatus(ref,quiet=false){
    st.status==="approved_pending_payment"&&st.payment_submitted_at?15000:0);
  if(!quiet)box.scrollIntoView({behavior:"smooth"});}
 const qs=new URLSearchParams(location.search);
-if(sb&&qs.get("reg")&&qs.get("token"))
+if(sb&&qs.get("reg")&&qs.get("token")){
  checkStatus({registration_id:qs.get("reg"),status_token:qs.get("token")});
+ // Scrub the private token from the address bar/history after reading it.
+ try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
 $("regForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!sb)return;
  const input={fullName:$("fullName").value,phone:$("phone").value,email:$("email").value,
@@ -379,11 +383,11 @@ $("regForm").addEventListener("submit",async e=>{
  $("regForm").classList.add("hidden");
  const box=$("statusBox");box.classList.remove("hidden");
  box.innerHTML=`<div class="msg ok">${L(
-  `<strong>تم استلام طلب التسجيل ✓</strong><br>موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${input.fullName.trim()} حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>. لا تدفعوا عبر Bit بعد — وصل طلبكم لسالي للموافقة، وأول ما توافق بيظهر زر Bit على رابط المتابعة الخاص فيكم، ومهلة الدفع 24 ساعة من الموافقة.`,
-  `<strong>Registration request received ✓</strong><br>Friday ${slot.start}–${slot.end} is held temporarily for ${input.fullName.trim()} until ${fmtDT(reg.hold_expires_at)}, <strong>awaiting Sally's approval</strong>. Do not pay by Bit yet — your request has reached Sally for approval, and the Bit button will appear on your private status link as soon as she approves, with 24 hours to pay.`,
-  `<strong>בקשת ההרשמה התקבלה ✓</strong><br>יום שישי ${slot.start}–${slot.end} שמור זמנית עבור ${input.fullName.trim()} עד ${fmtDT(reg.hold_expires_at)}, <strong>בציפייה לאישור סאלי</strong>. אל תשלמו ב-Bit עדיין — בקשתכם הגיעה לסאלי לאישור, וכפתור ה-Bit יופיע בקישור המעקב הפרטי שלכם מיד לאחר אישורה, עם 24 שעות לתשלום.`)}</div>
+  `<strong>تم استلام طلب التسجيل ✓</strong><br>موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${escHtml(input.fullName.trim())} حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>. لا تدفعوا عبر Bit بعد — وصل طلبكم لسالي للموافقة، وأول ما توافق بيظهر زر Bit على رابط المتابعة الخاص فيكم، ومهلة الدفع 24 ساعة من الموافقة.`,
+  `<strong>Registration request received ✓</strong><br>Friday ${slot.start}–${slot.end} is held temporarily for ${escHtml(input.fullName.trim())} until ${fmtDT(reg.hold_expires_at)}, <strong>awaiting Sally's approval</strong>. Do not pay by Bit yet — your request has reached Sally for approval, and the Bit button will appear on your private status link as soon as she approves, with 24 hours to pay.`,
+  `<strong>בקשת ההרשמה התקבלה ✓</strong><br>יום שישי ${slot.start}–${slot.end} שמור זמנית עבור ${escHtml(input.fullName.trim())} עד ${fmtDT(reg.hold_expires_at)}, <strong>בציפייה לאישור סאלי</strong>. אל תשלמו ב-Bit עדיין — בקשתכם הגיעה לסאלי לאישור, וכפתור ה-Bit יופיע בקישור המעקב הפרטי שלכם מיד לאחר אישורה, עם 24 שעות לתשלום.`)}</div>
   <p><strong>${L("رابط المتابعة الخاص بكم","Your private status link","קישור המעקב הפרטי שלכם")}</strong> (${L("احفظوه ولا تشاركوه","save it and do not share it","שמרו אותו ואל תשתפו אותו")}):</p>
-  <input readonly dir="ltr" value="${statusUrl(reg)}" onclick="this.select()">
+  <input readonly dir="ltr" value="${escAttr(statusUrl(reg))}" onclick="this.select()">
   <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
  $("recheckBtn").onclick=()=>checkStatus(reg);
  scheduleStatusPoll(reg,10000);

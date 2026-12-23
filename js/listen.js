@@ -396,7 +396,9 @@
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && current && !speechSynthesis.paused) {
-      speechSynthesis.pause(); pausePiano(); refresh();
+      speechSynthesis.pause(); pausePiano();
+      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("listen");
+      refresh();
     }
   });
   refresh();

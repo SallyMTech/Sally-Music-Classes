@@ -14,6 +14,13 @@ export const TERMS_SHA256="16e2b8d40f395fadbc88ba5ad017d82ac888430ebedea8eebbe23
 export const TYPED_AGREEMENTS=["אני מאשר/ת","אני מאשר","אני מאשרת","أنا موافق","أنا موافقة","انا موافق","انا موافقة"];
 export function normalizeTypedAgreement(v){
  return String(v||"").trim().replace(/\s+/g," ").replace(/[.!。]+$/,"");}
+export function isMinorBirthDate(dob,from=new Date()){
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||"");if(!m)return null;
+ const b=new Date(+m[1],+m[2]-1,+m[3]);
+ if(b.getFullYear()!==+m[1]||b.getMonth()!==+m[2]-1||b.getDate()!==+m[3])return null;
+ const t=new Date(from);let age=t.getFullYear()-b.getFullYear();
+ if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))age--;
+ return age<18;}
 export function validateSignedAgreement(input,from=new Date()){
  const errors=[];
  if(input?.agreementOpened!==true)errors.push("agreementNotOpened");
@@ -23,10 +30,12 @@ export function validateSignedAgreement(input,from=new Date()){
  if(!/^[0-9]{5,9}$/.test(String(input?.signerId||"").trim()))errors.push("signerId");
  const rel=input?.signerRelationship;
  if(!["self","parent","guardian"].includes(rel))errors.push("signerRelationship");
- if(input?.studentIsMinor===true&&rel==="self")errors.push("minorNeedsParent");
+ const dobMinor=isMinorBirthDate(input?.agreementFields?.studentBirthDate,from);
+ const isMinor=input?.studentIsMinor===true||dobMinor===true;
+ if(isMinor&&rel==="self")errors.push("minorNeedsParent");
  const d=input?.signatureDate;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))errors.push("signatureDate");
- else{const dt=new Date(d+"T12:00:00");const today=new Date(from);today.setHours(23,59,59,999);
+ else{const dt=new Date(d+"T12:00:00");if(dt.toISOString().slice(0,10)!==d)errors.push("signatureDate");const today=new Date(from);today.setHours(23,59,59,999);
   if(isNaN(dt)||dt>today||dt<new Date(today.getTime()-31*86400e3))errors.push("signatureDate");}
  const sig=String(input?.signaturePngBase64||"");
  if(!/^[A-Za-z0-9+/=\s]+$/.test(sig)||sig.replace(/\s/g,"").length<400
@@ -36,10 +45,10 @@ export function validateSignedAgreement(input,from=new Date()){
  const f=input?.agreementFields||{};
  const req=(k,min=1)=>{if(String(f[k]||"").trim().length<min)errors.push("agreementField:"+k);};
  req("studentFirstName",1);req("studentLastName",1);req("studentSchool",1);req("studentClass",1);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(f.studentBirthDate||"")||isNaN(new Date(f.studentBirthDate+"T12:00:00"))||new Date(f.studentBirthDate+"T12:00:00")>new Date())errors.push("agreementField:studentBirthDate");
+ if(isMinorBirthDate(f.studentBirthDate,from)===null||new Date(f.studentBirthDate+"T12:00:00")>new Date())errors.push("agreementField:studentBirthDate");
  if(!/^[0-9]{5,9}$/.test(String(f.studentId||"").trim()))errors.push("agreementField:studentId");
  if(!/^\d{1,2}$/.test(String(f.priorPianoYears??"").trim())||Number(f.priorPianoYears)>30)errors.push("agreementField:priorPianoYears");
- if(input?.studentIsMinor===true){
+ if(isMinor){
   if(!String(f.fatherName||"").trim()&&!String(f.motherName||"").trim())errors.push("agreementField:parentName");
   req("parentAddress",3);
   if(!/^\+?[0-9][0-9\s-]{7,17}$/.test(String(f.parentPhone||"").trim()))errors.push("agreementField:parentPhone");
@@ -105,7 +114,7 @@ export function canShowBit(reg,now=new Date()){
  // (approved_pending_payment inside the payment window, or confirmed).
  // pending_approval/rejected/expired/cancelled: never.
  if(reg&&"terms_agreed_at" in reg&&!reg.terms_agreed_at)return false;
- if(reg?.bit_allowed===false&&reg?.status!=="confirmed")return false;
+ if(reg?.bit_allowed===false)return false;
  return reg?.status==="confirmed"
   ||(reg?.status==="approved_pending_payment"
      &&new Date(reg.payment_expires_at||reg.hold_expires_at)>now);}
@@ -113,6 +122,8 @@ export function validateWaitlist(input,from=new Date()){
  const errors=[];
  if(!input?.fullName||input.fullName.trim().length<2)errors.push("name");
  if(!/^\+?[0-9][0-9\s-]{7,17}$/.test((input?.phone||"").trim()))errors.push("phone");
+ if(input?.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()))errors.push("email");
+ if(input?.startMonth&&!isValidStartMonth(input.startMonth,from))errors.push("startMonth");
  if(input?.consent!==true)errors.push("consent");
  if(input?.termsAgreed!==true)errors.push("terms");
  if(input?.termsVersion!==TERMS_VERSION)errors.push("termsVersion");
