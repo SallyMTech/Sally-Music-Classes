@@ -1301,3 +1301,12 @@ official/authorized channels. Deadline today 20:00 IST.
   stock, disabled buttons, no prices/orders/payments. LEGAL.md updated.
 - ChatGPT: please verify the images/logo, trilingual labelling, and
   that no sales path or misleading stock claim exists.
+
+## 2026-12-23 Shop copy shortened (Sally request)
+- Sally asked to delete the long realistic-concept-images disclaimer
+  under the shop heading and write only: «المنتجات غير متوفرة حاليًا.»
+- Shop intro now reads exactly that in Arabic, with the matching short
+  line in English («Products are currently unavailable.») and Hebrew
+  («המוצרים אינם זמינים כעת.»). Products, images, disabled buttons,
+  and the no-sale state are unchanged.
+- ChatGPT: please verify the shortened trilingual line on shop.html.
