@@ -40,7 +40,7 @@ test('headings in side לשונית on every public page, minimalist kept (Sally
  assert.ok(read('js/site.js').includes('drawer.appendChild(nav)'));
  assert.ok(css.includes('Minimalist classic design'));});
 test('listen: soft piano behind calm female voice, toggle, stop sync',()=>{const l=read('js/listen.js');
- for(const ok of ['data-listen-piano','aria-pressed','PIANO_LEVEL = 0.045','startPiano','stopPiano','pausePiano','resumePiano','pickVoice','MALE_NAMES','FEMALE_NAMES','u.pitch = 0.95','sentences(text)','SallyBackgroundMusic'])assert.ok(l.includes(ok),ok);
+ for(const ok of ['data-listen-piano','aria-pressed','PIANO_LEVEL = 0.03','startPiano','stopPiano','pausePiano','resumePiano','pickVoice','MALE_NAMES','FEMALE_NAMES','u.pitch = 0.95','sentences(text)','SallyBackgroundMusic'])assert.ok(l.includes(ok),ok);
  // stop / end / language change all stop piano with the voice
  assert.ok(l.includes('speechSynthesis.cancel();\n    stopPiano()'));
  assert.ok(l.includes('stopPiano(1.4)'));

@@ -99,21 +99,28 @@ const audioPrefs=(()=>{try{return {muted:false,prompt:70,sfx:60,
 let muted=!!audioPrefs.muted,earPromptUntil=0;
 const saveAudioPrefs=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(
  {muted,prompt:Number($("vol").value),sfx:Number($("sfxVol").value)}));}catch{}};
-function audio(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+let master=null;
+function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();
+ master=ctx.createGain();master.gain.value=0.85;
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;
+ master.connect(comp).connect(ctx.destination);}
  if(ctx.state==="suspended")ctx.resume();return ctx;}
+// Game notes pause the background recording for exactly their length,
+// so ear-training prompts are heard cleanly and Bach resumes after.
+const holdBg=ms=>{if(window.SallyBackgroundMusic)window.SallyBackgroundMusic.holdFor(ms);};
 function tone(freq,delay=0,dur=0.9){
- if(muted)return;const ac=audio(),t0=ac.currentTime+delay;
+ if(muted)return;holdBg((delay+dur)*1000+200);const ac=audio(),t0=ac.currentTime+delay;
  const osc=ac.createOscillator(),gain=ac.createGain();
  osc.type="triangle";osc.frequency.value=freq;
  const vol=($("vol").value/100)*0.25;
  gain.gain.setValueAtTime(0,t0);
  gain.gain.linearRampToValueAtTime(vol,t0+0.03);
  gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
- osc.connect(gain).connect(ac.destination);osc.start(t0);osc.stop(t0+dur+0.05);
+ osc.connect(gain).connect(master);osc.start(t0);osc.stop(t0+dur+0.05);
  const harm=ac.createOscillator(),hg=ac.createGain();harm.type="sine";
  harm.frequency.value=freq*2;hg.gain.setValueAtTime(vol*0.35,t0);
  hg.gain.exponentialRampToValueAtTime(0.0001,t0+dur*0.6);
- harm.connect(hg).connect(ac.destination);harm.start(t0);harm.stop(t0+dur);}
+ harm.connect(hg).connect(master);harm.start(t0);harm.stop(t0+dur);}
 const playNote=id=>tone(noteFreq(id));
 const playMidi=(m,delay=0,dur=.8)=>tone(midiFreq(m),delay,dur);
 const playMelody=ids=>ids.forEach((id,i)=>tone(noteFreq(id),i*.48,.75));
@@ -125,13 +132,13 @@ const fanfare=()=>sfx("correct");
 function sfx(name){
  if(muted||performance.now()<earPromptUntil)return;
  const cue=SFX_CUES[name];if(!cue)return;
- const ac=audio(),peak=cue.gain*(Number($("sfxVol").value)/100);
+ holdBg((cue.notes.length*cue.step+cue.dur)*1000+200);const ac=audio(),peak=cue.gain*(Number($("sfxVol").value)/100);
  cue.notes.forEach((m,i)=>{const t0=ac.currentTime+i*cue.step,f=midiFreq(m);
   [[f,"sine",peak],[f*2,"triangle",peak*.35]].forEach(([fr,type,g])=>{
    const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=fr;
    gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(g,t0+.015);
    gn.gain.exponentialRampToValueAtTime(.0001,t0+cue.dur);
-   o.connect(gn).connect(ac.destination);o.start(t0);o.stop(t0+cue.dur+.05);});});}
+   o.connect(gn).connect(master);o.start(t0);o.stop(t0+cue.dur+.05);});});}
 const playScale=(root,kind)=>scaleFreqs(root,kind).forEach((f,i)=>tone(f,i*0.42,0.8));
 
 // --- Profile / map ---

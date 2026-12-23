@@ -35,16 +35,15 @@ test("background music: real CC0 Bach recording with circular player", () => {
   for (const ok of ["BWV 846", "Kimiko Ishizaka", "CC0", "bach-prelude.mp3.b64",
     "bg-music-mute", "setMuted", "🔇 Mute", "🔇 كتم", "השתקה",
     "firstInteraction", "pointerdown", "touchstart", "keydown",
-    "sally-bg-music", "sally-bg-music-muted", "function duck",
-    "ducked ? base * 0.12", "setEnabled",
+    "sally-bg-music", "sally-bg-music-muted", "function hold", "function release", "function holdFor", "setEnabled",
     "Classical piano in the background — Bach first, starts on first tap",
     "بيانو كلاسيكي في الخلفية — باخ أولًا"])
     assert.ok(s.includes(ok), ok);
   assert.ok(!/autoplay\s*=/.test(s), "no autoplay attribute");
   assert.ok(!s.includes("createOscillator"), "synthesized playlist removed");
   const listen = read("js/listen.js");
-  assert.ok(listen.includes("SallyBackgroundMusic.duck(true)"));
-  assert.ok(listen.includes("SallyBackgroundMusic.duck(false)"));
+  assert.ok(listen.includes('hold("narration")'));
+  assert.ok(listen.includes('release("narration")'));
   assert.ok(!listen.includes("SallyBackgroundMusic.stop()"));
   for (const p of pages.filter((x) => x !== "admin.html"))
     assert.ok(read(p).includes("background-music.js"), p);

@@ -48,8 +48,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var stepMs = opts.stepMs || 950;
     var wasPlaying = playingBtn === btn;
     stopPlayback();
-    if (wasPlaying) { if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false); return; }
-    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
+    if (wasPlaying) { if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); return; }
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("harmony");
     var t = audio().currentTime + 0.05;
     groups.forEach(function (group, i) {
       var level = 0.16 / Math.sqrt(Math.max(1, group.length));
@@ -60,7 +60,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     btn.classList.add("is-playing");
     btn.setAttribute("aria-pressed", "true");
     playTimer = setTimeout(function () { stopPlayback();
-      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony");
     }, groups.length * stepMs + 150);
   }
   function lang() {
@@ -170,7 +170,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     wrap.addEventListener("click", function (e) { if (e.target === wrap) closeModal(); });
     document.body.append(wrap); close.focus();
   }
-  function closeModal() { document.querySelectorAll(".harmony-modal").forEach(function (n) { n.remove(); }); }
+  function closeModal() { stopPlayback(); if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); document.querySelectorAll(".harmony-modal").forEach(function (n) { n.remove(); }); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
   document.querySelectorAll(".lesson > h3, .harmony-game > h3, .lesson .lesson-meta").forEach(function (h) {
     h.setAttribute("tabindex", "0"); h.setAttribute("role", "button");

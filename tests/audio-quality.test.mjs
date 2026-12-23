@@ -5,11 +5,11 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
 // Sally rejected synthesized background quality (2026-12-22); 2026-12-23
 // the quality hold ends with a real licensed recording instead.
-test("background music: real CC0 Bach recording, credited, ducking", () => {
+test("background music: real CC0 Bach recording, credited, audio-focus holds", () => {
   const s = read("js/background-music.js");
   for (const ok of ["BWV 846", "Kimiko Ishizaka", "CC0", "bach-prelude.mp3.b64",
-    "commons.wikimedia.org", "bg-music-fab", "function duck",
-    "ducked ? base * 0.12", "firstInteraction", "sally-bg-music"])
+    "commons.wikimedia.org", "bg-music-fab", "function hold", "function release",
+    "function holdFor", "holds.size", "firstInteraction", "sally-bg-music"])
     assert.ok(s.includes(ok), ok);
   assert.ok(!s.includes("Quality hold"), "hold lifted by licensed recording");
   assert.ok(!s.includes("createOscillator"), "no synthesized background");
@@ -21,8 +21,15 @@ test("background music: real CC0 Bach recording, credited, ducking", () => {
   assert.ok(l.includes("exact written text"));
   assert.ok(!l.includes("playNarration"));
   assert.ok(!l.includes("NARRATION"));
-  // Harmony examples duck the background and restore it.
+  // Every other sound pauses the background recording outright and
+  // releases it afterwards: narration, harmony, games, metronome.
+  assert.ok(l.includes('hold("narration")') && l.includes('release("narration")'));
+  assert.ok(l.includes("begin(immediateVoice)"), "iOS: speak inside the tap");
   const h = read("js/harmony.js");
-  assert.ok(h.includes("SallyBackgroundMusic.duck(true)"));
-  assert.ok(h.includes("SallyBackgroundMusic.duck(false)"));
+  assert.ok(h.includes('hold("harmony")') && h.includes('release("harmony")'));
+  const g = read("js/games.js");
+  assert.ok(g.includes("holdFor") && g.includes("createDynamicsCompressor"));
+  const pt = read("js/practice-tools.js");
+  assert.ok(pt.includes('hold("metronome")') && pt.includes('release("metronome")'));
+  for (const src of [l, h, g, pt]) assert.ok(!src.includes(".duck("), "no ducking left");
 });

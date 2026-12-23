@@ -48,8 +48,9 @@
   }
   function click() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
     var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
-    o.frequency.value = 1568; g.gain.setValueAtTime(0.25, t);
+    o.frequency.value = 1568; g.gain.setValueAtTime(0.12, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
     o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.09);
     beat.classList.toggle("on");
@@ -61,6 +62,10 @@
   }
   metroBtn.addEventListener("click", function () {
     metroOn = !metroOn;
+    if (window.SallyBackgroundMusic) {
+      if (metroOn) window.SallyBackgroundMusic.hold("metronome");
+      else window.SallyBackgroundMusic.release("metronome");
+    }
     if (metroOn) metroLoop(); else clearTimeout(metroTimer);
     render();
   });

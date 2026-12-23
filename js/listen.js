@@ -158,7 +158,7 @@
   // Original calm progression (Cmaj9 – Am7 – Fmaj7 – G6), slow arpeggios,
   // synthesized with a warm piano-like decay. Master level is deliberately
   // low so it sits behind the voice (ducking), never over it.
-  var PIANO_LEVEL = 0.045; // very quiet under speech
+  var PIANO_LEVEL = 0.03; // very quiet under speech
   var CHORDS = [
     [48, 55, 59, 62, 64], // Cmaj9
     [45, 52, 55, 59, 60], // Am7
@@ -216,6 +216,7 @@
     if (pianoTimer) { clearTimeout(pianoTimer); pianoTimer = null; }
     pianoPlaying = false;
     if (!actx || !pianoGain) return;
+    if (actx.state === "suspended") actx.resume();
     var now = actx.currentTime;
     var fade = fadeSeconds == null ? 0.6 : fadeSeconds;
     pianoGain.gain.cancelScheduledValues(now);
@@ -239,7 +240,7 @@
   var rate = 1.2; // Sally: default a little faster, user can change it
 
   function stopAll() {
-    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
     generation += 1;
     speechSynthesis.cancel();
     stopPiano(); // piano stops in sync with the voice, always
@@ -299,7 +300,7 @@
     // Read the text as it stands at click time (language/dynamic content).
     if (el) text = cleanText(el);
     if (!text) return;
-    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("narration");
     var token = ++generation;
     current = { bar: bar, token: token };
     var st = bar.querySelector("[data-listen-status]");
@@ -307,11 +308,11 @@
     startPiano(); // soft piano fades in behind the voice
     refresh();
     var immediateVoice = pickVoice();
-    (immediateVoice ? Promise.resolve(immediateVoice) : pickVoiceAsync()).then(function (voice) {
+    var begin = function (voice) {
       if (!current || current.token !== token) return;
       if (!voice) { // never a male voice, never a summary recording
         current = null; stopPiano(0.6);
-        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
         if (st) st.textContent = LABELS[lang()].noVoice;
         refresh(); return;
       }
@@ -321,7 +322,7 @@
         if (!current || current.token !== token) return;
         if (idx >= chunks.length) {
           current = null;
-          if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+          if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
           stopPiano(1.4); // gentle fade as the reading ends
           refresh(); return;
         }
@@ -339,9 +340,14 @@
         };
         speechSynthesis.speak(u);
       })();
-    });
+    };
+    if (immediateVoice) begin(immediateVoice);
+    else pickVoiceAsync().then(begin);
   }
 
+  document.addEventListener("pointerdown", function () {
+    try { speechSynthesis.getVoices(); } catch (e) {}
+  }, { once: true, capture: true });
   // Admin holds student details: no read-aloud bars there.
   if (/admin\.html$/.test(location.pathname)) return;
   var targets = document.querySelectorAll("main section, main article.lesson, main .knowledge-card");
@@ -365,12 +371,12 @@
     bar.querySelector("[data-listen-play]").addEventListener("click", function () { speak(bar, cleanText(el), el); });
     bar.querySelector("[data-listen-pause]").addEventListener("click", function () {
       if (speechSynthesis.paused) {
-        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
+        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("narration");
         speechSynthesis.resume();
         if (pianoOn && !pianoPlaying) startPiano(); else resumePiano();
       }
       else { speechSynthesis.pause(); pausePiano();
-        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false); }
+        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration"); }
       refresh();
     });
     bar.querySelector("[data-listen-stop]").addEventListener("click", stopAll);

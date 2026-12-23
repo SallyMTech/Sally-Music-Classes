@@ -1367,3 +1367,20 @@ official/authorized channels. Deadline today 20:00 IST.
   losslessly). ChatGPT: please verify on a real device that Arabic reads
   the tapped section word-for-word in a female voice (Laila on iPhone),
   and flag any section whose written text is missed.
+
+
+## 2026-12-23 — Audio-focus fix (Sally: «ورجفي مشكلة بالاصوات وحياتك اتاكد من ملشي»)
+Checked every sound on the live site. Found overlaps: the Bach background
+recording only ducked to 12% under narration/harmony (clashing with the
+voice, the soft piano bed, and example chords), games relied on a fixed
+10-second duck, and the metronome never paused it. Also: iOS Safari can
+drop speechSynthesis.speak() when it is deferred behind a promise, and
+the listen piano bed could burst after pause→stop (suspended context).
+Fix: background-music.js gains hold/release/holdFor audio-focus holds —
+narration, harmony examples, game notes/SFX (exact length), and the
+metronome pause the recording outright and it resumes by itself; a first
+tap on an audio control lets that sound go first. Listen speaks
+synchronously when a female voice is known, pre-warms the voice list,
+piano bed lowered to 0.03 and resumes before fading out. Games route
+through a compressor master like harmony. ChatGPT: please verify on your
+device that no two sounds overlap now.

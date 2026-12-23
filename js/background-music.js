@@ -14,7 +14,11 @@
     he: "יוהאן סבסטיאן באך — פרלוד בדו מז׳ור (C Major), BWV 846 · בביצוע קימיקו אישיזקה · הקלטה אמיתית, CC0"
   };
   var lang = function () { return ["en", "he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
-  var enabled = true, muted = false, ducked = false, duckTimer = null;
+  var enabled = true, muted = false, interacted = false;
+  // Audio-focus holds: narration, harmony examples, games and the
+  // metronome pause the Bach recording outright (ducking still let it
+  // clash with the voice/examples) and it resumes by itself afterwards.
+  var holds = new Set(), holdTimer = null;
   try {
     enabled = localStorage.getItem("sally-bg-music") !== "off";
     muted = localStorage.getItem("sally-bg-music-muted") === "on";
@@ -39,7 +43,7 @@
   function applyGain() {
     if (!audio) return;
     var base = vol.value / 100 * 0.9;
-    audio.volume = muted ? 0 : ducked ? base * 0.12 : base;
+    audio.volume = muted ? 0 : base;
   }
   function labels() {
     var L = lang(), playing = !!(audio && !audio.paused), open = !panel.hidden;
@@ -85,7 +89,7 @@
     return loading;
   }
   function start() {
-    if (!enabled) return;
+    if (!enabled || holds.size) return;
     load().then(function (a) { if (a && enabled) { applyGain(); a.play().catch(function () {}); } labels(); });
   }
   function stop() { if (audio) audio.pause(); labels(); }
@@ -100,11 +104,22 @@
     try { localStorage.setItem("sally-bg-music-muted", muted ? "on" : "off"); } catch (e) {}
     applyGain(); labels();
   }
-  function duck(on) {
-    ducked = !!on;
-    if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
-    applyGain();
+  function hold(name) {
+    holds.add(name || "hold");
+    if (audio && !audio.paused) audio.pause();
+    labels();
   }
+  function release(name) {
+    holds.delete(name || "hold");
+    if (!holds.size && enabled && interacted) start();
+    labels();
+  }
+  function holdFor(ms) {
+    hold("timed");
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () { holdTimer = null; release("timed"); }, ms);
+  }
+  function duck(on) { if (on) hold("duck"); else release("duck"); }
   function setPanelOpen(open, returnFocus) {
     panel.hidden = !open; bar.classList.toggle("bg-music-open", open); labels();
     if (open) btn.focus(); else if (returnFocus) fab.focus();
@@ -123,22 +138,20 @@
     document.removeEventListener("pointerdown", firstInteraction, true);
     document.removeEventListener("keydown", firstInteraction, true);
     document.removeEventListener("touchstart", firstInteraction, true);
+    interacted = true;
     if (!enabled) return;
+    // First tap on an audio control: that sound goes first; the Bach
+    // recording starts by itself when its hold is released.
     if (e.target && e.target.closest &&
-        e.target.closest(".listen-bar, [data-ear-training], .game-island, #games, .harmony-choices, [data-play], [data-notation-play]")) ducked = true;
+        e.target.closest(".listen-bar, [data-ear-training], .game-island, #games, .harmony-choices, [data-play], [data-notation-play], [data-path-play], #ptMetroBtn, #soundBtn")) return;
     start();
   }
   document.addEventListener("pointerdown", firstInteraction, true);
   document.addEventListener("keydown", firstInteraction, true);
   document.addEventListener("touchstart", firstInteraction, true);
-  document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest("[data-ear-training], .game-island, #games, .harmony-choices")) {
-      duck(true); duckTimer = setTimeout(function () { duck(false); }, 10000);
-    }
-  });
   document.addEventListener("sally-lang", labels);
   labels();
-  window.SallyBackgroundMusic = { stop: stop, start: start, duck: duck,
+  window.SallyBackgroundMusic = { stop: stop, start: start, duck: duck, hold: hold, release: release, holdFor: holdFor,
     setEnabled: setEnabled, setMuted: setMuted,
     current: function () { return { id: "bwv846", en: CREDIT.en }; } };
 })();
