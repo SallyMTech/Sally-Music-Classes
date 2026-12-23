@@ -1342,3 +1342,28 @@ official/authorized channels. Deadline today 20:00 IST.
   another page's narration — female device voice or plain message only,
   never male. Harmony examples now duck/restore background music.
 - ChatGPT: please review recording licence/credit and audio balance.
+
+## 2026-12-23 Exact-text female narration (Sally request)
+- Sally: «بدي يحكي حسب شو مكتوب الصوت». Root cause: js/listen.js played
+  30 embedded recordings that were short summaries of main sections (and
+  any section on a mapped page played that page's summary), not the exact
+  written text of the tapped section.
+- Fix: summary recordings are no longer played anywhere. Listen now reads
+  the exact visible written text of the tapped section/lesson/card at click
+  time, in the language currently shown (dynamic text included), with no
+  6000-character truncation; headings/paragraphs/lists/tables/open details
+  in order, controls/hidden/closed-details bodies skipped, long text split
+  into sentence/clause chunks without dropping words, spoken sequentially.
+- Female voice only, never male and never a summary fallback: expanded
+  known-female voice names, notably Apple Arabic "Laila" (previously only
+  "Layla" was listed, so an iPhone Arabic female voice could be missed),
+  plus Zariyah/Mouna/Amina and more Apple/Microsoft female names; word-
+  boundary name matching; late-loading voices polled briefly. If no
+  confidently female voice exists on the device, the plain no-voice message
+  shows instead. Soft piano bed, speed control, pause/stop, background-music
+  ducking unchanged. No read-aloud bars on admin.html (student details).
+- Tests 148/148, npm run check OK, exact-text harness verified (visible
+  text verbatim, buttons/hidden/closed details skipped, long text chunked
+  losslessly). ChatGPT: please verify on a real device that Arabic reads
+  the tapped section word-for-word in a female voice (Laila on iPhone),
+  and flag any section whose written text is missed.
