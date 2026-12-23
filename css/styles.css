@@ -767,3 +767,28 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 .harmony-visual-lesson .btn{margin:.25rem .15rem}
 @media(max-width:560px){.harmony-figure{padding:.45rem}.harmony-visual-lesson .btn{width:100%}}
 [data-play].is-playing,[data-path-play].is-playing{background:var(--burgundy,#5c1220);color:#fff;border-color:var(--burgundy,#5c1220)}
+
+/* Real notation lab (Sally request 2026-12-23): original grand-staff
+   images, highlighted in time with the audible example. */
+.notation-figure{overflow:hidden}
+.notation-scroll{overflow-x:auto;direction:ltr;background:#fffdf7;border-radius:12px}
+.notation-scroll svg{min-width:620px}
+.notation-line{stroke:#3b2a2a;stroke-width:1.4}
+.notation-bar{stroke:#3b2a2a;stroke-width:2.4}
+.notation-clef{font-size:76px;fill:#3b2a2a}
+.notation-clef.bass{font-size:58px}
+.notation-voice{font:700 17px Georgia,serif;fill:#8a6d2f}
+.notation-chord{font:700 20px Georgia,serif;fill:#5c1f2e}
+.notation-roman{font:700 24px Georgia,serif;fill:#5c1f2e}
+.notation-note{fill:#fffdf7;stroke:#2b1b1b;stroke-width:2.4}
+.notation-note.highlight{fill:#f3d98b;stroke:#8f1d35;stroke-width:3.4}
+.notation-stem{stroke:#2b1b1b;stroke-width:2.2}
+.notation-stem.highlight{stroke:#8f1d35;stroke-width:3}
+.notation-accidental{font-size:30px;font-weight:700;fill:#8f1d35}
+.notation-note-name{font:700 15px Georgia,serif;fill:#6b4a2f}
+.notation-column{fill:transparent;stroke:transparent;stroke-width:2;transition:fill .18s,stroke .18s}
+.notation-column.is-current{fill:rgba(232,201,138,.34);stroke:#b8862f}
+.notation-status{min-height:1.6em;font-weight:700;color:#5c1f2e}
+[data-notation-play].is-playing{background:var(--burgundy,#5c1220);color:#fff;border-color:var(--burgundy,#5c1220)}
+@media(max-width:560px){.notation-scroll svg{min-width:560px}.notation-figure .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.notation-column{transition:none}}

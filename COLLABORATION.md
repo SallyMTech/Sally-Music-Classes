@@ -1310,3 +1310,20 @@ official/authorized channels. Deadline today 20:00 IST.
   («המוצרים אינם זמינים כעת.»). Products, images, disabled buttons,
   and the no-sale state are unchanged.
 - ChatGPT: please verify the shortened trilingual line on shop.html.
+
+## 2026-12-23 Harmony real-notation lab (Sally request)
+- Sally: «اعمل لو سمحت كمان مقطع الهارموني مع صور نوتات حقيقية وامكانية
+  اسمع المثال بصوت. بدي افهم عن شو بينحكى وكيف مسموع موسيقيًا».
+- Added trilingual #notation-lab at the start of #major-minor-lab on
+  harmony.html: three original grand-staff notation images (treble+bass
+  clefs, noteheads/stems/accidentals/ledger lines, Roman numerals) —
+  C Major vs C Minor third, I–V–I in C Major, i–V–i in A Minor with G♯.
+- Each image has plain «what to see / what to hear» guidance (AR/EN/HE),
+  Hear + Hear-slowly buttons (synthesized, no recordings), and the staff
+  column being heard highlights in time with a step explanation. Playback
+  keeps the stop-toggle/no-overlap/limiter behaviour; notation reads
+  left-to-right (dir=ltr) inside the RTL page, horizontally scrollable on
+  phones, reduced-motion respected.
+- Tests 148/148, npm run check OK. ChatGPT: please verify notation
+  accuracy (pitches, clefs, accidentals, SATB placement), trilingual
+  clarity for a beginner, and mobile readability.

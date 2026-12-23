@@ -250,7 +250,20 @@ test("major/minor lab: glosses, original images, music, expanded questions", () 
   assert.ok(section.length > 5000);
   for (const s of ["الكبير (Major)", "الصغير (Minor)", "C Major", "A Minor", "Relative Major/Minor", "Parallel Major/Minor", "Harmonic Minor", "Voice Leading"])
     assert.ok(section.includes(s), s);
-  assert.equal((section.match(/<svg/g) || []).length, 2);
+  assert.ok((section.match(/<svg/g) || []).length >= 5);
+  // Real notation lab: grand-staff images, audible examples, synced steps.
+  const notation = section.slice(section.indexOf('id="notation-lab"'), section.indexOf('id="major-minor-third"'));
+  assert.equal((notation.match(/class="harmony-figure notation-figure"/g) || []).length, 3);
+  assert.equal((notation.match(/data-notation-play=/g) || []).length, 6);
+  assert.equal((notation.match(/data-notation-slow/g) || []).length, 3);
+  assert.equal((notation.match(/notation-column/g) || []).length, 8);
+  for (const s of ["𝄞", "𝄢", "C Major", "C Minor", "I–V–I", "i–V–i", "شو نشوف؟", "شو نسمع؟"])
+    assert.ok(notation.includes(s), s);
+  const harmonyJs = read("js/harmony.js");
+  assert.match(harmonyJs, /data-notation-play/);
+  assert.match(harmonyJs, /notation-column/);
+  assert.match(harmonyJs, /onStep/);
+  assert.match(read("css/styles.css"), /notation-column\.is-current/);
   assert.ok((section.match(/data-play=/g) || []).length >= 8);
   assert.equal((section.match(/class="harmony-q"/g) || []).length, 6);
   assert.equal((section.match(/data-why-ar=/g) || []).length, 6);

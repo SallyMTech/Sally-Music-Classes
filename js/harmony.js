@@ -3,7 +3,7 @@
 // Explanations stay visible before practice and after answering.
 import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQuestion, explainHarmonyAnswer } from "./harmony-logic.mjs";
 (function () {
-  var ctx = null, master = null, active = [], playingBtn = null, playTimer = null;
+  var ctx = null, master = null, active = [], playingBtn = null, playTimer = null, stepTimers = [];
   function audio() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -33,6 +33,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     active.forEach(function (o) { try { o.stop(); } catch (e) {} });
     active = [];
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    stepTimers.forEach(clearTimeout); stepTimers = [];
+    document.querySelectorAll(".notation-column.is-current").forEach(function (n) { n.classList.remove("is-current"); });
     if (playingBtn) {
       playingBtn.classList.remove("is-playing");
       playingBtn.setAttribute("aria-pressed", "false");
@@ -41,19 +43,22 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   }
   // Play chord groups; tapping the same button again stops, tapping another
   // example replaces it — examples never overlap or pile up.
-  function playGroups(groups, btn) {
+  function playGroups(groups, btn, opts) {
+    opts = opts || {};
+    var stepMs = opts.stepMs || 950;
     var wasPlaying = playingBtn === btn;
     stopPlayback();
     if (wasPlaying) return;
     var t = audio().currentTime + 0.05;
     groups.forEach(function (group, i) {
       var level = 0.16 / Math.sqrt(Math.max(1, group.length));
-      group.forEach(function (n) { tone(n, t + i * 0.95, 0.9, level); });
+      group.forEach(function (n) { tone(n, t + i * stepMs / 1000, stepMs / 1000 * 0.94, level); });
+      if (opts.onStep) stepTimers.push(setTimeout(function () { opts.onStep(i); }, 50 + i * stepMs));
     });
     playingBtn = btn;
     btn.classList.add("is-playing");
     btn.setAttribute("aria-pressed", "true");
-    playTimer = setTimeout(stopPlayback, groups.length * 950 + 150);
+    playTimer = setTimeout(stopPlayback, groups.length * stepMs + 150);
   }
   function lang() {
     return ["en", "he"].includes(document.documentElement.lang)
@@ -67,6 +72,28 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     playGroups(btn.getAttribute("data-play").split(";").map(function (group) {
       return group.split(",").map(Number);
     }), btn);
+  });
+  // Real notation lab: highlight the exact staff column being heard and
+  // explain that step in the current language.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-notation-play]");
+    if (!btn) return;
+    var figure = btn.closest(".notation-figure");
+    var groups = btn.getAttribute("data-notation-play").split(";").map(function (group) {
+      return group.split(",").map(Number);
+    });
+    playGroups(groups, btn, {
+      stepMs: btn.hasAttribute("data-notation-slow") ? 1700 : 1050,
+      onStep: function (i) {
+        if (!figure) return;
+        figure.querySelectorAll(".notation-column").forEach(function (col) {
+          col.classList.toggle("is-current", Number(col.getAttribute("data-step")) === i);
+        });
+        var step = figure.querySelectorAll("[data-notation-step]")[i];
+        var status = figure.querySelector(".notation-status");
+        if (step && status) status.textContent = step.getAttribute("data-" + lang()) || step.getAttribute("data-ar");
+      }
+    });
   });
   // Practice: each .harmony-q has choice buttons; feedback explains why in
   // the current language. A wrong answer is marked without revealing the
