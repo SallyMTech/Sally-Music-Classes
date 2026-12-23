@@ -83,3 +83,14 @@ the final agreement + privacy notice before accepting real registrations
   shown before binding consent. No fabricated business details or
   compliance claims added; lawyer review still recommended (minors, ID
   numbers, privacy/data security, accessibility).
+
+## Shop realistic concept images (2026-12-23)
+- Sally asked for realistic shop images. The five product scenes in
+  `assets/shop/` are original AI-generated blank-product images created
+  for this site (no third-party stock photo, brand, person, or logo),
+  with Sally's own supplied Sally Music Classes logo composited onto
+  each product. They are labelled on shop.html (AR/EN/HE) as realistic
+  concept images, not photos of products ready for sale. Everything
+  remains out of stock with no prices, orders, or payments, so the
+  images must not be presented as actual available stock; replace them
+  with real product photos and full sale terms before any sale opens.

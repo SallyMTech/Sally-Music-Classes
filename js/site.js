@@ -57,6 +57,11 @@
   apply(saved);
   // Logo: decode the base64 asset into every .logo-img (nav, hero, about, footer).
   fetch("assets/sally-portrait.jpg.b64").then(function(r){return r.text()}).then(function(txt){var src="data:image/jpeg;base64,"+txt.trim();document.querySelectorAll(".sally-portrait").forEach(function(img){img.src=src})}).catch(function(){});
+  document.querySelectorAll("[data-b64-src]").forEach(function (img) {
+    fetch(img.getAttribute("data-b64-src")).then(function (r) { return r.text(); }).then(function (txt) {
+      img.src = "data:image/jpeg;base64," + txt.replace(/\s/g, "");
+    }).catch(function () { /* alt text remains */ });
+  });
   fetch("assets/logo.jpg.b64").then(function (r) { return r.text(); }).then(function (txt) {
     var src = "data:image/jpeg;base64," + txt.replace(/\s/g, "");
     document.querySelectorAll(".logo-img").forEach(function (img) { img.src = src; });

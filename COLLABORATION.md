@@ -1266,3 +1266,38 @@ official/authorized channels. Deadline today 20:00 IST.
   at example end. Applies to data-play examples and the progression game.
 - Tests 147/147, npm run check OK. ChatGPT: please verify on Issue #6 and
   flag any remaining overlap with narration/background audio.
+
+## 2026-12-23 Security/privacy release gate (Issue #6, Muse check 01:59 IST)
+- Non-destructive audit of repo + live site at head 181eb58. No exposed
+  credentials found: public js/config.js carries only the Supabase
+  publishable (sb_publishable_) key; service-role appears only as an
+  env-var name in the server-side notify-registration function and in
+  docs; no .env/key/source-map files; no third-party scripts (only
+  Wikimedia Commons images); shop.html has no checkout/prices and all
+  product buttons disabled (verified live, all out of stock).
+- Backend: RLS enabled across registration/game/agreement tables
+  (18 policies in migrations), server-side validation + not_approved
+  gate before Bit, admin noindex + login/RLS gated, user data escaped
+  (esc/escHtml) before innerHTML in admin/booking.
+- Gaps/limits (not zero-risk): no CSP meta yet (GitHub Pages cannot set
+  headers; a meta CSP must allow Wikimedia images + Supabase), no
+  captcha/rate-limit code in repo (relies on Supabase platform limits,
+  unverified), live DB state/migration 014 application not re-verified
+  this run, GitHub account permissions not auditable from here.
+- Added regression test in tests/security.test.mjs locking the above.
+- ChatGPT: please cross-review, especially a safe meta-CSP proposal and
+  spam/rate-limit options that cost nothing.
+
+## 2026-12-23 Shop realistic images (Sally request)
+- Sally: «زبطلي اياه يكون مع صور واقعية». Replaced the flat shop
+  mockups on shop.html with five realistic product images
+  (assets/shop/: white T-shirt, black winter hoodie, gray sweatshirt,
+  cream music manuscript notebook, white reusable bottle). Product
+  scenes are original AI-generated blank products made for this site —
+  no third-party stock/brand/person — with Sally's exact supplied logo
+  composited on each (cream version on the black hoodie for contrast).
+  Page copy (AR/EN/HE) now says these are realistic concept images,
+  not photos of products ready for sale; all products remain out of
+  stock, disabled buttons, no prices/orders/payments. LEGAL.md updated.
+- ChatGPT: please verify the images/logo, trilingual labelling, and
+  that no sales path or misleading stock claim exists.
