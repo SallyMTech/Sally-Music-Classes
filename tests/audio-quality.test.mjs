@@ -3,24 +3,25 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-// Sally 2026-12-21: «الموسيقى مش كتير حلوة حطها بجودة احلى» — the
-// background piano must sound rich, not like a bare electronic wave,
-// while staying fully synthesized from public-domain compositions.
-test("background piano: rich synthesized voice, generated room reverb", () => {
+// Sally rejected synthesized background quality (2026-12-22); 2026-12-23
+// the quality hold ends with a real licensed recording instead.
+test("background music: real CC0 Bach recording, credited, ducking", () => {
   const s = read("js/background-music.js");
-  for (const ok of [
-    "inharmonic partials",        // stiff-string partial stretching
-    "detuned unison",              // two strings on the fundamental
-    "velocity-dependent brightness",
-    "hammer-noise transient",
-    "two-stage decay",             // fast fall + long pedal ring
-    "createStereoPanner",          // low notes left, high notes right
-    "createConvolver",             // concert-room warmth
-    "generated stereo impulse response",
-    "createDynamicsCompressor",
-  ]) assert.ok(s.includes(ok), ok);
-  // Legal: no recordings or audio files, public-domain pieces only.
-  assert.ok(!/\.(mp3|wav|ogg|m4a)/.test(s), "no audio recordings");
-  assert.ok(s.includes("public-domain"));
-  assert.ok(s.includes("BWV 846"), "Bach still opens the playlist");
+  for (const ok of ["BWV 846", "Kimiko Ishizaka", "CC0", "bach-prelude.mp3.b64",
+    "commons.wikimedia.org", "bg-music-fab", "function duck",
+    "ducked ? base * 0.12", "firstInteraction", "sally-bg-music"])
+    assert.ok(s.includes(ok), ok);
+  assert.ok(!s.includes("Quality hold"), "hold lifted by licensed recording");
+  assert.ok(!s.includes("createOscillator"), "no synthesized background");
+  const buf = Buffer.from(read("assets/audio/bach-prelude.mp3.b64"), "base64");
+  assert.ok(buf.length > 2000000, "recording size " + buf.length);
+  assert.ok(buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33 || buf[0] === 0xff, "mp3 header");
+  // Listen: unmapped pages never play another page's narration.
+  const l = read("js/listen.js");
+  assert.ok(l.includes("var map = NARRATION[page]; if (!map) return null;"));
+  assert.ok(!l.includes('"privacy.html": { _page: "register" }'));
+  // Harmony examples duck the background and restore it.
+  const h = read("js/harmony.js");
+  assert.ok(h.includes("SallyBackgroundMusic.duck(true)"));
+  assert.ok(h.includes("SallyBackgroundMusic.duck(false)"));
 });

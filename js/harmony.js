@@ -48,7 +48,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var stepMs = opts.stepMs || 950;
     var wasPlaying = playingBtn === btn;
     stopPlayback();
-    if (wasPlaying) return;
+    if (wasPlaying) { if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false); return; }
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
     var t = audio().currentTime + 0.05;
     groups.forEach(function (group, i) {
       var level = 0.16 / Math.sqrt(Math.max(1, group.length));
@@ -58,7 +59,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     playingBtn = btn;
     btn.classList.add("is-playing");
     btn.setAttribute("aria-pressed", "true");
-    playTimer = setTimeout(stopPlayback, groups.length * stepMs + 150);
+    playTimer = setTimeout(function () { stopPlayback();
+      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
+    }, groups.length * stepMs + 150);
   }
   function lang() {
     return ["en", "he"].includes(document.documentElement.lang)

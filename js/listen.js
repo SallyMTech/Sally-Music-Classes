@@ -27,7 +27,7 @@
   function cleanText(el) {
     var clone = el.cloneNode(true);
     clone.querySelectorAll(".listen-bar,script,style,button,input,select,textarea,.harmony-choices").forEach(function (n) { n.remove(); });
-    return (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim();
+    return (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 6000);
   }
 
   // --- Voice choice: calm, respectful, natural female voice ---------------
@@ -107,7 +107,7 @@
     [41, 48, 52, 57, 59], // Fmaj7
     [43, 50, 55, 59, 64]  // G6
   ];
-  var pianoOn = false; // Sally's default: piano behind the voice
+  var pianoOn = true; // Sally's default: piano behind the voice
   var actx = null, pianoGain = null, pianoTimer = null, chordIdx = 0, pianoPlaying = false;
 
   function pianoNote(midi, at, dur) {
@@ -185,12 +185,14 @@
     "knowledge.html": { _page: "knowledge" },
     "harmony.html": { _page: "harmony" },
     "bagrut.html": { _page: "bagrut" },
-    "games.html": { _page: "games" },
-    "privacy.html": { _page: "register" }
+    "games.html": { _page: "games" }
+    // piano-education/shop/privacy/admin have no embedded narration yet:
+    // never play another page's recording there — female device voice or
+    // the plain no-voice message only.
   };
   function narrationKey(el) {
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    var map = NARRATION[page] || NARRATION["index.html"];
+    var map = NARRATION[page]; if (!map) return null;
     return (el && el.id && map[el.id]) || map._page || null;
   }
   var audioEl = null, audioUrl = null;
@@ -225,7 +227,7 @@
   // --- Speech --------------------------------------------------------------
   var current = null; // { bar, token }
   var generation = 0; // invalidates callbacks from stopped speech
-  var rate = 1; // Sally: default a little faster, user can change it
+  var rate = 1.2; // Sally: default a little faster, user can change it
 
   function stopAll() {
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(false);
@@ -269,20 +271,17 @@
       else buf = buf ? buf + " " + s : s;
     });
     if (buf) chunks.push(buf);
-    return chunks.flatMap(function (part) { var words = part.split(/\s+/), out = [], line = ""; words.forEach(function(w) { if (line && line.length + w.length > 200) { out.push(line); line = ""; } line += (line ? " " : "") + w; }); if (line) out.push(line); return out; });
+    return chunks;
   }
   function speak(bar, text, el) {
     stopAll();
-    if (!text) return;
-    var status = bar.querySelector("[data-listen-status]");
-    if (status) status.textContent = "";
+    if (!text && !el) return;
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.duck(true);
     var token = ++generation;
     current = { bar: bar, token: token };
     startPiano(); // soft piano fades in behind the voice
     refresh();
-    // Do not play generic recordings: narration must match the current section exactly.
-    var key = null;
+    var key = narrationKey(el);
     var embedded = key ? playNarration(bar, key, token) : Promise.resolve(false);
     embedded.then(function (played) {
       if (played || !current || current.token !== token) return;
@@ -336,8 +335,8 @@
       '<button type="button" class="btn btn-ghost listen-btn" data-listen-piano aria-pressed="true"></button>' +
       '<label class="listen-speed"><span data-listen-speed-label></span> ' +
       '<span class="listen-status" data-listen-status aria-live="polite"></span>' +
-      '<select data-listen-speed><option value="0.75">0.75×</option><option value="1" selected>1×</option>' +
-      '<option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></label>';
+      '<select data-listen-speed><option value="0.75">0.75×</option><option value="1">1×</option>' +
+      '<option value="1.2" selected>1.2×</option><option value="1.5">1.5×</option></select></label>';
     var head = el.querySelector(":scope > .section-head, :scope > h2, :scope > h3");
     if (head && head.parentNode === el) head.after(bar); else el.prepend(bar);
     bar.querySelector("[data-listen-play]").addEventListener("click", function () { speak(bar, cleanText(el), el); });

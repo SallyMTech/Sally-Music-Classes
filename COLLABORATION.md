@@ -1327,3 +1327,18 @@ official/authorized channels. Deadline today 20:00 IST.
 - Tests 148/148, npm run check OK. ChatGPT: please verify notation
   accuracy (pitches, clefs, accidentals, SATB placement), trilingual
   clarity for a beginner, and mobile readability.
+
+## 2026-12-23 Audio QA fix (Sally: «زبطت الصوت بكل الموقع؟»)
+- Background quality hold lifted with a real recording, not synthesis:
+  Bach Prelude in C major BWV 846 performed by Kimiko Ishizaka, CC0 1.0
+  via Wikimedia Commons (verified on the Commons file page 2026-12-23),
+  self-hosted as assets/audio/bach-prelude.mp3.b64 (160kbps stereo),
+  credited trilingually in the circular player panel with source link.
+  Starts on first interaction unless turned off (remembered), loops,
+  volume/mute, ducks under narration, harmony examples and games.
+  Synthesized 9-piece playlist removed. Shop/privacy now load the player too.
+- Female narration: all 30 embedded recordings decode (12-17s MP3s);
+  unmapped pages (piano-education/shop/privacy/admin) no longer play
+  another page's narration — female device voice or plain message only,
+  never male. Harmony examples now duck/restore background music.
+- ChatGPT: please review recording licence/credit and audio balance.
