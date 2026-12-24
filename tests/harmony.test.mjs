@@ -17,6 +17,7 @@ test("roman numerals, triads, figured bass", () => {
   assert.deepEqual(triad(0, "major"), [0, 4, 7]);       // C–E–G
   assert.deepEqual(triad(2, "minor"), [2, 5, 9]);       // D–F–A
   assert.deepEqual(triad(11, "diminished"), [11, 2, 5]); // B–D–F
+  assert.deepEqual(triad(0, "augmented"), [0, 4, 8]);    // C–E–G# major third
   assert.equal(figuredBass(0), ""); assert.equal(figuredBass(1), "6");
   assert.equal(figuredBass(2), "6/4");
 });
@@ -27,6 +28,12 @@ test("cadence classification", () => {
   assert.equal(classifyCadence("V", "vi"), "deceptive");
   assert.equal(classifyCadence("I", "V"), "half");
   assert.equal(classifyCadence("I", "IV"), "other");
+  assert.equal(classifyCadence("V7", "I"), "authentic");
+  assert.equal(classifyCadence("V", "i"), "authentic");
+  assert.equal(classifyCadence("V6/5", "I"), "authentic");
+  assert.equal(classifyCadence("iv", "i"), "plagal");
+  assert.equal(classifyCadence("V", "VI"), "deceptive");
+  assert.equal(classifyCadence("ii", "V"), "half");
 });
 
 test("parallels and SATB voicing checks", () => {
@@ -40,6 +47,11 @@ test("parallels and SATB voicing checks", () => {
   assert.ok(checkVoicing([84,64,60,48]).includes("range:soprano"));
   assert.ok(checkVoicing([74,65,57,50], [72,64,55,48])
     .some((p) => p.startsWith("parallel-")));
+  // P5 -> P8 by similar motion is consecutive perfect intervals, a
+  // distinct fault from parallel fifths/octaves (same kind twice).
+  const cons = findParallels([57, 50], [55, 43]);
+  assert.deepEqual(cons.map((p) => p.kind), ["consecutive-perfect"]);
+  assert.deepEqual(findParallels([62, 50], [60, 48]).map((p) => p.kind), ["octave"]);
 });
 
 test("coverage matrix is honest: foundational + eight advanced lessons available", () => {

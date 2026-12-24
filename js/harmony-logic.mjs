@@ -20,7 +20,7 @@ export function romanInMajor(degree) { // degree 1..7
 
 // Triad pitch classes (0=C) for a root pitch class; inversion 0/1/2 picks bass.
 export function triad(rootPc, quality = "major") {
-  const third = quality === "major" ? 4 : 3;
+  const third = quality === "major" || quality === "augmented" ? 4 : 3;
   const fifth = quality === "diminished" ? 6 : quality === "augmented" ? 8 : 7;
   return [rootPc % 12, (rootPc + third) % 12, (rootPc + fifth) % 12];
 }
@@ -29,16 +29,27 @@ export function figuredBass(inversion) {
 }
 
 // Cadence classification from the last two Roman numerals of a phrase.
+// Figures/inversion marks are stripped (V7, V6/5, I6 all reduce to their
+// root numeral), and minor-mode tonics count too. This names the cadence
+// family only: perfect vs imperfect authentic needs inversion and soprano
+// degree, which two numerals alone cannot tell, so V–I is never labelled
+// "perfect" here.
 export function classifyCadence(prev, last) {
-  if (prev === "V" && last === "I") return "authentic";   // V–I
-  if (prev === "IV" && last === "I") return "plagal";     // IV–I
-  if (prev === "V" && last === "vi") return "deceptive";  // V–vi
-  if (last === "V") return "half";                        // …–V
+  const base = (r) => String(r).replace(/[0-9/°ø+]+$/u, "");
+  const a = base(prev), b = base(last);
+  const dominant = a === "V" || a === "vii";
+  if (dominant && (b === "I" || b === "i")) return "authentic"; // V(7)–I / V–i
+  if ((a === "IV" || a === "iv") && (b === "I" || b === "i")) return "plagal";
+  if (dominant && (b === "vi" || b === "VI")) return "deceptive"; // V–vi / V–VI
+  if (b === "V") return "half";                        // …–V
   return "other";
 }
 
-// Parallel perfect fifths/octaves between any voice pair moving to a new
-// perfect interval of the same kind. voices = [S,A,T,B] MIDI arrays.
+// Perfect-interval motion between any voice pair. Same kind twice
+// (P5–P5, P8–P8) is parallel fifths/octaves; P5–P8 or P8–P5 by similar
+// motion is a different fault, consecutive perfect intervals, and is
+// reported under its own kind so the two are never confused in teaching.
+// voices = [S,A,T,B] MIDI arrays.
 export function findParallels(before, after) {
   const found = [];
   for (let i = 0; i < before.length; i++) for (let j = i + 1; j < before.length; j++) {
@@ -48,7 +59,8 @@ export function findParallels(before, after) {
     const similar = Math.sign(after[i] - before[i]) === Math.sign(after[j] - before[j]);
     const perfect = (x) => x === 7 || x === 0;
     if (moved && similar && perfect(a1) && perfect(a2))
-      found.push({ pair: [i, j], kind: a2 === 7 ? "fifth" : "octave" });
+      found.push({ pair: [i, j],
+        kind: a1 === a2 ? (a2 === 7 ? "fifth" : "octave") : "consecutive-perfect" });
   }
   return found;
 }
@@ -66,7 +78,7 @@ export function checkVoicing(voicing, previous = null) {
   if (!(s >= a && a >= t && t >= b)) problems.push("voice-crossing");
   if (s - a > 12 || a - t > 12) problems.push("spacing");
   if (previous) for (const p of findParallels(previous, voicing))
-    problems.push(`parallel-${p.kind}`);
+    problems.push(p.kind === "consecutive-perfect" ? p.kind : `parallel-${p.kind}`);
   return problems;
 }
 
@@ -95,13 +107,13 @@ export const COVERAGE = [
 export const HARMONY_QUESTIONS = [
   { id: "cadence-1", game: "cadence-detective", notes: [[55, 59, 62], [48, 52, 55]],
     q: { ar: "سمعتم أكوردين في دو الكبير (Major): صول–سي–ري ثم دو–مي–صول. ما نوع القفلة؟", en: "You heard two chords in C major: G–B–D then C–E–G. Which cadence is this?", he: "שמעתם שני אקורדים (Chord) בדו מז'ור (Major): G–B–D ואז C–E–G. איזו קדנצה (Cadence) זו?" },
-    choices: [{ ar: "قفلة تامة (Perfect Cadence) V–I (Authentic V–I)", en: "Authentic V–I", he: "קדנצה אותנטית (Perfect Cadence) V–I (Authentic V–I)" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
+    choices: [{ ar: "قفلة أصيلة (Authentic Cadence) V–I", en: "Authentic V–I", he: "קדנצה אותנטית (Authentic Cadence) V–I" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
               { ar: "قفلة خادعة (Deceptive Cadence) V–vi (Deceptive V–vi)", en: "Deceptive V–vi", he: "קדנצה מטעה (Deceptive Cadence) V–vi (Deceptive V–vi)" }, { ar: "نصف قفلة (Half Cadence) …–V (Half cadence …–V)", en: "Half cadence …–V", he: "חצי קדנצה (Half Cadence) …–V (Half cadence …–V)" }],
     answer: 0,
-    why: { ar: "صول–سي–ري هو V ودو–مي–صول هو I، والانتقال V–I هو القفلة التامة (Perfect Cadence): توتر ثم راحة.", en: "G–B–D is V and C–E–G is I; V–I is the authentic cadence: tension, then rest.", he: "G–B–D הוא V ו־C–E–G הוא I; המעבר V–I הוא הקדנצה האותנטית (Perfect Cadence): מתח, ואז מנוחה." } },
+    why: { ar: "صول–سي–ري هو V ودو–مي–صول هو I، والانتقال V–I هو القفلة الأصيلة (Authentic Cadence): توتر ثم راحة.", en: "G–B–D is V and C–E–G is I; V–I is the authentic cadence: tension, then rest.", he: "G–B–D הוא V ו־C–E–G הוא I; המעבר V–I הוא הקדנצה האותנטית (Authentic Cadence): מתח, ואז מנוחה." } },
   { id: "cadence-2", game: "cadence-detective", notes: [[53, 57, 60], [48, 52, 55]],
     q: { ar: "في دو الكبير (Major): فا–لا–دو ثم دو–مي–صول. ما نوع القفلة؟", en: "In C major: F–A–C then C–E–G. Which cadence is this?", he: "בדו מז'ור (Major): F–A–C ואז C–E–G. איזו קדנצה (Cadence) זו?" },
-    choices: [{ ar: "قفلة تامة (Perfect Cadence) V–I (Authentic V–I)", en: "Authentic V–I", he: "קדנצה אותנטית (Perfect Cadence) V–I (Authentic V–I)" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
+    choices: [{ ar: "قفلة أصيلة (Authentic Cadence) V–I", en: "Authentic V–I", he: "קדנצה אותנטית (Authentic Cadence) V–I" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
               { ar: "نصف قفلة (Half Cadence) …–V (Half cadence …–V)", en: "Half cadence …–V", he: "חצי קדנצה (Half Cadence) …–V (Half cadence …–V)" }],
     answer: 1,
     why: { ar: "فا–لا–دو هو IV، والانتقال IV–I هو القفلة (Cadence) البلاغالية، مثل «آمين» في التراتيل.", en: "F–A–C is IV; IV–I is the plagal cadence, like the 'Amen' in hymns.", he: "F–A–C הוא IV; המעבר IV–I הוא הקדנצה הפלגאלית (Plagal Cadence), כמו 'אמן' במזמורים." } },

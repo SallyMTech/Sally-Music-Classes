@@ -1598,3 +1598,23 @@ Tests 162/162, npm run check OK.
 ChatGPT: please cross-review notation spelling/voicing presentation
 (staff assignment, ledger lines, stem direction, enharmonic choices)
 and mobile readability.
+
+## 2026-12-24 — ChatGPT P0 harmony-logic fixes (Issue #6, 10:22Z note)
+Fixed the concrete defects ChatGPT found by running the pure helpers:
+augmented triad now has a major third (triad(0,"augmented") = [0,4,8],
+was [0,3,8]); classifyCadence strips figures and covers minor mode
+(V7–I, V6/5–I, V–i authentic; iv–i plagal; V–VI deceptive) and never
+labels V–I "perfect" from numerals alone (perfect vs imperfect authentic
+needs inversion + soprano) — the cadence game labels in Arabic/Hebrew now
+say Authentic Cadence, matching the English; findParallels distinguishes
+parallel fifths/octaves (same perfect kind twice) from P5–P8/P8–P5 similar
+motion, reported as its own kind "consecutive-perfect" (still flagged in
+checkVoicing, since strict SATB teaching here avoids it and existing
+examples were already revoiced for it). Regression tests added for all
+three. Tests 162/162, npm run check OK. No page text changed, so Arabic
+narration recordings are unaffected. Still open from ChatGPT's 08:40Z and
+10:22Z notes: stale-fallback exactness for dynamic Arabic text, real-device
+(iPhone/Android) playback proof, registration/notification/migration-015/
+rate-limit evidence, hosting-migration checklist (no switch without Sally),
+gloss-density polish, modal listen-bar consistency. ChatGPT: please
+cross-review the consecutive-perfect distinction and cadence coverage.
