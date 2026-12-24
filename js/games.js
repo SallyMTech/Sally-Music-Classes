@@ -106,6 +106,7 @@ const AUDIO_KEY="sally-game-audio-v1";
 const audioPrefs=(()=>{try{return {muted:false,prompt:70,sfx:60,
  ...JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}")};}catch{return {muted:false,prompt:70,sfx:60};}})();
 let muted=!!audioPrefs.muted,earPromptUntil=0,promptNodes=[],promptTimers=[];
+document.addEventListener("sally-audio-start",e=>{if(e.detail!=="games")stopPrompt();});
 function stopPrompt(){promptTimers.forEach(clearTimeout);promptTimers=[];promptNodes.forEach(n=>{try{n.stop();}catch{}try{n.disconnect();}catch{}});promptNodes=[];earPromptUntil=0;}
 const saveAudioPrefs=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(
  {muted,prompt:Number($("vol").value),sfx:Number($("sfxVol").value)}));}catch{}};
@@ -294,7 +295,7 @@ function renderQuestion(){
  document.querySelectorAll("[data-step]").forEach(b=>
   b.onclick=()=>buildAnswer(b.dataset.step,b));}
 function playQuestion(){
- if(!question)return;audio();stopPrompt();
+ if(!question)return;document.dispatchEvent(new CustomEvent("sally-audio-start",{detail:"games"}));audio();stopPrompt();
  earPromptUntil=performance.now()+4500; // SFX stay silent under the prompt
  if(currentGame==="composer_detective"){
   let at=0;for(const [midi,beats] of question.notes){
@@ -321,7 +322,7 @@ $("nextBtn").onclick=newQuestion;
 $("hintBtn").onclick=()=>{if(question?.hint)
  $("feedback").innerHTML=`<div class="msg warn">💡 ${(question.hint[lang]||question.hint.en)} (${(question.era[lang]||question.era.en)})</div>`;};
 function finish(correct,correctLabel,btn){
- answered=true;earPromptUntil=0;
+ stopPrompt();answered=true;earPromptUntil=0;
  const r=applyAnswer(progress,question,correct);
  progress=r.progress;
  if(question.daily&&correct){progress.dailyDone=[...new Set([...(progress.dailyDone||[]),question.daily])];pendingDaily=null;}

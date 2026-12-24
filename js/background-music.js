@@ -46,7 +46,7 @@
     audio.volume = muted ? 0 : base;
   }
   function labels() {
-    var L = lang(), playing = !!(audio && !audio.paused), open = !panel.hidden;
+    var L = lang(), playing = enabled, open = !panel.hidden;
     fab.setAttribute("aria-expanded", open ? "true" : "false");
     fab.setAttribute("aria-label", open
       ? (L === "he" ? "סגירת נגן המוזיקה" : L === "en" ? "Close music player" : "إغلاق مشغّل الموسيقى")

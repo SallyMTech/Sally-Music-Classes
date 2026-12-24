@@ -45,8 +45,10 @@ export function findParallels(before, after) {
     const a1 = Math.abs(before[i] - before[j]) % 12;
     const a2 = Math.abs(after[i] - after[j]) % 12;
     const moved = before[i] !== after[i] && before[j] !== after[j];
-    if (moved && a1 === a2 && (a1 === 7 || a1 === 0))
-      found.push({ pair: [i, j], kind: a1 === 7 ? "fifth" : "octave" });
+    const similar = Math.sign(after[i] - before[i]) === Math.sign(after[j] - before[j]);
+    const perfect = (x) => x === 7 || x === 0;
+    if (moved && similar && perfect(a1) && perfect(a2))
+      found.push({ pair: [i, j], kind: a2 === 7 ? "fifth" : "octave" });
   }
   return found;
 }
@@ -339,8 +341,8 @@ export const WORKED_EXAMPLES = [
     "chords": [
      [
       72,
-      67,
       64,
+      60,
       48
      ],
      [

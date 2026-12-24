@@ -295,6 +295,10 @@
   var generation = 0; // invalidates callbacks from stopped speech
   var rate = 1.2; // Sally: default a little faster, user can change it
 
+  document.addEventListener("sally-audio-start", function (e) {
+    if (e.detail !== "narration" && current) stopAll();
+  });
+  window.SallyListen = { stop: function () { if (current) stopAll(); } };
   function stopAll() {
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
     generation += 1;
@@ -438,6 +442,7 @@
     }).catch(fail);
   }
   function speak(bar, text, el) {
+    document.dispatchEvent(new CustomEvent("sally-audio-start", { detail: "narration" }));
     stopAll();
     // Read the text as it stands at click time (language/dynamic content).
     if (el) text = cleanText(el);

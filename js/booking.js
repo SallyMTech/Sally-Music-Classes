@@ -331,7 +331,7 @@ async function checkStatus(ref,quiet=false){
  // Live approval: while pending (or payment reported), re-check quietly so
  // the Bit button / confirmation appears without the student refreshing.
  scheduleStatusPoll(ref,st.status==="pending_approval"?10000:
-   st.status==="approved_pending_payment"&&st.payment_submitted_at?15000:0);
+   st.status==="approved_pending_payment"?(st.payment_submitted_at?15000:30000):0);
  if(!quiet)box.scrollIntoView({behavior:"smooth"});}
 const qs=new URLSearchParams(location.search);
 if(sb&&qs.get("reg")&&qs.get("token")){

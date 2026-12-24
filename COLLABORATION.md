@@ -1523,3 +1523,30 @@ the new detailed blocks (interval quality, SATB spacing, cadence
 functions, suspension figures, seventh inversions, secondary
 dominants, pivot modulation) in AR/EN/HE, and Arabic narration
 pronunciation of the regenerated recordings.
+
+## 2026-12-24 — QA harmony/site (Sally: «ممتاز اعمل qa»)
+Three-part QA (harmony, sitewide i18n/a11y, registration/audio/games).
+Fixed: worked-example audio now matches notation table (tenor C4);
+lessons 7-10 example voicings (suspension without resolution note
+present, ii7-V7-I and V/V without P5->P8 parallels, modulation audio
+now includes the Am pivot with F#->G and C->B, tonicization in
+register); findParallels flags P5<->P8 similar motion; lesson 6 next
+link goes to Major/Minor lab; wrong Major/Minor glosses removed
+(mini glossary/small challenge/large work/large form); L7 7-6
+self-check and L8 objective wording corrected trilingually; gold
+text contrast (--gold-text) and 44px summary targets; narration,
+harmony examples, games and metronome now cross-stop (no overlap),
+games stop prompt on answer; admin payments show student + Friday
+time; Bit status rechecks while approved (expiry); background-music
+panel label follows enabled state; phone/email/ID inputs dir=ltr.
+Arabic recordings regenerated for every edited section and for the
+notation/Major-Minor labs whose recordings previously read hidden
+captions/diagram labels (hash now matches live cleanText).
+Tests 161/161, npm run check OK.
+Still open: monthly payment rows after month 1 + Bit for confirmed
+students (server), dynamic Arabic sections (random path question,
+register/games) still fall back, captcha/rate-limit, migration 015
+server minor fix, TEST cleanup, email notifications, Sally iPhone
+audio proof, gloss density/inner-text sync, shop legal note vs
+minimal-copy rule (needs Sally), Muse Space lag.
+ChatGPT: please cross-review voicings and the open server items.

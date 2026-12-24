@@ -248,9 +248,9 @@
       <label for="fullName" data-ar="اسم الطالب الكامل *" data-en="Student's full name *" data-he="שם מלא של התלמיד/ה *">اسم الطالب الكامل *</label>
       <input id="fullName" required autocomplete="name">
       <label for="phone" data-ar="رقم الهاتف *" data-en="Phone number *" data-he="מספר טלפון *">رقم الهاتف *</label>
-      <input id="phone" required inputmode="tel" autocomplete="tel" placeholder="05x-xxxxxxx">
+      <input id="phone" dir="ltr" type="tel" required inputmode="tel" autocomplete="tel" placeholder="05x-xxxxxxx">
       <label for="email" data-ar="البريد الإلكتروني (اختياري)" data-en="Email" data-he="דואר אלקטרוני (רשות)">البريد الإلكتروني (اختياري)</label>
-      <input id="email" type="email" autocomplete="email">
+      <input id="email" dir="ltr" type="email" autocomplete="email">
       <label for="startMonth" data-ar="شهر البدء (يناير–يونيو 2027) *" data-en="Start month (January–June 2027) *" data-he="חודש התחלה (ינואר–יוני 2027) *">شهر البدء (يناير–يونيو 2027) *</label>
       <select id="startMonth" required></select>
       <div id="paymentSummary" class="msg warn" aria-live="polite"></div>
@@ -276,7 +276,7 @@
       <label for="studentFirstName" data-ar="الاسم الأول *" data-en="First name *" data-he="שם פרטי *">الاسم الأول *</label><input id="studentFirstName" required autocomplete="given-name">
       <label for="studentLastName" data-ar="اسم العائلة *" data-en="Last name *" data-he="שם משפחה *">اسم العائلة *</label><input id="studentLastName" required autocomplete="family-name">
       <label for="studentBirthDate" data-ar="تاريخ الولادة *" data-en="Date of birth *" data-he="תאריך לידה *">تاريخ الولادة *</label><input id="studentBirthDate" type="date" required>
-      <label for="studentId" data-ar="رقم الهوية *" data-en="ID number *" data-he="מספר תעודת זהות *">رقم الهوية *</label><input id="studentId" required inputmode="numeric" maxlength="9" autocomplete="off">
+      <label for="studentId" data-ar="رقم الهوية *" data-en="ID number *" data-he="מספר תעודת זהות *">رقم الهوية *</label><input id="studentId" dir="ltr" required inputmode="numeric" maxlength="9" autocomplete="off">
       <label for="studentSchool" data-ar="المدرسة *" data-en="School *" data-he="בית ספר *">المدرسة *</label><input id="studentSchool" required>
       <label for="studentClass" data-ar="الصف *" data-en="Class *" data-he="כיתה *">الصف *</label><input id="studentClass" required>
       <label for="priorPianoYears" data-ar="سنوات تعلم البيانو السابقة *" data-en="Previous years of piano study *" data-he="מספר שנות לימודי פסנתר קודמות *">سنوات تعلم البيانو السابقة *</label><input id="priorPianoYears" type="number" min="0" max="30" step="1" required>
@@ -286,13 +286,13 @@
       <label for="fatherName" data-ar="اسم الأب" data-en="Father name" data-he="שם האב">اسم الأب</label><input id="fatherName" autocomplete="name">
       <label for="motherName" data-ar="اسم الأم" data-en="Mother name" data-he="שם האם">اسم الأم</label><input id="motherName" autocomplete="name">
       <label for="parentAddress" data-ar="العنوان" data-en="Address" data-he="כתובת">العنوان</label><input id="parentAddress" autocomplete="street-address">
-      <label for="parentPhone" data-ar="رقم الهاتف" data-en="Phone number" data-he="מספר טלפון">رقم الهاتف</label><input id="parentPhone" inputmode="tel" autocomplete="tel">
-      <label for="parentPhone2" data-ar="رقم هاتف إضافي" data-en="Additional phone" data-he="מספר טלפון נוסף">رقم هاتف إضافي</label><input id="parentPhone2" inputmode="tel" autocomplete="tel">
-      <label for="parentEmail" data-ar="البريد الإلكتروني" data-en="Email" data-he="דואר אלקטרוני">البريد الإلكتروني</label><input id="parentEmail" type="email" autocomplete="email"></fieldset>
+      <label for="parentPhone" data-ar="رقم الهاتف" data-en="Phone number" data-he="מספר טלפון">رقم الهاتف</label><input id="parentPhone" dir="ltr" inputmode="tel" autocomplete="tel">
+      <label for="parentPhone2" data-ar="رقم هاتف إضافي" data-en="Additional phone" data-he="מספר טלפון נוסף">رقم هاتف إضافي</label><input id="parentPhone2" dir="ltr" inputmode="tel" autocomplete="tel">
+      <label for="parentEmail" data-ar="البريد الإلكتروني" data-en="Email" data-he="דואר אלקטרוני">البريد الإلكتروني</label><input id="parentEmail" dir="ltr" type="email" autocomplete="email"></fieldset>
       <label for="signerName" data-ar="اسم الموقّع/ة الكامل *" data-en="Signer's full name *" data-he="שם מלא של החותם/ת *">اسم الموقّع/ة الكامل *</label>
       <input id="signerName" required autocomplete="name">
       <label for="signerId" data-ar="رقم هوية الموقّع/ة *" data-en="Signer's ID number *" data-he="מספר תעודת הזהות של החותם/ת *">رقم هوية الموقّع/ة *</label>
-      <input id="signerId" required inputmode="numeric" autocomplete="off" maxlength="9">
+      <input id="signerId" dir="ltr" required inputmode="numeric" autocomplete="off" maxlength="9">
       <label for="signatureDate" data-ar="تاريخ التوقيع *" data-en="Signature date *" data-he="תאריך החתימה *">تاريخ التوقيع *</label>
       <input id="signatureDate" type="date" required>
       <label class="row check"><input type="checkbox" id="studentIsMinor">

@@ -41,6 +41,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       playingBtn = null;
     }
   }
+  document.addEventListener("sally-audio-start", function (e) {
+    if (e.detail !== "harmony" && playingBtn) { stopPlayback();
+      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); }
+  });
   // Play chord groups; tapping the same button again stops, tapping another
   // example replaces it — examples never overlap or pile up.
   function playGroups(groups, btn, opts) {
@@ -49,6 +53,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var wasPlaying = playingBtn === btn;
     stopPlayback();
     if (wasPlaying) { if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); return; }
+    document.dispatchEvent(new CustomEvent("sally-audio-start", { detail: "harmony" }));
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("harmony");
     var t = audio().currentTime + 0.05;
     groups.forEach(function (group, i) {

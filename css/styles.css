@@ -97,7 +97,7 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .program-icon{font-size:2.5rem;width:76px;height:76px;margin:0 auto .8rem;display:grid;place-items:center;
   background:radial-gradient(circle at 35% 30%,#fff,#f3e4c8);border:2px solid var(--gold-soft);border-radius:50%}
 .program h3{margin:.3rem 0 .6rem;font-size:1.3rem}
-.program-meta{color:var(--gold);font-weight:700;font-size:.96rem}
+.program-meta{color:var(--gold-text);font-weight:700;font-size:.96rem}
 .game-card.soon{opacity:.85}
 
 /* Steps */
@@ -228,7 +228,7 @@ th,td{padding:.55rem;border-bottom:1px solid #e9d8bc;text-align:start;vertical-a
 /* Harmony & voice leading (2026-12-20): lessons, notation, explained practice. */
 .lesson{background:var(--paper);border:1px solid #e9d8bc;border-radius:var(--radius);padding:1.7rem 1.5rem;margin:1.3rem auto;max-width:880px;text-align:start}
 .lesson h3{margin:.2rem 0 .6rem;font-size:1.35rem}
-.lesson-meta{color:var(--gold);font-weight:700;font-size:.95rem}
+.lesson-meta{color:var(--gold-text);font-weight:700;font-size:.95rem}
 /* Detailed step-by-step explanation in every harmony lesson (Sally, 2026-12-24):
    plain idea, ordered steps, worked example, self-check — anyone can follow. */
 .lesson-detail{background:#fff8ea;border:1px solid #e9d8bc;border-inline-start:4px solid var(--burgundy);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
@@ -279,7 +279,7 @@ html[lang="he"] .brand-name,html[lang="he"] .footer-name{
   border:3px double var(--gold);background:var(--paper)}
 .music-world-wordmark{font-size:clamp(1.7rem,4.5vw,2.5rem);margin:.1rem 0 .4rem;color:var(--burgundy)}
 .music-world-banner p{margin:.3rem 0 .8rem}
-.world-brand-eyebrow{text-align:center;color:var(--gold);font-weight:700;letter-spacing:.08em;margin:.6rem 0 0}
+.world-brand-eyebrow{text-align:center;color:var(--gold-text);font-weight:700;letter-spacing:.08em;margin:.6rem 0 0}
 @media(max-width:560px){.music-world-banner{flex-direction:column;text-align:center}}
 
 .portrait-initial{display:flex;align-items:center;justify-content:center;font-size:3rem;background:radial-gradient(circle,#7a1f2b,#4a0f18);color:#f3d9a4;border-radius:50%;width:150px;height:150px;margin:auto}
@@ -332,7 +332,7 @@ input,select,textarea,.slot{border-radius:8px}
   --ink:#2e2320;--muted:#6f5f56;--radius:10px;--shadow:none}
 body{background:var(--cream);line-height:1.85;font-size:1.02rem;letter-spacing:.002em}
 h1,h2,h3{font-weight:600;letter-spacing:.01em}
-.eyebrow{letter-spacing:.22em;font-size:.78rem;color:var(--gold)}
+.eyebrow{letter-spacing:.22em;font-size:.78rem;color:var(--gold-text)}
 .section{max-width:880px;padding:3.6rem 1.4rem}
 .section-alt{background:#f6f0e3}
 .section-head{max-width:620px;margin-bottom:2.2rem}
@@ -367,7 +367,7 @@ h1,h2,h3{font-weight:600;letter-spacing:.01em}
 .program.featured{border:1px solid var(--gold);background:var(--paper)}
 .program-icon{width:44px;height:44px;font-size:1.45rem;background:transparent;border:0;margin:0 0 .5rem;justify-items:start}
 .program h3{font-size:1.18rem}
-.step-note{background:transparent;color:var(--gold);border:1px solid var(--gold-soft)}
+.step-note{background:transparent;color:var(--gold-text);border:1px solid var(--gold-soft)}
 .about-grid{gap:2.4rem}
 .about-portrait{width:min(220px,64vw);border:1px solid var(--gold-soft)}
 .credentials li{background:transparent;border:1px solid var(--gold-soft);border-radius:999px;font-weight:600;padding:.35rem .85rem}
@@ -799,3 +799,6 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 [data-notation-play].is-playing{background:var(--burgundy,#5c1220);color:#fff;border-color:var(--burgundy,#5c1220)}
 @media(max-width:560px){.notation-scroll svg{min-width:560px}.notation-figure .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.notation-column{transition:none}}
+
+/* QA 2026-12-24: contrast + touch targets */
+summary{min-height:44px;display:flex;align-items:center}

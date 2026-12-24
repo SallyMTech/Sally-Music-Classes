@@ -66,7 +66,7 @@
       if (metroOn) window.SallyBackgroundMusic.hold("metronome");
       else window.SallyBackgroundMusic.release("metronome");
     }
-    if (metroOn) metroLoop(); else clearTimeout(metroTimer);
+    if (metroOn) { document.dispatchEvent(new CustomEvent("sally-audio-start", { detail: "metronome" })); metroLoop(); } else clearTimeout(metroTimer);
     render();
   });
   bpm.addEventListener("input", render);
@@ -77,6 +77,10 @@
     render();
   });
   resetBtn.addEventListener("click", function () { seconds = 0; timerOn = false; clearInterval(timerInt); render(); });
+  document.addEventListener("sally-audio-start", function (e) {
+    if (e.detail !== "metronome" && metroOn) { metroOn = false; clearTimeout(metroTimer);
+      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("metronome"); render(); }
+  });
   document.addEventListener("sally-lang", render);
   render();
 })();
