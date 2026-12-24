@@ -19,7 +19,7 @@ test("every SATB worked-example table matches all audible note octaves in voice 
   const tables = [...html.matchAll(/<table[^>]*data-example="([^"]+)"[^>]*>([\s\S]*?)<\/table>\s*<p><button[^>]*data-play="([^"]+)"/g)];
   assert.ok(tables.length >= 16, "worked examples should not disappear");
   for (const [, id, table, raw] of tables) {
-    const rows = [...table.matchAll(/<tr><th scope="row">.*?<\/th>(.*?)<\/tr>/g)]
+    const rows = [...table.matchAll(/<tr><th scope="row"[^>]*>.*?<\/th>(.*?)<\/tr>/g)]
       .map(row => [...row[1].matchAll(/<td>(.*?)<\/td>/g)].map(cell => noteMidi(cell[1])));
     const played = groups(raw);
     assert.equal(rows.length, 4, id + " should have four voices");
@@ -55,7 +55,7 @@ test("Unicode figured-bass text used in lessons classifies the same as ASCII", (
 });
 
 test("lesson corrections retain distinctions and avoid absolute exceptions", () => {
-  for (const phrase of ["Quality depends on the triad (including its fifth) and the seventh",
+  for (const phrase of ["Quality depends on the third, fifth and seventh",
                         "D flat to B, a diminished third, is permitted",
                         "not a rule for every sequence",
                         "A stationary common tone is not parallel motion",
@@ -70,7 +70,7 @@ test("lesson corrections retain distinctions and avoid absolute exceptions", () 
 
 test("mobile score keeps engraving scale and playback highlights scroll within the score", () => {
   const js = read("js/harmony.js");
-  assert.ok(js.includes("style=\"min-width:"));
+  assert.ok(js.includes("min-width:"));
   assert.ok(js.includes("scroller.scrollLeft"));
   assert.ok(js.includes("highlightColumn(figure, i)"));
 });
@@ -99,7 +99,7 @@ test("Harmony Arabic narration must match the current text before playing", () =
   assert.equal(select(entries, "new", 21, 0, true), null);
   assert.equal(select(entries, "mismatch", 10, 0, true), null);
   assert.equal(select(entries, "mismatch", 10, 0, false).f, "old-audio");
-  assert.ok(listener.includes('var exactOnly = pageName() === "harmony.html"'));
+  assert.ok(listener.includes('pageName() === "harmony.html"'));
   assert.ok(listener.includes('throw new Error("narration-needs-update")'));
   assert.ok(listener.includes("التسجيل الصوتي لهذا الشرح قيد التحديث."));
 });

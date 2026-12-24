@@ -110,5 +110,7 @@ the final agreement + privacy notice before accepting real registrations
   Deutsche Grammophon via Universal Music Group), Debussy Clair de lune
   (Menahem Pressler, Deutsche Grammophon via Universal Music Group),
   Liszt Liebestraum No. 3 (Khatia Buniatishvili, Sony Classical).
-- If a rights holder ever objects or a video is removed, delete that
-  card/link; do not replace it with an unauthorised upload.
+- Piano Education already links Deutsche Grammophon / Sony Classical
+  performances the same way. If a rights holder ever objects or a video
+  is removed, delete that card/link; do not replace it with an
+  unauthorised upload.
