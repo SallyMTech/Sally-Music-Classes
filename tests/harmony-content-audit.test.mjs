@@ -73,3 +73,16 @@ test("mobile score keeps engraving scale and playback highlights scroll within t
   assert.ok(js.includes("scroller.scrollLeft"));
   assert.ok(js.includes("highlightColumn(figure, i)"));
 });
+
+test("quiz answer keys and explicit SATB octaves remain consistent", () => {
+  const staticQuestions = [...html.matchAll(/<div class="harmony-q" data-answer="(\d+)"[^>]*>([\s\S]*?)<p class="harmony-feedback[^>]*data-why-en="([^"]+)"/g)];
+  assert.ok(staticQuestions.length >= 40);
+  for (const [, answer, block, reason] of staticQuestions) {
+    const choices = [...block.matchAll(/data-choice="(\d+)"/g)].map(x => Number(x[1]));
+    assert.ok(choices.includes(Number(answer)) && reason.trim().length > 0);
+  }
+  const satb = HARMONY_QUESTIONS.find(x => x.id === "satb-1");
+  assert.equal(satb.choices[satb.answer].en, "G4 – E4 – C4 – C3");
+  assert.deepEqual(satb.choices[satb.answer].en.split(" – ").map(noteMidi), satb.notes[0]);
+  assert.equal((html.match(/data-en="G4 – E4 – C4 – C3"/g) || []).length, 2);
+});
