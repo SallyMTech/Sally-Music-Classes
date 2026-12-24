@@ -411,10 +411,26 @@
         return e.h === hash && e.n === text.length;
       })[0] || entries[Number(bar.getAttribute("data-narration-index"))];
       if (!entry) throw new Error("no recording for section");
-      return fetch("assets/audio/narration-ar/" + entry.f + ".mp3.b64");
-    }).then(function (r) {
-      if (!r.ok) throw new Error("audio fetch");
-      return r.text();
+      var base = "assets/audio/narration-ar/" + entry.f + ".mp3.b64";
+      if (!entry.parts) {
+        return fetch(base).then(function (r) {
+          if (!r.ok) throw new Error("audio fetch");
+          return r.text();
+        });
+      }
+      // Large section recordings ship in parts and are joined here.
+      var chain = Promise.resolve("");
+      for (var p = 1; p <= entry.parts; p++) {
+        (function (part) {
+          chain = chain.then(function (acc) {
+            return fetch(base + ".p" + part).then(function (r) {
+              if (!r.ok) throw new Error("audio fetch");
+              return r.text();
+            }).then(function (t) { return acc + t.trim(); });
+          });
+        })(p);
+      }
+      return chain;
     }).then(function (b64) {
       if (!current || current.token !== token) return;
       var bin = atob(b64.replace(/\s/g, ""));

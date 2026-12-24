@@ -56,8 +56,12 @@ test("Arabic narration: embedded female exact-text recordings, no device voice",
       count += 1;
       assert.match(e.h, /^[0-9a-f]{8}$/);
       assert.ok(e.n > 0, e.f);
-      const buf = Buffer.from(
-        read("assets/audio/narration-ar/" + e.f + ".mp3.b64"), "base64");
+      const b64 = e.parts
+        ? Array.from({ length: e.parts }, (_, i) =>
+            read("assets/audio/narration-ar/" + e.f + ".mp3.b64.p" + (i + 1)).trim()
+          ).join("")
+        : read("assets/audio/narration-ar/" + e.f + ".mp3.b64");
+      const buf = Buffer.from(b64, "base64");
       assert.ok(buf.length > 5000, e.f + " size " + buf.length);
       assert.ok(buf[0] === 0xff || buf.toString("latin1", 0, 3) === "ID3",
         e.f + " mp3 header");
