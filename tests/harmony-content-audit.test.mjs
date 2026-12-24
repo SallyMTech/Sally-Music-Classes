@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { classifyCadence, checkVoicing, HARMONY_QUESTIONS } from "../js/harmony-logic.mjs";
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const html = read("harmony.html");
@@ -85,4 +86,20 @@ test("quiz answer keys and explicit SATB octaves remain consistent", () => {
   assert.equal(satb.choices[satb.answer].en, "G4 – E4 – C4 – C3");
   assert.deepEqual(satb.choices[satb.answer].en.split(" – ").map(noteMidi), satb.notes[0]);
   assert.equal((html.match(/data-en="G4 – E4 – C4 – C3"/g) || []).length, 2);
+});
+
+test("Harmony Arabic narration must match the current text before playing", () => {
+  const listener = read("js/listen.js");
+  const helperStart = listener.indexOf("  function findEmbeddedEntry(");
+  const helperEnd = listener.indexOf("  function speakEmbedded(", helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart);
+  const select = runInNewContext(listener.slice(helperStart, helperEnd) + "\nfindEmbeddedEntry;");
+  const entries = [{ h: "old", n: 10, f: "old-audio" }, { h: "new", n: 20, f: "updated-audio" }];
+  assert.equal(select(entries, "new", 20, 0, true).f, "updated-audio");
+  assert.equal(select(entries, "new", 21, 0, true), null);
+  assert.equal(select(entries, "mismatch", 10, 0, true), null);
+  assert.equal(select(entries, "mismatch", 10, 0, false).f, "old-audio");
+  assert.ok(listener.includes('var exactOnly = pageName() === "harmony.html"'));
+  assert.ok(listener.includes('throw new Error("narration-needs-update")'));
+  assert.ok(listener.includes("التسجيل الصوتي لهذا الشرح قيد التحديث."));
 });
