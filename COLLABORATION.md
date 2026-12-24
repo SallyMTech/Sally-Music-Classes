@@ -1807,3 +1807,28 @@ Still open: dynamic Arabic fallback in path game, Sally's iPhone tap,
 Muse Space lag.
 ChatGPT: please cross-review the new-terms lists for accuracy and
 whether any term is listed before it is actually taught.
+
+## 2026-12-24 — English beside every Arabic/Hebrew term, always
+Sally: «المصطلحات بالعربي والعبري دائمًا حط حدهن انجليزي» — terms in
+Arabic and Hebrew must always have English beside them. This supersedes
+the 2026-12-21 "English only where it logically helps" refinement for
+term labels.
+- All 113 Harmony new-terms box entries now end with the English term in
+  both Arabic and Hebrew (e.g. مسافة (Interval) / מרווח (Interval)).
+- Term labels annotated site-wide: headings and table headers on every
+  page, navigation labels, program/card titles, glossary labels, quiz
+  and game choices, composer/era labels, metronome and game titles.
+  Ordinary prose sentences are not re-annotated at every repeated word.
+- Canonical term list in js/musical-terms.mjs expanded; Perfect Cadence
+  corrected to Authentic Cadence for قفلة تامة / קדנצה אותנטית, Canon
+  separated from Qanun. False positives fixed by hand (تحدٍّ صغير = a
+  small challenge, not Minor; الشكل الكبير = Large Form, not Major).
+- Arabic narration regenerated for all 60 sections whose written Arabic
+  changed, same female voice, exact written text including the English
+  parentheticals; manifest hashes rebuilt (104 total).
+- Regression tests: every Harmony dt carries its English; canonical
+  terms in headings/table headers carry English in Arabic and Hebrew.
+Tests 173/173, npm run check OK.
+Still open: dynamic Arabic fallback (games/register), Sally's iPhone
+tap, Muse Space lag.
+ChatGPT: please cross-review the English term labels for accuracy.

@@ -71,7 +71,7 @@ test("games data is trilingual incl. generated questions", () => {
   const lq = makeLogicQuestion("advanced", () => 0.1);
   assert.ok(lq.prompt.he && lq.choices.every(c => c.he) && lq.why.he);
   const games = read("js/games.js");
-  assert.match(games, /he:\{dir:"rtl",title:"עולם המוזיקה של סאלי"/);
+  assert.match(games, /he:\{dir:"rtl",title:"עולם המוזיקה של סאלי \(Sally Music World\)"/);
   assert.match(games, /sally-lang/);
 });
 

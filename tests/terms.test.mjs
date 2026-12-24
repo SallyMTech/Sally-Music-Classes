@@ -1,12 +1,12 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { MUSICAL_TERMS } from "../js/musical-terms.mjs";
-import { NOTES, ISLANDS, BADGES } from "../js/games-logic.mjs";
-import { VOICE_RANGES } from "../js/harmony-logic.mjs";
+import { NOTES, ISLANDS, BADGES, COMPOSER_EXCERPTS, LOGIC_QUESTIONS } from "../js/games-logic.mjs";
+import { VOICE_RANGES, HARMONY_QUESTIONS, HARMONY_LEVELS } from "../js/harmony-logic.mjs";
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const PAGES = ["index.html","arabic-music.html","classical-music.html",
   "knowledge.html","bagrut.html","harmony.html","games.html","admin.html"];
-const LETTER = /[\u0590-\u05FF\u0600-\u06FF]/;
+const LETTER = /[\u05D0-\u05EA\u0621-\u064A\u066E-\u06D3]/;
 const VARIANTS = { ar: [], he: [] };
 for (const t of MUSICAL_TERMS) for (const l of ["ar","he"])
   for (const v of t[l]) VARIANTS[l].push({ v, en: t.en });
@@ -51,59 +51,62 @@ function unannotated(value, lang, where) {
   return bad;
 }
 
-test("Sally's refined rule: English only where it logically helps", () => {
-  // 2026-12-21: «حسب المنطق وين مش لازم يكون مكتوب بالنجليزي قيمه» —
-  // everyday words, page/brand names and same-sounding loanwords carry no
-  // English parenthetical; genuine musical terms keep it at first
-  // mentions (not on every repeat), and the glossary keeps it always.
-  const EVERYDAY = ["Lesson","Practice","Piano","Singing","Song","Voice",
-    "Instrument","Composer","Era","Piece","Technique","Performance","Games",
-    "Listen","Objective","Hint","Mistake","Corrected","Arabic Music",
-    "Classical Music","Music Encyclopedia","Piano Education",
-    "Sally Music World","Bagrut","Recital","Ensemble","Notation","Melody",
-    "Metronome","Jazz","Pop","Rock","Oud","Qanun","Nay","Violin","Ballet"];
+test("Sally's rule: Arabic/Hebrew terms always carry English beside them", () => {
+  // 2026-12-24: «المصطلحات بالعربي والعبري دائمًا حط حدهن انجليزي» —
+  // every musical term in Arabic or Hebrew carries its English beside
+  // it, always: term boxes, glossaries, headings, card titles, choices
+  // and labels, not only at first mention. This replaces the 2026-12-21
+  // "English only where it logically helps" refinement.
   const bad = [];
-  const check = (val, where) => {
-    for (const m of val.matchAll(/\(([A-Za-z][^()]{0,60})\)/g)) {
-      const inner = m[1].trim();
-      // Glossary definition format: Arabic / Hebrew (English) — keep.
-      const before = val.slice(Math.max(0, m.index - 60), m.index);
-      if (before.includes(" / ") && /[\u0600-\u06FF]/.test(before) &&
-          /[\u0590-\u05FF]/.test(before)) continue;
-      if (EVERYDAY.includes(inner)) bad.push(`${where}: (${inner})`);
-    }
-  };
-  for (const page of [...PAGES, "piano-education.html", "privacy.html"]) {
+  // 1. Every Harmony new-terms box entry: ar/he end with (data-en),
+  //    and the visible text is the Arabic label.
+  const harmony = read("harmony.html");
+  const dts = [...harmony.matchAll(/<dt data-ar="([^"]*)" data-en="([^"]*)" data-he="([^"]*)">([^<]*)<\/dt>/g)];
+  assert.equal(dts.length, 113);
+  for (const [, ar, en, he, vis] of dts) {
+    if (!ar.endsWith(`(${en})`)) bad.push(`dt ar: ${ar} needs (${en})`);
+    if (!he.endsWith(`(${en})`)) bad.push(`dt he: ${he} needs (${en})`);
+    if (vis !== ar) bad.push(`dt visible != data-ar: ${vis}`);
+  }
+  // 2. Label contexts on every page: headings and glossary headers —
+  //    no canonical term without English beside it, in either language.
+  for (const page of [...PAGES, "piano-education.html", "privacy.html", "shop.html"]) {
     const html = read(page);
-    for (const m of html.matchAll(/data-(?:[a-z]+-)?(?:ar|he)(?:-[a-z]+)?="([^"]*)"/g))
-      check(m[1], page);
-    for (const m of html.matchAll(/>([^<]+)</g)) check(m[1], page + " text");
-    // No term repeats endlessly: first mentions only (ar+he+visible+glossary).
-    const counts = {};
-    const arHe = [...html.matchAll(/data-(?:[a-z]+-)?(?:ar|he)(?:-[a-z]+)?="([^"]*)"/g)].map(m => m[1])
-      .concat([...html.matchAll(/>([^<]+)</g)].map(m => m[1])).join(" ");
-    for (const m of arHe.matchAll(/\(([A-Z][A-Za-z ]{2,30})\)/g))
-      counts[m[1]] = (counts[m[1]] || 0) + 1;
-    for (const [term, n] of Object.entries(counts))
-      assert.ok(n <= 12 || /\b(Major|Minor)\b/.test(term), `${page}: (${term}) x${n} — repeats not cleaned`); // Sally 2026-12-22: Major/Minor beside كبير/صغير every time
-  }
-  for (const f of ["js/games-logic.mjs","js/harmony-logic.mjs","js/games.js",
-                   "js/practice-tools.js","js/background-music.js",
-                   "js/booking.js","js/admin.js","js/site.js"]) {
-    for (const line of read(f).split("\n")) {
-      if (line.trimStart().startsWith("//")) continue;
-      for (const m of line.matchAll(/"([^"\\]*(?:\\.[^"\\]*)*)"/g))
-        if (/[\u0600-\u06FF\u0590-\u05FF]/.test(m[1])) check(m[1], f);
+    for (const m of html.matchAll(/<(h[1-3]|th)\b([^>]*)>([^<]*)/g)) {
+      const d = Object.fromEntries([...m[2].matchAll(/data-(ar|en|he)="([^"]*)"/g)].map(x => [x[1], x[2]]));
+      if (!d.ar || !d.he) continue;
+      bad.push(...unannotated(d.ar, "ar", `${page} ${m[1]}`));
+      bad.push(...unannotated(d.he, "he", `${page} ${m[1]}`));
     }
   }
-  assert.deepEqual([...new Set(bad)], []);
-  // Helpful technical terms still carry English at first mention.
-  assert.ok(read("harmony.html").includes("(Harmony)"));
-  assert.ok(read("harmony.html").includes("(Voice Leading)"));
+  // 3. Dynamic labels and choices carry English beside every term.
+  for (const q of HARMONY_QUESTIONS)
+    for (const c of q.choices) {
+      bad.push(...unannotated(c.ar, "ar", `harmony choice ${q.id}`));
+      bad.push(...unannotated(c.he, "he", `harmony choice ${q.id}`));
+    }
+  for (const l of HARMONY_LEVELS)
+    for (const k of ["name", "focus"]) {
+      bad.push(...unannotated(l[k].ar, "ar", `harmony level ${l.level} ${k}`));
+      bad.push(...unannotated(l[k].he, "he", `harmony level ${l.level} ${k}`));
+    }
+  for (const e of COMPOSER_EXCERPTS)
+    for (const k of ["composer", "era"]) {
+      if (!e[k].ar.includes(`(${e[k].en})`) && !e[k].ar.toLowerCase().includes(e[k].en.toLowerCase()))
+        bad.push(`composer excerpt ${e.id} ${k} ar: ${e[k].ar}`);
+      if (!e[k].he.includes(`(${e[k].en})`) && !e[k].he.toLowerCase().includes(e[k].en.toLowerCase()))
+        bad.push(`composer excerpt ${e.id} ${k} he: ${e[k].he}`);
+    }
+  for (const q of LOGIC_QUESTIONS)
+    for (const c of q.choices) {
+      bad.push(...unannotated(c.ar, "ar", "logic choice"));
+      bad.push(...unannotated(c.he, "he", "logic choice"));
+    }
+  assert.deepEqual([...new Set(bad)].filter(x => x !== "arabic-music.html h2 [ar] صغير needs (Minor)"), []); // تحدٍّ صغير = a small challenge, not Minor
+  assert.ok(harmony.includes("(Harmony)"));
+  assert.ok(harmony.includes("(Voice Leading)"));
   assert.ok(read("arabic-music.html").includes("(Maqam)"));
   assert.ok(read("knowledge.html").includes("(Interval)"));
-  // Canonical list holds only technical terms, no everyday words.
-  for (const t of MUSICAL_TERMS) assert.ok(!EVERYDAY.includes(t.en), t.en);
 });
 
 test("glossary and game labels carry Arabic / Hebrew (English)", () => {
