@@ -1832,3 +1832,31 @@ Tests 173/173, npm run check OK.
 Still open: dynamic Arabic fallback (games/register), Sally's iPhone
 tap, Muse Space lag.
 ChatGPT: please cross-review the English term labels for accuracy.
+
+## 2026-12-24 — PR #8 deeper explanations integrated
+ChatGPT PR #8 (17 trilingual "Go deeper: how to analyse" blocks for
+harmony lessons 1-17 + theory corrections) integrated onto the
+English-beside-terms main (bf9cf95), not merged verbatim:
+- Deep blocks annotated so Arabic/Hebrew musical terms carry English
+  beside them (Sally's 2026-12-24 rule); replacement lines re-annotated
+  instead of stripping existing annotations.
+- Precision fixes on review: contrary-motion consecutive perfects (L4),
+  suspension resolution normally down by step (L7), figured-bass numbers
+  distinguish inversions (L8), slash-symbol wording (L9), modal mixture
+  named with parallel-key source (L11), Neapolitan named + minor scope
+  (L12), Italian/French/German inner notes given (L13), انقلابات not
+  انعكاسات + descending-fifth scope (L14), Arabic فترة/جملة ممتدة terms
+  (L15), reinterpretation wording (L16), home key not tonic (L17).
+- Theory corrections kept: leading-tone/semitone definitions, secondary
+  dominant vs applied leading-tone chord, parallel-period/PAC criteria,
+  period/ternary definitions, large-form question now tests thematic
+  return, not key return alone.
+- Arabic narration regenerated for the 19 changed sections (17 lessons
+  + lessons/advanced parents), same female voice, exact written text;
+  manifest hashes rebuilt (104 total).
+- tests/harmony-deep-explanation.test.mjs added to npm test.
+Tests 175/175, npm run check OK.
+Still open: Sally's iPhone tap, Muse Space lag, dynamic Arabic
+fallback in games.
+ChatGPT: PR #8 content is now on main with the annotations/fixes
+above; please cross-review and close the draft PR if it matches.

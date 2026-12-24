@@ -338,7 +338,8 @@ test("every harmony lesson has a detailed step-by-step explanation", () => {
     const detail = lesson.slice(dStart, lesson.indexOf("</div>", dStart));
     const count = (re) => (detail.match(re) || []).length;
     // heading + plain idea + 4 steps + example + self-check
-    assert.equal(count(/data-ar=/g), 8, id + " ar elements");
+    // + deeper-analysis heading + paragraph (ChatGPT PR #8, 2026-12-24)
+    assert.equal(count(/data-ar=/g), 10, id + " ar elements");
     assert.equal(count(/data-ar=/g), count(/data-en=/g), id + " en parity");
     assert.equal(count(/data-ar=/g), count(/data-he=/g), id + " he parity");
     assert.ok(detail.includes("شرح مفصّل خطوة بخطوة"), id + " ar heading");
