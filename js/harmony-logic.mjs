@@ -96,15 +96,15 @@ export const COVERAGE = [
   { id: "voice-leading-parallels", level: "foundational", status: "available", prereq: "satb-ranges-spacing" },
   { id: "cadences-function", level: "foundational", status: "available", prereq: "triads-inversions" },
   { id: "figured-bass-basics", level: "foundational", status: "available", prereq: "triads-inversions" },
-  { id: "phrase-structure", level: "intermediate", status: "planned", prereq: "cadences-function" },
+  { id: "phrase-structure", level: "intermediate", status: "available", prereq: "cadences-function" },
   { id: "nonchord-tones", level: "intermediate", status: "available", prereq: "voice-leading-parallels" },
   { id: "diatonic-sevenths", level: "intermediate", status: "available", prereq: "triads-inversions" },
   { id: "secondary-dominants", level: "intermediate", status: "available", prereq: "cadences-function" },
   { id: "tonicization-modulation", level: "advanced", status: "available", prereq: "secondary-dominants" },
   { id: "sequences", level: "advanced", status: "available", prereq: "voice-leading-parallels" },
   { id: "mixture-neapolitan-aug6", level: "advanced", status: "available", prereq: "tonicization-modulation" },
-  { id: "enharmonic-reinterpretation", level: "advanced", status: "planned", prereq: "tonicization-modulation" },
-  { id: "large-form-analysis", level: "advanced", status: "planned", prereq: "phrase-structure" },
+  { id: "enharmonic-reinterpretation", level: "advanced", status: "available", prereq: "tonicization-modulation" },
+  { id: "large-form-analysis", level: "advanced", status: "available", prereq: "phrase-structure" },
 ];
 
 // Original game questions. Every question carries an explanation in both

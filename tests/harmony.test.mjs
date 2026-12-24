@@ -58,14 +58,15 @@ test("parallels and SATB voicing checks", () => {
   assert.deepEqual(findParallels([62, 50], [60, 48]).map((p) => p.kind), ["octave"]);
 });
 
-test("coverage matrix is honest: foundational + eight advanced lessons available", () => {
+test("coverage matrix is complete: every roadmap topic available (Sally 2026-12-24: «شو قيد الإعداد كمله»)", () => {
   const available = COVERAGE.filter((c) => c.status === "available");
-  assert.equal(available.length, 12);
+  assert.equal(available.length, 15);
+  assert.equal(COVERAGE.filter((c) => c.status === "planned").length, 0);
   for (const id of ["nonchord-tones","diatonic-sevenths",
     "secondary-dominants","tonicization-modulation","sequences","mixture-neapolitan-aug6"])
     assert.equal(COVERAGE.find((c) => c.id === id)?.status, "available", id);
   for (const id of ["phrase-structure","enharmonic-reinterpretation","large-form-analysis"])
-    assert.equal(COVERAGE.find((c) => c.id === id)?.status, "planned", id);
+    assert.equal(COVERAGE.find((c) => c.id === id)?.status, "available", id);
   // Every prerequisite except the entry point is itself in the matrix.
   const ids = new Set(COVERAGE.map((c) => c.id));
   for (const c of COVERAGE)
@@ -102,7 +103,7 @@ test("harmony page: bilingual lessons, explanation before practice, games", () =
   assert.match(html, /الشرح يبقى|الشرح ظاهر قبل التدريب/);
   assert.match(html, /الإتقان الحقيقي أهم من العملات|الإتقان يُقاس بالفهم/);
   // Coverage honesty + maqam/Bagrut distinctions.
-  assert.match(html, /قيد الإعداد/);
+  assert.doesNotMatch(html, /قيد الإعداد|status-planned/);
   assert.match(html, /لا يُختزل إلى سلالم غربية/);
   assert.match(html, /أحدث تعميم رسمي لوزارة التربية/);
   // Original curriculum; textbook cited as reading only, never reproduced.
@@ -300,20 +301,20 @@ test("harmony examples never overlap: stop toggle, master limiter", () => {
   assert.match(read("css/styles.css"), /is-playing/);
 });
 
-test("advanced harmony lessons 7-14: trilingual, audible, explained practice", () => {
+test("advanced harmony lessons 7-17: trilingual, audible, explained practice", () => {
   const section = html.slice(html.indexOf('id="advanced-lessons"'),
                              html.indexOf('id="harmony-games"'));
   assert.ok(section.length > 10000);
   const count = (re) => (section.match(re) || []).length;
   assert.equal(count(/data-ar=/g), count(/data-en=/g));
   assert.equal(count(/data-ar=/g), count(/data-he=/g));
-  assert.equal(count(/class="harmony-q"/g), 16);
-  assert.equal(count(/data-why-ar=/g), 16);
-  assert.equal(count(/data-play=/g), 17); // + French augmented sixth
-  assert.equal(count(/data-check="lesson-/g), 8);
-  for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation","lesson-mixture","lesson-neapolitan","lesson-augmented-sixth","lesson-sequences"])
+  assert.equal(count(/class="harmony-q"/g), 22);
+  assert.equal(count(/data-why-ar=/g), 22);
+  assert.equal(count(/data-play=/g), 23); // + French augmented sixth, lessons 15-17
+  assert.equal(count(/data-check="lesson-/g), 11);
+  for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation","lesson-mixture","lesson-neapolitan","lesson-augmented-sixth","lesson-sequences","lesson-phrase","lesson-enharmonic","lesson-large-form"])
     assert.ok(section.includes(`id="${id}"`), id);
-  for (const term of ["Suspension","Seventh Chords","Secondary Dominants","Modulation","V/V","V/vi","Pivot Chord","Modal Mixture","Neapolitan","Augmented Sixth","Chromatic Sequences","N⁶","♭VI"])
+  for (const term of ["Suspension","Seventh Chords","Secondary Dominants","Modulation","V/V","V/vi","Pivot Chord","Modal Mixture","Neapolitan","Augmented Sixth","Chromatic Sequences","N⁶","♭VI","Phrase Structure","Enharmonic Reinterpretation","Harmonic Analysis"])
     assert.ok(section.includes(term), term);
 });
 
@@ -325,8 +326,9 @@ test("every harmony lesson has a detailed step-by-step explanation", () => {
     "lesson-voiceleading","lesson-cadences","lesson-figured",
     "lesson-nonchord","lesson-sevenths","lesson-secondary",
     "lesson-modulation","lesson-mixture","lesson-neapolitan",
-    "lesson-augmented-sixth","lesson-sequences"];
-  assert.equal((html.match(/class="lesson-detail"/g) || []).length, 14);
+    "lesson-augmented-sixth","lesson-sequences","lesson-phrase",
+    "lesson-enharmonic","lesson-large-form"];
+  assert.equal((html.match(/class="lesson-detail"/g) || []).length, 17);
   for (const id of ids) {
     const start = html.indexOf(`id="${id}"`);
     assert.ok(start >= 0, id);
@@ -427,20 +429,23 @@ test("youtube examples: official external links only, no embeds", () => {
     "https://www.youtube.com/watch?v=ndXSKjpjwEY", // Wagner Tristan, DG / Universal
     "https://www.youtube.com/watch?v=NoMrWiFL5mU", // Debussy Clair de lune, DG / Universal
     "https://www.youtube.com/watch?v=CSVyDfJST1M", // Liszt Liebestraum No.3, Sony Classical
+    "https://www.youtube.com/watch?v=trg287NCS-Q", // Durham University, Bach chorales lesson
+    "https://www.youtube.com/watch?v=LHtwQX_kCOE", // Mozart K.331/I theme, Pires, DG / Universal
+    "https://www.youtube.com/watch?v=5O9XIvkC-rk", // Mozart K.545/I, Lang Lang, Deutsche Grammophon
   ]);
   // Every link opens externally and safely; nothing is embedded.
-  assert.equal((section.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 7);
+  assert.equal((section.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 10);
   assert.ok(!/<iframe|youtube-nocookie|autoplay/i.test(section));
   assert.ok(!/ytimg|img\.youtube/i.test(section));
   // Performer/label credit stays with each card, in all three languages.
   for (const credit of ["Netherlands Bach Society", "Voices of Music",
-      "Deutsche Grammophon", "Sony Classical", "Universal Music Group"])
+      "Deutsche Grammophon", "Sony Classical", "Universal Music Group", "Durham University"])
     assert.ok(section.includes(credit), credit);
   // Hero no longer claims the external performances are original.
   assert.ok(html.includes("روابط يوتيوب أداءات خارجية لأصحابها"));
   // Arabic narration: new section recording inserted at its target index.
   const manifest = JSON.parse(read("assets/audio/narration-ar/manifest.json"));
-  assert.equal(manifest["harmony.html"].length, 36);
-  assert.equal(manifest["harmony.html"][28].f, "harmony-35");
-  assert.equal(manifest["harmony.html"][29].f, "harmony-19");
+  assert.equal(manifest["harmony.html"].length, 39);
+  assert.equal(manifest["harmony.html"][31].f, "harmony-35");
+  assert.equal(manifest["harmony.html"][32].f, "harmony-19");
 });

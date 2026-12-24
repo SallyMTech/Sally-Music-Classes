@@ -121,8 +121,11 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   var SHARP_SPELL = [["C",""],["C","♯"],["D",""],["D","♯"],["E",""],["F",""],
     ["F","♯"],["G",""],["G","♯"],["A",""],["A","♯"],["B",""]];
   var LETTER_IDX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-  function spellNote(midi, overrides) {
-    var o = overrides && overrides[midi];
+  function spellNote(midi, overrides, col) {
+    // Per-column spelling (data-spell="3:68:Ab;4:68:G#") wins over the
+    // whole-example spelling, so an enharmonic respelling mid-example
+    // (lesson 16) is drawn exactly as the text describes it.
+    var o = overrides && (overrides[col + ":" + midi] || overrides[midi]);
     if (o) return { letter: o[0], acc: o.slice(1) === "b" ? "♭" : o.slice(1) === "#" ? "♯" : o.slice(1) === "n" ? "♮" : "",
       octave: Math.round((midi - ({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[o[0]] +
         (o.slice(1) === "b" ? -1 : o.slice(1) === "#" ? 1 : 0))) / 12) - 1 };
@@ -131,9 +134,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   }
   function parseSpell(attr) {
     var map = {};
-    (attr || "").split(",").forEach(function (part) {
-      var bits = part.split(":");
+    (attr || "").split(/[;,]/).forEach(function (part) {
+      var bits = part.trim().split(":");
       if (bits.length === 2) map[Number(bits[0])] = bits[1];
+      else if (bits.length === 3) map[Number(bits[0]) + ":" + Number(bits[1])] = bits[2];
     });
     return map;
   }
@@ -153,7 +157,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     function yFor(d) { return 217 - d * 4.5; }
     var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" style="width:' + width +
       'px;max-width:100%;min-width:' + Math.min(width, 560) + 'px" role="img" aria-label="Staff notation: ' +
-      groups.map(function (g) { return g.map(function (m) { var n = spellNote(m, overrides);
+      groups.map(function (g, gi) { return g.map(function (m) { var n = spellNote(m, overrides, gi);
         return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
     out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
     groups.forEach(function (g, i) {
@@ -190,7 +194,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     groups.forEach(function (group, i) {
       var x = 124 + i * colW;
       var notes = group.map(function (midi, v) {
-        var n = spellNote(midi, overrides);
+        var n = spellNote(midi, overrides, i);
         var d = n.octave * 7 + LETTER_IDX[n.letter];
         var treble = satb ? v < 2 : midi >= 60;
         return { midi: midi, voice: v, n: n, d: d, treble: treble, x: x, y: yFor(d), dx: 0 };
@@ -244,10 +248,14 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       }
       // accidentals, staggered when close together
       var accs = notes.filter(function (nt) {
-        if (!nt.n.acc) return false;
-        if (keySig && nt.n.letter === keySig[0] &&
+        var prev = i > 0 ? placed[i - 1][nt.voice] : null;
+        var respelled = prev && prev.midi === nt.midi &&
+          (prev.n.letter !== nt.n.letter || prev.n.acc !== nt.n.acc);
+        if (!nt.n.acc && !respelled) return false;
+        if (!respelled && keySig && nt.n.letter === keySig[0] &&
             nt.n.acc === (keySig[1] === "b" ? "♭" : "♯")) return false;
-        if (i > 0 && placed[i - 1][nt.voice] && placed[i - 1][nt.voice].midi === nt.midi) return false;
+        if (prev && prev.midi === nt.midi && !respelled) return false;
+        nt.showAcc = nt.n.acc || "♮";
         return true;
       })
         .sort(function (a, b2) { return a.y - b2.y; });
@@ -256,7 +264,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         level = (nt.y - lastY < 20) ? level + 1 : 0;
         lastY = nt.y;
         out.push('<text x="' + (nt.x - 20 - level * 13) + '" y="' + (nt.y + 6) +
-          '" font-size="24" class="notation-accidental example-accidental">' + nt.n.acc + '</text>');
+          '" font-size="24" class="notation-accidental example-accidental">' + (nt.showAcc || nt.n.acc) + '</text>');
       });
       notes.forEach(function (nt) {
         out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="6.6" ry="4.3" ' +
@@ -271,7 +279,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       for (var gi = 0; gi < placed.length - 1; gi++) {
         placed[gi].forEach(function (nt, v) {
           var nx = placed[gi + 1][v];
-          if (!nx || nx.midi !== nt.midi) return;
+          if (!nx || nx.midi !== nt.midi || nx.n.letter !== nt.n.letter) return;
           var dir = satb ? (v % 2 === 0 ? -1 : 1) : (nt.treble ? -1 : 1);
           // If the neighbouring voice on that side is within a third,
           // the arc would sit on that voice's pitch level and read as

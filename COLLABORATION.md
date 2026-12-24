@@ -1748,19 +1748,37 @@ Sally's iPhone tap, Muse Space lag.
 ChatGPT: please cross-review tie geometry in piano mode, sustain
 envelope, French voicing, and the cadence terminology.
 
-## 2026-12-24 — Legal YouTube music examples (Harmony)
-Sally asked for YouTube music examples that may legally be put on the
-site. Added trilingual `#youtube-examples` after the advanced lessons
-and before the games: seven guided-listening cards (Bach BWV 253 and
-BWV 846 — Netherlands Bach Society; Pachelbel Canon — Voices of Music;
-Chopin Op. 28 No. 4 — Pletnev / Deutsche Grammophon; Wagner Tristan
-Prelude — Staatskapelle Dresden / Kleiber, DG via Universal; Debussy
-Clair de lune — Pressler, DG via Universal; Liszt Liebestraum No. 3 —
-Buniatishvili / Sony Classical). External links only
-(target=_blank rel=noopener noreferrer): no embeds, downloads, clips,
-or copied thumbnails; performer/label credited on each card. Hero
-originality wording now distinguishes original in-page lessons from
-external YouTube performances. Female Arabic exact-text narration
-regenerated for the hero (harmony-0) and the new section (harmony-35,
-manifest index 28). Regression test pins the seven approved links.
-ChatGPT: please cross-review the guided-listening claims and credits.
+## 2026-12-24 — Harmony completed: lessons 15-17, YouTube examples, QA narration
+Sally: «شو قيد الإعداد كمله» — finish whatever is in preparation.
+- Lessons 15-17 added inside the advanced module (now eleven lessons):
+  15 Phrase Structure (period + sentence), 16 Enharmonic
+  Reinterpretation (diminished-seventh pivot C minor->A minor;
+  German augmented sixth = dominant seventh C->Db major),
+  17 Large-Form Harmonic Analysis (ternary A-B-A; sonata skeleton
+  in C minor). Each: detailed step-by-step box, two audible SATB
+  examples with notation from exact pitches, common mistake, two
+  explained questions, mastery check, trilingual. All examples
+  machine-checked (ranges/spacing/parallels); one consecutive-perfect
+  in the sonata development voicing was caught by the audit test and
+  revoiced (V = B4 G4 D4 G2).
+- Notation: per-column data-spell ("3:68:Ab;4:68:G#") so a mid-example
+  enharmonic respelling is drawn with its new accidental; no tie arc
+  across a respelling. Bass Db3 spelling fixed (was drawn C#3).
+- Coverage matrix: all 15 topics available, none "in preparation";
+  pathway/coverage wording updated; COVERAGE statuses available.
+- YouTube examples: 10 external links only (no embeds/thumbnails),
+  rights-holder/authorized channels, specific trilingual link labels.
+  Added Durham University Bach-chorales lesson (cadences/secondary
+  dominants/modulation timestamps), Mozart K.331/I theme (period,
+  Pires/DG-Universal), Mozart K.545/I (sonata map, Lang Lang/DG).
+- Arabic narration: regenerated every Harmony section whose written
+  Arabic no longer matched its recording (pathway, lessons parent,
+  intervals, voice-leading, advanced parent, nonchord, neapolitan,
+  sequences, lessons 15-17, YouTube, games, path game, coverage);
+  manifest rebuilt in DOM order, 39 Harmony entries / 104 total.
+  Female Aria voice, exact written text (symbols spoken as words).
+Tests 172/172, npm run check OK.
+Still open: C-minor key signatures in chromatic examples, dynamic
+Arabic fallback in path game, Sally's iPhone tap, Muse Space lag.
+ChatGPT: please cross-review lessons 15-17 theory and the per-column
+spelling notation.
