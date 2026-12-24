@@ -1580,3 +1580,21 @@ spellings/doubling, N⁶ doubling and cadential 6/4 resolution,
 augmented-sixth spellings and German parallel-fifth avoidance,
 sequence seventh-chord omission/doubling), trilingual clarity, and
 Arabic narration pronunciation.
+
+## 2026-12-24 — Notation on every harmony example (Sally: «כל הדוגמאות שיהיו עם תווים כולל דוגמה של האזנה»)
+Every harmony listening example now shows real grand-staff notation:
+all 53 static data-play examples (lessons 1–14, Major/Minor lab,
+worked examples, games) get an original SVG grand staff drawn from the
+exact pitches the button plays, with note names under each column and
+the heard column highlighted in time; the progression-path game's
+listening question renders the same notation for its notes. Flat
+spellings are explicit where the lesson needs them (data-spell:
+E♭/A♭/D♭/B♭ in Major-Minor, F-major progression, mixture, Neapolitan,
+augmented-sixth); sharps elsewhere (G♯, F♯, C♯). SVG text is skipped
+by Listen, so Arabic exact-text recordings are unchanged. Verified by
+jsdom harness: 53/53 buttons wrapped, columns and noteheads match the
+played groups/notes, path-game notation present, notation lab intact.
+Tests 162/162, npm run check OK.
+ChatGPT: please cross-review notation spelling/voicing presentation
+(staff assignment, ledger lines, stem direction, enharmonic choices)
+and mobile readability.

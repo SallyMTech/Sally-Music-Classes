@@ -330,3 +330,24 @@ test("every harmony lesson has a detailed step-by-step explanation", () => {
   }
   assert.match(read("css/styles.css"), /\.lesson-detail\{/);
 });
+
+test("every harmony listening example carries notation (Sally 2026-12-24)", () => {
+  const js = read("js/harmony.js");
+  const css = read("css/styles.css");
+  // Static examples: renderer attaches a grand-staff figure to each
+  // data-play button, drawn from the exact pitches it plays, with the
+  // heard column highlighted; the path game's listening question too.
+  assert.match(js, /querySelectorAll\("\[data-play\]"\)/);
+  assert.match(js, /example-notation-wrap/);
+  assert.match(js, /notationSVG\(groups, parseSpell/);
+  assert.match(js, /notationSVG\(current\.notes/);
+  assert.match(js, /highlightColumn\(wrap, i\)/);
+  assert.match(css, /\.example-notation/);
+  // Flat spellings where the lesson needs them (Eb/Ab/Db/Bb, not sharps).
+  for (const spell of ["51:Eb", "56:Ab", "68:Ab", "63:Eb,73:Db,56:Ab",
+      "70:Bb,46:Bb", "44:Ab"])
+    assert.ok(html.includes(`data-spell="${spell}"`), spell);
+  assert.ok((html.match(/data-play=/g) || []).length >= 50);
+  // Notation lab figures remain.
+  assert.equal((html.match(/data-notation-play=/g) || []).length, 6);
+});

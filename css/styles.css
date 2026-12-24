@@ -802,3 +802,12 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 
 /* QA 2026-12-24: contrast + touch targets */
 summary{min-height:44px;display:flex;align-items:center}
+
+/* Notation on every harmony listening example (Sally, 2026-12-24) */
+.example-notation-wrap{margin:.8rem 0}
+.example-notation{margin:0 0 .5rem;padding:.5rem}
+.example-notation .notation-scroll svg{min-width:0;width:100%}
+.example-clef{font-size:52px}
+.example-clef-bass{font-size:40px}
+.example-accidental{font-size:20px}
+@media(max-width:560px){.example-notation{padding:.35rem}.example-notation .notation-scroll{overflow-x:auto}.example-notation .notation-scroll svg{min-width:340px}}

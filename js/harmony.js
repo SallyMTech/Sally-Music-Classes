@@ -72,14 +72,136 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     return ["en", "he"].includes(document.documentElement.lang)
       ? document.documentElement.lang : "ar";
   }
+
+  // --- Notation for every listening example (Sally, 2026-12-24: all
+  // examples with notation, including listening examples). The staff is
+  // drawn from the exact pitches the button plays, so what is seen is
+  // what is heard; the column being heard lights up in time. Spelling
+  // defaults to sharps; data-spell="51:Eb,56:Ab" overrides enharmonics
+  // where the lesson needs flats. SVG text is skipped by Listen, so the
+  // Arabic exact-text recordings are unaffected.
+  var SHARP_SPELL = [["C",""],["C","♯"],["D",""],["D","♯"],["E",""],["F",""],
+    ["F","♯"],["G",""],["G","♯"],["A",""],["A","♯"],["B",""]];
+  var LETTER_IDX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  function spellNote(midi, overrides) {
+    var o = overrides && overrides[midi];
+    if (o) return { letter: o[0], acc: o.slice(1) === "b" ? "♭" : o.slice(1) === "#" ? "♯" : "",
+      octave: Math.round((midi - ({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[o[0]] +
+        (o.slice(1) === "b" ? -1 : o.slice(1) === "#" ? 1 : 0))) / 12) - 1 };
+    var s = SHARP_SPELL[((midi % 12) + 12) % 12];
+    return { letter: s[0], acc: s[1], octave: Math.floor(midi / 12) - 1 };
+  }
+  function parseSpell(attr) {
+    var map = {};
+    (attr || "").split(",").forEach(function (part) {
+      var bits = part.split(":");
+      if (bits.length === 2) map[Number(bits[0])] = bits[1];
+    });
+    return map;
+  }
+  function notationSVG(groups, overrides) {
+    var colW = groups.length > 5 ? 64 : 84;
+    var width = Math.max(380, 132 + groups.length * colW);
+    var height = 232;
+    function yFor(d, treble) { return treble ? 82 - (d - 30) * 4.5 : 186 - (d - 18) * 4.5; }
+    var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Staff notation: ' +
+      groups.map(function (g) { return g.map(function (m) { var n = spellNote(m, overrides);
+        return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
+    out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
+    groups.forEach(function (g, i) {
+      var x = 118 + i * colW;
+      out.push('<rect class="notation-column" data-step="' + i + '" x="' + (x - colW / 2 + 4) +
+        '" y="16" width="' + (colW - 8) + '" height="196" rx="12"/>');
+    });
+    [46,55,64,73,82,150,159,168,177,186].forEach(function (y) {
+      out.push('<line x1="34" x2="' + (width - 22) + '" y1="' + y + '" y2="' + y + '" class="notation-line"/>');
+    });
+    out.push('<line x1="34" x2="34" y1="46" y2="186" class="notation-bar"/>');
+    out.push('<text x="40" y="88" class="notation-clef example-clef">𝄞</text>');
+    out.push('<text x="42" y="182" class="notation-clef bass example-clef-bass">𝄢</text>');
+    groups.forEach(function (group, i) {
+      var x = 118 + i * colW;
+      var seen = {};
+      var notes = group.map(function (midi) {
+        var n = spellNote(midi, overrides);
+        var d = n.octave * 7 + LETTER_IDX[n.letter];
+        var treble = midi >= 60;
+        var dup = seen[midi] ? 11 : 0; seen[midi] = true;
+        return { midi: midi, n: n, d: d, treble: treble, x: x + dup, y: yFor(d, treble) };
+      });
+      // ledger lines
+      notes.forEach(function (nt) {
+        var range = nt.treble ? [30, 38] : [18, 26];
+        var d;
+        for (d = range[0] - 2; d >= nt.d; d -= 2)
+          out.push('<line x1="' + (nt.x - 12) + '" x2="' + (nt.x + 12) + '" y1="' + yFor(d, nt.treble) +
+            '" y2="' + yFor(d, nt.treble) + '" class="notation-line"/>');
+        for (d = range[1] + 2; d <= nt.d; d += 2)
+          out.push('<line x1="' + (nt.x - 12) + '" x2="' + (nt.x + 12) + '" y1="' + yFor(d, nt.treble) +
+            '" y2="' + yFor(d, nt.treble) + '" class="notation-line"/>');
+      });
+      // one stem per staff subgroup, from the extreme note
+      [true, false].forEach(function (treble) {
+        var sub = notes.filter(function (nt) { return nt.treble === treble; });
+        if (!sub.length) return;
+        var up = treble ? Math.min.apply(null, sub.map(function (n) { return n.y; })) > 64
+                        : Math.min.apply(null, sub.map(function (n) { return n.y; })) > 168;
+        var sx = x + (up ? 7 : -7);
+        var ys = sub.map(function (n) { return n.y; });
+        var y1 = up ? Math.max.apply(null, ys) : Math.min.apply(null, ys);
+        var y2 = up ? Math.min.apply(null, ys) - 30 : Math.max.apply(null, ys) + 30;
+        out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + y1 + '" y2="' + y2 + '" class="notation-stem"/>');
+      });
+      notes.forEach(function (nt) {
+        if (nt.n.acc) out.push('<text x="' + (nt.x - 22) + '" y="' + (nt.y + 7) +
+          '" class="notation-accidental example-accidental">' + nt.n.acc + '</text>');
+        out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="7.5" ry="5.2" ' +
+          'transform="rotate(-18 ' + nt.x + ' ' + nt.y + ')" class="notation-note"/>');
+      });
+      out.push('<text x="' + x + '" y="222" text-anchor="middle" class="notation-note-name">' +
+        notes.map(function (nt) { return nt.n.letter + nt.n.acc + nt.n.octave; }).join(" ") + '</text>');
+    });
+    out.push('</svg>');
+    return out.join("");
+  }
+  function highlightColumn(scope, i) {
+    if (!scope) return;
+    scope.querySelectorAll(".notation-column").forEach(function (col) {
+      col.classList.toggle("is-current", Number(col.getAttribute("data-step")) === i);
+    });
+  }
+  // Attach a notation figure to every static listening example.
+  document.querySelectorAll("[data-play]").forEach(function (btn) {
+    if (btn.closest(".example-notation-wrap")) return;
+    var groups = btn.getAttribute("data-play").split(";").map(function (group) {
+      return group.split(",").map(Number);
+    });
+    var parent = btn.parentElement;
+    if (parent && parent.tagName === "P") { // div/figure cannot nest in p
+      var div = document.createElement("div");
+      div.className = parent.className;
+      while (parent.firstChild) div.append(parent.firstChild);
+      parent.replaceWith(div);
+    }
+    var wrap = document.createElement("div");
+    wrap.className = "example-notation-wrap";
+    var figure = document.createElement("figure");
+    figure.className = "harmony-figure example-notation";
+    figure.setAttribute("dir", "ltr");
+    figure.innerHTML = '<div class="notation-scroll">' +
+      notationSVG(groups, parseSpell(btn.getAttribute("data-spell"))) + "</div>";
+    btn.replaceWith(wrap);
+    wrap.append(figure, btn);
+  });
   // data-play="48,52,55;55,59,62" — chord groups separated by ";".
   // Delegated so playable examples also work inside the lesson modal clone.
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-play]");
     if (!btn) return;
+    var wrap = btn.closest(".example-notation-wrap");
     playGroups(btn.getAttribute("data-play").split(";").map(function (group) {
       return group.split(",").map(Number);
-    }), btn);
+    }), btn, { onStep: function (i) { highlightColumn(wrap, i); } });
   });
   // Real notation lab: highlight the exact staff column being heard and
   // explain that step in the current language.
@@ -238,7 +360,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         '<p class="lesson-meta">' + lvl.name[lang] + " · " + progress.xp + " " + T.score[lang] + "</p>" +
         "<p>" + lvl.focus[lang] + "</p>" +
         '<div class="harmony-q"><p>' + current.q[lang] + "</p>" +
-        '<p><button type="button" class="btn btn-ghost" data-path-play>' + T.hear[lang] + "</button></p>" +
+        '<div class="example-notation-wrap"><figure class="harmony-figure example-notation" dir="ltr">' +
+        '<div class="notation-scroll">' + notationSVG(current.notes, {}) + "</div></figure>" +
+        '<p><button type="button" class="btn btn-ghost" data-path-play>' + T.hear[lang] + "</button></p></div>" +
         '<div class="harmony-choices">' + current.choices.map(function (c, i) {
           return '<button type="button" data-path-choice="' + i + '">' + c[lang] + "</button>";
         }).join("") + "</div>" +
@@ -250,7 +374,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         });
       });
       pathEl.querySelector("[data-path-play]").addEventListener("click", function (e) {
-        playGroups(current.notes, e.currentTarget);
+        var wrap = e.currentTarget.closest(".example-notation-wrap");
+        playGroups(current.notes, e.currentTarget,
+          { onStep: function (i) { highlightColumn(wrap, i); } });
       });
       pathEl.querySelectorAll("[data-path-choice]").forEach(function (btn) {
         btn.addEventListener("click", function () {
