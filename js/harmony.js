@@ -123,7 +123,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     // sits on its ledger line between the staves, so B3 and C4 are one
     // step apart on the page, exactly as they sound.
     function yFor(d) { return 217 - d * 4.5; }
-    var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Staff notation: ' +
+    // Preserve the natural engraving scale on phones. Scroll instead of shrinking note labels and clefs.
+    var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" style="min-width:' + width + 'px" role="img" aria-label="Staff notation: ' +
       groups.map(function (g) { return g.map(function (m) { var n = spellNote(m, overrides);
         return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
     out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
@@ -264,7 +265,15 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   function highlightColumn(scope, i) {
     if (!scope) return;
     scope.querySelectorAll(".notation-column").forEach(function (col) {
-      col.classList.toggle("is-current", Number(col.getAttribute("data-step")) === i);
+      var current = Number(col.getAttribute("data-step")) === i;
+      col.classList.toggle("is-current", current);
+      if (!current) return;
+      var scroller = col.closest(".notation-scroll");
+      if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
+      var bounds = scroller.getBoundingClientRect(), rect = col.getBoundingClientRect();
+      // Scroll horizontally within the score only, never the whole page.
+      if (rect.left < bounds.left) scroller.scrollLeft += rect.left - bounds.left - 14;
+      else if (rect.right > bounds.right) scroller.scrollLeft += rect.right - bounds.right + 14;
     });
   }
   // Attach a notation figure to every static listening example.
@@ -313,9 +322,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       stepMs: btn.hasAttribute("data-notation-slow") ? 1700 : 1050,
       onStep: function (i) {
         if (!figure) return;
-        figure.querySelectorAll(".notation-column").forEach(function (col) {
-          col.classList.toggle("is-current", Number(col.getAttribute("data-step")) === i);
-        });
+        highlightColumn(figure, i);
         var step = figure.querySelectorAll("[data-notation-step]")[i];
         var status = figure.querySelector(".notation-status");
         if (step && status) status.textContent = step.getAttribute("data-" + lang()) || step.getAttribute("data-ar");

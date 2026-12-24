@@ -370,9 +370,10 @@
   // --- Embedded female Arabic recordings -----------------------------------
   // One recording per listen section, reading its exact written Arabic
   // text, generated ahead of time so no visitor's phone voice matters.
-  // Matched by a hash of the exact text at click time; if dynamic bits
-  // (slot times, game scores) changed the text, the section's own
-  // recording still plays. Audio files are base64 text assets, like the
+  // Matched by a hash of the exact text at click time. In Harmony,
+  // never read an outdated theory explanation: if the text has changed,
+  // wait for its replacement recording. Other pages keep their existing
+  // dynamic-section fallback. Audio files are base64 text assets, like the
   // Bach recording, because binary files cannot travel in a snapshot.
   var manifestPromise = null;
   function pageName() {
@@ -394,22 +395,31 @@
     }
     return manifestPromise;
   }
+  function findEmbeddedEntry(entries, hash, length, index, exactOnly) {
+    var entry = entries.find(function (e) { return e.h === hash && e.n === length; });
+    return entry || (exactOnly ? null : entries[index]) || null;
+  }
   function speakEmbedded(bar, text, token) {
     var st = bar.querySelector("[data-listen-status]");
     if (st) st.textContent = LABELS.ar.preparing;
-    function fail() {
+    function fail(error) {
       if (!current || current.token !== token) return;
       current = null; stopPiano(0.6);
       if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
-      if (st) st.textContent = LABELS.ar.noVoice;
+      if (st) st.textContent = error && error.message === "narration-needs-update"
+        ? "التسجيل الصوتي لهذا الشرح قيد التحديث. يمكنكم قراءة النص المصحّح والاستماع إلى الأمثلة الموسيقية."
+        : LABELS.ar.noVoice;
       refresh();
     }
     loadManifest().then(function (manifest) {
       var entries = manifest[pageName()] || [];
       var hash = textHash(text);
-      var entry = entries.filter(function (e) {
-        return e.h === hash && e.n === text.length;
-      })[0] || entries[Number(bar.getAttribute("data-narration-index"))];
+      // Exact match is mandatory on the Harmony page; do not teach
+      // a superseded lesson via the old section-index recording.
+      var exactOnly = pageName() === "harmony.html";
+      var entry = findEmbeddedEntry(entries, hash, text.length,
+        Number(bar.getAttribute("data-narration-index")), exactOnly);
+      if (!entry && exactOnly) throw new Error("narration-needs-update");
       if (!entry) throw new Error("no recording for section");
       var base = "assets/audio/narration-ar/" + entry.f + ".mp3.b64";
       if (!entry.parts) {
