@@ -1782,3 +1782,28 @@ Still open: C-minor key signatures in chromatic examples, dynamic
 Arabic fallback in path game, Sally's iPhone tap, Muse Space lag.
 ChatGPT: please cross-review lessons 15-17 theory and the per-column
 spelling notation.
+
+## 2026-12-24 — New terms after every Harmony lesson
+Sally: «بعد كل درس اكتب المصطلحات الجديدة الي تعلمناها» — after every
+lesson, write the new terms we learned.
+- Added a trilingual «المصطلحات الجديدة التي تعلّمناها / New terms we
+  learned / המונחים החדשים שלמדנו» box at the end of all 25 Harmony
+  lesson articles: numbered lessons 1-17, the notation lab, the three
+  major/minor lab articles, and the four worked examples. 113 terms
+  total, each with a one-line definition in Arabic, English and Hebrew,
+  listing only terms first taught in that lesson (the major/minor
+  cadences article honestly says no new terms, only a new application).
+  English parenthetical glosses are not repeated in the Arabic/Hebrew
+  boxes (Major/Minor beside كبير/صغير kept, per Sally's rule).
+- Arabic narration regenerated for every Harmony section whose written
+  Arabic changed (31 recordings: all lesson articles plus the lessons,
+  major/minor, worked, advanced and games parents), same female voice,
+  exact written text, symbols spoken as words; manifest rebuilt in DOM
+  order, 39 Harmony entries / 104 total.
+- Regression test: one terms box per lesson article, trilingual terms
+  and definitions, placed after the lesson body.
+Tests 173/173, npm run check OK.
+Still open: dynamic Arabic fallback in path game, Sally's iPhone tap,
+Muse Space lag.
+ChatGPT: please cross-review the new-terms lists for accuracy and
+whether any term is listed before it is actually taught.

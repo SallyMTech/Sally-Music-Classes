@@ -449,3 +449,30 @@ test("youtube examples: official external links only, no embeds", () => {
   assert.equal(manifest["harmony.html"][31].f, "harmony-35");
   assert.equal(manifest["harmony.html"][32].f, "harmony-19");
 });
+
+// Sally 2026-12-24: «بعد كل درس اكتب المصطلحات الجديدة الي تعلمناها» —
+// a trilingual "New terms we learned" box closes every harmony lesson
+// article (numbered lessons, notation/major-minor labs, worked examples),
+// after the mastery check and before any next-lesson link.
+test("new terms box after every harmony lesson", () => {
+  const articles = [...html.matchAll(/<article class="lesson[^"]*" id="([^"]+)">([\s\S]*?)<\/article>/g)]
+    .filter(([, id]) => !id.startsWith("game-"));
+  assert.equal(articles.length, 25);
+  for (const [, id, body] of articles) {
+    const boxes = body.match(/class="lesson-terms"/g) || [];
+    assert.equal(boxes.length, 1, id);
+    assert.ok(body.includes("المصطلحات الجديدة التي تعلّمناها"), id);
+    assert.ok(body.includes("New terms we learned"), id);
+    assert.ok(body.includes("המונחים החדשים שלמדנו"), id);
+    // At least one term, each term/definition trilingual.
+    const terms = [...body.matchAll(/<dt data-ar="([^"]+)" data-en="([^"]+)" data-he="([^"]+)">/g)];
+    const defs = [...body.matchAll(/<dd data-ar="([^"]+)" data-en="([^"]+)" data-he="([^"]+)">/g)];
+    assert.ok(terms.length >= 1 && terms.length === defs.length, id);
+    // Box sits after the lesson body (mastery/detail) — i.e. in the last
+    // part of the article, before any next-lesson link that follows it.
+    const boxAt = body.indexOf('class="lesson-terms"');
+    const nextLink = body.indexOf('class="small"><a href="#', boxAt);
+    assert.ok(boxAt > body.length / 2, id);
+    if (nextLink !== -1) assert.ok(nextLink > boxAt, id);
+  }
+});

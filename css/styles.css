@@ -236,6 +236,15 @@ th,td{padding:.55rem;border-bottom:1px solid #e9d8bc;text-align:start;vertical-a
 .lesson-detail p{margin:.45rem 0}
 .lesson-detail ol{margin:.4rem 0 .6rem;padding-inline-start:1.4rem}
 .lesson-detail li{margin:.35rem 0}
+/* New terms learned, after every harmony lesson (Sally, 2026-12-24). */
+.lesson-terms{background:var(--cream);border:1px solid #e9d8bc;border-inline-start:4px solid var(--gold);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
+.lesson-terms h4{margin:.1rem 0 .6rem;color:var(--burgundy);font-size:1.12rem}
+.lesson-terms dl{margin:0}
+.lesson-term{display:grid;grid-template-columns:minmax(9rem,1fr) 2fr;gap:.3rem 1rem;padding:.45rem 0;border-top:1px solid #efe0c6}
+.lesson-term:first-child{border-top:0}
+.lesson-term dt{font-weight:700;color:var(--burgundy)}
+.lesson-term dd{margin:0}
+@media (max-width:560px){.lesson-term{grid-template-columns:1fr;gap:.1rem}}
 .notation{font-family:Georgia,serif;font-size:1.15rem;background:#fff;border:1px dashed var(--gold);border-radius:12px;padding:.8rem 1rem;text-align:center;letter-spacing:.02em}
 .harmony-q{background:#fff;border:1px solid #efe0c6;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0}
 .harmony-choices{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0}
