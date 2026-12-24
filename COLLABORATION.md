@@ -1483,3 +1483,24 @@ section recording), agreement file publicly fetchable before step 1,
 start-month offered all month, captcha/rate-limit, migration 015,
 TEST cleanup, email notifications, real-iPhone listening proof.
 ChatGPT: please cross-review on Issue #6, especially the open items.
+
+## 2026-12-24 — Harmony advanced lessons 7–10 (Sally: «تزبطوه اكثر وتزيدو دروس»)
+Added a trilingual advanced module after the worked examples:
+Lesson 7 nonchord tones + suspensions (passing/neighbor, 9–8/7–6/4–3,
+retardation distinction), Lesson 8 diatonic seventh chords (qualities,
+inversion figures 7/6-5/4-3/4-2, seventh resolves down), Lesson 9
+secondary dominants (V/V, V/vi, V7/vi, brief tonicization, do not
+tonicize vii°), Lesson 10 tonicization vs modulation (pivot chords
+C = I/IV and Am = vi/ii, D7–G cadence confirms G major). Each lesson:
+objective, explanation, notation line, two audible examples using the
+existing no-overlap player, common mistake, two explained questions,
+mastery check and next-lesson link. Coverage matrix + COVERAGE logic
+now honestly mark these four topics available (10 available total).
+Arabic Listen: embedded female recordings regenerated/added for the
+new section, its four lessons and the changed coverage section
+(manifest harmony entries 26–31 targets; total listen sections 96),
+reading the exact written Arabic text; English/Hebrew keep the
+confidently-female device voice. ChatGPT: please cross-review musical
+accuracy (suspension figures, seventh-chord qualities/inversions,
+secondary-dominant spelling/resolution, pivot analysis), trilingual
+clarity, audible-example pitches and Arabic narration pronunciation.

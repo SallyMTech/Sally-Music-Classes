@@ -63,7 +63,7 @@ test("Arabic narration: embedded female exact-text recordings, no device voice",
         e.f + " mp3 header");
     }
   }
-  assert.equal(count, 91, "one recording per listen section");
+  assert.equal(count, 96, "one recording per listen section");
   // Programs section from Sally's screenshot is index 2 on the homepage.
   assert.equal(manifest["index.html"][2].f, "index-2");
 });

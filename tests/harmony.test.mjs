@@ -42,12 +42,13 @@ test("parallels and SATB voicing checks", () => {
     .some((p) => p.startsWith("parallel-")));
 });
 
-test("coverage matrix is honest: only foundational lessons available", () => {
+test("coverage matrix is honest: foundational + four advanced lessons available", () => {
   const available = COVERAGE.filter((c) => c.status === "available");
-  assert.equal(available.length, 6);
-  assert.ok(available.every((c) => c.level === "foundational"));
-  for (const id of ["phrase-structure","nonchord-tones","diatonic-sevenths",
-    "secondary-dominants","tonicization-modulation","sequences",
+  assert.equal(available.length, 10);
+  for (const id of ["nonchord-tones","diatonic-sevenths",
+    "secondary-dominants","tonicization-modulation"])
+    assert.equal(COVERAGE.find((c) => c.id === id)?.status, "available", id);
+  for (const id of ["phrase-structure","sequences",
     "mixture-neapolitan-aug6","enharmonic-reinterpretation","large-form-analysis"])
     assert.equal(COVERAGE.find((c) => c.id === id)?.status, "planned", id);
   // Every prerequisite except the entry point is itself in the matrix.
@@ -194,7 +195,7 @@ test("worked examples: verified SATB pitches, ranges, spacing, parallels", () =>
 
 test("worked-example lessons: sequence, notation, audio, feedback + retry", () => {
   const section = html.slice(html.indexOf('id="worked-examples"'),
-                             html.indexOf('id="harmony-games"'));
+                             html.indexOf('id="advanced-lessons"'));
   assert.ok(section.length > 0);
   // Trilingual throughout the new section.
   const count = (re) => (section.match(re) || []).length;
@@ -282,4 +283,21 @@ test("harmony examples never overlap: stop toggle, master limiter", () => {
   assert.match(js, /aria-pressed/);
   assert.match(js, /playGroups\(current\.notes/);
   assert.match(read("css/styles.css"), /is-playing/);
+});
+
+test("advanced harmony lessons 7-10: trilingual, audible, explained practice", () => {
+  const section = html.slice(html.indexOf('id="advanced-lessons"'),
+                             html.indexOf('id="harmony-games"'));
+  assert.ok(section.length > 10000);
+  const count = (re) => (section.match(re) || []).length;
+  assert.equal(count(/data-ar=/g), count(/data-en=/g));
+  assert.equal(count(/data-ar=/g), count(/data-he=/g));
+  assert.equal(count(/class="harmony-q"/g), 8);
+  assert.equal(count(/data-why-ar=/g), 8);
+  assert.equal(count(/data-play=/g), 8);
+  assert.equal(count(/data-check="lesson-/g), 4);
+  for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation"])
+    assert.ok(section.includes(`id="${id}"`), id);
+  for (const term of ["Suspension","Seventh Chords","Secondary Dominants","Modulation","V/V","V/vi","Pivot Chord"])
+    assert.ok(section.includes(term), term);
 });
