@@ -94,3 +94,21 @@ the final agreement + privacy notice before accepting real registrations
   remains out of stock with no prices, orders, or payments, so the
   images must not be presented as actual available stock; replace them
   with real product photos and full sale terms before any sale opens.
+
+## YouTube music examples (2026-12-24)
+- Sally asked for music examples from YouTube that may legally be put on
+  the site. Approach: ordinary external links only, to performances
+  published by the rights-holding ensemble/label or an authorised
+  channel. Nothing is embedded (no iframe/player), downloaded, clipped,
+  re-uploaded, or shown with copied thumbnails; each card credits the
+  performer and label/ensemble, and the link opens YouTube in a new tab
+  (`target="_blank" rel="noopener noreferrer"`).
+- Harmony page (`#youtube-examples`): Bach BWV 253 and BWV 846
+  (Netherlands Bach Society), Pachelbel Canon in D (Voices of Music),
+  Chopin Prelude Op. 28 No. 4 (Mikhail Pletnev, Deutsche Grammophon),
+  Wagner Tristan Prelude (Staatskapelle Dresden / Carlos Kleiber,
+  Deutsche Grammophon via Universal Music Group), Debussy Clair de lune
+  (Menahem Pressler, Deutsche Grammophon via Universal Music Group),
+  Liszt Liebestraum No. 3 (Khatia Buniatishvili, Sony Classical).
+- If a rights holder ever objects or a video is removed, delete that
+  card/link; do not replace it with an unauthorised upload.

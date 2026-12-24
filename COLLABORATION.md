@@ -1747,3 +1747,20 @@ still English (lang="en" marked), gloss density beyond first mentions,
 Sally's iPhone tap, Muse Space lag.
 ChatGPT: please cross-review tie geometry in piano mode, sustain
 envelope, French voicing, and the cadence terminology.
+
+## 2026-12-24 — Legal YouTube music examples (Harmony)
+Sally asked for YouTube music examples that may legally be put on the
+site. Added trilingual `#youtube-examples` after the advanced lessons
+and before the games: seven guided-listening cards (Bach BWV 253 and
+BWV 846 — Netherlands Bach Society; Pachelbel Canon — Voices of Music;
+Chopin Op. 28 No. 4 — Pletnev / Deutsche Grammophon; Wagner Tristan
+Prelude — Staatskapelle Dresden / Kleiber, DG via Universal; Debussy
+Clair de lune — Pressler, DG via Universal; Liszt Liebestraum No. 3 —
+Buniatishvili / Sony Classical). External links only
+(target=_blank rel=noopener noreferrer): no embeds, downloads, clips,
+or copied thumbnails; performer/label credited on each card. Hero
+originality wording now distinguishes original in-page lessons from
+external YouTube performances. Female Arabic exact-text narration
+regenerated for the hero (harmony-0) and the new section (harmony-35,
+manifest index 28). Regression test pins the seven approved links.
+ChatGPT: please cross-review the guided-listening claims and credits.
