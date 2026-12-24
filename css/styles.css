@@ -15,7 +15,7 @@ a{color:var(--burgundy2)}
 .skip:focus{top:0;color:#fff}
 .hidden{display:none!important}
 .small{color:var(--muted);font-size:.94rem}
-.center{text-align:center}
+.center,.centre{text-align:center}
 .eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text);font-weight:700;font-size:.86rem;margin:0 0 .4rem}
 .section{max-width:1080px;margin:auto;padding:3.4rem 1.2rem}
 .section-alt{background:linear-gradient(180deg,transparent,rgba(232,211,174,.35),transparent);border-radius:36px}
@@ -113,7 +113,7 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 label{display:block;margin:.95rem 0 .3rem;font-weight:700;color:var(--burgundy)}
 input,select,textarea{width:100%;padding:.8rem .95rem;border:1.5px solid #d9c3a5;border-radius:14px;
   font:inherit;background:#fff;color:var(--ink)}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:3px solid rgba(185,138,75,.3)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:3px solid var(--gold);outline-offset:2px}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin-top:.4rem}
 .slot{border:2px solid #d9c3a5;background:#fff;border-radius:16px;padding:1.05rem;cursor:pointer;
   font:inherit;color:var(--ink);transition:border-color .15s,background .15s,transform .15s}
@@ -358,7 +358,7 @@ h1,h2,h3{font-weight:600;letter-spacing:.01em}
 .btn{border-radius:999px;padding:.62rem 1.5rem;font-weight:600;transition:background .15s,color .15s}
 .btn-primary{background:var(--burgundy)}
 .btn-primary:hover{background:#4a1825}
-.btn-ghost{border:1px solid var(--gold-soft);color:var(--burgundy)}
+.btn-ghost{border:1px solid var(--gold);color:var(--burgundy)}
 .btn-ghost:hover{background:#f6f0e3}
 .cards,.knowledge-grid,.steps,.practice-grid{gap:1rem}
 .program,.knowledge-card,.card,.lesson,.register-card,.quiz,.faq details,.steps li{
@@ -806,9 +806,14 @@ summary{min-height:44px;display:flex;align-items:center}
 /* Notation on every harmony listening example (Sally, 2026-12-24) */
 .example-notation-wrap{margin:.8rem 0}
 .example-notation{margin:0 0 .5rem;padding:.5rem}
-.example-notation .notation-scroll svg{min-width:0;width:100%}
+.example-notation .notation-scroll{overflow-x:auto}
+.example-notation .notation-scroll svg{display:block;margin:0 auto}
 .example-clef{font-size:44px}
-.example-clef-bass{font-size:40px}
+.example-notation .notation-clef.bass{font-size:40px}
 .example-accidental{font-size:24px}
 .example-notation .notation-note-name{font-size:12.5px}
-@media(max-width:560px){.example-notation{padding:.35rem}.example-notation .notation-scroll{overflow-x:auto}.example-notation .notation-scroll svg{min-width:340px}}
+@media(max-width:560px){.example-notation{padding:.35rem}}
+
+.lesson .small a,footer p a{display:inline-flex;align-items:center;min-height:44px}
+.check{min-height:44px}.check input{width:24px;height:24px;min-height:24px;flex:none}
+.harmony-feedback:empty{display:none}

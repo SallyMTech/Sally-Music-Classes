@@ -18,6 +18,8 @@ test("roman numerals, triads, figured bass", () => {
   assert.deepEqual(triad(2, "minor"), [2, 5, 9]);       // D–F–A
   assert.deepEqual(triad(11, "diminished"), [11, 2, 5]); // B–D–F
   assert.deepEqual(triad(0, "augmented"), [0, 4, 8]);    // C–E–G# major third
+  assert.equal(triad(0, "unknown"), null);               // no silent minor
+  assert.deepEqual(triad(-1, "major"), [11, 3, 6]);      // root normalised
   assert.equal(figuredBass(0), ""); assert.equal(figuredBass(1), "6");
   assert.equal(figuredBass(2), "6/4");
 });
@@ -28,6 +30,8 @@ test("cadence classification", () => {
   assert.equal(classifyCadence("V", "vi"), "deceptive");
   assert.equal(classifyCadence("I", "V"), "half");
   assert.equal(classifyCadence("I", "IV"), "other");
+  assert.equal(classifyCadence("V", "V"), "other");       // prolongation, no cadence
+  assert.equal(classifyCadence("V", "V7"), "other");
   assert.equal(classifyCadence("V7", "I"), "authentic");
   assert.equal(classifyCadence("V", "i"), "authentic");
   assert.equal(classifyCadence("V6/5", "I"), "authentic");
@@ -100,7 +104,7 @@ test("harmony page: bilingual lessons, explanation before practice, games", () =
   // Coverage honesty + maqam/Bagrut distinctions.
   assert.match(html, /قيد الإعداد/);
   assert.match(html, /لا يُختزل إلى سلالم غربية/);
-  assert.match(html, /حوزير مفم/);
+  assert.match(html, /أحدث تعميم رسمي لوزارة التربية/);
   // Original curriculum; textbook cited as reading only, never reproduced.
   assert.match(html, /Harmony and Voice Leading \(Aldwell \/ Schachter \/ Cadwallader\)/);
   assert.match(html, /قراءة اختيارية موصى بها فقط/);
@@ -245,7 +249,7 @@ test("worked-example lessons: sequence, notation, audio, feedback + retry", () =
     assert.ok((art.match(/<li data-ar=/g) || []).length >= 6, topic.id);
   }
   // Named starting topics are all present.
-  for (const s of ["I–IV–V–I", "V7", "Perfect Cadence", "Half Cadence",
+  for (const s of ["I–IV–V–I", "V7", "Perfect Authentic Cadence", "Half Cadence",
                    "Parallel Fifths", "Parallel Octaves"])
     assert.ok(section.includes(s), s);
   // Delegated audio/practice so modal clones work; wrong answers do not
@@ -305,7 +309,7 @@ test("advanced harmony lessons 7-14: trilingual, audible, explained practice", (
   assert.equal(count(/data-ar=/g), count(/data-he=/g));
   assert.equal(count(/class="harmony-q"/g), 16);
   assert.equal(count(/data-why-ar=/g), 16);
-  assert.equal(count(/data-play=/g), 16);
+  assert.equal(count(/data-play=/g), 17); // + French augmented sixth
   assert.equal(count(/data-check="lesson-/g), 8);
   for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation","lesson-mixture","lesson-neapolitan","lesson-augmented-sixth","lesson-sequences"])
     assert.ok(section.includes(`id="${id}"`), id);
@@ -402,4 +406,41 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   assert.ok(html.includes("I and ii share no common tone"));
   // Lesson 1 names the diminished fifth its own example plays (B–F).
   assert.ok(html.includes("a diminished fifth resolving to C–E"));
+});
+
+// Sally 2026-12-24: legal YouTube music examples for Harmony. Only
+// performances published by the rights-holding ensemble/label or an
+// authorised channel, linked externally — never embedded, downloaded,
+// clipped, or shown with copied thumbnails.
+test("youtube examples: official external links only, no embeds", () => {
+  const start = html.indexOf('id="youtube-examples"');
+  const games = html.indexOf('id="harmony-games"');
+  assert.ok(start > html.indexOf('id="advanced-lessons"') && start < games);
+  const section = html.slice(start, games);
+  const links = [...section.matchAll(/href="(https:\/\/www\.youtube\.com\/watch\?v=[^"]+)"/g)]
+    .map((m) => m[1]);
+  assert.deepEqual(links, [
+    "https://www.youtube.com/watch?v=5RCEegJ6i_4", // Bach BWV 253, Netherlands Bach Society
+    "https://www.youtube.com/watch?v=xCqWH9bKzQE", // Bach BWV 846, Netherlands Bach Society
+    "https://www.youtube.com/watch?v=soIQ52hkMXw", // Pachelbel Canon, Voices of Music
+    "https://www.youtube.com/watch?v=zzY-luryRLo", // Chopin Op.28 No.4, Deutsche Grammophon
+    "https://www.youtube.com/watch?v=ndXSKjpjwEY", // Wagner Tristan, DG / Universal
+    "https://www.youtube.com/watch?v=NoMrWiFL5mU", // Debussy Clair de lune, DG / Universal
+    "https://www.youtube.com/watch?v=CSVyDfJST1M", // Liszt Liebestraum No.3, Sony Classical
+  ]);
+  // Every link opens externally and safely; nothing is embedded.
+  assert.equal((section.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 7);
+  assert.ok(!/<iframe|youtube-nocookie|autoplay/i.test(section));
+  assert.ok(!/ytimg|img\.youtube/i.test(section));
+  // Performer/label credit stays with each card, in all three languages.
+  for (const credit of ["Netherlands Bach Society", "Voices of Music",
+      "Deutsche Grammophon", "Sony Classical", "Universal Music Group"])
+    assert.ok(section.includes(credit), credit);
+  // Hero no longer claims the external performances are original.
+  assert.ok(html.includes("روابط يوتيوب أداءات خارجية لأصحابها"));
+  // Arabic narration: new section recording inserted at its target index.
+  const manifest = JSON.parse(read("assets/audio/narration-ar/manifest.json"));
+  assert.equal(manifest["harmony.html"].length, 36);
+  assert.equal(manifest["harmony.html"][28].f, "harmony-35");
+  assert.equal(manifest["harmony.html"][29].f, "harmony-19");
 });

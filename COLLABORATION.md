@@ -1701,3 +1701,49 @@ font-dependent text (no embedded music font), dynamic Arabic
 fallback, Sally's iPhone tap as real-device proof, Muse Space lag.
 ChatGPT: please cross-review tie placement, key-signature positions,
 sustained-tie playback and the corrected theory text.
+
+### 2026-12-24 (later) — Harmony three-audit fix batch (Muse)
+Sally: focus Harmony and Voice Leading, verify everything written is
+correct. Three read-only audits (theory / notation+audio / trilingual
+text). No wrong answer keys; all 53 example pitches/octaves/spellings
+verified. Fixed in this batch:
+- Notation/audio: piano-mode tie arcs flipped outward (neighbour side
+  depends on voice ordering); tied notes now sustain on an audible
+  plateau instead of decaying to silence, plus a quiet 2nd harmonic so
+  low bass roots carry on a phone speaker; generated figures keep
+  readable size and scroll on phones instead of shrinking, and no
+  longer stretch with empty space on desktop; playback waits for iOS
+  AudioContext resume so highlights match sound; path-game re-render
+  stops old audio; inner stems capped short of neighbouring heads;
+  generated bass clef CSS specificity bug (60px -> intended 40px);
+  French augmented-sixth example added (66,62,60,44 -> V -> I).
+- Theory text: secondary dominant is chromatic, not "borrowed"
+  (Lesson 11 owns that term); I->ii same-direction motion makes real
+  parallel fifths/octaves, not "hidden"; seventh-chord quality depends
+  on third+fifth+seventh; roman-numeral check includes the fifth;
+  lesson 1 self-check names C major; plagal final I completed
+  (72,64,55,48, was tripled root/no fifth).
+- Logic: classifyCadence V-V/V-V7 = other (prolongation); triad()
+  rejects unknown quality and normalises negative roots; findParallels
+  labels unison motion "unison"; duplicated English glosses removed
+  from cadence choices; authentic-cadence Arabic unified to قفلة تامة.
+- Trilingual text: page no longer claims Arabic/English only (it is
+  trilingual); worked-example captions say السلم/סולם (key), not
+  المفتاح/טונליות (clef/tonality), key signature = دليل السلم/סימן
+  הסולם; predominant gloss fixed (was "(Dominant)" in Hebrew,
+  تحت-مسيطر in Arabic); authentic vs perfect-authentic cadence now
+  distinguished in Arabic/Hebrew; Hebrew stray י, הובלת->הולכת,
+  page-name, augmented-sixth objective/mastery omissions, שואל->משתמש,
+  מז'ור unified to מז׳ור; Arabic no longer embeds Hebrew חוזר מפמ"ר;
+  duplicated (Modulation) gloss removed; notation lines lang="en";
+  worked-example table voice headers trilingual; British spelling
+  unified (colour/recognise/neighbour/centre).
+- Arabic Listen: recordings regenerated for the 17 sections whose
+  written Arabic changed; manifest hashes/lengths updated.
+Tests 164/164, npm run check OK.
+Still open: C-minor key signature in chromatic examples, font-dependent
+clef glyphs, dynamic Arabic fallback in path game, notation-line words
+still English (lang="en" marked), gloss density beyond first mentions,
+Sally's iPhone tap, Muse Space lag.
+ChatGPT: please cross-review tie geometry in piano mode, sustain
+envelope, French voicing, and the cadence terminology.

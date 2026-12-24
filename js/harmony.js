@@ -3,7 +3,7 @@
 // Explanations stay visible before practice and after answering.
 import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQuestion, explainHarmonyAnswer } from "./harmony-logic.mjs";
 (function () {
-  var ctx = null, master = null, active = [], playingBtn = null, playTimer = null, stepTimers = [];
+  var ctx = null, master = null, active = [], playingBtn = null, playTimer = null, stepTimers = [], playToken = 0;
   function audio() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -18,18 +18,32 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     return ctx;
   }
   function tone(midi, start, dur, level) {
-    var ac = audio(), o = ac.createOscillator(), g = ac.createGain();
-    o.type = "triangle";
-    o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-    g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(level, start + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    o.connect(g).connect(master);
-    o.start(start); o.stop(start + dur + 0.05);
-    active.push(o);
-    o.onended = function () { active = active.filter(function (n) { return n !== o; }); };
+    var ac = audio();
+    var freq = 440 * Math.pow(2, (midi - 69) / 12);
+    // Piano-like envelope: quick attack, settle to a sustain plateau so a
+    // tied/common tone stays clearly audible through the next chord, and
+    // release only in the last moment. A quiet second harmonic keeps low
+    // bass roots audible on a phone speaker.
+    [[freq, level], [freq * 2, level * 0.16]].forEach(function (part) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = "triangle";
+      o.frequency.value = part[0];
+      var peak = part[1], sustain = peak * 0.55;
+      var settle = start + Math.min(0.35, dur * 0.4);
+      var release = start + Math.max(dur - 0.13, dur * 0.6);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(peak, start + 0.03);
+      g.gain.exponentialRampToValueAtTime(sustain, settle);
+      g.gain.setValueAtTime(sustain, release);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g).connect(master);
+      o.start(start); o.stop(start + dur + 0.05);
+      active.push(o);
+      o.onended = function () { active = active.filter(function (n) { return n !== o; }); };
+    });
   }
   function stopPlayback() {
+    playToken++;
     active.forEach(function (o) { try { o.stop(); } catch (e) {} });
     active = [];
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
@@ -42,7 +56,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     }
   }
   document.addEventListener("sally-audio-start", function (e) {
-    if (e.detail !== "harmony" && playingBtn) { stopPlayback();
+    if (e.detail !== "harmony") { stopPlayback();
       if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); }
   });
   // Play chord groups; tapping the same button again stops, tapping another
@@ -55,12 +69,26 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     if (wasPlaying) { if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); return; }
     document.dispatchEvent(new CustomEvent("sally-audio-start", { detail: "harmony" }));
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("harmony");
+    var ac = audio();
+    // On iOS the context may still be suspended on first tap; schedule
+    // only after resume() settles, or highlights would run ahead of sound.
+    playingBtn = btn; btn.classList.add("is-playing"); btn.setAttribute("aria-pressed","true");
+    var token = ++playToken;
+    var begun = false;
+    var begin = function () {
+      if (begun || token !== playToken) return;
+      begun = true;
+      scheduleGroups(groups, btn, stepMs, opts);
+    };
+    if (ac.state === "suspended" && ac.resume) {
+      ac.resume().then(begin, begin);
+      setTimeout(begin, 350); // never leave a tap silent if resume stalls
+    } else begin();
+  }
+  function scheduleGroups(groups, btn, stepMs, opts) {
     var t = audio().currentTime + 0.05;
     // A voice that holds the same pitch into the next chord is tied in
     // the notation, so it is sustained in the sound too, not re-struck.
-    var satb = groups.length > 0 && groups.every(function (g) {
-      return g.length === 4 && g[0] >= g[3];
-    });
     groups.forEach(function (group, i) {
       var level = 0.16 / Math.sqrt(Math.max(1, group.length));
       group.forEach(function (n, v) {
@@ -117,14 +145,14 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       return g.length === 4 && g[0] >= g[3];
     });
     var colW = groups.length > 5 ? 74 : 94;
-    var width = Math.max(400, 142 + groups.length * colW);
+    var width = 142 + groups.length * colW;
     var height = 206;
     // One continuous diatonic geometry for both staves: middle C (d=28)
     // sits on its ledger line between the staves, so B3 and C4 are one
     // step apart on the page, exactly as they sound.
     function yFor(d) { return 217 - d * 4.5; }
-    // Preserve the natural engraving scale on phones. Scroll instead of shrinking note labels and clefs.
-    var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" style="min-width:' + width + 'px" role="img" aria-label="Staff notation: ' +
+    var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" style="width:' + width +
+      'px;max-width:100%;min-width:' + Math.min(width, 560) + 'px" role="img" aria-label="Staff notation: ' +
       groups.map(function (g) { return g.map(function (m) { var n = spellNote(m, overrides);
         return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
     out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
@@ -194,8 +222,6 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var up = nt.voice % 2 === 0;
           var sx = nt.x + (up ? 6.5 : -6.5);
           var len = 32;
-          if (nt.voice === 2) len = Math.min(32, Math.max(18, nt.y - notes[0].y - 12));
-          if (nt.voice === 1) len = Math.min(32, Math.max(18, notes[3].y - nt.y - 12));
           out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + nt.y + '" y2="' +
             (up ? nt.y - len : nt.y + len) + '" class="notation-stem"/>');
         });
@@ -207,7 +233,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var far = sub.reduce(function (a, nt) {
             return Math.abs(nt.d - mid) > Math.abs(a.d - mid) ? nt : a;
           }, sub[0]);
-          var up = far.d < mid || (far.d === mid && treble);
+          var up = far.d < mid;
           var displaced = sub.some(function (n) { return n.dx > 0; });
           var sx = x + (up || displaced ? 6.5 : -6.5);
           var ys = sub.map(function (n) { return n.y; });
@@ -221,7 +247,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         if (!nt.n.acc) return false;
         if (keySig && nt.n.letter === keySig[0] &&
             nt.n.acc === (keySig[1] === "b" ? "♭" : "♯")) return false;
-        if (satb && i > 0 && placed[i - 1][nt.voice].midi === nt.midi) return false;
+        if (i > 0 && placed[i - 1][nt.voice] && placed[i - 1][nt.voice].midi === nt.midi) return false;
         return true;
       })
         .sort(function (a, b2) { return a.y - b2.y; });
@@ -245,12 +271,14 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       for (var gi = 0; gi < placed.length - 1; gi++) {
         placed[gi].forEach(function (nt, v) {
           var nx = placed[gi + 1][v];
-          if (nx.midi !== nt.midi) return;
-          var dir = satb ? (v % 2 === 0 ? 1 : -1) : (nt.treble ? -1 : 1);
+          if (!nx || nx.midi !== nt.midi) return;
+          var dir = satb ? (v % 2 === 0 ? -1 : 1) : (nt.treble ? -1 : 1);
           // If the neighbouring voice on that side is within a third,
           // the arc would sit on that voice's pitch level and read as
           // its tie (E→E♭, A→G♯); flip to the free side instead.
-          var nb = placed[gi][v + dir];
+          // SATB groups are soprano-first (descending); piano groups
+          // ascend, so the neighbour on the arc side is v - dir there.
+          var nb = placed[gi][satb ? v + dir : v - dir];
           if (nb && Math.abs(nb.d - nt.d) <= 2) dir = -dir;
           var y1 = nt.y + dir * 6.5, y2 = nx.y + dir * 6.5;
           var mx = (nt.x + nx.x) / 2, my = (y1 + y2) / 2 + dir * 3.5;
@@ -452,6 +480,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     };
     function save() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }
     function render() {
+      if (playingBtn) { stopPlayback();
+        if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); }
       var lang = L(), lvl = HARMONY_LEVELS[progress.level - 1];
       if (!current) { current = nextHarmonyQuestion(progress); answered = false; }
       var chips = HARMONY_LEVELS.map(function (l) {
