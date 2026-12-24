@@ -356,7 +356,7 @@ test("every harmony listening example carries notation (Sally 2026-12-24)", () =
   assert.match(js, /highlightColumn\(wrap, i\)/);
   assert.match(css, /\.example-notation/);
   // Flat spellings where the lesson needs them (Eb/Ab/Db/Bb, not sharps).
-  for (const spell of ["51:Eb", "56:Ab", "68:Ab", "63:Eb,73:Db,56:Ab",
+  for (const spell of ["63:Eb", "56:Ab", "68:Ab", "63:Eb,73:Db,56:Ab",
       "70:Bb,46:Bb", "44:Ab"])
     assert.ok(html.includes(`data-spell="${spell}"`), spell);
   assert.ok((html.match(/data-play=/g) || []).length >= 50);

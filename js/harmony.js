@@ -100,67 +100,130 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     return map;
   }
   function notationSVG(groups, overrides) {
-    var colW = groups.length > 5 ? 64 : 84;
-    var width = Math.max(380, 132 + groups.length * colW);
-    var height = 232;
-    function yFor(d, treble) { return treble ? 82 - (d - 30) * 4.5 : 186 - (d - 18) * 4.5; }
+    // SATB examples (4 voices written soprano-first) keep each voice on its
+    // own staff: soprano/alto in treble, tenor/bass in bass, even when a
+    // voice crosses middle C. Other examples use piano grand-staff split.
+    var satb = groups.length > 0 && groups.every(function (g) {
+      return g.length === 4 && g[0] >= g[3];
+    });
+    var colW = groups.length > 5 ? 74 : 94;
+    var width = Math.max(400, 142 + groups.length * colW);
+    var height = 206;
+    // One continuous diatonic geometry for both staves: middle C (d=28)
+    // sits on its ledger line between the staves, so B3 and C4 are one
+    // step apart on the page, exactly as they sound.
+    function yFor(d) { return 217 - d * 4.5; }
     var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Staff notation: ' +
       groups.map(function (g) { return g.map(function (m) { var n = spellNote(m, overrides);
         return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
     out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
     groups.forEach(function (g, i) {
-      var x = 118 + i * colW;
+      var x = 124 + i * colW;
       out.push('<rect class="notation-column" data-step="' + i + '" x="' + (x - colW / 2 + 4) +
-        '" y="16" width="' + (colW - 8) + '" height="196" rx="12"/>');
+        '" y="14" width="' + (colW - 8) + '" height="164" rx="12"/>');
     });
-    [46,55,64,73,82,150,159,168,177,186].forEach(function (y) {
-      out.push('<line x1="34" x2="' + (width - 22) + '" y1="' + y + '" y2="' + y + '" class="notation-line"/>');
+    [30, 32, 34, 36, 38, 18, 20, 22, 24, 26].forEach(function (d) {
+      out.push('<line x1="34" x2="' + (width - 22) + '" y1="' + yFor(d) + '" y2="' + yFor(d) + '" class="notation-line"/>');
     });
-    out.push('<line x1="34" x2="34" y1="46" y2="186" class="notation-bar"/>');
-    out.push('<text x="40" y="88" class="notation-clef example-clef">𝄞</text>');
-    out.push('<text x="42" y="182" class="notation-clef bass example-clef-bass">𝄢</text>');
+    out.push('<line x1="34" x2="34" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-bar"/>');
+    // barlines between chord columns and a final double bar
+    for (var b = 0; b < groups.length - 1; b++) {
+      var bx = 124 + b * colW + colW / 2;
+      out.push('<line x1="' + bx + '" x2="' + bx + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
+    }
+    out.push('<line x1="' + (width - 30) + '" x2="' + (width - 30) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
+    out.push('<line x1="' + (width - 24) + '" x2="' + (width - 24) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-bar"/>');
+    out.push('<text x="40" y="88" font-size="62" class="notation-clef example-clef">𝄞</text>');
+    out.push('<text x="42" y="132" font-size="48" class="notation-clef bass example-clef-bass">𝄢</text>');
+    var placed = [];
     groups.forEach(function (group, i) {
-      var x = 118 + i * colW;
-      var seen = {};
-      var notes = group.map(function (midi) {
+      var x = 124 + i * colW;
+      var notes = group.map(function (midi, v) {
         var n = spellNote(midi, overrides);
         var d = n.octave * 7 + LETTER_IDX[n.letter];
-        var treble = midi >= 60;
-        var dup = seen[midi] ? 11 : 0; seen[midi] = true;
-        return { midi: midi, n: n, d: d, treble: treble, x: x + dup, y: yFor(d, treble) };
+        var treble = satb ? v < 2 : midi >= 60;
+        return { midi: midi, voice: v, n: n, d: d, treble: treble, x: x, y: yFor(d), dx: 0 };
       });
+      placed.push(notes);
+      // Displace noteheads a second apart (and same-staff unisons) to
+      // opposite sides of the stem so both heads stay readable.
+      [true, false].forEach(function (treble) {
+        var sub = notes.filter(function (nt) { return nt.treble === treble; })
+          .sort(function (a, b2) { return a.d - b2.d; });
+        for (var k = 1; k < sub.length; k++) {
+          if (sub[k].d - sub[k - 1].d <= 1 && sub[k].dx === sub[k - 1].dx) {
+            sub[k].dx = sub[k - 1].dx === 0 ? 13 : 0;
+          }
+        }
+      });
+      notes.forEach(function (nt) { nt.x += nt.dx; });
       // ledger lines
       notes.forEach(function (nt) {
         var range = nt.treble ? [30, 38] : [18, 26];
         var d;
         for (d = range[0] - 2; d >= nt.d; d -= 2)
-          out.push('<line x1="' + (nt.x - 12) + '" x2="' + (nt.x + 12) + '" y1="' + yFor(d, nt.treble) +
-            '" y2="' + yFor(d, nt.treble) + '" class="notation-line"/>');
+          out.push('<line x1="' + (nt.x - 11) + '" x2="' + (nt.x + 11) + '" y1="' + yFor(d) +
+            '" y2="' + yFor(d) + '" class="notation-line"/>');
         for (d = range[1] + 2; d <= nt.d; d += 2)
-          out.push('<line x1="' + (nt.x - 12) + '" x2="' + (nt.x + 12) + '" y1="' + yFor(d, nt.treble) +
-            '" y2="' + yFor(d, nt.treble) + '" class="notation-line"/>');
+          out.push('<line x1="' + (nt.x - 11) + '" x2="' + (nt.x + 11) + '" y1="' + yFor(d) +
+            '" y2="' + yFor(d) + '" class="notation-line"/>');
       });
-      // one stem per staff subgroup, from the extreme note
-      [true, false].forEach(function (treble) {
-        var sub = notes.filter(function (nt) { return nt.treble === treble; });
-        if (!sub.length) return;
-        var up = treble ? Math.min.apply(null, sub.map(function (n) { return n.y; })) > 64
-                        : Math.min.apply(null, sub.map(function (n) { return n.y; })) > 168;
-        var sx = x + (up ? 7 : -7);
-        var ys = sub.map(function (n) { return n.y; });
-        var y1 = up ? Math.max.apply(null, ys) : Math.min.apply(null, ys);
-        var y2 = up ? Math.min.apply(null, ys) - 30 : Math.max.apply(null, ys) + 30;
-        out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + y1 + '" y2="' + y2 + '" class="notation-stem"/>');
+      if (satb) {
+        // One stem per voice: soprano/tenor up, alto/bass down.
+        notes.forEach(function (nt) {
+          var up = nt.voice % 2 === 0;
+          var sx = x + (up ? 6.5 : -6.5) + (nt.dx > 0 && up ? 13 : 0);
+          out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + nt.y + '" y2="' +
+            (up ? nt.y - 32 : nt.y + 32) + '" class="notation-stem"/>');
+        });
+      } else {
+        [true, false].forEach(function (treble) {
+          var sub = notes.filter(function (nt) { return nt.treble === treble; });
+          if (!sub.length) return;
+          var mid = treble ? 34 : 22;
+          var far = sub.reduce(function (a, nt) {
+            return Math.abs(nt.d - mid) > Math.abs(a.d - mid) ? nt : a;
+          }, sub[0]);
+          var up = far.d < mid || (far.d === mid && treble);
+          var sx = x + (up ? 6.5 : -6.5);
+          var ys = sub.map(function (n) { return n.y; });
+          var y1 = up ? Math.max.apply(null, ys) : Math.min.apply(null, ys);
+          var y2 = up ? Math.min.apply(null, ys) - 32 : Math.max.apply(null, ys) + 32;
+          out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + y1 + '" y2="' + y2 + '" class="notation-stem"/>');
+        });
+      }
+      // accidentals, staggered when close together
+      var accs = notes.filter(function (nt) { return nt.n.acc; })
+        .sort(function (a, b2) { return a.y - b2.y; });
+      var lastY = -99, level = 0;
+      accs.forEach(function (nt) {
+        level = (nt.y - lastY < 20) ? level + 1 : 0;
+        lastY = nt.y;
+        out.push('<text x="' + (nt.x - 20 - level * 13) + '" y="' + (nt.y + 6) +
+          '" font-size="24" class="notation-accidental example-accidental">' + nt.n.acc + '</text>');
       });
       notes.forEach(function (nt) {
-        if (nt.n.acc) out.push('<text x="' + (nt.x - 22) + '" y="' + (nt.y + 7) +
-          '" class="notation-accidental example-accidental">' + nt.n.acc + '</text>');
-        out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="7.5" ry="5.2" ' +
+        out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="7" ry="4.8" ' +
           'transform="rotate(-18 ' + nt.x + ' ' + nt.y + ')" class="notation-note"/>');
       });
-      out.push('<text x="' + x + '" y="222" text-anchor="middle" class="notation-note-name">' +
+      out.push('<text x="' + x + '" y="196" text-anchor="middle" font-size="12.5" class="notation-note-name">' +
         notes.map(function (nt) { return nt.n.letter + nt.n.acc + nt.n.octave; }).join(" ") + '</text>');
     });
+    // Ties for a voice that holds the same pitch into the next chord
+    // (common tones and suspensions are held, not re-struck).
+    if (satb) {
+      for (var gi = 0; gi < placed.length - 1; gi++) {
+        placed[gi].forEach(function (nt, v) {
+          var nx = placed[gi + 1][v];
+          if (nx.midi !== nt.midi) return;
+          var dir = v % 2 === 0 ? 1 : -1; // arc opposite the stem
+          var y1 = nt.y + dir * 8, y2 = nx.y + dir * 8;
+          var mx = (nt.x + nx.x) / 2, my = (y1 + y2) / 2 + dir * 9;
+          out.push('<path d="M' + (nt.x + 8) + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' +
+            (nx.x - 8) + ' ' + y2 + '" fill="none" class="notation-stem"/>');
+        });
+      }
+    }
     out.push('</svg>');
     return out.join("");
   }
@@ -361,7 +424,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         "<p>" + lvl.focus[lang] + "</p>" +
         '<div class="harmony-q"><p>' + current.q[lang] + "</p>" +
         '<div class="example-notation-wrap"><figure class="harmony-figure example-notation" dir="ltr">' +
-        '<div class="notation-scroll">' + notationSVG(current.notes, {}) + "</div></figure>" +
+        '<div class="notation-scroll">' + notationSVG(current.notes, current.spell || {}) + "</div></figure>" +
         '<p><button type="button" class="btn btn-ghost" data-path-play>' + T.hear[lang] + "</button></p></div>" +
         '<div class="harmony-choices">' + current.choices.map(function (c, i) {
           return '<button type="button" data-path-choice="' + i + '">' + c[lang] + "</button>";

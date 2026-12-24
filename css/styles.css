@@ -782,8 +782,8 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 .notation-scroll svg{min-width:620px}
 .notation-line{stroke:#3b2a2a;stroke-width:1.4}
 .notation-bar{stroke:#3b2a2a;stroke-width:2.4}
-.notation-clef{font-size:76px;fill:#3b2a2a}
-.notation-clef.bass{font-size:58px}
+.notation-clef{font-size:64px;fill:#3b2a2a}
+.notation-clef.bass{font-size:52px}
 .notation-voice{font:700 17px Georgia,serif;fill:#8a6d2f}
 .notation-chord{font:700 20px Georgia,serif;fill:#5c1f2e}
 .notation-roman{font:700 24px Georgia,serif;fill:#5c1f2e}
@@ -807,7 +807,8 @@ summary{min-height:44px;display:flex;align-items:center}
 .example-notation-wrap{margin:.8rem 0}
 .example-notation{margin:0 0 .5rem;padding:.5rem}
 .example-notation .notation-scroll svg{min-width:0;width:100%}
-.example-clef{font-size:52px}
-.example-clef-bass{font-size:40px}
-.example-accidental{font-size:20px}
+.example-clef{font-size:62px}
+.example-clef-bass{font-size:48px}
+.example-accidental{font-size:24px}
+.example-notation .notation-note-name{font-size:12.5px}
 @media(max-width:560px){.example-notation{padding:.35rem}.example-notation .notation-scroll{overflow-x:auto}.example-notation .notation-scroll svg{min-width:340px}}

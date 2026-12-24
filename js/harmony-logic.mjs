@@ -105,13 +105,13 @@ export const COVERAGE = [
 // Original game questions. Every question carries an explanation in both
 // languages, shown after answering (right or wrong — no penalty).
 export const HARMONY_QUESTIONS = [
-  { id: "cadence-1", game: "cadence-detective", notes: [[55, 59, 62], [48, 52, 55]],
+  { id: "cadence-1", game: "cadence-detective", notes: [[67, 62, 59, 43], [67, 64, 60, 48]],
     q: { ar: "سمعتم أكوردين في دو الكبير (Major): صول–سي–ري ثم دو–مي–صول. ما نوع القفلة؟", en: "You heard two chords in C major: G–B–D then C–E–G. Which cadence is this?", he: "שמעתם שני אקורדים (Chord) בדו מז'ור (Major): G–B–D ואז C–E–G. איזו קדנצה (Cadence) זו?" },
     choices: [{ ar: "قفلة أصيلة (Authentic Cadence) V–I", en: "Authentic V–I", he: "קדנצה אותנטית (Authentic Cadence) V–I" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
               { ar: "قفلة خادعة (Deceptive Cadence) V–vi (Deceptive V–vi)", en: "Deceptive V–vi", he: "קדנצה מטעה (Deceptive Cadence) V–vi (Deceptive V–vi)" }, { ar: "نصف قفلة (Half Cadence) …–V (Half cadence …–V)", en: "Half cadence …–V", he: "חצי קדנצה (Half Cadence) …–V (Half cadence …–V)" }],
     answer: 0,
     why: { ar: "صول–سي–ري هو V ودو–مي–صول هو I، والانتقال V–I هو القفلة الأصيلة (Authentic Cadence): توتر ثم راحة.", en: "G–B–D is V and C–E–G is I; V–I is the authentic cadence: tension, then rest.", he: "G–B–D הוא V ו־C–E–G הוא I; המעבר V–I הוא הקדנצה האותנטית (Authentic Cadence): מתח, ואז מנוחה." } },
-  { id: "cadence-2", game: "cadence-detective", notes: [[53, 57, 60], [48, 52, 55]],
+  { id: "cadence-2", game: "cadence-detective", notes: [[69, 65, 60, 53], [67, 64, 60, 48]],
     q: { ar: "في دو الكبير (Major): فا–لا–دو ثم دو–مي–صول. ما نوع القفلة؟", en: "In C major: F–A–C then C–E–G. Which cadence is this?", he: "בדו מז'ור (Major): F–A–C ואז C–E–G. איזו קדנצה (Cadence) זו?" },
     choices: [{ ar: "قفلة أصيلة (Authentic Cadence) V–I", en: "Authentic V–I", he: "קדנצה אותנטית (Authentic Cadence) V–I" }, { ar: "قفلة بلاغالية (Plagal Cadence) IV–I (Plagal IV–I)", en: "Plagal IV–I", he: "קדנצה פלגאלית (Plagal Cadence) IV–I (Plagal IV–I)" },
               { ar: "نصف قفلة (Half Cadence) …–V (Half cadence …–V)", en: "Half cadence …–V", he: "חצי קדנצה (Half Cadence) …–V (Half cadence …–V)" }],
@@ -221,7 +221,7 @@ HARMONY_QUESTIONS.push(
     mistakes: [null,
       { ar: "غلطكم: وضع الجذر (Root Position) يحتاج دو في الباص، وهنا مي في الباص.", en: "Your mistake: root position needs C in the bass; here E is in the bass.", he: "הטעות: מצב שורש (Root Position) צריך C בבס; כאן E בבס." },
       { ar: "غلطكم: الانقلاب الثاني خامسته (Fifth) صول في الباص، لا مي.", en: "Your mistake: second inversion puts the fifth, G, in the bass, not E.", he: "הטעות: בהיפוך שני הקווינטה (Fifth) G בבס, לא E." }] },
-  { id: "cadence-3", game: "cadence-detective", level: 2, notes: [[55, 59, 62], [57, 60, 64]],
+  { id: "cadence-3", game: "cadence-detective", level: 2, notes: [[71, 67, 62, 43], [72, 64, 60, 45]],
     q: { ar: "صول–سي–ري ثم لا–دو–مي في دو الكبير: ما القفلة؟", en: "G–B–D then A–C–E in C major: which cadence?", he: "G–B–D ואז A–C–E בדו מז'ור: איזו קדנצה?" },
     choices: [{ ar: "قفلة خادعة V–vi", en: "Deceptive V–vi", he: "קדנצה מטעה V–vi" }, { ar: "قفلة تامة V–I", en: "Authentic V–I", he: "קדנצה אותנטית V–I" }, { ar: "نصف قفلة", en: "Half cadence", he: "חצי קדנצה" }],
     answer: 0,
@@ -237,15 +237,15 @@ HARMONY_QUESTIONS.push(
     mistakes: [null,
       { ar: "غلطكم: لا صوت تجاوز جاره؛ دو٥ فوق صول٤ فوق مي٤ فوق صول٣ بترتيب سليم.", en: "Your mistake: no voice crossed its neighbour; C5 > G4 > E4 > G3 is in proper order.", he: "הטעות: שום קול לא חצה את שכנו; C5 > G4 > E4 > G3 הוא סדר תקין." },
       { ar: "غلطكم: أكبر فجوة بين الأصوات العليا خمسة أنصاف نغمة فقط، لا ثامنة.", en: "Your mistake: the largest upper-voice gap is only five semitones, not an octave.", he: "הטעות: הפער הגדול ביותר בין הקולות העליונים הוא חמישה חצאי טון (Semitone) בלבד, לא אוקטבה." }] },
-  { id: "satb-3", game: "four-voice-puzzle", level: 3, notes: [[79, 60, 55, 48]],
-    q: { ar: "سوبرانو صول٥ وألتو دو٤ في أكورد I: ما المشكلة؟", en: "Soprano G5 and alto C4 in a I chord: what is wrong?", he: "סופרן G5 ואלט C4 באקורד I: מה הבעיה?" },
+  { id: "satb-3", game: "four-voice-puzzle", level: 3, notes: [[79, 64, 60, 48]],
+    q: { ar: "سوبرانو صول٥ وألتو مي٤ في أكورد I: ما المشكلة؟", en: "Soprano G5 and alto E4 in a I chord: what is wrong?", he: "סופרן G5 ואלט E4 באקורד I: מה הבעיה?" },
     choices: [{ ar: "تباعد (Spacing): فجوة أكبر من ثامنة بين السوبرانو والألتو", en: "Spacing: gap over an octave between soprano and alto", he: "רווחים (Spacing): פער גדול מאוקטבה בין סופרן לאלט" }, { ar: "نغمة غريبة عن الأكورد", en: "A note foreign to the chord", he: "צליל זר לאקורד" }, { ar: "لا مشكلة", en: "No problem", he: "אין בעיה" }],
     answer: 0,
-    why: { ar: "بين صول٥ ودو٤ أكثر من ثامنة؛ الأصوات العليا الثلاثة تبقى متقاربة.", en: "G5 to C4 is more than an octave; the upper three voices stay close together.", he: "בין G5 ל־C4 יש יותר מאוקטבה; שלושת הקולות העליונים נשארים קרובים." },
+    why: { ar: "بين صول٥ ومي٤ أكثر من ثامنة؛ الأصوات العليا الثلاثة تبقى متقاربة.", en: "G5 to E4 is more than an octave; the upper three voices stay close together.", he: "בין G5 ל־E4 יש יותר מאוקטבה; שלושת הקולות העליונים נשארים קרובים." },
     mistakes: [null,
-      { ar: "غلطكم: صول ودو من أكورد I فعلًا؛ المشكلة المسافة (Interval) بينهما لا النغمات.", en: "Your mistake: G and C do belong to I; the problem is the distance between them, not the notes.", he: "הטעות: G ו־C אכן שייכים ל־I; הבעיה היא המרחק ביניהם, לא הצלילים." },
+      { ar: "غلطكم: صول ومي من أكورد I فعلًا؛ المشكلة المسافة (Interval) بينهما لا النغمات.", en: "Your mistake: G and E do belong to I; the problem is the distance between them, not the notes.", he: "הטעות: G ו־E אכן שייכים ל־I; הבעיה היא המרחק ביניהם, לא הצלילים." },
       { ar: "غلطكم: فاتتكم فجوة التباعد الكبيرة بين السوبرانو والألتو.", en: "Your mistake: you missed the wide spacing gap between soprano and alto.", he: "הטעות: פספסתם את פער הרווחים הרחב בין הסופרן לאלט." }] },
-  { id: "vl-1", game: "voice-leading-repair", level: 4, notes: [[71, 67, 62, 55], [67, 64, 60, 48]],
+  { id: "vl-1", game: "voice-leading-repair", level: 4, notes: [[71, 67, 62, 43], [67, 64, 60, 48]],
     q: { ar: "في V–I، السوبرانو سي٤ (النغمة القائدة (Leading Tone)) نزلت إلى صول٤. ما الغلط؟", en: "In V–I the soprano B4 (leading tone) fell to G4. What is the mistake?", he: "ב־V–I הסופרן B4 (הצליל המוביל (Leading Tone)) ירד ל־G4. מה הטעות?" },
     choices: [{ ar: "النغمة القائدة (Leading Tone) يجب أن تصعد إلى دو (التونيك (Tonic))", en: "The leading tone must rise to C (the tonic)", he: "הצליל המוביל (Leading Tone) חייב לעלות ל־C (הטוניקה (Tonic))" }, { ar: "لا غلط؛ أي حركة مسموحة", en: "No mistake; any motion is allowed", he: "אין טעות; כל תנועה מותרת" }, { ar: "الباص يجب أن يبقى", en: "The bass must stay put", he: "הבס חייב להישאר" }],
     answer: 0,
@@ -261,7 +261,7 @@ HARMONY_QUESTIONS.push(
     mistakes: [null,
       { ar: "غلطكم: قيادة الأصوات (Voice Leading) تُقاس بسلاسة الحركة لا بقوة الصوت.", en: "Your mistake: voice leading is judged by smooth motion, not loudness.", he: "הטעות: הולכת קולות (Voice Leading) נמדדת בחלקות התנועה, לא בעוצמה." },
       { ar: "غلطكم: لم نضف نغمات؛ أعدنا توزيع نغمات الأكوردين باقتصاد.", en: "Your mistake: no notes were added; we redistributed the two chords' notes economically.", he: "הטעות: לא הוספנו צלילים; חילקנו מחדש את צלילי שני האקורדים בחיסכון." }] },
-  { id: "func-1", game: "cadence-detective", level: 5, notes: [[62, 66, 69], [55, 59, 62]],
+  { id: "func-1", game: "cadence-detective", level: 5, notes: [[66, 62, 57, 50], [67, 62, 59, 43]],
     q: { ar: "في دو الكبير: ري–فا♯–لا ثم صول–سي–ري. ما الأكورد الأول؟", en: "In C major: D–F♯–A then G–B–D. What is the first chord?", he: "בדו מז'ור: D–F♯–A ואז G–B–D. מה האקורד הראשון?" },
     choices: [{ ar: "مسيطر ثانوي (Secondary Dominant) V/V", en: "Secondary dominant V/V", he: "דומיננטה משנית (Secondary Dominant) V/V" }, { ar: "ii عادي", en: "Plain ii", he: "ii רגיל" }, { ar: "IV", en: "IV", he: "IV" }],
     answer: 0,
@@ -352,7 +352,7 @@ export const WORKED_EXAMPLES = [
     ],
     "chords": [
      [
-      72,
+      67,
       64,
       60,
       48
@@ -387,6 +387,7 @@ export const WORKED_EXAMPLES = [
      "V",
      "I"
     ],
+    "spell": { "70": "Bb", "46": "Bb" },
     "chords": [
      [
       69,
@@ -599,9 +600,9 @@ export const WORKED_EXAMPLES = [
     ],
     "chords": [
      [
-      71,
       67,
       62,
+      59,
       55
      ],
      [
@@ -746,7 +747,7 @@ export const WORKED_EXAMPLES = [
     ],
     "chords": [
      [
-      72,
+      67,
       64,
       60,
       48

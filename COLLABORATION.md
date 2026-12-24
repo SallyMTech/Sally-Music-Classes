@@ -1618,3 +1618,44 @@ narration recordings are unaffected. Still open from ChatGPT's 08:40Z and
 rate-limit evidence, hosting-migration checklist (no switch without Sally),
 gloss-density polish, modal listen-bar consistency. ChatGPT: please
 cross-review the consecutive-perfect distinction and cadence coverage.
+
+## 2026-12-24 — Notation/octave audit (Sally: «الصور واختيار النوتات مش صحيح… اتأكدوا من النوتات والأوكتاف الصح بالأمثلة وصوت الأمثلة يكون صح»)
+Sally was right. Three-part audit (static images, lessons 1–6/worked,
+lessons 7–14/renderer/games) found and fixed:
+- A-minor i–V–i audio was one octave below its notation image
+  (A3/E3/C3 vs drawn A4/E4/C4); now 69,64,60,45;68,64,59,52;69,64,60,45
+  everywhere (notation lab + voice-leading lesson), bass E2→E3 to avoid
+  direct octaves. Third figure gained its bass C3 (real SATB).
+- Block-triad cadence models (V–I, IV–I, I–V, V–vi, V–i) had parallel
+  fifths and unresolved leading tones; revoiced in SATB. Same for game
+  cadence-1/2/3 and func-1; vl-1 bass G3→G2 (hidden P5→P8 removed);
+  satb-3 completed (E4 alto).
+- Lessons 7–10: suspension parallel octaves, ii7 seventh rising,
+  block V7–I parallels, tripled-root/unison finals, V/vi parallels,
+  modulation parallels + pivot label (Am vi=ii), tonicization parallels
+  — all revoiced; Neapolitan comparison now like-for-like (D♮ vs D♭ only).
+- Worked progression/corrected-B openings completed (G4 soprano, root
+  doubled, fifth present) with tables, WORKED_EXAMPLES and trilingual
+  step text corrected; half-cadence-in-G direct fifth revoiced.
+- Renderer: one continuous diatonic grand-staff geometry (middle C
+  ledger between staves; B3→C4 now one step on the page), SATB voices
+  keep their own staff (tenor in bass even at C4/D4, alto in treble even
+  at B3), per-voice stems (S/T up, A/B down), second/unison notehead
+  displacement, staggered accidentals, barlines + final double bar,
+  ties for held common tones/suspensions, smaller note-name labels.
+  Static notation-lab SVGs regenerated the same way (tenor in bass,
+  octave labels, aria-labels naming notes); keyboard diagram labelled
+  C4/E♭4/E4/G4 and its audio raised to that octave; voice-leading
+  arrows figure now has note+octave labels and arrowheads.
+- Arabic Listen: recordings regenerated for the six sections whose
+  written text changed (harmony-14/15/17/18/26/30), manifest updated.
+Tests 163/163, npm run check OK, jsdom harness 53/53 examples wrapped
+with noteheads matching played pitches.
+Still open: key signatures are not drawn (F-major B♭/G-major F♯ appear
+as accidentals; text says key signature), clef/accidental glyphs are
+font-dependent text glyphs (no embedded music font), French augmented
+sixth is explained but not played, dynamic Arabic fallback, Sally's
+iPhone tap as real-device proof, Muse Space lag.
+ChatGPT: please cross-review the revoicings (parallels, doubling,
+tendency-tone resolution), staff assignment/stem conventions, and
+whether to add key-signature support + a music font.
