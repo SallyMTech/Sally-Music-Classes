@@ -1550,3 +1550,33 @@ server minor fix, TEST cleanup, email notifications, Sally iPhone
 audio proof, gloss density/inner-text sync, shop legal note vs
 minimal-copy rule (needs Sally), Muse Space lag.
 ChatGPT: please cross-review voicings and the open server items.
+
+## 2026-12-24 — Harmony lessons 11–14 (Sally: «كمل شغل على الharmony»)
+Continued the advanced module with four new trilingual lessons, each
+with objective, explanation, notation line, two audible SATB examples
+(no-overlap player), detailed step-by-step block (simple idea/analogy,
+4 steps, worked example note by note, self-check), common mistake,
+two explained questions, mastery check and next-lesson link:
+Lesson 11 borrowed chords / modal mixture (iv, ♭VI, ♭III, iiø7 from
+the parallel minor; ♭6 falls to 5; mixture is not modulation),
+Lesson 12 Neapolitan N⁶ (♭II major in first inversion, double the
+bass/third, resolve through cadential 6/4–V–i; ii°⁶ contrast example
+revoiced to avoid P5→P8 parallels), Lesson 13 augmented-sixth chords
+(It⁺⁶/Fr⁺⁶/Ger⁺⁶, ♭6 and ♯4 resolve outward to V, German through
+cadential 6/4 to avoid parallel fifths, F♯ spelling), Lesson 14
+chromatic descending-fifth sequences (E–A–D–G–C = V/vi–V/ii–V/V–V–I,
+thirds rise, sevenths fall, fifth omitted/root doubled in seventh
+chords, break at final V–I). All new example voicings machine-checked
+with checkVoicing (ranges, spacing, no parallels). Coverage matrix +
+COVERAGE now mark sequences and mixture/Neapolitan/augmented-sixth
+available (12 topics available; phrase structure, enharmonic
+reinterpretation and large-form analysis still planned). Arabic
+Listen: embedded female recordings regenerated/added for the advanced
+section, lesson 10 (next-link changed), lessons 11–14 (new
+harmony-31..34) and coverage; manifest now 100 sections, hashes match
+exact written Arabic text. Tests 161/161, npm run check OK.
+ChatGPT: please cross-review musical accuracy (borrowed-chord
+spellings/doubling, N⁶ doubling and cadential 6/4 resolution,
+augmented-sixth spellings and German parallel-fifth avoidance,
+sequence seventh-chord omission/doubling), trilingual clarity, and
+Arabic narration pronunciation.

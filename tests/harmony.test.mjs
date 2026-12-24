@@ -42,14 +42,13 @@ test("parallels and SATB voicing checks", () => {
     .some((p) => p.startsWith("parallel-")));
 });
 
-test("coverage matrix is honest: foundational + four advanced lessons available", () => {
+test("coverage matrix is honest: foundational + eight advanced lessons available", () => {
   const available = COVERAGE.filter((c) => c.status === "available");
-  assert.equal(available.length, 10);
+  assert.equal(available.length, 12);
   for (const id of ["nonchord-tones","diatonic-sevenths",
-    "secondary-dominants","tonicization-modulation"])
+    "secondary-dominants","tonicization-modulation","sequences","mixture-neapolitan-aug6"])
     assert.equal(COVERAGE.find((c) => c.id === id)?.status, "available", id);
-  for (const id of ["phrase-structure","sequences",
-    "mixture-neapolitan-aug6","enharmonic-reinterpretation","large-form-analysis"])
+  for (const id of ["phrase-structure","enharmonic-reinterpretation","large-form-analysis"])
     assert.equal(COVERAGE.find((c) => c.id === id)?.status, "planned", id);
   // Every prerequisite except the entry point is itself in the matrix.
   const ids = new Set(COVERAGE.map((c) => c.id));
@@ -285,20 +284,20 @@ test("harmony examples never overlap: stop toggle, master limiter", () => {
   assert.match(read("css/styles.css"), /is-playing/);
 });
 
-test("advanced harmony lessons 7-10: trilingual, audible, explained practice", () => {
+test("advanced harmony lessons 7-14: trilingual, audible, explained practice", () => {
   const section = html.slice(html.indexOf('id="advanced-lessons"'),
                              html.indexOf('id="harmony-games"'));
   assert.ok(section.length > 10000);
   const count = (re) => (section.match(re) || []).length;
   assert.equal(count(/data-ar=/g), count(/data-en=/g));
   assert.equal(count(/data-ar=/g), count(/data-he=/g));
-  assert.equal(count(/class="harmony-q"/g), 8);
-  assert.equal(count(/data-why-ar=/g), 8);
-  assert.equal(count(/data-play=/g), 8);
-  assert.equal(count(/data-check="lesson-/g), 4);
-  for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation"])
+  assert.equal(count(/class="harmony-q"/g), 16);
+  assert.equal(count(/data-why-ar=/g), 16);
+  assert.equal(count(/data-play=/g), 16);
+  assert.equal(count(/data-check="lesson-/g), 8);
+  for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation","lesson-mixture","lesson-neapolitan","lesson-augmented-sixth","lesson-sequences"])
     assert.ok(section.includes(`id="${id}"`), id);
-  for (const term of ["Suspension","Seventh Chords","Secondary Dominants","Modulation","V/V","V/vi","Pivot Chord"])
+  for (const term of ["Suspension","Seventh Chords","Secondary Dominants","Modulation","V/V","V/vi","Pivot Chord","Modal Mixture","Neapolitan","Augmented Sixth","Chromatic Sequences","N⁶","♭VI"])
     assert.ok(section.includes(term), term);
 });
 
@@ -309,8 +308,9 @@ test("every harmony lesson has a detailed step-by-step explanation", () => {
   const ids = ["lesson-intervals","lesson-triads","lesson-satb",
     "lesson-voiceleading","lesson-cadences","lesson-figured",
     "lesson-nonchord","lesson-sevenths","lesson-secondary",
-    "lesson-modulation"];
-  assert.equal((html.match(/class="lesson-detail"/g) || []).length, 10);
+    "lesson-modulation","lesson-mixture","lesson-neapolitan",
+    "lesson-augmented-sixth","lesson-sequences"];
+  assert.equal((html.match(/class="lesson-detail"/g) || []).length, 14);
   for (const id of ids) {
     const start = html.indexOf(`id="${id}"`);
     assert.ok(start >= 0, id);

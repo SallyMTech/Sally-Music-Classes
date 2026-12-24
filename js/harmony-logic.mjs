@@ -84,8 +84,8 @@ export const COVERAGE = [
   { id: "diatonic-sevenths", level: "intermediate", status: "available", prereq: "triads-inversions" },
   { id: "secondary-dominants", level: "intermediate", status: "available", prereq: "cadences-function" },
   { id: "tonicization-modulation", level: "advanced", status: "available", prereq: "secondary-dominants" },
-  { id: "sequences", level: "advanced", status: "planned", prereq: "voice-leading-parallels" },
-  { id: "mixture-neapolitan-aug6", level: "advanced", status: "planned", prereq: "tonicization-modulation" },
+  { id: "sequences", level: "advanced", status: "available", prereq: "voice-leading-parallels" },
+  { id: "mixture-neapolitan-aug6", level: "advanced", status: "available", prereq: "tonicization-modulation" },
   { id: "enharmonic-reinterpretation", level: "advanced", status: "planned", prereq: "tonicization-modulation" },
   { id: "large-form-analysis", level: "advanced", status: "planned", prereq: "phrase-structure" },
 ];
