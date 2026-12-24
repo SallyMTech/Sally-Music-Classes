@@ -301,3 +301,32 @@ test("advanced harmony lessons 7-10: trilingual, audible, explained practice", (
   for (const term of ["Suspension","Seventh Chords","Secondary Dominants","Modulation","V/V","V/vi","Pivot Chord"])
     assert.ok(section.includes(term), term);
 });
+
+// Sally 2026-12-24: «اعمله بطريقة بتشرح بالتفصيل واي حدا بفوت بفهم» —
+// every lesson carries a detailed plain-language walkthrough (simple
+// idea, ordered steps, worked example, self-check) in all 3 languages.
+test("every harmony lesson has a detailed step-by-step explanation", () => {
+  const ids = ["lesson-intervals","lesson-triads","lesson-satb",
+    "lesson-voiceleading","lesson-cadences","lesson-figured",
+    "lesson-nonchord","lesson-sevenths","lesson-secondary",
+    "lesson-modulation"];
+  assert.equal((html.match(/class="lesson-detail"/g) || []).length, 10);
+  for (const id of ids) {
+    const start = html.indexOf(`id="${id}"`);
+    assert.ok(start >= 0, id);
+    const lesson = html.slice(start, html.indexOf("</article>", start));
+    assert.ok(lesson.includes('class="lesson-detail"'), id + " detail");
+    const dStart = lesson.indexOf('class="lesson-detail"');
+    const detail = lesson.slice(dStart, lesson.indexOf("</div>", dStart));
+    const count = (re) => (detail.match(re) || []).length;
+    // heading + plain idea + 4 steps + example + self-check
+    assert.equal(count(/data-ar=/g), 8, id + " ar elements");
+    assert.equal(count(/data-ar=/g), count(/data-en=/g), id + " en parity");
+    assert.equal(count(/data-ar=/g), count(/data-he=/g), id + " he parity");
+    assert.ok(detail.includes("شرح مفصّل خطوة بخطوة"), id + " ar heading");
+    assert.ok(detail.includes("Detailed step-by-step explanation"), id + " en heading");
+    for (const banned of ["بيت الموسيقى","الموسيقى تُعلَّم بابتسامة","بالقلب أولًا"])
+      assert.ok(!detail.includes(banned), id + " banned phrase");
+  }
+  assert.match(read("css/styles.css"), /\.lesson-detail\{/);
+});

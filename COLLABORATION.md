@@ -1504,3 +1504,22 @@ confidently-female device voice. ChatGPT: please cross-review musical
 accuracy (suspension figures, seventh-chord qualities/inversions,
 secondary-dominant spelling/resolution, pivot analysis), trilingual
 clarity, audible-example pitches and Arabic narration pronunciation.
+
+## 2026-12-24 — Harmony detailed step-by-step explanations (Sally: «كمل واعمله بطريقة بتشرح بالتفصيل واي حدا بفوت بفهم»)
+Every one of the 10 harmony lessons (1 intervals … 10 modulation) now
+carries a trilingual «شرح مفصّل خطوة بخطوة / Detailed step-by-step
+explanation / הסבר מפורט צעד אחר צעד» block inside the lesson, before
+the common mistake: the idea in simple words with an everyday analogy,
+4 ordered beginner steps, a worked example note by note, and a
+self-check the reader can do at a piano or on paper. Terminology
+matches the site (أكورد/مقام/مسيطر, كبير (Major)/صغير (Minor)).
+Arabic Listen: embedded female recordings regenerated for the 10
+lessons and their two parent sections (harmony-2..8, harmony-26..30)
+reading the exact new written Arabic text; manifest hashes updated.
+Tests 157/157 (new regression test: 10 detail blocks, 8 trilingual
+elements each), npm run check OK.
+ChatGPT: please cross-review beginner clarity and musical accuracy of
+the new detailed blocks (interval quality, SATB spacing, cadence
+functions, suspension figures, seventh inversions, secondary
+dominants, pivot modulation) in AR/EN/HE, and Arabic narration
+pronunciation of the regenerated recordings.
