@@ -363,3 +363,43 @@ test("every harmony listening example carries notation (Sally 2026-12-24)", () =
   // Notation lab figures remain.
   assert.equal((html.match(/data-notation-play=/g) || []).length, 6);
 });
+
+// Sally 2026-12-24 (14:00): «الصور واختيار النوتات مش صحيح… اتأكدوا من
+// النوتات والأوكتاف الصح بالأمثلة وصوت الأمثلة يكون صح» — notation/octave
+// audit: ties must read as joining the voice they join (never E→E♭ or
+// A→G♯), noteheads are filled, key signatures are drawn where the text
+// names them, tied voices sustain instead of re-striking, and the
+// voice-leading arrows move in the direction the pitches move.
+test("notation audit: ties, filled heads, key signatures, sustained ties", () => {
+  const js = read("js/harmony.js");
+  const css = read("css/styles.css");
+  // Filled noteheads (stemmed notes are not hollow half notes).
+  assert.match(css, /\.notation-note\{fill:#2b1b1b/);
+  // Static lab ties: soprano G ties above the heads, alto E ties below
+  // the alto heads — none at the neighbouring voice's pitch level.
+  for (const arc of ["M263 108 Q360 100 457 108", "M223 108 Q300 101 377 108",
+      "M403 108 Q480 101 557 108", "M223 143 Q300 149 377 143",
+      "M403 143 Q480 149 557 143"])
+    assert.ok(html.includes(arc), arc);
+  for (const bad of ["M263 131 Q360 145 457 131", "M223 121 Q300 107 377 121"])
+    assert.ok(!html.includes(bad), bad);
+  // Generated ties flip away from a close neighbouring voice and flatten.
+  assert.match(js, /Math\.abs\(nb\.d - nt\.d\) <= 2/);
+  assert.match(js, /nx\.midi !== nt\.midi/);
+  // Tied voices sustain in playback, not re-struck.
+  assert.match(js, /groups\[i - 1\]\[v\] === n\) return; \/\/ tied: hold/);
+  // Key signatures drawn for the F-major and G-major worked examples.
+  assert.ok(html.includes('data-key="Bb"'));
+  assert.equal((html.match(/data-key="F#"/g) || []).length, 2);
+  assert.match(js, /KEY_POS = \{ "Bb": \[34, 20\], "F#": \[38, 24\] \}/);
+  // Bass arrow rises A2→E3 (it used to dip down while the pitch rose).
+  assert.ok(html.includes("M150 170 L320 153 L490 170"));
+  assert.ok(!html.includes("M150 165 L320 178 L490 165"));
+  // Keyboard legend separates the Major E from the Minor E♭.
+  assert.ok(html.includes(">Minor</text>") && html.includes(">Major</text>"));
+  // I–ii share no common tone: repair advice must not claim one.
+  assert.ok(!html.includes("move the soprano against the bass or keep a common tone"));
+  assert.ok(html.includes("I and ii share no common tone"));
+  // Lesson 1 names the diminished fifth its own example plays (B–F).
+  assert.ok(html.includes("a diminished fifth resolving to C–E"));
+});

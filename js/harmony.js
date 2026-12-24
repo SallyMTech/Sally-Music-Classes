@@ -56,9 +56,19 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     document.dispatchEvent(new CustomEvent("sally-audio-start", { detail: "harmony" }));
     if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("harmony");
     var t = audio().currentTime + 0.05;
+    // A voice that holds the same pitch into the next chord is tied in
+    // the notation, so it is sustained in the sound too, not re-struck.
+    var satb = groups.length > 0 && groups.every(function (g) {
+      return g.length === 4 && g[0] >= g[3];
+    });
     groups.forEach(function (group, i) {
       var level = 0.16 / Math.sqrt(Math.max(1, group.length));
-      group.forEach(function (n) { tone(n, t + i * stepMs / 1000, stepMs / 1000 * 0.94, level); });
+      group.forEach(function (n, v) {
+        if (i > 0 && groups[i - 1][v] === n) return; // tied: hold
+        var hold = 1;
+        while (i + hold < groups.length && groups[i + hold][v] === n) hold++;
+        tone(n, t + i * stepMs / 1000, (hold * stepMs - stepMs * 0.06) / 1000, level);
+      });
       if (opts.onStep) stepTimers.push(setTimeout(function () { opts.onStep(i); }, 50 + i * stepMs));
     });
     playingBtn = btn;
@@ -85,7 +95,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   var LETTER_IDX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
   function spellNote(midi, overrides) {
     var o = overrides && overrides[midi];
-    if (o) return { letter: o[0], acc: o.slice(1) === "b" ? "♭" : o.slice(1) === "#" ? "♯" : "",
+    if (o) return { letter: o[0], acc: o.slice(1) === "b" ? "♭" : o.slice(1) === "#" ? "♯" : o.slice(1) === "n" ? "♮" : "",
       octave: Math.round((midi - ({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[o[0]] +
         (o.slice(1) === "b" ? -1 : o.slice(1) === "#" ? 1 : 0))) / 12) - 1 };
     var s = SHARP_SPELL[((midi % 12) + 12) % 12];
@@ -99,7 +109,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     });
     return map;
   }
-  function notationSVG(groups, overrides) {
+  function notationSVG(groups, overrides, keySig) {
     // SATB examples (4 voices written soprano-first) keep each voice on its
     // own staff: soprano/alto in treble, tenor/bass in bass, even when a
     // voice crosses middle C. Other examples use piano grand-staff split.
@@ -133,8 +143,20 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     }
     out.push('<line x1="' + (width - 30) + '" x2="' + (width - 30) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
     out.push('<line x1="' + (width - 24) + '" x2="' + (width - 24) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-bar"/>');
-    out.push('<text x="40" y="88" font-size="62" class="notation-clef example-clef">𝄞</text>');
-    out.push('<text x="42" y="132" font-size="48" class="notation-clef bass example-clef-bass">𝄢</text>');
+    out.push('<text x="40" y="84" font-size="44" class="notation-clef example-clef">𝄞</text>');
+    out.push('<text x="42" y="130" font-size="40" class="notation-clef bass example-clef-bass">𝄢</text>');
+    // Key signature (data-key="Bb" / "F#"): the sign sits on its own
+    // line/space in each staff — B♭ on the treble middle line and the
+    // bass second line, F♯ on the treble top line and bass fourth line —
+    // and notes it alters then carry no accidental of their own.
+    var KEY_POS = { "Bb": [34, 20], "F#": [38, 24] };
+    if (keySig && KEY_POS[keySig]) {
+      var kAcc = keySig[1] === "b" ? "♭" : "♯";
+      KEY_POS[keySig].forEach(function (d) {
+        out.push('<text x="76" y="' + (yFor(d) + 6) +
+          '" font-size="24" class="notation-accidental example-accidental">' + kAcc + '</text>');
+      });
+    }
     var placed = [];
     groups.forEach(function (group, i) {
       var x = 124 + i * colW;
@@ -147,15 +169,12 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       placed.push(notes);
       // Displace noteheads a second apart (and same-staff unisons) to
       // opposite sides of the stem so both heads stay readable.
-      [true, false].forEach(function (treble) {
-        var sub = notes.filter(function (nt) { return nt.treble === treble; })
-          .sort(function (a, b2) { return a.d - b2.d; });
-        for (var k = 1; k < sub.length; k++) {
-          if (sub[k].d - sub[k - 1].d <= 1 && sub[k].dx === sub[k - 1].dx) {
-            sub[k].dx = sub[k - 1].dx === 0 ? 13 : 0;
-          }
+      var byPitch = notes.slice().sort(function (a, b2) { return a.d - b2.d; });
+      for (var k = 1; k < byPitch.length; k++) {
+        if (byPitch[k].d - byPitch[k - 1].d <= 1 && byPitch[k].dx === byPitch[k - 1].dx) {
+          byPitch[k].dx = byPitch[k - 1].dx === 0 ? 13 : 0;
         }
-      });
+      }
       notes.forEach(function (nt) { nt.x += nt.dx; });
       // ledger lines
       notes.forEach(function (nt) {
@@ -172,9 +191,12 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         // One stem per voice: soprano/tenor up, alto/bass down.
         notes.forEach(function (nt) {
           var up = nt.voice % 2 === 0;
-          var sx = x + (up ? 6.5 : -6.5) + (nt.dx > 0 && up ? 13 : 0);
+          var sx = nt.x + (up ? 6.5 : -6.5);
+          var len = 32;
+          if (nt.voice === 2) len = Math.min(32, Math.max(18, nt.y - notes[0].y - 12));
+          if (nt.voice === 1) len = Math.min(32, Math.max(18, notes[3].y - nt.y - 12));
           out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + nt.y + '" y2="' +
-            (up ? nt.y - 32 : nt.y + 32) + '" class="notation-stem"/>');
+            (up ? nt.y - len : nt.y + len) + '" class="notation-stem"/>');
         });
       } else {
         [true, false].forEach(function (treble) {
@@ -185,7 +207,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
             return Math.abs(nt.d - mid) > Math.abs(a.d - mid) ? nt : a;
           }, sub[0]);
           var up = far.d < mid || (far.d === mid && treble);
-          var sx = x + (up ? 6.5 : -6.5);
+          var displaced = sub.some(function (n) { return n.dx > 0; });
+          var sx = x + (up || displaced ? 6.5 : -6.5);
           var ys = sub.map(function (n) { return n.y; });
           var y1 = up ? Math.max.apply(null, ys) : Math.min.apply(null, ys);
           var y2 = up ? Math.min.apply(null, ys) - 32 : Math.max.apply(null, ys) + 32;
@@ -193,7 +216,13 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         });
       }
       // accidentals, staggered when close together
-      var accs = notes.filter(function (nt) { return nt.n.acc; })
+      var accs = notes.filter(function (nt) {
+        if (!nt.n.acc) return false;
+        if (keySig && nt.n.letter === keySig[0] &&
+            nt.n.acc === (keySig[1] === "b" ? "♭" : "♯")) return false;
+        if (satb && i > 0 && placed[i - 1][nt.voice].midi === nt.midi) return false;
+        return true;
+      })
         .sort(function (a, b2) { return a.y - b2.y; });
       var lastY = -99, level = 0;
       accs.forEach(function (nt) {
@@ -203,7 +232,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           '" font-size="24" class="notation-accidental example-accidental">' + nt.n.acc + '</text>');
       });
       notes.forEach(function (nt) {
-        out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="7" ry="4.8" ' +
+        out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="6.6" ry="4.3" ' +
           'transform="rotate(-18 ' + nt.x + ' ' + nt.y + ')" class="notation-note"/>');
       });
       out.push('<text x="' + x + '" y="196" text-anchor="middle" font-size="12.5" class="notation-note-name">' +
@@ -211,14 +240,19 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     });
     // Ties for a voice that holds the same pitch into the next chord
     // (common tones and suspensions are held, not re-struck).
-    if (satb) {
+    {
       for (var gi = 0; gi < placed.length - 1; gi++) {
         placed[gi].forEach(function (nt, v) {
           var nx = placed[gi + 1][v];
           if (nx.midi !== nt.midi) return;
-          var dir = v % 2 === 0 ? 1 : -1; // arc opposite the stem
-          var y1 = nt.y + dir * 8, y2 = nx.y + dir * 8;
-          var mx = (nt.x + nx.x) / 2, my = (y1 + y2) / 2 + dir * 9;
+          var dir = satb ? (v % 2 === 0 ? 1 : -1) : (nt.treble ? -1 : 1);
+          // If the neighbouring voice on that side is within a third,
+          // the arc would sit on that voice's pitch level and read as
+          // its tie (E→E♭, A→G♯); flip to the free side instead.
+          var nb = placed[gi][v + dir];
+          if (nb && Math.abs(nb.d - nt.d) <= 2) dir = -dir;
+          var y1 = nt.y + dir * 6.5, y2 = nx.y + dir * 6.5;
+          var mx = (nt.x + nx.x) / 2, my = (y1 + y2) / 2 + dir * 3.5;
           out.push('<path d="M' + (nt.x + 8) + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' +
             (nx.x - 8) + ' ' + y2 + '" fill="none" class="notation-stem"/>');
         });
@@ -252,7 +286,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     figure.className = "harmony-figure example-notation";
     figure.setAttribute("dir", "ltr");
     figure.innerHTML = '<div class="notation-scroll">' +
-      notationSVG(groups, parseSpell(btn.getAttribute("data-spell"))) + "</div>";
+      notationSVG(groups, parseSpell(btn.getAttribute("data-spell")), btn.getAttribute("data-key")) + "</div>";
     btn.replaceWith(wrap);
     wrap.append(figure, btn);
   });
@@ -424,7 +458,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         "<p>" + lvl.focus[lang] + "</p>" +
         '<div class="harmony-q"><p>' + current.q[lang] + "</p>" +
         '<div class="example-notation-wrap"><figure class="harmony-figure example-notation" dir="ltr">' +
-        '<div class="notation-scroll">' + notationSVG(current.notes, current.spell || {}) + "</div></figure>" +
+        '<div class="notation-scroll">' + notationSVG(current.notes, current.spell || {}, current.key) + "</div></figure>" +
         '<p><button type="button" class="btn btn-ghost" data-path-play>' + T.hear[lang] + "</button></p></div>" +
         '<div class="harmony-choices">' + current.choices.map(function (c, i) {
           return '<button type="button" data-path-choice="' + i + '">' + c[lang] + "</button>";

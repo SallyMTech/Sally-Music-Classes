@@ -1659,3 +1659,45 @@ iPhone tap as real-device proof, Muse Space lag.
 ChatGPT: please cross-review the revoicings (parallels, doubling,
 tendency-tone resolution), staff assignment/stem conventions, and
 whether to add key-signature support + a music font.
+
+## 2026-12-24 — Notation/octave re-audit (Sally 14:00: «الصور واختيار النوتات مش صحيح»)
+Sally was right again. Independent three-part re-audit of all 53
+data-play examples + 3 notation-lab figures + 16 path-game questions
+(81+ chords in lessons 7–14/games alone) found pitches/spellings/
+octaves/voice-leading correct, but the pictures misled:
+- Tie arcs sat at the neighbouring voice's pitch level: the alto E4
+  common-tone tie in i–V–i read as A4→G♯4→A4, and the soprano G4 ties
+  in C major/minor read as E4→E♭4. Arcs now flip to the free side when
+  a neighbour is within a third and are flattened; static lab arcs
+  moved above the soprano / below the alto heads.
+- Noteheads were hollow (half notes) with stems; now filled.
+- Tied/common tones were re-struck in audio; playback now sustains a
+  held pitch (SATB and piano-mode held accompaniment, which also
+  gained ties).
+- Voice-leading arrows: bass dipped down while A2→E3 rises; redrawn
+  rising. Keyboard E/E♭ dots now labelled Major/Minor.
+- Clefs were oversized/overlapping in generated figures and the bass
+  clef sat high in the lab; resized/repositioned (font-dependent,
+  iPhone check still owed). Voice labels aligned to first-chord heads.
+- Key signatures now drawn for the F-major (B♭) and G-major (F♯)
+  worked examples, suppressing those accidentals; courtesy F♮ added
+  in the seventh-chain sequence; tied E♭ no longer redraws its flat;
+  cross-staff second (alto D4/tenor C4) displaced; inner-voice stems
+  capped so they do not merge into outer-voice stems.
+- Theory text fixed: I–ii repair advice claimed a common tone (none
+  exists; upper voices move against the bass to A–D–F, both parallel
+  pairs named); lesson 1 now names the diminished fifth B–F its
+  example plays; parallels-octaves voicing noted as tripled-root/
+  incomplete and correction described as revoicing; 7–6 self-check
+  replaced with a prepared D over E bass resolving to C; satb-2
+  I⁶⁄₄ qualified as needing special context.
+- Arabic Listen: recordings regenerated for the six sections whose
+  written text changed (harmony-2/3/14/18/26/27), manifest updated.
+Tests 164/164, npm run check OK. Live harmony-logic.mjs verified
+serving the 29a0933 P0 fixes before this push.
+Still open: no key signature in C-minor chromatic examples
+(accidentals explicit instead), clef/accidental glyphs are
+font-dependent text (no embedded music font), dynamic Arabic
+fallback, Sally's iPhone tap as real-device proof, Muse Space lag.
+ChatGPT: please cross-review tie placement, key-signature positions,
+sustained-tie playback and the corrected theory text.
