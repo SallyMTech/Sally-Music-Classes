@@ -35,7 +35,7 @@ export function figuredBass(inversion) {
 // degree, which two numerals alone cannot tell, so V–I is never labelled
 // "perfect" here.
 export function classifyCadence(prev, last) {
-  const base = (r) => String(r).replace(/[0-9/°ø+]+$/u, "");
+  const base = (r) => String(r).normalize("NFKC").trim().replace(/⁄/g, "/").replace(/[0-9/°ø+]+$/u, "");
   const a = base(prev), b = base(last);
   const dominant = a === "V" || a === "vii";
   if (dominant && (b === "I" || b === "i")) return "authentic"; // V(7)–I / V–i
@@ -254,10 +254,10 @@ HARMONY_QUESTIONS.push(
       { ar: "غلطكم: قيادة الأصوات (Voice Leading) ليست حرة تمامًا؛ النغمات المائلة (Tendency Tones) لها حلّ (Resolution) متوقع.", en: "Your mistake: voice leading is not fully free; tendency tones have an expected resolution.", he: "הטעות: הולכת קולות (Voice Leading) אינה חופשית לגמרי; לצלילי נטייה (Tendency Tones) יש פתרון (Resolution) צפוי." },
       { ar: "غلطكم: الباص صول–دو حركة صحيحة في القفلة التامة؛ الغلط في السوبرانو.", en: "Your mistake: bass G–C is correct in an authentic cadence; the error is in the soprano.", he: "הטעות: בס G–C נכון בקדנצה אותנטית; הטעות בסופרן." }] },
   { id: "vl-2", game: "voice-leading-repair", level: 4, notes: [[67, 64, 60, 48], [67, 62, 59, 43]],
-    q: { ar: "من I إلى V أبقينا صول في السوبرانو وحرّكنا الباقي بخطوات صغيرة. لماذا هذا جيد؟", en: "From I to V we kept G in the soprano and moved the rest by small steps. Why is this good?", he: "מ־I ל־V שמרנו G בסופרן והזזנו את השאר בצעדים קטנים. למה זה טוב?" },
-    choices: [{ ar: "نغمة مشتركة (Common Tone) وحركة صغيرة تمنع المتوازيات", en: "A common tone and small motion prevent parallels", he: "צליל משותף (Common Tone) ותנועה קטנה מונעים מקבילות" }, { ar: "لأنه أعلى صوتًا", en: "Because it is louder", he: "כי זה חזק יותר" }, { ar: "لأنه يضيف نغمات جديدة", en: "Because it adds new notes", he: "כי זה מוסיף צלילים חדשים" }],
+    q: { ar: "من I إلى V أبقينا صول في السوبرانو، وحرّكنا الألتو والتينور بخطوات صغيرة، والباص من دو إلى صول. لماذا هذا جيد؟", en: "From I to V we kept G in the soprano, moved alto and tenor by step, and moved the bass from C to G. Why is this good?", he: "מ־I ל־V שמרנו G בסופרן, הזזנו את האלט והטנור בצעד והעברנו את הבס מ־C ל־G. למה זה טוב?" },
+    choices: [{ ar: "نغمة مشتركة (Common Tone) وحركة سلسة بلا متوازيات في هذا المثال", en: "A common tone and smooth motion without parallels in this example", he: "צליל משותף (Common Tone) ותנועה חלקה ללא מקבילות בדוגמה זו" }, { ar: "لأنه أعلى صوتًا", en: "Because it is louder", he: "כי זה חזק יותר" }, { ar: "لأنه يضيف نغمات جديدة", en: "Because it adds new notes", he: "כי זה מוסיף צלילים חדשים" }],
     answer: 0,
-    why: { ar: "صول مشتركة بين I وV؛ إبقاؤها مع خطوات صغيرة يحفظ استقلال الأصوات ويمنع المتوازيات.", en: "G is common to I and V; keeping it with small steps preserves voice independence and avoids parallels.", he: "G משותף ל־I ול־V; שמירתו עם צעדים קטנים שומרת על עצמאות הקולות ומונעת מקבילות." },
+    why: { ar: "صول مشتركة بين I وV؛ إبقاؤها مع حركة الألتو والتينور بخطوة يجعل الانتقال سلسًا. وعند فحص كل زوج نرى أنه لا توجد خامسات أو ثامنات متوازية.", en: "G is common to I and V; retaining it and moving alto and tenor by step makes this connection smooth. Checking every voice pair confirms there are no parallel fifths or octaves.", he: "G משותף ל־I ול־V; שמירתו והזזת האלט והטנור בצעד יוצרות מעבר חלק. בדיקת כל זוג קולות מאשרת שאין קווינטות או אוקטבות מקבילות." },
     mistakes: [null,
       { ar: "غلطكم: قيادة الأصوات (Voice Leading) تُقاس بسلاسة الحركة لا بقوة الصوت.", en: "Your mistake: voice leading is judged by smooth motion, not loudness.", he: "הטעות: הולכת קולות (Voice Leading) נמדדת בחלקות התנועה, לא בעוצמה." },
       { ar: "غلطكم: لم نضف نغمات؛ أعدنا توزيع نغمات الأكوردين باقتصاد.", en: "Your mistake: no notes were added; we redistributed the two chords' notes economically.", he: "הטעות: לא הוספנו צלילים; חילקנו מחדש את צלילי שני האקורדים בחיסכון." }] },
@@ -275,7 +275,7 @@ HARMONY_QUESTIONS.push(
     answer: 0,
     why: { ar: "أضفنا فا، سابعة (Seventh) فوق صول، إلى ثلاثية (Triad) V فصار V⁷ ويحلّ إلى I.", en: "Adding F, a seventh above G, to the V triad makes V⁷, resolving to I.", he: "הוספת F, ספטימה (Seventh) מעל G, למשולש (Triad) V יוצרת V⁷, שנפתר אל I." },
     mistakes: [null,
-      { ar: "غلطكم: تجاهلتم فا؛ أربع نغمات تعني أكوردًا سابعًا (Seventh Chord) لا ثلاثية.", en: "Your mistake: you ignored F; four notes mean a seventh chord, not a triad.", he: "הטעות: התעלמתם מ־F; ארבעה צלילים פירושם אקורד ספטימה (Seventh Chord), לא משולש." },
+      { ar: "غلطكم: تجاهلتم فا؛ هنا توجد أربع نغمات مختلفة مرتبة بالثالثات، لذا هو أكورد سابع (Seventh Chord). الأكورد الثلاثي في أربعة أصوات قد يكرر إحدى نغماته.", en: "Your mistake: you ignored F; here four distinct pitch classes stack in thirds, making a seventh chord. A triad in four voices can double one of its three chord tones.", he: "הטעות: התעלמתם מ־F; כאן ארבע מחלקות גובה שונות מסודרות בטרצות, ולכן זה אקורד ספטימה (Seventh Chord). משולש בארבעה קולות עשוי להכפיל אחד משלושת צליליו." },
       { ar: "غلطكم: vii° هو سي–ري–فا بلا صول؛ هنا صول هو الجذر.", en: "Your mistake: vii° is B–D–F without G; here G is the root.", he: "הטעות: vii° הוא B–D–F בלי G; כאן G הוא השורש." }] },
 );
 
