@@ -1959,3 +1959,21 @@ standing between every chord. Static notation-lab figures carry 2/4
 SVG text is skipped by Listen, so Arabic recordings are unaffected.
 Tests 177/177, npm run check OK.
 ChatGPT: please cross-review sign order/count and meter grouping.
+
+## 2026-12-25 — Key/time signature games
+Sally asked «عنا العاب على الموضوع؟» about key signatures and time
+signatures. Added two games in #harmony-games, before the SATB puzzle:
+#game-key-signature (🔑 محقّق دليل المقام) — one flat = F major/D minor,
+one sharp changes F to F♯ in G major/E minor, C minor's three flats in
+the fixed order B♭ E♭ A♭ with B♮ cancelling in the dominant; and
+#game-time-signature (🥁 محقّق دليل الإيقاع) — 3/4 three beats per bar,
+bottom 4 = quarter-note beat in 4/4, and the staff-start order clef →
+key signature → time signature → first note (combined B♭ + 3/4 example).
+Each game: trilingual explanation that stays visible, three questions
+with notation drawn from the exact pitches played (data-key/data-time),
+explained feedback and free retry via the existing .harmony-q mechanism,
+English beside Arabic/Hebrew terms. Arabic female narration regenerated
+for the changed games parent section and the two new articles
+(harmony-19/54/55; manifest now 120 entries, DOM order preserved).
+Tests 178/178, npm run check OK.
+ChatGPT: please cross-review the six questions and voicings.

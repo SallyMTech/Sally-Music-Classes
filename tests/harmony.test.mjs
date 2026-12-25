@@ -93,7 +93,7 @@ test("harmony page: bilingual lessons, explanation before practice, games", () =
   assert.match(html, /background-music\.js/);
   for (const id of ["lesson-intervals","lesson-triads","lesson-satb",
     "lesson-voiceleading","lesson-cadences","lesson-figured",
-    "game-cadence","game-roman","game-repair","game-satb","coverage"])
+    "game-cadence","game-roman","game-repair","game-key-signature","game-time-signature","game-satb","coverage"])
     assert.ok(html.includes(`id="${id}"`), id);
   // Explanation visible before practice, mastery checks, audible examples.
   assert.ok((html.match(/harmony-q/g) || []).length >= 10);
@@ -399,8 +399,8 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   // C-minor example three flats (B♭ E♭ A♭, in that order) at the start
   // of both staves — not E♭/A♭ accidentals chord by chord.
   assert.ok(html.includes('data-key="Bb"'));
-  assert.equal((html.match(/data-key="F#"/g) || []).length, 3);
-  assert.equal((html.match(/data-key="Bb,Eb,Ab"/g) || []).length, 6);
+  assert.equal((html.match(/data-key="F#"/g) || []).length, 4);
+  assert.equal((html.match(/data-key="Bb,Eb,Ab"/g) || []).length, 7);
   // Fixed sign positions: treble line/space, bass one octave lower.
   for (const pos of ['"Bb": [34, 20]', '"Eb": [37, 23]', '"Ab": [33, 19]',
       '"Db": [36, 22]', '"Gb": [32, 18]', '"F#": [38, 24]', '"C#": [35, 21]',
@@ -486,7 +486,7 @@ test("youtube examples: official external links only, no embeds", () => {
   assert.ok(html.includes("روابط يوتيوب أداءات خارجية لأصحابها"));
   // Arabic narration: new section recording inserted at its target index.
   const manifest = JSON.parse(read("assets/audio/narration-ar/manifest.json"));
-  assert.equal(manifest["harmony.html"].length, 53);
+  assert.equal(manifest["harmony.html"].length, 55);
   assert.equal(manifest["harmony.html"][45].f, "harmony-35");
   assert.equal(manifest["harmony.html"][46].f, "harmony-19");
 });
@@ -531,4 +531,30 @@ test("repair-1 feedback calls C3-C5 a compound octave", async () => {
     assert.match(q.mistakes[1][lang], /Compound Octave|compound octave/);
   }
   assert.doesNotMatch(q.why.en, /were an octave apart/);
+});
+
+// Sally 2026-12-25: «عنا العاب على الموضوع؟» — games on key signatures
+// and time signatures: notation examples at the start of the staff,
+// explained answers, English beside Arabic/Hebrew terms.
+test("key/time signature games with notation examples", () => {
+  for (const id of ["game-key-signature", "game-time-signature"]) {
+    const start = html.indexOf(`id="${id}"`);
+    assert.ok(start > html.indexOf('id="harmony-games"'), id);
+    const article = html.slice(start, html.indexOf("</article>", start));
+    assert.equal((article.match(/class="harmony-q"/g) || []).length, 3, id);
+    assert.equal((article.match(/data-play=/g) || []).length, 3, id);
+    assert.equal((article.match(/data-why-ar=/g) || []).length, 3, id);
+    assert.match(article, /data-en=/);
+    assert.match(article, /data-he=/);
+  }
+  const key = html.slice(html.indexOf('id="game-key-signature"'),
+    html.indexOf('id="game-time-signature"'));
+  assert.ok(key.includes('data-key="Bb"') && key.includes('data-key="F#"'));
+  assert.ok(key.includes('data-key="Bb,Eb,Ab"'));
+  assert.match(key, /دليل المقام \(Key Signature\)/);
+  const time = html.slice(html.indexOf('id="game-time-signature"'),
+    html.indexOf('id="game-satb"'));
+  assert.ok(time.includes('data-time="3/4"') && time.includes('data-time="4/4"'));
+  assert.ok(time.includes('data-key="Bb"')); // order: clef, key, time
+  assert.match(time, /دليل الإيقاع \(Time Signature\)/);
 });
