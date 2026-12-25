@@ -1,0 +1,26 @@
+{
+ "name": "Sally Music Classes — دروس بيانو وغناء ونظريات موسيقى (Music Theory)",
+ "short_name": "Sally Music",
+ "description": "Piano, singing and music theory lessons with Sally, plus a musical games world for students.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#f8f1e5",
+ "theme_color": "#5c1f2e",
+ "icons": [
+  {
+   "src": "assets/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/og.svg",
+   "sizes": "1200x630",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

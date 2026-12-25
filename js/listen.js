@@ -65,6 +65,7 @@
     var tag = node.tagName;
     if (SKIP_TAGS[tag]) return;
     if (node.classList && (node.classList.contains("listen-bar") ||
+        node.classList.contains("continue-hub") ||
         node.classList.contains("harmony-choices") ||
         // Dynamic state is not the written lesson text: the random
         // path-game question/XP, answer feedback and notation step
@@ -227,7 +228,7 @@
     [41, 48, 52, 57, 59], // Fmaj7
     [43, 50, 55, 59, 64]  // G6
   ];
-  var pianoOn = true; // Sally's default: piano behind the voice
+  var pianoOn = true; try { pianoOn = localStorage.getItem("sally-listen-piano") !== "0"; } catch (e) {} // Sally's default: piano behind the voice
   var actx = null, pianoGain = null, pianoTimer = null, chordIdx = 0, pianoPlaying = false;
 
   function pianoNote(midi, at, dur) {
@@ -300,7 +301,7 @@
   var current = null; // { bar, token, mode: "embedded" | "device" }
   var audioEl = null, audioUrl = null; // embedded Arabic recording
   var generation = 0; // invalidates callbacks from stopped speech
-  var rate = 1.2; // Sally: default a little faster, user can change it
+  var rate = 1.2; try { rate = parseFloat(localStorage.getItem("sally-listen-rate")) || 1.2; } catch (e) {} // Sally: default a little faster, user can change it (remembered)
 
   document.addEventListener("sally-audio-start", function (e) {
     if (e.detail !== "narration" && current) stopAll();
@@ -622,13 +623,13 @@
     });
     bar.querySelector("[data-listen-stop]").addEventListener("click", stopAll);
     bar.querySelector("[data-listen-piano]").addEventListener("click", function () {
-      pianoOn = !pianoOn; // one shared toggle state across every listen bar
+      pianoOn = !pianoOn; try { localStorage.setItem("sally-listen-piano", pianoOn ? "1" : "0"); } catch (e) {} // one shared toggle state across every listen bar
       if (!pianoOn) stopPiano(0.4);
       else if (current && !isPaused()) startPiano();
       refresh();
     });
     bar.querySelector("[data-listen-speed]").addEventListener("change", function (e) {
-      rate = parseFloat(e.target.value) || 1.2; refresh();
+      rate = parseFloat(e.target.value) || 1.2; try { localStorage.setItem("sally-listen-rate", String(rate)); } catch (e) {} refresh();
       if (current && current.bar === bar && current.mode === "embedded" && audioEl)
         audioEl.playbackRate = rate; // recording: speed without restarting
       else if (current && current.bar === bar) speak(bar, cleanText(el), el);

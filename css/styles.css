@@ -891,3 +891,24 @@ footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible
 
 .harmony-map-title{margin:0;font-size:1.3rem;font-weight:800;color:var(--burgundy)}
 .harmony-map-group{margin:1rem 0 .4rem;color:var(--burgundy);font-weight:800;font-size:1rem}
+
+/* Continue hub + lesson prev/next (2026-12-25 quality round) */
+.continue-hub{margin:1rem 0;text-align:center}
+.lesson-nav{display:flex;gap:.6rem;justify-content:space-between;flex-wrap:wrap;margin-top:1rem}
+.lesson-nav-btn{min-height:44px}
+@media print{.continue-hub,.lesson-nav{display:none}}
+
+/* Site-wide search inside the burgundy drawer (2026-12-25) */
+.site-search{text-align:start}
+.site-search-label{display:block}
+.site-search-input{width:100%;box-sizing:border-box;min-height:48px;margin:0;
+  border:1.5px solid var(--gold-soft);border-radius:14px;background:#fffaf1;
+  color:var(--ink);padding:.65rem .9rem;font:inherit}
+.site-search-hint,.site-search-status{margin:.45rem 0 0;color:var(--gold-soft);font-size:.92rem}
+.site-search-results{display:flex;flex-direction:column;gap:.25rem;margin-top:.6rem;
+  max-height:46vh;overflow:auto}
+.site-search-option{color:var(--cream);text-decoration:none;font-weight:700;
+  padding:.6rem .8rem;border-radius:12px;line-height:1.5}
+.site-search-option:hover,.site-search-option.active{background:rgba(232,211,174,.22)}
+.site-drawer :focus-visible{outline:3px solid #f3d9a4;outline-offset:2px}
+@media print{.site-search{display:none}}
