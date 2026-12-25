@@ -60,17 +60,31 @@ test("parallels and SATB voicing checks", () => {
 
 test("coverage matrix is complete: every roadmap topic available (Sally 2026-12-24: «شو قيد الإعداد كمله»)", () => {
   const available = COVERAGE.filter((c) => c.status === "available");
-  assert.equal(available.length, 28);
+  assert.equal(available.length, 30);
   assert.equal(COVERAGE.filter((c) => c.status === "planned").length, 0);
   for (const id of ["nonchord-tones","diatonic-sevenths",
-    "secondary-dominants","tonicization-modulation","sequences","mixture-neapolitan-aug6"])
+    "secondary-dominants","tonicization-modulation","sequences","modal-mixture","neapolitan","augmented-sixth"])
     assert.equal(COVERAGE.find((c) => c.id === id)?.status, "available", id);
   for (const id of ["phrase-structure","enharmonic-reinterpretation","large-form-analysis"])
     assert.equal(COVERAGE.find((c) => c.id === id)?.status, "available", id);
   // Every prerequisite except the entry point is itself in the matrix.
+  assert.deepEqual(COVERAGE.map((c) => c.lesson), Array.from({length:30},(_,i)=>i+1));
   const ids = new Set(COVERAGE.map((c) => c.id));
   for (const c of COVERAGE)
     assert.ok(c.prereq === "staff-notes" || ids.has(c.prereq), c.id);
+});
+
+
+test("harmony map is ordered 1-30 with a side navigation button (Sally, 2026-12-25)", () => {
+  assert.match(html, /id="harmonyMapBtn"[^>]*aria-controls="harmonyMapPanel"/);
+  assert.match(html, /id="harmonyMapPanel"[^>]*hidden/);
+  const panel = html.slice(html.indexOf('id="harmonyMapPanel"'), html.indexOf('<main id="main">'));
+  const coverage = html.slice(html.indexOf('id="coverage"'));
+  for (const part of [panel, coverage]) {
+    const nums = [...part.matchAll(/<a href="#lesson-[^"]+" data-ar="[^"]*" data-en="Lesson (\d+):/g)].map((m) => Number(m[1]));
+    assert.deepEqual(nums, Array.from({length:30},(_,i)=>i+1));
+  }
+  for (const c of COVERAGE) assert.ok(panel.includes(`href="${c.href}"`), c.href);
 });
 
 test("every game question has bilingual explanation and a valid answer", () => {

@@ -590,4 +590,40 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     new MutationObserver(function () { current = null; answered = false; render(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
+  // Side lesson map: ordered topic-to-topic navigation (Sally, 2026-12-25).
+  var mapBtn = document.getElementById("harmonyMapBtn");
+  var mapPanel = document.getElementById("harmonyMapPanel");
+  if (mapBtn && mapPanel) {
+    var mapClose = mapPanel.querySelector(".harmony-map-close");
+    function setMap(open, focus) {
+      mapPanel.hidden = !open;
+      mapBtn.setAttribute("aria-expanded", String(open));
+      if (open && focus !== false && mapClose) mapClose.focus();
+      if (!open && focus !== false) mapBtn.focus();
+    }
+    mapBtn.addEventListener("click", function () { setMap(mapPanel.hidden); });
+    if (mapClose) mapClose.addEventListener("click", function () { setMap(false); });
+    mapPanel.querySelectorAll("a[href^='#']").forEach(function (a) {
+      a.addEventListener("click", function () { setMap(false, false); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !mapPanel.hidden) setMap(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (!mapPanel.hidden && !mapPanel.contains(e.target) && !mapBtn.contains(e.target)) setMap(false, false);
+    });
+    if ("IntersectionObserver" in window) {
+      var mapLinks = {};
+      mapPanel.querySelectorAll("a[href^='#']").forEach(function (a) { mapLinks[a.getAttribute("href").slice(1)] = a; });
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting || !mapLinks[entry.target.id]) return;
+          Object.values(mapLinks).forEach(function (a) { a.removeAttribute("aria-current"); });
+          mapLinks[entry.target.id].setAttribute("aria-current", "true");
+        });
+      }, { rootMargin: "-25% 0px -65% 0px" });
+      Object.keys(mapLinks).forEach(function (id) { var el = document.getElementById(id); if (el) seen.observe(el); });
+    }
+  }
+
 })();

@@ -1977,3 +1977,19 @@ for the changed games parent section and the two new articles
 (harmony-19/54/55; manifest now 120 entries, DOM order preserved).
 Tests 178/178, npm run check OK.
 ChatGPT: please cross-review the six questions and voicings.
+
+## 2026-12-25 — Ordered Harmony lesson map + side navigation (Sally)
+- Sally asked why the map lessons were not in order and for a side map button
+  to move from topic to topic. Cause: the coverage matrix grouped topics
+  (phrase structure before lesson 7; mixture/Neapolitan/augmented-sixth in
+  one row; sequences before lessons 11–13) instead of following lesson order.
+- Coverage matrix and `COVERAGE` now list lessons 1–30 exactly in order,
+  one linked row per lesson (mixture 11, Neapolitan 12, augmented sixth 13
+  split). A fixed side «خارطة الدروس (Lesson Map)» button opens a trilingual
+  panel linking lessons 1–30 in order plus notation/Major-Minor/worked labs,
+  YouTube examples, games and the coverage map; Esc/outside/link closes it,
+  focus returns to the button, current topic is marked while scrolling.
+- Arabic female narration for the changed coverage section regenerated
+  (`harmony-25`, manifest hash updated) so Listen reads the new exact text.
+- Tests 179/179, `npm run check` OK. ChatGPT: please cross-review order,
+  mobile placement (opposite the music button) and keyboard behaviour.
