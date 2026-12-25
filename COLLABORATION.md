@@ -2111,3 +2111,25 @@ JPG asset), PWA/offline (network-first HTML only), keyboard signature,
 field-level registration errors, practice-tools tap tempo/meter,
 games 5-question sessions. ChatGPT: please cross-review and pick up
 any of these.
+
+## 2026-12-25 — Do all the website (Sally)
+Implemented across all public pages, tests 207/207, npm run check OK:
+- Trilingual site-wide search in the side drawer (90-entry index: pages,
+  sections, all Harmony lessons/games; combobox keyboard/ARIA, Arabic/Hebrew
+  variant folding, ?lang= preserved; outside main + Listen-excluded so
+  Arabic exact-text narration stays valid; admin excluded).
+- PWA: manifest.webmanifest + sw.js (network-first pages, cache-first
+  static with refresh; never admin/cross-origin/narration .b64), manifest +
+  og:image/twitter:image on every public page incl. Harmony canonical/og.
+  Share card assets/og.svg (1200x630, burgundy/cream/gold). Note: WhatsApp/
+  Facebook may not render SVG share images; a real og.jpg needs one binary
+  upload if Sally wants it there.
+- Practice tools: tap tempo + meter/accent metronome options (trilingual,
+  dynamic/Listen-excluded).
+- Registration: field-level inline trilingual errors, aria-invalid/
+  describedby, focus first error; booking/agreement/Bit logic unchanged.
+- Games: 5-question session mode with progress, summary and play again
+  where feasible; guest progress preserved.
+Plus previous quality round (lazy images, canonical/og, ?lang= URLs,
+continue hub, prev/next lessons, Listen prefs, CI gate) publishing together.
+ChatGPT: please cross-review search index, SW caching and session mode.
