@@ -46,7 +46,7 @@
     audio.volume = muted ? 0 : base;
   }
   function labels() {
-    var L = lang(), playing = enabled, open = !panel.hidden;
+    var L = lang(), playing = !!(audio && !audio.paused), open = !panel.hidden;
     fab.setAttribute("aria-expanded", open ? "true" : "false");
     fab.setAttribute("aria-label", open
       ? (L === "he" ? "סגירת נגן המוזיקה" : L === "en" ? "Close music player" : "إغلاق مشغّل الموسيقى")
@@ -89,8 +89,13 @@
     return loading;
   }
   function start() {
-    if (!enabled || holds.size) return;
-    load().then(function (a) { if (a && enabled && !holds.size) { applyGain(); a.play().catch(function () {}); } labels(); });
+    if (!enabled || holds.size || document.hidden) return;
+    load().then(function (a) {
+      if (a && enabled && !holds.size && !document.hidden) {
+        applyGain(); a.play().catch(function () { labels(); });
+      }
+      labels();
+    });
   }
   function stop() { if (audio) audio.pause(); labels(); }
   function setEnabled(on) {
@@ -111,7 +116,7 @@
   }
   function release(name) {
     holds.delete(name || "hold");
-    if (!holds.size && enabled && interacted) start();
+    if (!holds.size && enabled && interacted && !document.hidden) start();
     labels();
   }
   var timedSeq = 0;
@@ -129,7 +134,12 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !panel.hidden) setPanelOpen(false, true);
   });
-  btn.addEventListener("click", function () { setEnabled(!enabled); });
+  btn.addEventListener("click", function () {
+    interacted = true;
+    // Label reflects actual playback; the button toggles the
+    // visitor's on/off choice (remembered), even during a hold.
+    setEnabled(!enabled);
+  });
   muteBtn.addEventListener("click", function () { setMuted(!muted); });
   vol.addEventListener("input", function () {
     if (muted && vol.value > 0) setMuted(false); else applyGain();
@@ -151,6 +161,7 @@
   document.addEventListener("sally-lang", labels);
   labels();
   window.SallyBackgroundMusic = { stop: stop, start: start, duck: duck, hold: hold, release: release, holdFor: holdFor,
+    closePanel: function () { if (!panel.hidden) setPanelOpen(false, false); },
     setEnabled: setEnabled, setMuted: setMuted,
     current: function () { return { id: "bwv846", en: CREDIT.en }; } };
 })();

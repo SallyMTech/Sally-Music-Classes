@@ -422,7 +422,8 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
     assert.ok(js.includes(pos), pos);
   // A note matching the signature carries no sign; a cancelling
   // natural (B♮ in C minor) does.
-  assert.match(js, /nt\.n\.acc === \(keyAcc\[nt\.n\.letter\] \|\| ""\)/);
+  assert.match(js, /nt\.n\.acc !== state/);
+  assert.match(js, /courtesy sign/);
   // Bass arrow rises A2→E3 (it used to dip down while the pitch rose).
   assert.ok(html.includes("M150 170 L320 153 L490 170"));
   assert.ok(!html.includes("M150 165 L320 178 L490 165"));
@@ -443,7 +444,7 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
 test("time signatures after clef and key signature, barlines by meter", () => {
   const js = read("js/harmony.js");
   const css = read("css/styles.css");
-  assert.match(js, /function notationSVG\(groups, overrides, keySig, timeSig\)/);
+  assert.match(js, /function notationSVG\(groups, overrides, keySig, timeSig, opts\)/);
   assert.match(js, /btn\.getAttribute\("data-time"\)/);
   assert.match(js, /current\.time/);
   // Digits sit right of the key-signature signs: timeX grows with the
@@ -453,11 +454,11 @@ test("time signatures after clef and key signature, barlines by meter", () => {
   assert.match(js, /class="notation-time"/);
   assert.match(css, /\.notation-time\{font:700 24px Georgia,serif/);
   // Default meters and the lesson-19 explicit counts.
-  assert.match(js, /groups\.length === 2 \? "2\/4" : groups\.length === 3 \? "3\/4" : "4\/4"/);
+  assert.match(js, /count <= 2 \? "2\/4" : count === 3 \? "3\/4" : "4\/4"/);
   assert.ok(html.includes('data-time="4/4"'));
   assert.ok(html.includes('data-time="3/4"'));
   // Barlines only after a full bar of beats, not between every chord.
-  assert.match(js, /\(b \+ 1\) % beatsPerBar !== 0/);
+  assert.match(js, /inBar % beatsPerBar !== 0/);
   // Static notation-lab figures carry their time signature too
   // (2/4 comparison, 3/4 I–V–I and i–V–i; no sharps/flats there).
   assert.equal((html.match(/class="notation-time"/g) || []).length, 12);
@@ -503,6 +504,50 @@ test("youtube examples: official external links only, no embeds", () => {
   assert.equal(manifest["harmony.html"].length, 55);
   assert.equal(manifest["harmony.html"][45].f, "harmony-35");
   assert.equal(manifest["harmony.html"][46].f, "harmony-19");
+});
+
+// Sally 2026-12-25: «شرح من يوتيوب على كل موضوع» — one extra YouTube
+// explanation box at the end of every numbered Harmony lesson (1-30),
+// external links only to the creators' own educational channels, with
+// channel credit and a watch-focus line in all three languages. Never
+// embedded, downloaded, clipped, or shown with copied thumbnails.
+test("youtube explanation box in every harmony lesson 1-30", () => {
+  const lessonIds = [
+    "lesson-intervals","lesson-triads","lesson-satb","lesson-voiceleading",
+    "lesson-cadences","lesson-figured","lesson-nonchord","lesson-sevenths",
+    "lesson-secondary","lesson-modulation","lesson-mixture","lesson-neapolitan",
+    "lesson-augmented-sixth","lesson-sequences","lesson-phrase","lesson-enharmonic",
+    "lesson-large-form","lesson-key-scales-modes","lesson-rhythm-meter",
+    "lesson-counterpoint","lesson-tonic-dominant-elaboration",
+    "lesson-submediant-areas","lesson-predominant-sevenths",
+    "lesson-inversion-techniques","lesson-figuration",
+    "lesson-leading-tone-sevenths","lesson-added-dissonance",
+    "lesson-other-chromatic","lesson-chromatic-large","lesson-keyboard-reduction",
+  ];
+  const approved = [
+    "5GkwGqrX83w","gLgjDFVZf_E","HfLobE6oeE8","o6KU8tvzC8U","ZdL9eWrARRU",
+    "vdxcftPl3ds","9E11qWJvzhs","XKD1TFW8jGE","tkyq5jKxmSI","Uv65arOQw3Q",
+    "H1bUhqpjDwY","WZDtj3giC-Y","u8UZgfRezpM","ah5EyUP-GyM","_TTNr9oAtlg",
+    "WpK6nNyx_Pw","oD60TqEZSZE","wEwrxK1-dQc","t4echOq29d0","LCd7n86C1Eo",
+    "f1mRGHOf2eY","du-jxmX4sTQ","PU3icmB85tE","LBc7wr9D4k0","vncpMOO2Z9g",
+    "CeqafmSj4fY","riaRgMowqWw","E_Ovm50GAn4","lrwOIFeUphc","nqvsqEVMd5g",
+  ];
+  assert.equal((html.match(/youtube-lesson/g) || []).length, 30);
+  lessonIds.forEach((id, i) => {
+    const start = html.indexOf(`id="${id}"`);
+    assert.ok(start > 0, id);
+    const body = html.slice(start, html.indexOf("</article>", start));
+    assert.equal((body.match(/youtube-lesson/g) || []).length, 1, id);
+    assert.ok(body.includes(`https://www.youtube.com/watch?v=${approved[i]}`), id);
+    assert.ok(body.includes("شرح جامعي من يوتيوب (YouTube)"), id);
+    assert.ok(body.includes("University explanation on YouTube"), id);
+    assert.ok(body.includes("הסבר אוניברסיטאי ביוטיוב (YouTube)"), id);
+    assert.ok(body.includes('target="_blank" rel="noopener noreferrer"'), id);
+    // Box closes the lesson: after the new-terms box, before next link.
+    assert.ok(body.indexOf("youtube-lesson") > body.indexOf('class="lesson-terms"'), id);
+  });
+  // No embeds or copied thumbnails anywhere on the page.
+  assert.ok(!/<iframe|youtube-nocookie|ytimg|img\.youtube/i.test(html));
 });
 
 // Sally 2026-12-24: «بعد كل درس اكتب المصطلحات الجديدة الي تعلمناها» —
@@ -565,10 +610,10 @@ test("key/time signature games with notation examples", () => {
     html.indexOf('id="game-time-signature"'));
   assert.ok(key.includes('data-key="Bb"') && key.includes('data-key="F#"'));
   assert.ok(key.includes('data-key="Bb,Eb,Ab"'));
-  assert.match(key, /دليل المقام \(Key Signature\)/);
+  assert.match(key, /دليل السلّم \(Key Signature\)/);
   const time = html.slice(html.indexOf('id="game-time-signature"'),
     html.indexOf('id="game-satb"'));
   assert.ok(time.includes('data-time="3/4"') && time.includes('data-time="4/4"'));
   assert.ok(time.includes('data-key="Bb"')); // order: clef, key, time
-  assert.match(time, /دليل الإيقاع \(Time Signature\)/);
+  assert.match(time, /الوحدة الزمنية \(Time Signature\)/);
 });

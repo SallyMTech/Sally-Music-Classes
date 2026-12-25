@@ -20,10 +20,10 @@ test('QA 2026-12-23: audio/game fixes',()=>{
  assert.ok(read('js/background-music.js').includes('enabled && !holds.size'));
  assert.ok(!read('js/background-music.js').includes('addEventListener("keydown", firstInteraction'));
  assert.ok(read('js/games.js').includes('lsGet'));
- assert.ok(read('js/harmony.js').includes('if (!current) { current = nextHarmonyQuestion(progress); answered = false; }'));});
+ assert.ok(read('js/harmony.js').includes('current = nextHarmonyQuestion(progress); answered = false;'));});
 test('QA focus 2026-12-23 late: harmony modal/path, contrast, shop aria',()=>{
  const h=read('js/harmony.js');
- assert.ok(h.includes('current = null; answered = false; render();'));
+ assert.ok(h.includes('Language switch re-renders the SAME question'));
  assert.ok(h.includes('aria-haspopup'));assert.ok(h.includes('modalOpener'));
  assert.ok(h.includes('removeAttribute("id")'));
  assert.ok(read('css/styles.css').includes('--gold-text:#7a521e'));

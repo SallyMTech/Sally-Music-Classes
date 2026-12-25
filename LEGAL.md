@@ -114,3 +114,21 @@ the final agreement + privacy notice before accepting real registrations
   performances the same way. If a rights holder ever objects or a video
   is removed, delete that card/link; do not replace it with an
   unauthorised upload.
+
+## YouTube explanations per Harmony lesson (2026-12-25)
+- Sally asked for a YouTube explanation on every Harmony topic, then
+  refined it: a video from a respectable university under each
+  lesson. Each numbered lesson (1-30) now ends with one external
+  link to a university/conservatoire explanation: Seth Monahan
+  (Yale School of Music), Victoria Malawey (Macalester College,
+  Multimodal Musicianship open textbook), YaleCourses (Yale
+  University, Craig Wright), Berklee Online (Berklee College of
+  Music), and Dr. B / Christopher Brellochs (SUNY Schenectady),
+  credited by presenter and institution with a trilingual
+  watch-focus line. Same legal method as above: ordinary external
+  links opening YouTube in a new tab
+  (`target="_blank" rel="noopener noreferrer"`); nothing embedded,
+  downloaded, clipped, re-uploaded, or shown with copied thumbnails,
+  and no video text/transcripts copied. If a rights holder objects
+  or a video is removed, delete that box/link; do not replace it
+  with an unauthorised upload.

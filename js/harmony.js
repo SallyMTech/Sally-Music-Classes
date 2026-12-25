@@ -85,7 +85,30 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       setTimeout(begin, 350); // never leave a tap silent if resume stalls
     } else begin();
   }
+  // Column durations in beats: every column is one beat except the
+  // final chord, which fills the rest of its bar (half/dotted-half/
+  // whole note) so no example ends with an incomplete bar now that a
+  // time signature is shown. Notation and audio share this, so the
+  // hollow final notehead is heard held for exactly as long as drawn.
+  function columnDurations(count, timeSig, pickup) {
+    var time = /^\d+\/\d+$/.test(timeSig || "") ? timeSig
+      : count <= 2 ? "2/4" : count === 3 ? "3/4" : "4/4";
+    var beats = Number(time.split("/")[0]);
+    var durs = [];
+    for (var i = 0; i < count; i++) durs.push(1);
+    var afterPickup = count - (pickup || 0);
+    if (afterPickup > 0) {
+      var rem = afterPickup % beats;
+      if (rem !== 0) durs[count - 1] = beats - rem + 1;
+      else if (count === 1) durs[0] = beats;
+    }
+    return { time: time, beats: beats, durs: durs };
+  }
   function scheduleGroups(groups, btn, stepMs, opts) {
+    opts = opts || {};
+    var cd = columnDurations(groups.length, opts.time, opts.pickup || 0);
+    var starts = [], acc = 0;
+    cd.durs.forEach(function (d) { starts.push(acc); acc += d; });
     var t = audio().currentTime + 0.05;
     // A voice that holds the same pitch into the next chord is tied in
     // the notation, so it is sustained in the sound too, not re-struck.
@@ -93,18 +116,21 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       var level = 0.16 / Math.sqrt(Math.max(1, group.length));
       group.forEach(function (n, v) {
         if (i > 0 && groups[i - 1][v] === n) return; // tied: hold
-        var hold = 1;
-        while (i + hold < groups.length && groups[i + hold][v] === n) hold++;
-        tone(n, t + i * stepMs / 1000, (hold * stepMs - stepMs * 0.06) / 1000, level);
+        var holdBeats = cd.durs[i], hold = 1;
+        while (i + hold < groups.length && groups[i + hold][v] === n) {
+          holdBeats += cd.durs[i + hold]; hold++;
+        }
+        tone(n, t + starts[i] * stepMs / 1000,
+          (holdBeats * stepMs - stepMs * 0.06) / 1000, level);
       });
-      if (opts.onStep) stepTimers.push(setTimeout(function () { opts.onStep(i); }, 50 + i * stepMs));
+      if (opts.onStep) stepTimers.push(setTimeout(function () { opts.onStep(i); }, 50 + starts[i] * stepMs));
     });
     playingBtn = btn;
     btn.classList.add("is-playing");
     btn.setAttribute("aria-pressed", "true");
     playTimer = setTimeout(function () { stopPlayback();
       if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony");
-    }, groups.length * stepMs + 150);
+    }, acc * stepMs + 150);
   }
   function lang() {
     return ["en", "he"].includes(document.documentElement.lang)
@@ -141,7 +167,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     });
     return map;
   }
-  function notationSVG(groups, overrides, keySig, timeSig) {
+  function notationSVG(groups, overrides, keySig, timeSig, opts) {
+    opts = opts || {};
     // SATB examples (4 voices written soprano-first) keep each voice on its
     // own staff: soprano/alto in treble, tenor/bass in bass, even when a
     // voice crosses middle C. Other examples use piano grand-staff split.
@@ -159,27 +186,42 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     // data-time="3/4" where the lesson counts in three; otherwise a
     // two-chord example is one 2/4 bar, three chords one 3/4 bar, and
     // longer progressions are counted in 4/4 (each column one beat).
-    var time = /^\d+\/\d+$/.test(timeSig || "") ? timeSig
-      : groups.length === 2 ? "2/4" : groups.length === 3 ? "3/4" : "4/4";
-    var beatsPerBar = Number(time.split("/")[0]);
+    var cd = columnDurations(groups.length, timeSig, opts.pickup || 0);
+    var time = cd.time;
+    var beatsPerBar = cd.beats;
+    var pickup = opts.pickup || 0;
+    // Optional mid-example key change (lesson 16: C minor -> A minor):
+    // cancelling naturals / new signs are drawn before that column and
+    // later columns shift right to clear them.
+    var keyChange = opts.keyChange || null; // {at, signs:[...]}
+    var changeW = keyChange ? Math.max(keySigns.length, keyChange.signs.length) * 13 + 16 : 0;
     var timeX = 84 + keySigns.length * 13;
     var startX = timeX + 44;
-    var width = startX + 18 + groups.length * colW;
+    function colX(i) { return startX + i * colW + (keyChange && i >= keyChange.at ? changeW : 0); }
+    var width = colX(groups.length - 1) + colW / 2 + 34;
     var height = 206;
     // One continuous diatonic geometry for both staves: middle C (d=28)
     // sits on its ledger line between the staves, so B3 and C4 are one
     // step apart on the page, exactly as they sound.
     function yFor(d) { return 217 - d * 4.5; }
+    var NOTA = {
+      ar: { staff: "نوتة على المدرج: ", key: "دليل السلّم (Key Signature) ", none: "بدون بيمول أو دييز. ",
+        time: "الوحدة الزمنية (Time Signature) " },
+      en: { staff: "Staff notation: ", key: "Key signature ", none: "No sharps or flats. ",
+        time: "Time signature " },
+      he: { staff: "תווים על החמשה: ", key: "סימן הסולם (Key Signature) ", none: "בלי במולים או דיאזים. ",
+        time: "סימן המשקל (Time Signature) " }
+    }[lang()];
     var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" style="width:' + width +
-      'px;max-width:100%;min-width:' + Math.min(width, 560) + 'px" role="img" aria-label="Staff notation: ' +
-      (keySigns.length ? "Key signature " + keySigns.map(function (k) {
-        return k[0] + (k[1] === "b" ? "♭" : "♯"); }).join(" ") + ". " : "No sharps or flats. ") +
-      "Time signature " + time + ". " +
+      'px;max-width:100%;min-width:' + Math.min(width, 560) + 'px" role="img" lang="' + lang() + '" aria-label="' + NOTA.staff +
+      (keySigns.length ? NOTA.key + keySigns.map(function (k) {
+        return k[0] + (k[1] === "b" ? "♭" : "♯"); }).join(" ") + ". " : NOTA.none) +
+      NOTA.time + time + ". " +
       groups.map(function (g, gi) { return g.map(function (m) { var n = spellNote(m, overrides, gi);
         return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
     out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
     groups.forEach(function (g, i) {
-      var x = startX + i * colW;
+      var x = colX(i);
       out.push('<rect class="notation-column" data-step="' + i + '" x="' + (x - colW / 2 + 4) +
         '" y="14" width="' + (colW - 8) + '" height="164" rx="12"/>');
     });
@@ -190,8 +232,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     // Barlines group the beats by the time signature (every 4 beats
     // in 4/4, every 3 in 3/4), then a final double bar.
     for (var b = 0; b < groups.length - 1; b++) {
-      if ((b + 1) % beatsPerBar !== 0) continue;
-      var bx = startX + b * colW + colW / 2;
+      var inBar = b + 1 - pickup;
+      if (inBar < 0 || (inBar !== 0 && inBar % beatsPerBar !== 0)) continue;
+      var bx = (colX(b) + colX(b + 1)) / 2;
       out.push('<line x1="' + bx + '" x2="' + bx + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
     }
     out.push('<line x1="' + (width - 30) + '" x2="' + (width - 30) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
@@ -209,7 +252,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     // carries a natural sign.
     var KEY_POS = {
       "Bb": [34, 20], "Eb": [37, 23], "Ab": [33, 19], "Db": [36, 22],
-      "Gb": [32, 18], "Cb": [35, 21], "Fb": [31, 17],
+      "Gb": [32, 18], "Cb": [35, 21], "Fb": [31, 24],
       "F#": [38, 24], "C#": [35, 21], "G#": [39, 25], "D#": [36, 22],
       "A#": [33, 19], "E#": [37, 23], "B#": [34, 20]
     };
@@ -232,9 +275,41 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           '" text-anchor="middle" class="notation-time">' + digit + '</text>');
       });
     });
+    if (keyChange) {
+      // Cancel the old signature with naturals, then write the new
+      // signs, in both staves, just before the change column.
+      var cx = colX(keyChange.at) - changeW + 6;
+      var cancel = keySigns.filter(function (k) { return keyChange.signs.indexOf(k) < 0; });
+      cancel.forEach(function (sign, si) {
+        KEY_POS[sign].forEach(function (d) {
+          out.push('<text x="' + (cx + si * 13) + '" y="' + (yFor(d) + 6) +
+            '" font-size="24" class="notation-accidental example-accidental">♮</text>');
+        });
+      });
+      keyChange.signs.forEach(function (sign, si) {
+        if (!KEY_POS[sign] || keySigns.indexOf(sign) >= 0) return;
+        KEY_POS[sign].forEach(function (d) {
+          out.push('<text x="' + (cx + (cancel.length + si) * 13) + '" y="' + (yFor(d) + 6) +
+            '" font-size="24" class="notation-accidental example-accidental">' +
+            (sign[1] === "b" ? "♭" : "♯") + '</text>');
+        });
+      });
+    }
     var placed = [];
+    var accState = {}, accHistory = {}, currentBar = null;
     groups.forEach(function (group, i) {
-      var x = startX + i * colW;
+      var x = colX(i);
+      if (keyChange && i === keyChange.at) {
+        keyAcc = {};
+        keyChange.signs.forEach(function (sign) {
+          keyAcc[sign[0]] = sign[1] === "b" ? "♭" : "♯";
+        });
+        accState = {};
+      }
+      var barIdx = i < pickup ? -1 : Math.floor((i - pickup) / beatsPerBar);
+      if (barIdx !== currentBar) { currentBar = barIdx; accState = {}; }
+      if (opts.accents && opts.accents.indexOf(i) >= 0)
+        out.push('<text x="' + x + '" y="20" text-anchor="middle" font-size="17" class="notation-accidental">&gt;</text>');
       var notes = group.map(function (midi, v) {
         var n = spellNote(midi, overrides, i);
         var d = n.octave * 7 + LETTER_IDX[n.letter];
@@ -262,7 +337,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           out.push('<line x1="' + (nt.x - 11) + '" x2="' + (nt.x + 11) + '" y1="' + yFor(d) +
             '" y2="' + yFor(d) + '" class="notation-line"/>');
       });
-      if (satb) {
+      var durBeats = cd.durs[i];
+      if (durBeats >= 4) { /* whole note: no stem */ }
+      else if (satb) {
         // One stem per voice: soprano/tenor up, alto/bass down.
         notes.forEach(function (nt) {
           var up = nt.voice % 2 === 0;
@@ -288,20 +365,33 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + y1 + '" y2="' + y2 + '" class="notation-stem"/>');
         });
       }
-      // accidentals, staggered when close together
+      // Accidentals: an accidental carries through its bar, so a
+      // return to natural inside the bar MUST show a natural (the
+      // staff otherwise reads the wrong pitch); after a barline the
+      // sign is written again, and a courtesy natural reminds the
+      // student after an earlier alteration in the example.
       var accs = notes.filter(function (nt) {
         var prev = i > 0 ? placed[i - 1][nt.voice] : null;
         var respelled = prev && prev.midi === nt.midi &&
           (prev.n.letter !== nt.n.letter || prev.n.acc !== nt.n.acc);
-        // No sign when the note already matches the key signature
-        // (E♭ under three flats, or a natural with no signature);
-        // a cancelling natural (B♮ against the signature's B♭) shows ♮.
-        if (!respelled && nt.n.acc === (keyAcc[nt.n.letter] || "")) return false;
-        if (prev && prev.midi === nt.midi && !respelled) return false;
-        nt.showAcc = nt.n.acc || "♮";
-        return true;
+        var key = nt.n.letter + nt.n.octave;
+        var def = keyAcc[nt.n.letter] || "";
+        var state = key in accState ? accState[key] : def;
+        if (respelled) { nt.showAcc = nt.n.acc || "♮"; return true; }
+        if (nt.n.acc !== state) { nt.showAcc = nt.n.acc || "♮"; return true; }
+        if (nt.n.acc === def && accHistory[key] && accHistory[key] !== def &&
+            !(prev && prev.midi === nt.midi)) {
+          nt.showAcc = def || "♮"; return true; // courtesy sign
+        }
+        return false;
       })
         .sort(function (a, b2) { return a.y - b2.y; });
+      notes.forEach(function (nt) {
+        var key = nt.n.letter + nt.n.octave;
+        accState[key] = nt.n.acc;
+        if (nt.n.acc !== (keyAcc[nt.n.letter] || "")) accHistory[key] = nt.n.acc;
+        else if (accHistory[key]) accHistory[key] = nt.n.acc;
+      });
       var lastY = -99, level = 0;
       accs.forEach(function (nt) {
         level = (nt.y - lastY < 20) ? level + 1 : 0;
@@ -311,7 +401,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       });
       notes.forEach(function (nt) {
         out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="6.6" ry="4.3" ' +
-          'transform="rotate(-18 ' + nt.x + ' ' + nt.y + ')" class="notation-note"/>');
+          'transform="rotate(-18 ' + nt.x + ' ' + nt.y + ')" class="notation-note' +
+          (durBeats >= 2 ? ' notation-note-open' : '') + '"/>');
+        if (durBeats === 3)
+          out.push('<circle cx="' + (nt.x + 13) + '" cy="' + nt.y + '" r="2.1" class="notation-dot"/>');
       });
       out.push('<text x="' + x + '" y="196" text-anchor="middle" font-size="12.5" class="notation-note-name">' +
         notes.map(function (nt) { return nt.n.letter + nt.n.acc + nt.n.octave; }).join(" ") + '</text>');
@@ -322,7 +415,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       for (var gi = 0; gi < placed.length - 1; gi++) {
         placed[gi].forEach(function (nt, v) {
           var nx = placed[gi + 1][v];
-          if (!nx || nx.midi !== nt.midi || nx.n.letter !== nt.n.letter) return;
+          if (!nx || nx.midi !== nt.midi) return;
+          var respelled = nx.n.letter !== nt.n.letter || nx.n.acc !== nt.n.acc;
           var dir = satb ? (v % 2 === 0 ? -1 : 1) : (nt.treble ? -1 : 1);
           // If the neighbouring voice on that side is within a third,
           // the arc would sit on that voice's pitch level and read as
@@ -334,7 +428,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var y1 = nt.y + dir * 6.5, y2 = nx.y + dir * 6.5;
           var mx = (nt.x + nx.x) / 2, my = (y1 + y2) / 2 + dir * 3.5;
           out.push('<path d="M' + (nt.x + 8) + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' +
-            (nx.x - 8) + ' ' + y2 + '" fill="none" class="notation-stem"/>');
+            (nx.x - 8) + ' ' + y2 + '" fill="none" class="notation-stem"' +
+            (respelled ? ' stroke-dasharray="3 3"' : '') + '/>');
         });
       }
     }
@@ -355,6 +450,26 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       else if (rect.right > bounds.right) scroller.scrollLeft += rect.right - bounds.right + 14;
     });
   }
+  function notationOpts(btn) {
+    var opts = {};
+    var pickup = Number(btn.getAttribute("data-pickup"));
+    if (pickup > 0) opts.pickup = pickup;
+    var kc = btn.getAttribute("data-key-change");
+    if (kc) {
+      var bits = kc.split(":");
+      opts.keyChange = { at: Number(bits[0]),
+        signs: (bits[1] || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean) };
+    }
+    var acc = btn.getAttribute("data-accents");
+    if (acc) opts.accents = acc.split(",").map(Number);
+    return opts;
+  }
+  var SCROLL_LABEL = { ar: "نوتة المثال — مرّروا أفقيًا لرؤية كل الأكوردات",
+    en: "Example notation — scroll sideways to see every chord",
+    he: "תווי הדוגמה — גללו הצידה כדי לראות את כל האקורדים" };
+  function scrollAttrs() {
+    return 'tabindex="0" role="region" aria-label="' + SCROLL_LABEL[lang()] + '"';
+  }
   // Attach a notation figure to every static listening example.
   document.querySelectorAll("[data-play]").forEach(function (btn) {
     if (btn.closest(".example-notation-wrap")) return;
@@ -373,10 +488,30 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var figure = document.createElement("figure");
     figure.className = "harmony-figure example-notation";
     figure.setAttribute("dir", "ltr");
-    figure.innerHTML = '<div class="notation-scroll">' +
-      notationSVG(groups, parseSpell(btn.getAttribute("data-spell")), btn.getAttribute("data-key"), btn.getAttribute("data-time")) + "</div>";
+    figure.innerHTML = '<div class="notation-scroll" ' + scrollAttrs() + '>' +
+      notationSVG(groups, parseSpell(btn.getAttribute("data-spell")), btn.getAttribute("data-key"), btn.getAttribute("data-time"), notationOpts(btn)) + "</div>";
+    btn.setAttribute("aria-pressed", "false");
     btn.replaceWith(wrap);
     wrap.append(figure, btn);
+  });
+  // Notation aria-labels follow the page language.
+  document.addEventListener("sally-lang", function () {
+    document.querySelectorAll(".example-notation-wrap").forEach(function (wrap) {
+      var btn = wrap.querySelector("[data-play]");
+      var scroller = wrap.querySelector(".notation-scroll");
+      if (!btn || !scroller || wrap.closest(".harmony-modal")) return;
+      var groups = btn.getAttribute("data-play").split(";").map(function (g) {
+        return g.split(",").map(Number);
+      });
+      scroller.setAttribute("aria-label", SCROLL_LABEL[lang()]);
+      scroller.innerHTML = notationSVG(groups, parseSpell(btn.getAttribute("data-spell")),
+        btn.getAttribute("data-key"), btn.getAttribute("data-time"), notationOpts(btn));
+    });
+    document.querySelectorAll(".notation-scroll").forEach(function (sc) {
+      if (!sc.hasAttribute("tabindex")) sc.setAttribute("tabindex", "0");
+      if (!sc.hasAttribute("role")) sc.setAttribute("role", "region");
+      sc.setAttribute("aria-label", SCROLL_LABEL[lang()]);
+    });
   });
   // data-play="48,52,55;55,59,62" — chord groups separated by ";".
   // Delegated so playable examples also work inside the lesson modal clone.
@@ -386,7 +521,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var wrap = btn.closest(".example-notation-wrap");
     playGroups(btn.getAttribute("data-play").split(";").map(function (group) {
       return group.split(",").map(Number);
-    }), btn, { onStep: function (i) { highlightColumn(wrap, i); } });
+    }), btn, { time: btn.getAttribute("data-time"),
+      pickup: Number(btn.getAttribute("data-pickup")) || 0,
+      onStep: function (i) { highlightColumn(wrap, i); } });
   });
   // Real notation lab: highlight the exact staff column being heard and
   // explain that step in the current language.
@@ -397,7 +534,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var groups = btn.getAttribute("data-notation-play").split(";").map(function (group) {
       return group.split(",").map(Number);
     });
+    btn.setAttribute("aria-pressed", "false");
     playGroups(groups, btn, {
+      time: btn.getAttribute("data-time"),
+      pickup: Number(btn.getAttribute("data-pickup")) || 0,
       stepMs: btn.hasAttribute("data-notation-slow") ? 1700 : 1050,
       onStep: function (i) {
         if (!figure) return;
@@ -413,6 +553,18 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   // correct choice, and a retry button resets the question — no penalty.
   var RETRY = { ar: "حاولوا مجددًا", en: "Try again", he: "נסו שוב" };
   document.querySelectorAll(".harmony-q").forEach(function (q) {
+    // Shuffle choice order so the correct answer is not predictably
+    // first (45/78 were authored first); data-choice travels with
+    // each button, so the answer key is unchanged.
+    var box = q.querySelector(".harmony-choices");
+    if (box) {
+      var btns = Array.from(box.querySelectorAll("[data-choice]"));
+      for (var i = btns.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = btns[i]; btns[i] = btns[j]; btns[j] = tmp;
+      }
+      btns.forEach(function (b) { box.append(b); });
+    }
     if (q.querySelector("[data-retry]")) return;
     var retry = document.createElement("button");
     retry.type = "button"; retry.className = "btn btn-ghost hidden";
@@ -425,6 +577,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var retryBtn = e.target.closest("[data-retry]");
     if (retryBtn) {
       var rq = retryBtn.closest(".harmony-q");
+      delete rq.dataset.answeredChoice; delete rq.dataset.answeredRight;
       rq.querySelectorAll("[data-choice]").forEach(function (b) {
         b.classList.remove("choice-right", "choice-wrong");
         b.setAttribute("aria-pressed", "false");
@@ -437,19 +590,20 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       return;
     }
     var btn = e.target.closest(".harmony-q [data-choice]");
-    if (!btn) return;
+    if (!btn || btn.closest("#harmony-path-game")) return;
     var q = btn.closest(".harmony-q");
+    if (q.dataset.answeredRight === "1") return; // locked once correct
     var answer = Number(q.getAttribute("data-answer"));
     var fb = q.querySelector(".harmony-feedback");
     var right = Number(btn.getAttribute("data-choice")) === answer;
+    q.dataset.answeredChoice = btn.getAttribute("data-choice");
+    q.dataset.answeredRight = right ? "1" : "0";
     q.querySelectorAll("[data-choice]").forEach(function (b) {
       b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-      if (right) {
-        b.classList.toggle("choice-right", Number(b.getAttribute("data-choice")) === answer);
-        b.classList.remove("choice-wrong");
-      } else if (b === btn) {
-        b.classList.add("choice-wrong"); b.classList.remove("choice-right");
-      }
+      b.classList.remove("choice-right", "choice-wrong");
+      if (right && Number(b.getAttribute("data-choice")) === answer)
+        b.classList.add("choice-right");
+      else if (!right && b === btn) b.classList.add("choice-wrong");
     });
     fb.textContent = (right
       ? (lang() === "he" ? "נכון. " : lang() === "en" ? "Correct. " : "صحيح. ")
@@ -459,14 +613,30 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       + (fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar"));
     fb.classList.remove("hidden");
     var retry = q.querySelector("[data-retry]");
-    if (retry) retry.classList.toggle("hidden", right);
+    if (retry) retry.classList.remove("hidden");
   });
 
+  // Visible feedback follows a language switch instead of staying stale.
+  document.addEventListener("sally-lang", function () {
+    document.querySelectorAll(".harmony-q").forEach(function (q) {
+      if (q.dataset.answeredChoice == null) return;
+      var fb = q.querySelector(".harmony-feedback");
+      if (!fb || fb.classList.contains("hidden")) return;
+      var right = q.dataset.answeredRight === "1";
+      fb.textContent = (right
+        ? (lang() === "he" ? "נכון. " : lang() === "en" ? "Correct. " : "صحيح. ")
+        : (lang() === "he" ? "לא בדיוק — הנה ההסבר, ואז נסו שוב. "
+           : lang() === "en" ? "Not quite — here is why, then try again. "
+           : "ليس تمامًا — إليكم السبب، ثم حاولوا مجددًا. "))
+        + (fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar"));
+    });
+  });
   // Click a lesson/game title: explanation opens immediately in a modal,
   // in place, with no page scrolling.
   var modalOpener = null;
   function openModal(source, opener) {
     closeModal();
+    if (window.SallyListen) window.SallyListen.stop();
     modalOpener = opener || document.activeElement;
     var lang = ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar";
     var wrap = document.createElement("div");
@@ -479,6 +649,18 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     close.textContent = lang === "he" ? "✕ סגירה" : lang === "en" ? "✕ Close" : "✕ إغلاق";
     close.addEventListener("click", closeModal);
     var body = source.cloneNode(true);
+    // The live path game and mastery checkbox cannot work in a clone
+    // (listeners/state do not copy); remove them rather than show
+    // dead controls. Headings keep heading semantics in the modal.
+    var liveGame = body.querySelector("#harmony-path-game");
+    if (liveGame) liveGame.remove();
+    body.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+      var lab = cb.closest("label"); if (lab) lab.remove(); else cb.remove();
+    });
+    body.querySelectorAll("[tabindex],[role='button']").forEach(function (n) {
+      n.removeAttribute("tabindex");
+      if (n.getAttribute("role") === "button") n.removeAttribute("role");
+    });
     body.removeAttribute("id");
     body.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
     body.querySelectorAll(".listen-bar").forEach(function (n) { n.remove(); });
@@ -497,10 +679,21 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   }
   function closeModal() { stopPlayback(); if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); document.querySelectorAll(".harmony-modal").forEach(function (n) { n.remove(); }); if (modalOpener && modalOpener.focus) modalOpener.focus(); modalOpener = null; }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
-  document.querySelectorAll(".lesson > h3, .harmony-game > h3, .lesson .lesson-meta").forEach(function (h) {
-    h.setAttribute("tabindex", "0"); h.setAttribute("role", "button"); h.setAttribute("aria-haspopup", "dialog");
+  var OPEN_LABEL = { ar: "افتحوا الشرح هنا", en: "Open the explanation here", he: "פתחו את ההסבר כאן" };
+  document.querySelectorAll(".lesson > h3, .harmony-game > h3").forEach(function (h) {
+    // Heading stays a heading for screen-reader navigation; a real
+    // button beside it opens the modal (title click still works too).
+    h.classList.add("harmony-openable");
     h.addEventListener("click", function () { openModal(h.closest(".lesson, .harmony-game") || h.parentElement, h); });
-    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(h.closest(".lesson, .harmony-game") || h.parentElement, h); } });
+    var openBtn = document.createElement("button");
+    openBtn.type = "button"; openBtn.className = "btn btn-ghost harmony-open-btn";
+    openBtn.setAttribute("aria-haspopup", "dialog");
+    ["ar", "en", "he"].forEach(function (l) { openBtn.setAttribute("data-" + l, OPEN_LABEL[l]); });
+    openBtn.textContent = OPEN_LABEL[lang()];
+    openBtn.addEventListener("click", function () {
+      openModal(h.closest(".lesson, .harmony-game") || h.parentElement, openBtn);
+    });
+    h.after(openBtn);
   });
 
   // --- Harmony & Voice Leading progression path ---------------------------
@@ -517,7 +710,12 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     if (!Number.isFinite(progress.unlocked) || progress.unlocked < progress.level || progress.unlocked > HARMONY_LEVELS.length) progress.unlocked = progress.level;
     if (!Number.isFinite(progress.xp) || progress.xp < 0) progress.xp = 0;
     if (!Array.isArray(progress.awarded)) progress.awarded = [];
-    var current = null, answered = false;
+    if (!Array.isArray(progress.seen)) progress.seen = [];
+    if (!progress.mastered || typeof progress.mastered !== "object") progress.mastered = {};
+    ["streak", "wrongStreak", "answered", "correct"].forEach(function (k) {
+      if (!Number.isFinite(progress[k]) || progress[k] < 0) progress[k] = 0;
+    });
+    var current = null, answered = false, lastChoice = null, lastFeedback = null, choiceOrder = null;
     var L = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
     var T = {
       level: { ar: "المستوى", en: "Level", he: "רמה" },
@@ -534,11 +732,24 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       if (playingBtn) { stopPlayback();
         if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("harmony"); }
       var lang = L(), lvl = HARMONY_LEVELS[progress.level - 1];
-      if (!current) { current = nextHarmonyQuestion(progress); answered = false; }
+      if (!current) {
+        current = nextHarmonyQuestion(progress); answered = false;
+        lastChoice = null; lastFeedback = null;
+        choiceOrder = current.choices.map(function (_, i) { return i; });
+        for (var ci = choiceOrder.length - 1; ci > 0; ci--) {
+          var cj = Math.floor(Math.random() * (ci + 1));
+          var ct = choiceOrder[ci]; choiceOrder[ci] = choiceOrder[cj]; choiceOrder[cj] = ct;
+        }
+      }
       var chips = HARMONY_LEVELS.map(function (l) {
         var state = l.level === progress.level ? " current" : l.level <= progress.unlocked ? " unlocked" : " locked";
+        var locked = l.level > progress.unlocked;
         return '<button type="button" class="harmony-level-chip' + state + '" data-level="' + l.level + '"' +
-          (l.level > progress.unlocked ? " disabled" : "") + '>' + (l.level > progress.unlocked ? "🔒 " : "") + l.level + "</button>";
+          (locked ? " disabled" : "") +
+          (l.level === progress.level ? ' aria-current="true"' : "") +
+          ' aria-label="' + T.level[L()] + " " + l.level +
+          (locked ? (L() === "he" ? " (נעול)" : L() === "en" ? " (locked)" : " (مقفل)") : "") + '">' +
+          (locked ? '<span aria-hidden="true">🔒</span> ' : "") + l.level + "</button>";
       }).join("");
       pathEl.innerHTML =
         '<div class="harmony-level-chips" role="group" aria-label="' + T.level[lang] + '">' + chips + "</div>" +
@@ -546,13 +757,19 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         "<p>" + lvl.focus[lang] + "</p>" +
         '<div class="harmony-q"><p>' + current.q[lang] + "</p>" +
         '<div class="example-notation-wrap"><figure class="harmony-figure example-notation" dir="ltr">' +
-        '<div class="notation-scroll">' + notationSVG(current.notes, current.spell || {}, current.key, current.time) + "</div></figure>" +
+        '<div class="notation-scroll" ' + scrollAttrs() + '>' + notationSVG(current.notes, current.spell || {}, current.key, current.time) + "</div></figure>" +
         '<p><button type="button" class="btn btn-ghost" data-path-play>' + T.hear[lang] + "</button></p></div>" +
-        '<div class="harmony-choices">' + current.choices.map(function (c, i) {
-          return '<button type="button" data-path-choice="' + i + '">' + c[lang] + "</button>";
+        '<div class="harmony-choices">' + choiceOrder.map(function (i) {
+          var cls = answered ? (i === current.answer ? ' class="choice-right"'
+            : i === lastChoice ? ' class="choice-wrong"' : "") : "";
+          return '<button type="button" data-path-choice="' + i + '"' + cls +
+            ' aria-pressed="' + (answered && i === lastChoice ? "true" : "false") + '">' +
+            current.choices[i][lang] + "</button>";
         }).join("") + "</div>" +
-        '<p class="harmony-feedback hidden" aria-live="polite" data-why-ar=""></p>' +
-        '<p><button type="button" class="btn btn-primary hidden" data-path-next>' + T.next[lang] + "</button></p></div>";
+        '<p class="harmony-feedback' + (answered ? "" : " hidden") + '" aria-live="polite" data-why-ar="">' +
+        (answered && lastFeedback ? lastFeedback[lang] : "") + "</p>" +
+        '<p><button type="button" class="btn btn-primary' + (answered ? "" : " hidden") +
+        '" data-path-next>' + T.next[lang] + "</button></p></div>";
       pathEl.querySelectorAll("[data-level]").forEach(function (b) {
         b.addEventListener("click", function () {
           progress.level = Number(b.getAttribute("data-level")); current = null; save(); render();
@@ -575,21 +792,53 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
             b.classList.toggle("choice-right", i === current.answer);
             b.classList.toggle("choice-wrong", i === choice && !result.correct);
           });
+          lastChoice = choice;
+          lastFeedback = {};
+          ["ar", "en", "he"].forEach(function (l) {
+            lastFeedback[l] = (result.correct ? T.correct[l] : T.wrong[l]) +
+              explainHarmonyAnswer(current, choice, l).text +
+              (applied.moved === "up" ? " " + T.up[l] : applied.moved === "down" ? " " + T.down[l] : "");
+          });
           var fb = pathEl.querySelector(".harmony-feedback");
-          fb.textContent = (result.correct ? T.correct[lang] : T.wrong[lang]) + result.text +
-            (applied.moved === "up" ? " " + T.up[lang] : applied.moved === "down" ? " " + T.down[lang] : "");
+          fb.textContent = lastFeedback[lang];
           fb.classList.remove("hidden");
           pathEl.querySelector("[data-path-next]").classList.remove("hidden");
         });
       });
       pathEl.querySelector("[data-path-next]").addEventListener("click", function () {
         current = null; render();
+        var firstChoice = pathEl.querySelector("[data-path-choice]");
+        if (firstChoice) firstChoice.focus();
       });
     }
     render();
-    new MutationObserver(function () { current = null; answered = false; render(); })
+    // Language switch re-renders the SAME question and feedback in the
+    // new language — never a reroll that loses progress or farms XP.
+    new MutationObserver(function () { render(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
+  // External links (YouTube/LinkedIn) open a new tab: stop site
+  // audio first so it does not play underneath the video.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest('a[target="_blank"]');
+    if (!a) return;
+    stopPlayback();
+    if (window.SallyListen) window.SallyListen.stop();
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.holdFor(4000);
+  });
+  // Coverage table: labelled keyboard-scrollable wrapper, table
+  // semantics preserved.
+  document.querySelectorAll("main table").forEach(function (table) {
+    if (table.parentElement.classList.contains("table-scroll")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "table-scroll";
+    wrap.setAttribute("tabindex", "0");
+    wrap.setAttribute("role", "region");
+    var cap = table.querySelector("caption");
+    wrap.setAttribute("aria-label", cap ? cap.textContent.trim() : "Table");
+    table.parentElement.insertBefore(wrap, table);
+    wrap.append(table);
+  });
   // Side lesson map: ordered topic-to-topic navigation (Sally, 2026-12-25).
   var mapBtn = document.getElementById("harmonyMapBtn");
   var mapPanel = document.getElementById("harmonyMapPanel");
@@ -598,13 +847,32 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     function setMap(open, focus) {
       mapPanel.hidden = !open;
       mapBtn.setAttribute("aria-expanded", String(open));
-      if (open && focus !== false && mapClose) mapClose.focus();
+      if (open) {
+        var musicPanel = document.getElementById("bgMusicPanel");
+        if (musicPanel && !musicPanel.hidden) {
+          musicPanel.hidden = true;
+          var fab = document.querySelector(".bg-music-fab");
+          if (fab) fab.setAttribute("aria-expanded", "false");
+        }
+        if (focus !== false && mapClose) mapClose.focus();
+      }
       if (!open && focus !== false) mapBtn.focus();
     }
     mapBtn.addEventListener("click", function () { setMap(mapPanel.hidden); });
     if (mapClose) mapClose.addEventListener("click", function () { setMap(false); });
     mapPanel.querySelectorAll("a[href^='#']").forEach(function (a) {
-      a.addEventListener("click", function () { setMap(false, false); });
+      a.addEventListener("click", function () {
+        setMap(false, false);
+        var target = document.getElementById(a.getAttribute("href").slice(1));
+        if (target) {
+          if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+          setTimeout(function () { target.focus({ preventScroll: true }); }, 60);
+        }
+      });
+    });
+    mapPanel.addEventListener("focusout", function (e) {
+      if (!mapPanel.hidden && !mapPanel.contains(e.relatedTarget) &&
+          e.relatedTarget !== mapBtn) setMap(false, false);
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !mapPanel.hidden) setMap(false);

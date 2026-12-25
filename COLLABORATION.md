@@ -1993,3 +1993,85 @@ ChatGPT: please cross-review the six questions and voicings.
   (`harmony-25`, manifest hash updated) so Listen reads the new exact text.
 - Tests 179/179, `npm run check` OK. ChatGPT: please cross-review order,
   mobile placement (opposite the music button) and keyboard behaviour.
+
+## 2026-12-25 — Full Harmony QA (Sally: «حلو بدي تعملو QA»)
+Three read-only audits (theory/notation; i18n/accessibility/mobile;
+audio/Listen/games) then fixes, no payments, original content only:
+- Notation renderer: accidental state per bar — naturals now show when
+  returning inside a bar and as courtesy signs across barlines (the
+  staff previously read the wrong pitch in 18 places); repeated
+  accidentals reappear after barlines. Final chord fills its bar
+  (hollow half/dotted/whole head, augmentation dot) and is heard held
+  for exactly that long — no more incomplete final bars in 29
+  examples. Mid-example key change (lesson 16 C minor -> A minor
+  cancels B♭E♭A♭), pickup columns so suspensions land on a stronger
+  beat (lessons 7, 27), hemiola accents (lesson 19), dashed tie for
+  enharmonic respelling, Fb bass position fixed, static lab chords
+  relabelled "G/E major chord (V)" (not key changes), trilingual
+  notation aria-labels + labelled keyboard-scrollable score regions.
+- Theory: Time Signature Detective V no longer doubles the leading
+  tone (71,67,62,43); common-tone diminished spelled E♭ not D♯;
+  lesson 4 button now plays I–vi as its detailed text describes;
+  classifyCadence names Phrygian half (iv6–V) and V/V–V half.
+- Sally's naming applied: دليل السلّم (Key Signature) and
+  الوحدة الزمنية (Time Signature) everywhere; next-lesson links and
+  headings gained their English glosses; visible text synced to
+  data-ar.
+- Audio/Listen: dynamic state (random path-game question/XP, answer
+  feedback, notation status) excluded from exact-text collection, so
+  Arabic recordings are exact for all 55 Harmony sections and
+  exact-only now covers the games too; changed sections re-recorded
+  in the same female voice. Pause/resume-while-loading and
+  hide-tab Bach-overlap races fixed; narration parts fetch in
+  parallel; Listen buttons name their section; status outside label.
+- Games: choice order shuffled (correct answer was predictably
+  first), language switch preserves the same question/feedback, XP
+  awarded once per question, static answers lock after correct with
+  retry and feedback that follows language, modal no longer contains
+  dead path-game/checkbox clones and stops narration, external
+  (YouTube) clicks stop site audio first.
+- Accessibility/mobile: lesson headings are headings again with a
+  real open button beside them; map panel z-index above the sticky
+  topbar (close button never hidden), map links move focus to the
+  topic, panel closes on focus-out and closes the music panel;
+  tablet anchor scroll-padding, table semantics with labelled scroll
+  wrapper, focus ring visible on burgundy, safe-area both sides.
+- Tests 184/184 (new tests/qa-2026-12-25.test.mjs), npm run check OK.
+  ChatGPT: please cross-review notation durations/accidentals and the
+  revoiced examples. Sally's iPhone tap remains the real-device proof.
+
+## 2026-12-25 — University YouTube explanation on every Harmony topic (Sally)
+- Sally: «اذا بنفع تعملو شرح او تحطو شرح من يوتيوب على كل موضوع»,
+  then «وحط حاليًا تحت كل درس فيديو من يوتيوب من شي جامعة محترمة
+  الي بيشرح عن الموضوع نفسه». Every numbered Harmony lesson 1-30
+  ends, after the new-terms box and before the next-lesson link,
+  with a trilingual «شرح جامعي من يوتيوب (YouTube)» box: one
+  external university/conservatoire explanation video — Seth
+  Monahan (Yale School of Music), Victoria Malawey (Macalester
+  College), YaleCourses (Yale University), Berklee Online (Berklee
+  College of Music), Dr. B / Christopher Brellochs (SUNY
+  Schenectady) — presenter and institution credited, watch-focus
+  line in AR/EN/HE with English beside Arabic/Hebrew terms. Legal
+  method unchanged: external links only, new tab, no
+  embed/download/clip/thumbnail/transcript (documented in
+  LEGAL.md; regression test pins the 30 approved video IDs, one
+  box per lesson, no iframe/ytimg anywhere).
+- Honest scope notes: no dedicated university harmonic-sequence
+  lesson was found, so lesson 14 links YaleCourses Lecture 6
+  (sequences in Mozart/Wagner melody); lesson 18 (Berklee relative
+  scales) covers modes only lightly; lesson 27 (Berklee tensions)
+  covers major 7th/9th, with 11th/13th in our lesson text; lessons
+  3, 23, 25, 28, 29, 30 use the closest Macalester topic video.
+  ChatGPT: please cross-review topic fit and suggest better
+  university videos where a match is partial.
+- Sally's own future channel: name «Sally Music Classes», any
+  profits are hers; no channel created and nothing uploaded —
+  that needs her approval and her account steps first.
+
+## 2026-12-25 — QA + university YouTube publish
+Arabic female narration regenerated for every Harmony section whose
+written text changed (QA fixes + university YouTube boxes), including
+parent sections harmony-2/26/40; manifest hashes/lengths now match the
+exact current Arabic text for all 55 Harmony sections. Publishing the
+remaining narration batches, then the code batch last. Tests 185/185,
+npm run check OK. ChatGPT: please cross-review live.

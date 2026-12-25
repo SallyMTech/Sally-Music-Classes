@@ -65,7 +65,14 @@
     var tag = node.tagName;
     if (SKIP_TAGS[tag]) return;
     if (node.classList && (node.classList.contains("listen-bar") ||
-        node.classList.contains("harmony-choices"))) return;
+        node.classList.contains("harmony-choices") ||
+        // Dynamic state is not the written lesson text: the random
+        // path-game question/XP, answer feedback and notation step
+        // status change after load, so including them would make the
+        // exact-text recording stale (or read a question not shown).
+        node.classList.contains("harmony-feedback") ||
+        node.classList.contains("notation-status"))) return;
+    if (node.id === "harmony-path-game") return;
     if (node.hidden || node.getAttribute("aria-hidden") === "true") return;
     var style = window.getComputedStyle ? getComputedStyle(node) : null;
     if (style && (style.display === "none" || style.visibility === "hidden")) return;
@@ -120,7 +127,7 @@
     "heera", "kalpana", "swara", "mariam", "layla", "amira", "salma",
     "hoda", "rania", "fatima", "zeina", "aisha", "noura", "carmit", "hila",
     "female", "woman", "sana", "dina", "reem", "rana", "lama", "nour",
-    "tamar", "noa", "shira", "yael", "siri", "google us english",
+    "tamar", "noa", "shira", "yael", "libby", "sonia", "natasha", "clara",
     // Apple Arabic female voice is "Laila" (not "Layla") — missing it made
     // iPhones look as if they had no Arabic female voice at all.
     "laila", "zariyah", "mouna", "amina", "sanaa", "nora", "huda",
@@ -319,9 +326,16 @@
   function refresh() {
     document.querySelectorAll(".listen-bar").forEach(function (bar) {
       var active = current && current.bar === bar;
+      var titleEl2 = bar.parentElement &&
+        bar.parentElement.querySelector(":scope > .section-head h2, :scope > h2, :scope > h3, h2, h3");
+      var title = titleEl2 ? titleEl2.textContent.trim().slice(0, 80) : (bar.dataset.listenTitle || "");
+      var suffix = title ? ": " + title : "";
       bar.querySelector("[data-listen-play]").textContent = "🔊 " + LABELS[lang()].listen;
+      bar.querySelector("[data-listen-play]").setAttribute("aria-label", LABELS[lang()].listen + suffix);
+      bar.querySelector("[data-listen-stop]").setAttribute("aria-label", LABELS[lang()].stop + suffix);
       var p = bar.querySelector("[data-listen-pause]");
       p.textContent = (active && isPaused() ? "▶ " + LABELS[lang()].resume : "⏸ " + LABELS[lang()].pause);
+      p.setAttribute("aria-label", p.textContent.replace(/^[▶⏸] /, "") + suffix);
       p.disabled = !active;
       bar.querySelector("[data-listen-stop]").disabled = !active;
       bar.querySelector("[data-listen-stop]").textContent = "⏹ " + LABELS[lang()].stop;
@@ -396,7 +410,10 @@
     return manifestPromise;
   }
   function findEmbeddedEntry(entries, hash, length, index, exactOnly) {
-    var entry = entries.find(function (e) { return e.h === hash && e.n === length; });
+    var lengths = Array.isArray(length) ? length : [length];
+    var entry = entries.find(function (e) {
+      return e.h === hash && lengths.indexOf(e.n) >= 0;
+    });
     return entry || (exactOnly ? null : entries[index]) || null;
   }
   function speakEmbedded(bar, text, token) {
@@ -415,9 +432,12 @@
       var entries = manifest[pageName()] || [];
       var hash = textHash(text);
       // Exact match is mandatory on the Harmony page; do not teach
-      // a superseded lesson via the old section-index recording.
+      // a superseded lesson via the old section-index recording. The
+      // length may be stored in code points while text.length counts
+      // UTF-16 units, so accept either for the same exact hash.
       var exactOnly = pageName() === "harmony.html";
-      var entry = findEmbeddedEntry(entries, hash, text.length,
+      var entry = findEmbeddedEntry(entries, hash,
+        [text.length, [...text].length],
         Number(bar.getAttribute("data-narration-index")), exactOnly);
       if (!entry && exactOnly) throw new Error("narration-needs-update");
       if (!entry) throw new Error("no recording for section");
@@ -428,19 +448,16 @@
           return r.text();
         });
       }
-      // Large section recordings ship in parts and are joined here.
-      var chain = Promise.resolve("");
-      for (var p = 1; p <= entry.parts; p++) {
-        (function (part) {
-          chain = chain.then(function (acc) {
-            return fetch(base + ".p" + part).then(function (r) {
-              if (!r.ok) throw new Error("audio fetch");
-              return r.text();
-            }).then(function (t) { return acc + t.trim(); });
-          });
-        })(p);
-      }
-      return chain;
+      // Large section recordings ship in parts; fetch them in
+      // parallel (order preserved) instead of one after another.
+      var partNums = [];
+      for (var p = 1; p <= entry.parts; p++) partNums.push(p);
+      return Promise.all(partNums.map(function (part) {
+        return fetch(base + ".p" + part).then(function (r) {
+          if (!r.ok) throw new Error("audio fetch");
+          return r.text();
+        }).then(function (t) { return t.trim(); });
+      })).then(function (parts) { return parts.join(""); });
     }).then(function (b64) {
       if (!current || current.token !== token) return;
       var bin = atob(b64.replace(/\s/g, ""));
@@ -461,6 +478,7 @@
       };
       audioEl.onerror = fail;
       if (current.loadingPaused) { if (st) st.textContent = LABELS.ar.preparing; refresh(); return; }
+      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("narration");
       var played = audioEl.play();
       if (played && played.catch) played.catch(fail);
       if (st) st.textContent = "";
@@ -514,8 +532,8 @@
           u.onstart = function () { started = true; if (st) st.textContent = ""; };
           u.onend = next;
           u.onerror = function (e) {
-            if (e && (e.error === "interrupted" || e.error === "canceled")) return;
-            next();
+            if (!current || current.token !== token) return;
+            next(); // never freeze narration/piano/hold on an error
           };
           synth.speak(u);
           // Watchdog: iOS can silently drop an utterance (no start, no
@@ -559,14 +577,16 @@
     var bar = document.createElement("div");
     bar.className = "listen-bar";
     bar.setAttribute("data-narration-index", String(targetIndex));
+    var titleEl = el.querySelector(":scope > .section-head h2, :scope > h2, :scope > h3, h2, h3");
+    bar.dataset.listenTitle = titleEl ? titleEl.textContent.trim().slice(0, 80) : "";
     bar.innerHTML = '<button type="button" class="btn btn-ghost listen-btn" data-listen-play></button>' +
       '<button type="button" class="btn btn-ghost listen-btn" data-listen-pause disabled></button>' +
       '<button type="button" class="btn btn-ghost listen-btn" data-listen-stop disabled></button>' +
       '<button type="button" class="btn btn-ghost listen-btn" data-listen-piano aria-pressed="true"></button>' +
       '<label class="listen-speed"><span data-listen-speed-label></span> ' +
-      '<span class="listen-status" data-listen-status aria-live="polite"></span>' +
       '<select data-listen-speed><option value="0.75">0.75×</option><option value="1">1×</option>' +
-      '<option value="1.2" selected>1.2×</option><option value="1.5">1.5×</option></select></label>';
+      '<option value="1.2" selected>1.2×</option><option value="1.5">1.5×</option></select></label>' +
+      '<span class="listen-status" data-listen-status aria-live="polite"></span>';
     var head = el.querySelector(":scope > .section-head, :scope > h2, :scope > h3");
     if (head && head.parentNode === el) head.after(bar); else el.prepend(bar);
     bar.querySelector("[data-listen-play]").addEventListener("click", function () { speak(bar, cleanText(el), el); });
@@ -575,7 +595,11 @@
         current.loadingPaused = !current.loadingPaused;
         if (current.loadingPaused) { pausePiano(); if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration"); }
         else if (current.pendingBegin) { var begin = current.pendingBegin; current.pendingBegin = null; if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("narration"); begin(); }
-        else if (current.mode === "embedded") { /* audio ready check in speakEmbedded */ }
+        else if (current.mode === "embedded") {
+          if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("narration");
+          if (pianoOn && !pianoPlaying) startPiano(); else resumePiano();
+          if (audioEl && audioEl.paused) audioEl.play();
+        }
         refresh(); return;
       }
       if (current && current.mode === "embedded" && audioEl) {
@@ -617,7 +641,8 @@
     if (document.hidden && current && !isPaused()) {
       if (current.mode === "embedded" && audioEl) audioEl.pause(); else synth.pause();
       pausePiano();
-      if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
+      // Keep the Bach hold while hidden-paused, or the background
+      // recording would start playing in the hidden tab.
       refresh();
     }
   });

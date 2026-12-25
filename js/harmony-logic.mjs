@@ -37,13 +37,20 @@ export function figuredBass(inversion) {
 // degree, which two numerals alone cannot tell, so V–I is never labelled
 // "perfect" here.
 export function classifyCadence(prev, last) {
-  const base = (r) => String(r).normalize("NFKC").trim().replace(/⁄/g, "/").replace(/[0-9/°ø+]+$/u, "");
+  // Secondary dominants (V7/V, vii°/vi) function as dominants; the
+  // target after the slash is not the chord itself.
+  const rawPrev = String(prev).normalize("NFKC").trim();
+  const secondary = /^(V|vii)/.test(rawPrev) && rawPrev.includes("/");
+  const base = (r) => String(r).normalize("NFKC").trim().replace(/⁄/g, "/")
+    .split("/")[0].replace(/[0-9/°ø+]+$/u, "");
   const a = base(prev), b = base(last);
-  const dominant = a === "V" || a === "vii";
+  const dominant = a === "V" || a === "vii" || secondary;
   if (dominant && (b === "I" || b === "i")) return "authentic"; // V(7)–I / V–i
   if ((a === "IV" || a === "iv") && (b === "I" || b === "i")) return "plagal";
   if (dominant && (b === "vi" || b === "VI")) return "deceptive"; // V–vi / V–VI
+  if (secondary && b === "V") return "half"; // V/V–V ends on V
   if (a === b) return "other"; // prolonging one chord (V–V) is no cadence
+  if (a === "iv" && b === "V") return "phrygian-half"; // iv⁶–V
   if (b === "V") return "half";                        // …–V
   return "other";
 }
@@ -66,6 +73,8 @@ export function findParallels(before, after) {
         kind: a1 === a2 ? (a2 === 7 ? "fifth"
           : before[i] === before[j] && after[i] === after[j] ? "unison" : "octave")
           : "consecutive-perfect" });
+    // Unequal fifths (d5 -> P5 by similar motion) are acceptable in
+    // this style and are deliberately not flagged.
   }
   return found;
 }
@@ -305,20 +314,27 @@ export function questionsForLevel(level) {
 
 export function emptyHarmonyProgress() {
   return { level: 1, unlocked: 1, xp: 0, streak: 0, wrongStreak: 0,
-           answered: 0, correct: 0, seen: [], mastered: {} };
+           answered: 0, correct: 0, seen: [], mastered: {}, awarded: [] };
 }
 
 // Adaptive difficulty: 3 correct in a row level up (unlocking the next
 // level), 2 wrong in a row step back one level for review. Never below 1,
 // never above 5, no XP penalty — mistakes teach, they do not punish.
 export function applyHarmonyAnswer(progress, question, correct) {
-  const p = { ...progress, seen: [...progress.seen], mastered: { ...progress.mastered } };
+  const p = { ...progress, seen: [...(progress.seen || [])],
+    mastered: { ...(progress.mastered || {}) },
+    awarded: [...(progress.awarded || [])] };
   p.answered += 1;
   if (!p.seen.includes(question.id)) p.seen.push(question.id);
   let moved = null;
   if (correct) {
     p.correct += 1; p.streak += 1; p.wrongStreak = 0;
-    p.xp += (HARMONY_LEVELS[question.level - 1]?.xp || 10);
+    // XP is awarded once per question, so replaying a level or
+    // switching language cannot farm points.
+    if (!p.awarded.includes(question.id)) {
+      p.awarded.push(question.id);
+      p.xp += (HARMONY_LEVELS[question.level - 1]?.xp || 10);
+    }
     p.mastered[question.level] = (p.mastered[question.level] || 0) + 1;
     if (p.streak >= 3 && p.level < HARMONY_LEVELS.length) {
       p.level += 1; p.unlocked = Math.max(p.unlocked, p.level);
