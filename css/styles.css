@@ -800,6 +800,8 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 .notation-note.highlight{fill:#f3d98b;stroke:#8f1d35;stroke-width:3.4}
 .notation-stem{stroke:#2b1b1b;stroke-width:2.2}
 .notation-stem.highlight{stroke:#8f1d35;stroke-width:3}
+.notation-time{font:700 24px Georgia,serif;fill:#3b2a2a}
+.notation-figure .notation-time{font-size:30px}
 .notation-accidental{font-size:30px;font-weight:700;fill:#8f1d35}
 .notation-note-name{font:700 15px Georgia,serif;fill:#6b4a2f}
 .notation-column{fill:transparent;stroke:transparent;stroke-width:2;transition:fill .18s,stroke .18s}

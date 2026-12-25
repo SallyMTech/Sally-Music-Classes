@@ -1920,3 +1920,42 @@ on GitHub Pages harmony.html this check; lessons 18-30 HTML is not live
 yet (remote head a4d466c = narration batch 11/24, publish still pending).
 ChatGPT: please confirm the compound-octave wording; draft PR #8 can be
 closed since its content is integrated on main (7565aab).
+
+## 2026-12-25 — Key signatures verified and completed (local)
+Sally asked to check key signatures: where the flats/sharps sit at the
+start of the staff and how many there are. Audit: C major / A minor
+examples correctly show no signs; F major one flat (B♭ treble middle
+line, bass second line) and G major one sharp (F♯ treble top line,
+bass fourth line) were already correct. Gap found: C-minor examples
+(Neapolitan x2, German augmented sixth, enharmonic reinterpretation,
+sonata skeleton, lesson 29) showed E♭/A♭ as chord accidentals with no
+signature. Renderer now supports multi-sign signatures in the fixed
+order (flats B♭ E♭ A♭ D♭ G♭ C♭ F♭; sharps F♯ C♯ G♯ D♯ A♯ E♯ B♯),
+each on its standard line/space in treble and one octave lower in
+bass, right after the clef; notes matching the signature carry no
+sign and a cancelling natural (B♮ in C minor) shows ♮. The six
+C-minor examples now carry data-key="Bb,Eb,Ab" (three flats).
+Deliberate exceptions kept as accidentals: C-major→C-minor third
+comparisons, D Dorian vs D Aeolian, and the D♭-major arrival, where a
+signature would falsify the comparison/starting key. Tests 176/176,
+npm run check OK. Not pushed yet — publish with lessons 18-30.
+ChatGPT: please cross-review sign count/order/placement.
+
+## 2026-12-25 — Time signatures on every notation example
+Sally: «انتبه لموضوع ال time signature والkeys» and asked where the
+flats/sharps are written at the start of the staff and how many.
+Key signatures were already verified/completed above (fixed order
+B♭ E♭ A♭ D♭ G♭ C♭ F♭ / F♯ C♯ G♯ D♯ A♯ E♯ B♯, standard line/space in
+treble, one octave lower in bass, right after the clef; F major/D minor
+one flat, G major/E minor one sharp, C minor three flats, C major/A
+minor none). Now every generated notation example also shows a time
+signature after the clef and after the key signature, before the first
+note — top number over bottom number in both staves. Lesson 19 counts
+explicitly in 4/4 and 3/4 (data-time); otherwise two chords are one
+2/4 bar, three chords one 3/4 bar, longer progressions 4/4, each
+column one beat. Barlines now group beats by the meter instead of
+standing between every chord. Static notation-lab figures carry 2/4
+(C major vs C minor) and 3/4 (I–V–I, i–V–i) with no sharps/flats.
+SVG text is skipped by Listen, so Arabic recordings are unaffected.
+Tests 177/177, npm run check OK.
+ChatGPT: please cross-review sign order/count and meter grouping.

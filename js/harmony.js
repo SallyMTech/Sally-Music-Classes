@@ -141,7 +141,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     });
     return map;
   }
-  function notationSVG(groups, overrides, keySig) {
+  function notationSVG(groups, overrides, keySig, timeSig) {
     // SATB examples (4 voices written soprano-first) keep each voice on its
     // own staff: soprano/alto in treble, tenor/bass in bass, even when a
     // voice crosses middle C. Other examples use piano grand-staff split.
@@ -149,7 +149,22 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       return g.length === 4 && g[0] >= g[3];
     });
     var colW = groups.length > 5 ? 74 : 94;
-    var width = 142 + groups.length * colW;
+    // Key signature signs (data-key="Bb" or "Bb,Eb,Ab") sit right after
+    // the clef, before the first note; extra signs push the notes right.
+    var keySigns = (keySig || "").split(",").map(function (s) { return s.trim(); })
+      .filter(Boolean);
+    // Time signature (Sally, 2026-12-25): written at the start of the
+    // staff, after the clef and after the key signature, before the
+    // first note — top number over bottom number, in both staves.
+    // data-time="3/4" where the lesson counts in three; otherwise a
+    // two-chord example is one 2/4 bar, three chords one 3/4 bar, and
+    // longer progressions are counted in 4/4 (each column one beat).
+    var time = /^\d+\/\d+$/.test(timeSig || "") ? timeSig
+      : groups.length === 2 ? "2/4" : groups.length === 3 ? "3/4" : "4/4";
+    var beatsPerBar = Number(time.split("/")[0]);
+    var timeX = 84 + keySigns.length * 13;
+    var startX = timeX + 44;
+    var width = startX + 18 + groups.length * colW;
     var height = 206;
     // One continuous diatonic geometry for both staves: middle C (d=28)
     // sits on its ledger line between the staves, so B3 and C4 are one
@@ -157,11 +172,14 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     function yFor(d) { return 217 - d * 4.5; }
     var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" style="width:' + width +
       'px;max-width:100%;min-width:' + Math.min(width, 560) + 'px" role="img" aria-label="Staff notation: ' +
+      (keySigns.length ? "Key signature " + keySigns.map(function (k) {
+        return k[0] + (k[1] === "b" ? "♭" : "♯"); }).join(" ") + ". " : "No sharps or flats. ") +
+      "Time signature " + time + ". " +
       groups.map(function (g, gi) { return g.map(function (m) { var n = spellNote(m, overrides, gi);
         return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
     out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
     groups.forEach(function (g, i) {
-      var x = 124 + i * colW;
+      var x = startX + i * colW;
       out.push('<rect class="notation-column" data-step="' + i + '" x="' + (x - colW / 2 + 4) +
         '" y="14" width="' + (colW - 8) + '" height="164" rx="12"/>');
     });
@@ -169,30 +187,54 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       out.push('<line x1="34" x2="' + (width - 22) + '" y1="' + yFor(d) + '" y2="' + yFor(d) + '" class="notation-line"/>');
     });
     out.push('<line x1="34" x2="34" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-bar"/>');
-    // barlines between chord columns and a final double bar
+    // Barlines group the beats by the time signature (every 4 beats
+    // in 4/4, every 3 in 3/4), then a final double bar.
     for (var b = 0; b < groups.length - 1; b++) {
-      var bx = 124 + b * colW + colW / 2;
+      if ((b + 1) % beatsPerBar !== 0) continue;
+      var bx = startX + b * colW + colW / 2;
       out.push('<line x1="' + bx + '" x2="' + bx + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
     }
     out.push('<line x1="' + (width - 30) + '" x2="' + (width - 30) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
     out.push('<line x1="' + (width - 24) + '" x2="' + (width - 24) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-bar"/>');
     out.push('<text x="40" y="84" font-size="44" class="notation-clef example-clef">𝄞</text>');
     out.push('<text x="42" y="130" font-size="40" class="notation-clef bass example-clef-bass">𝄢</text>');
-    // Key signature (data-key="Bb" / "F#"): the sign sits on its own
-    // line/space in each staff — B♭ on the treble middle line and the
-    // bass second line, F♯ on the treble top line and bass fourth line —
-    // and notes it alters then carry no accidental of their own.
-    var KEY_POS = { "Bb": [34, 20], "F#": [38, 24] };
-    if (keySig && KEY_POS[keySig]) {
-      var kAcc = keySig[1] === "b" ? "♭" : "♯";
-      KEY_POS[keySig].forEach(function (d) {
-        out.push('<text x="76" y="' + (yFor(d) + 6) +
-          '" font-size="24" class="notation-accidental example-accidental">' + kAcc + '</text>');
+    // Key signature (data-key="Bb", "F#" or "Bb,Eb,Ab"): signs are
+    // written in the fixed order — flats B♭ E♭ A♭ D♭ G♭ C♭ F♭, sharps
+    // F♯ C♯ G♯ D♯ A♯ E♯ B♯ — each on its own line/space in each staff
+    // (treble position, then the same letter one octave lower in the
+    // bass), right after the clef and before the first note. So F major
+    // / D minor show one flat, G major / E minor one sharp, and C minor
+    // / E♭ major three flats. Notes the signature alters then carry no
+    // accidental of their own; a note that cancels it (B♮ in C minor)
+    // carries a natural sign.
+    var KEY_POS = {
+      "Bb": [34, 20], "Eb": [37, 23], "Ab": [33, 19], "Db": [36, 22],
+      "Gb": [32, 18], "Cb": [35, 21], "Fb": [31, 17],
+      "F#": [38, 24], "C#": [35, 21], "G#": [39, 25], "D#": [36, 22],
+      "A#": [33, 19], "E#": [37, 23], "B#": [34, 20]
+    };
+    var keyAcc = {};
+    keySigns.forEach(function (sign, si) {
+      if (!KEY_POS[sign]) return;
+      keyAcc[sign[0]] = sign[1] === "b" ? "♭" : "♯";
+      KEY_POS[sign].forEach(function (d) {
+        out.push('<text x="' + (76 + si * 13) + '" y="' + (yFor(d) + 6) +
+          '" font-size="24" class="notation-accidental example-accidental">' +
+          keyAcc[sign[0]] + '</text>');
       });
-    }
+    });
+    // Time-signature digits: top number in the upper half of each
+    // staff, bottom number in the lower half, right after the key
+    // signature signs (or the clef when there are none).
+    time.split("/").forEach(function (digit, di) {
+      [34, 22].forEach(function (midD) {
+        out.push('<text x="' + (timeX + 10) + '" y="' + yFor(midD - di * 4) +
+          '" text-anchor="middle" class="notation-time">' + digit + '</text>');
+      });
+    });
     var placed = [];
     groups.forEach(function (group, i) {
-      var x = 124 + i * colW;
+      var x = startX + i * colW;
       var notes = group.map(function (midi, v) {
         var n = spellNote(midi, overrides, i);
         var d = n.octave * 7 + LETTER_IDX[n.letter];
@@ -251,9 +293,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         var prev = i > 0 ? placed[i - 1][nt.voice] : null;
         var respelled = prev && prev.midi === nt.midi &&
           (prev.n.letter !== nt.n.letter || prev.n.acc !== nt.n.acc);
-        if (!nt.n.acc && !respelled) return false;
-        if (!respelled && keySig && nt.n.letter === keySig[0] &&
-            nt.n.acc === (keySig[1] === "b" ? "♭" : "♯")) return false;
+        // No sign when the note already matches the key signature
+        // (E♭ under three flats, or a natural with no signature);
+        // a cancelling natural (B♮ against the signature's B♭) shows ♮.
+        if (!respelled && nt.n.acc === (keyAcc[nt.n.letter] || "")) return false;
         if (prev && prev.midi === nt.midi && !respelled) return false;
         nt.showAcc = nt.n.acc || "♮";
         return true;
@@ -331,7 +374,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     figure.className = "harmony-figure example-notation";
     figure.setAttribute("dir", "ltr");
     figure.innerHTML = '<div class="notation-scroll">' +
-      notationSVG(groups, parseSpell(btn.getAttribute("data-spell")), btn.getAttribute("data-key")) + "</div>";
+      notationSVG(groups, parseSpell(btn.getAttribute("data-spell")), btn.getAttribute("data-key"), btn.getAttribute("data-time")) + "</div>";
     btn.replaceWith(wrap);
     wrap.append(figure, btn);
   });
@@ -503,7 +546,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         "<p>" + lvl.focus[lang] + "</p>" +
         '<div class="harmony-q"><p>' + current.q[lang] + "</p>" +
         '<div class="example-notation-wrap"><figure class="harmony-figure example-notation" dir="ltr">' +
-        '<div class="notation-scroll">' + notationSVG(current.notes, current.spell || {}, current.key) + "</div></figure>" +
+        '<div class="notation-scroll">' + notationSVG(current.notes, current.spell || {}, current.key, current.time) + "</div></figure>" +
         '<p><button type="button" class="btn btn-ghost" data-path-play>' + T.hear[lang] + "</button></p></div>" +
         '<div class="harmony-choices">' + current.choices.map(function (c, i) {
           return '<button type="button" data-path-choice="' + i + '">' + c[lang] + "</button>";

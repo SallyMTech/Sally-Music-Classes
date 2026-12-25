@@ -395,10 +395,20 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   assert.match(js, /nx\.midi !== nt\.midi/);
   // Tied voices sustain in playback, not re-struck.
   assert.match(js, /groups\[i - 1\]\[v\] === n\) return; \/\/ tied: hold/);
-  // Key signatures drawn for the F-major and G-major worked examples.
+  // Key signatures: F major one flat, G major one sharp, and every
+  // C-minor example three flats (B♭ E♭ A♭, in that order) at the start
+  // of both staves — not E♭/A♭ accidentals chord by chord.
   assert.ok(html.includes('data-key="Bb"'));
   assert.equal((html.match(/data-key="F#"/g) || []).length, 3);
-  assert.match(js, /KEY_POS = \{ "Bb": \[34, 20\], "F#": \[38, 24\] \}/);
+  assert.equal((html.match(/data-key="Bb,Eb,Ab"/g) || []).length, 6);
+  // Fixed sign positions: treble line/space, bass one octave lower.
+  for (const pos of ['"Bb": [34, 20]', '"Eb": [37, 23]', '"Ab": [33, 19]',
+      '"Db": [36, 22]', '"Gb": [32, 18]', '"F#": [38, 24]', '"C#": [35, 21]',
+      '"G#": [39, 25]'])
+    assert.ok(js.includes(pos), pos);
+  // A note matching the signature carries no sign; a cancelling
+  // natural (B♮ in C minor) does.
+  assert.match(js, /nt\.n\.acc === \(keyAcc\[nt\.n\.letter\] \|\| ""\)/);
   // Bass arrow rises A2→E3 (it used to dip down while the pitch rose).
   assert.ok(html.includes("M150 170 L320 153 L490 170"));
   assert.ok(!html.includes("M150 165 L320 178 L490 165"));
@@ -409,6 +419,36 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   assert.ok(html.includes("I and ii share no common tone"));
   // Lesson 1 names the diminished fifth its own example plays (B–F).
   assert.ok(html.includes("a diminished fifth resolving to C–E"));
+});
+
+// Sally 2026-12-25: «انتبه لموضوع ال time signature والkeys» — every
+// notation example shows a time signature at the start of the staff,
+// after the clef and after the key signature (flats/sharps first, in
+// their fixed order and count), top number over bottom number in both
+// staves; barlines group the beats by that meter.
+test("time signatures after clef and key signature, barlines by meter", () => {
+  const js = read("js/harmony.js");
+  const css = read("css/styles.css");
+  assert.match(js, /function notationSVG\(groups, overrides, keySig, timeSig\)/);
+  assert.match(js, /btn\.getAttribute\("data-time"\)/);
+  assert.match(js, /current\.time/);
+  // Digits sit right of the key-signature signs: timeX grows with the
+  // number of flats/sharps, and the first note starts after the digits.
+  assert.match(js, /var timeX = 84 \+ keySigns\.length \* 13;/);
+  assert.match(js, /var startX = timeX \+ 44;/);
+  assert.match(js, /class="notation-time"/);
+  assert.match(css, /\.notation-time\{font:700 24px Georgia,serif/);
+  // Default meters and the lesson-19 explicit counts.
+  assert.match(js, /groups\.length === 2 \? "2\/4" : groups\.length === 3 \? "3\/4" : "4\/4"/);
+  assert.ok(html.includes('data-time="4/4"'));
+  assert.ok(html.includes('data-time="3/4"'));
+  // Barlines only after a full bar of beats, not between every chord.
+  assert.match(js, /\(b \+ 1\) % beatsPerBar !== 0/);
+  // Static notation-lab figures carry their time signature too
+  // (2/4 comparison, 3/4 I–V–I and i–V–i; no sharps/flats there).
+  assert.equal((html.match(/class="notation-time"/g) || []).length, 12);
+  assert.ok(html.includes("time signature 2/4"));
+  assert.equal((html.match(/time signature 3\/4/g) || []).length, 2);
 });
 
 // Sally 2026-12-24: legal YouTube music examples for Harmony. Only
