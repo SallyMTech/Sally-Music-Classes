@@ -539,13 +539,15 @@ test("youtube explanation box in every harmony lesson 1-30", () => {
     const body = html.slice(start, html.indexOf("</article>", start));
     assert.equal((body.match(/youtube-lesson/g) || []).length, 1, id);
     assert.ok(body.includes(`https://www.youtube.com/watch?v=${approved[i]}`), id);
-    assert.ok(body.includes("شرح جامعي من يوتيوب (YouTube)"), id);
-    assert.ok(body.includes("University explanation on YouTube"), id);
-    assert.ok(body.includes("הסבר אוניברסיטאי ביוטיוב (YouTube)"), id);
+    assert.ok(body.includes("مرجع يوتيوب (YouTube Referral)"), id);
+    assert.ok(body.includes("YouTube Referral"), id);
+    assert.ok(body.includes("הפניה ליוטיוב (YouTube Referral)"), id);
     assert.ok(body.includes('target="_blank" rel="noopener noreferrer"'), id);
     // Box closes the lesson: after the new-terms box, before next link.
     assert.ok(body.indexOf("youtube-lesson") > body.indexOf('class="lesson-terms"'), id);
   });
+  // Sally 2026-12-25: label it "YouTube referral", not "university explanation".
+  assert.ok(!/university explanation|شرح جامعي|הסבר אוניברסיטאי/i.test(html));
   // No embeds or copied thumbnails anywhere on the page.
   assert.ok(!/<iframe|youtube-nocookie|ytimg|img\.youtube/i.test(html));
 });

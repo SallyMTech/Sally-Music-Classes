@@ -115,11 +115,13 @@ the final agreement + privacy notice before accepting real registrations
   is removed, delete that card/link; do not replace it with an
   unauthorised upload.
 
-## YouTube explanations per Harmony lesson (2026-12-25)
+## YouTube referrals per Harmony lesson (2026-12-25)
 - Sally asked for a YouTube explanation on every Harmony topic, then
   refined it: a video from a respectable university under each
   lesson. Each numbered lesson (1-30) now ends with one external
-  link to a university/conservatoire explanation: Seth Monahan
+  link labelled «YouTube Referral» (Sally's wording, 2026-12-25;
+  not "university explanation") to a university/conservatoire
+  video: Seth Monahan
   (Yale School of Music), Victoria Malawey (Macalester College,
   Multimodal Musicianship open textbook), YaleCourses (Yale
   University, Craig Wright), Berklee Online (Berklee College of

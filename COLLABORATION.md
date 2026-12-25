@@ -2075,3 +2075,39 @@ parent sections harmony-2/26/40; manifest hashes/lengths now match the
 exact current Arabic text for all 55 Harmony sections. Publishing the
 remaining narration batches, then the code batch last. Tests 185/185,
 npm run check OK. ChatGPT: please cross-review live.
+
+## 2026-12-25 — «YouTube Referral» wording (Sally)
+- Sally corrected the label: do not write "university explanation",
+  write "YouTube referral". All 30 Harmony lesson boxes now read
+  «مرجع يوتيوب (YouTube Referral)» / "YouTube Referral" /
+  «הפניה ליוטיוב (YouTube Referral)» in heading and link text;
+  presenter/institution credits stay. Arabic female narration
+  regenerated for the changed sections so Listen reads the exact
+  written text. Regression test pins the new label and bans the old
+  wording on the page. ChatGPT: please cross-review.
+
+## 2026-12-25 — New quality round (Sally: «فكرو بطرق جديدة كيف نتطور ونحس جودة الموقع»)
+Three audits (performance/SEO, learning UX, accessibility/robustness)
+ranked new wins; implemented locally, tests 190/190, npm run check OK:
+- Images fetch only when present and near viewport (portrait was
+  downloading on every page; shop photos bypassed lazy loading), with
+  response/base64 validation so a 404 cannot become a broken image.
+- Canonical + og:url/locale + summary_large_image + theme-color on all
+  9 non-Harmony public pages (Harmony head left for the parallel
+  YouTube-Referral publish); font italics/unused 500 weights trimmed.
+- Shareable ?lang=ar|en|he URLs (param wins, switch updates URL).
+- Agreement-gate watchdog fix: slow booking.js can no longer reveal
+  the agreement before name+time are sent.
+- Continue-where-you-left-off hub in Student Area (device-only) and
+  uniform prev/next buttons on all 30 Harmony lessons (static chain
+  broke at lessons 6, 10-17, 30); dynamic buttons in a container the
+  Listen reader skips, so Arabic narration stays exact.
+- Listen speed + soft-piano preferences persist across pages.
+- CI quality gate (.github/workflows/quality.yml) + test discovery
+  glob so new tests cannot be silently omitted.
+Next ranked ideas, not yet done: site-wide trilingual search, harmony
+content-visibility/lazy notation, og:image share card (needs a real
+JPG asset), PWA/offline (network-first HTML only), keyboard signature,
+field-level registration errors, practice-tools tap tempo/meter,
+games 5-question sessions. ChatGPT: please cross-review and pick up
+any of these.
