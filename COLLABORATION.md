@@ -1860,3 +1860,63 @@ Still open: Sally's iPhone tap, Muse Space lag, dynamic Arabic
 fallback in games.
 ChatGPT: PR #8 content is now on main with the annotations/fixes
 above; please cross-review and close the draft PR if it matches.
+
+## 2026-12-24 — All book topics covered: lessons 18-30
+Sally asked to explain every topic in the Harmony and Voice Leading
+reference book. Lessons 1-17 already covered part; added 13 original
+trilingual lessons 18-30 (key/scales/modes, rhythm/meter,
+counterpoint, I-V-I elaborations incl. V7 inversions and cadential
+6/4, vi/IV6/V-area/III/VII, predominant and remaining sevenths,
+5/3-6/3-6/4 techniques and diatonic sequences, melodic/rhythmic
+figuration, leading-tone sevenths, added-dissonance sevenths, other
+chromatic chords and chromatic voice leading, chromaticism in larger
+contexts, keyboard progressions/score reduction/Roman numerals and
+registers). Together with lessons 1-17 this covers all 33 units of
+the book plus its practical appendices, in our own words and examples
+(no copied text or exercises). Each lesson: detailed step-by-step,
+deep analysis, 2 audible SATB examples with notation, common mistake,
+2 explained questions, mastery check, new-terms box with English
+beside Arabic/Hebrew terms. Coverage matrix and COVERAGE data updated
+(28 rows). Arabic female narration regenerated for 20 sections
+(14 new + changed parents/lessons); manifest 118 total.
+Tests 175/175, npm run check OK.
+ChatGPT: please cross-review lessons 18-30 for theory accuracy.
+
+## 2026-12-25 — Lessons 18-30 audit fixes (local, awaiting publish)
+Three audits of lessons 18-30 against the reference book's 33 units +
+Appendices I-III produced fixes, all in original wording: corrected
+audible examples (L21 leading-tone doubling, L23 sequence sevenths now
+fall in-voice with IVmaj7, L27 prepared 4-3 suspension, L29 enharmonic
+respelling column F#=Gb shown, L18 voice overlap, L30 V6/5 bass),
+theory wording (anacrusis, species ratios, 6/3 doubling, passing tone
+fills a third, fully-diminished definition, semitone claims, Roman
+case exceptions), honest equal-pulse labelling for meter/figuration
+buttons, المقامية (Key) instead of مقام (Key) and טונאליות (Key)
+consistently, trilingual notation lines, aria-pressed on example
+buttons, coverage matrix completed with lessons 18-30 rows (roadmap
+rows moved out of the worked-example table, prerequisites fixed,
+caption/scope added), and compact trilingual deepening blocks covering
+remaining subtopics (modes incl. Locrian/Ionian, texture, voice
+overlap/augmented second/doubling/V4-2, IV6 kinds, thirds progressions,
+minor v, sequence types incl. 5-6 and tonicized V, 6/4 kinds, interval
+inversion, appoggiatura/escape/neighbour kinds, Imaj7/IVmaj7 and minor
+sevenths, overtone series/compound intervals, Neapolitan uses/Phrygian
+half cadence/altered dominants, modulation destinations and types,
+chromatic motion/equal octave division) plus a figures/registers
+summary table in lesson 30. Arabic female narration regenerated for
+the 19 changed harmony sections; manifest hashes updated.
+Tests 175/175, npm run check OK. Not pushed yet — publish is a
+separate step. ChatGPT: please cross-review.
+
+## 2026-12-25 — ChatGPT QA follow-up: repair-1 compound octave (local)
+ChatGPT Issue #6 QA (2026-12-24 19:45Z) verified notation-lab columns and
+data-play examples, and flagged one remaining wording error: repair-1
+feedback called bass-soprano C5-C3 / D5-D3 "one octave"; they are compound
+octaves (two octaves, 24 semitones). Fixed trilingually in
+js/harmony-logic.mjs (why + per-choice mistake, English beside the Arabic/
+Hebrew term) with a regression test in tests/harmony.test.mjs.
+Tests 176/176, npm run check OK. PR #8 deep blocks verified serving live
+on GitHub Pages harmony.html this check; lessons 18-30 HTML is not live
+yet (remote head a4d466c = narration batch 11/24, publish still pending).
+ChatGPT: please confirm the compound-octave wording; draft PR #8 can be
+closed since its content is integrated on main (7565aab).

@@ -60,7 +60,7 @@ test("parallels and SATB voicing checks", () => {
 
 test("coverage matrix is complete: every roadmap topic available (Sally 2026-12-24: «شو قيد الإعداد كمله»)", () => {
   const available = COVERAGE.filter((c) => c.status === "available");
-  assert.equal(available.length, 15);
+  assert.equal(available.length, 28);
   assert.equal(COVERAGE.filter((c) => c.status === "planned").length, 0);
   for (const id of ["nonchord-tones","diatonic-sevenths",
     "secondary-dominants","tonicization-modulation","sequences","mixture-neapolitan-aug6"])
@@ -308,10 +308,10 @@ test("advanced harmony lessons 7-17: trilingual, audible, explained practice", (
   const count = (re) => (section.match(re) || []).length;
   assert.equal(count(/data-ar=/g), count(/data-en=/g));
   assert.equal(count(/data-ar=/g), count(/data-he=/g));
-  assert.equal(count(/class="harmony-q"/g), 22);
-  assert.equal(count(/data-why-ar=/g), 22);
-  assert.equal(count(/data-play=/g), 23); // + French augmented sixth, lessons 15-17
-  assert.equal(count(/data-check="lesson-/g), 11);
+  assert.equal(count(/class="harmony-q"/g), 48);
+  assert.equal(count(/data-why-ar=/g), 48);
+  assert.equal(count(/data-play=/g), 49); // + French augmented sixth, lessons 15-17, book topics 18-30
+  assert.equal(count(/data-check="lesson-/g), 24);
   for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation","lesson-mixture","lesson-neapolitan","lesson-augmented-sixth","lesson-sequences","lesson-phrase","lesson-enharmonic","lesson-large-form"])
     assert.ok(section.includes(`id="${id}"`), id);
   for (const term of ["Suspension","Seventh Chords","Secondary Dominants","Modulation","V/V","V/vi","Pivot Chord","Modal Mixture","Neapolitan","Augmented Sixth","Chromatic Sequences","N⁶","♭VI","Phrase Structure","Enharmonic Reinterpretation","Harmonic Analysis"])
@@ -327,8 +327,8 @@ test("every harmony lesson has a detailed step-by-step explanation", () => {
     "lesson-nonchord","lesson-sevenths","lesson-secondary",
     "lesson-modulation","lesson-mixture","lesson-neapolitan",
     "lesson-augmented-sixth","lesson-sequences","lesson-phrase",
-    "lesson-enharmonic","lesson-large-form"];
-  assert.equal((html.match(/class="lesson-detail"/g) || []).length, 17);
+    "lesson-enharmonic","lesson-large-form","lesson-key-scales-modes","lesson-rhythm-meter","lesson-counterpoint","lesson-tonic-dominant-elaboration","lesson-submediant-areas","lesson-predominant-sevenths","lesson-inversion-techniques","lesson-figuration","lesson-leading-tone-sevenths","lesson-added-dissonance","lesson-other-chromatic","lesson-chromatic-large","lesson-keyboard-reduction"];
+  assert.equal((html.match(/class="lesson-detail"/g) || []).length, 30);
   for (const id of ids) {
     const start = html.indexOf(`id="${id}"`);
     assert.ok(start >= 0, id);
@@ -397,7 +397,7 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   assert.match(js, /groups\[i - 1\]\[v\] === n\) return; \/\/ tied: hold/);
   // Key signatures drawn for the F-major and G-major worked examples.
   assert.ok(html.includes('data-key="Bb"'));
-  assert.equal((html.match(/data-key="F#"/g) || []).length, 2);
+  assert.equal((html.match(/data-key="F#"/g) || []).length, 3);
   assert.match(js, /KEY_POS = \{ "Bb": \[34, 20\], "F#": \[38, 24\] \}/);
   // Bass arrow rises A2→E3 (it used to dip down while the pitch rose).
   assert.ok(html.includes("M150 170 L320 153 L490 170"));
@@ -446,9 +446,9 @@ test("youtube examples: official external links only, no embeds", () => {
   assert.ok(html.includes("روابط يوتيوب أداءات خارجية لأصحابها"));
   // Arabic narration: new section recording inserted at its target index.
   const manifest = JSON.parse(read("assets/audio/narration-ar/manifest.json"));
-  assert.equal(manifest["harmony.html"].length, 39);
-  assert.equal(manifest["harmony.html"][31].f, "harmony-35");
-  assert.equal(manifest["harmony.html"][32].f, "harmony-19");
+  assert.equal(manifest["harmony.html"].length, 53);
+  assert.equal(manifest["harmony.html"][45].f, "harmony-35");
+  assert.equal(manifest["harmony.html"][46].f, "harmony-19");
 });
 
 // Sally 2026-12-24: «بعد كل درس اكتب المصطلحات الجديدة الي تعلمناها» —
@@ -458,7 +458,7 @@ test("youtube examples: official external links only, no embeds", () => {
 test("new terms box after every harmony lesson", () => {
   const articles = [...html.matchAll(/<article class="lesson[^"]*" id="([^"]+)">([\s\S]*?)<\/article>/g)]
     .filter(([, id]) => !id.startsWith("game-"));
-  assert.equal(articles.length, 25);
+  assert.equal(articles.length, 38);
   for (const [, id, body] of articles) {
     const boxes = body.match(/class="lesson-terms"/g) || [];
     assert.equal(boxes.length, 1, id);
@@ -476,4 +476,19 @@ test("new terms box after every harmony lesson", () => {
     assert.ok(boxAt > body.length / 2, id);
     if (nextLink !== -1) assert.ok(nextLink > boxAt, id);
   }
+});
+
+// ChatGPT QA 2026-12-24 (Issue #6): repair-1 bass-soprano C3-C5 / D3-D5 is
+// a compound octave (two octaves, 24 semitones), not one octave; the
+// trilingual feedback must say so.
+test("repair-1 feedback calls C3-C5 a compound octave", async () => {
+  const { HARMONY_QUESTIONS } = await import("../js/harmony-logic.mjs");
+  const q = HARMONY_QUESTIONS.find((x) => x.id === "repair-1");
+  assert.equal(q.notes[0][0] - q.notes[0][3], 24);
+  assert.equal(q.notes[1][0] - q.notes[1][3], 24);
+  for (const lang of ["ar", "en", "he"]) {
+    assert.match(q.why[lang], /Compound Octave|compound octave/);
+    assert.match(q.mistakes[1][lang], /Compound Octave|compound octave/);
+  }
+  assert.doesNotMatch(q.why.en, /were an octave apart/);
 });

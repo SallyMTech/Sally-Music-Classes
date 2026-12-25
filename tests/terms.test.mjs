@@ -62,7 +62,7 @@ test("Sally's rule: Arabic/Hebrew terms always carry English beside them", () =>
   //    and the visible text is the Arabic label.
   const harmony = read("harmony.html");
   const dts = [...harmony.matchAll(/<dt data-ar="([^"]*)" data-en="([^"]*)" data-he="([^"]*)">([^<]*)<\/dt>/g)];
-  assert.equal(dts.length, 113);
+  assert.equal(dts.length, 188);
   for (const [, ar, en, he, vis] of dts) {
     if (!ar.endsWith(`(${en})`)) bad.push(`dt ar: ${ar} needs (${en})`);
     if (!he.endsWith(`(${en})`)) bad.push(`dt he: ${he} needs (${en})`);
