@@ -55,7 +55,7 @@ test("pathways and listening quiz present",()=>{
 
 test("every repertoire entry has verified IMSLP score link(s); videos marked being verified",()=>{
  const ext=[...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map(m=>m[1])
-  .filter(u=>!u.includes("fonts.g"));
+  .filter(u=>!u.includes("fonts.g")&&!u.includes("sallymtech.github.io")); // canonical is our own URL
  const scores=ext.filter(u=>/imslp\.org\/wiki\//.test(u));
  assert.ok(scores.length>=22,"at least 22 verified score links");
  // Only verified official/authorized performance links beyond IMSLP:

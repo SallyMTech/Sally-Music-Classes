@@ -37,7 +37,7 @@ function renderSlots(avail){
    data-slot="${s.id}">${L("الجمعة","Friday","יום שישי")}<br><strong>${s.start}–${s.end}</strong><br>
    <span class="small">${L("متاح","Available","פנוי")}</span></button>`}).join("");
  document.querySelectorAll(".slot").forEach((b,i,all)=>{
-  b.onclick=()=>{selectedSlot=Number(b.dataset.slot);renderSlots(avail);
+  b.onclick=()=>{selectedSlot=Number(b.dataset.slot);clearFieldError("slots");renderSlots(avail);
    const nb=document.querySelector(`.slot[data-slot="${selectedSlot}"]`);
    if(nb)nb.focus();};
   b.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
@@ -90,7 +90,7 @@ function renderAgreement(){
 function openAgreement(){
  const viewer=$("agreementViewer");
  renderAgreement();viewer.classList.remove("hidden");
- agreementOpened=true;
+ agreementOpened=true;clearFieldError("openAgreementBtn");
  $("agreementOpenedMsg").textContent=L("✓ فُتحت الاتفاقية — اقرأوها كاملة ثم اكتبوا الموافقة ووقّعوا بالأسفل.",
   "✓ Agreement opened — read it fully, then type your agreement and sign below.",
   "✓ ההסכם נפתח — קראו אותו במלואו, ולאחר מכן כתבו את הסכמתכם וחתמו למטה.");
@@ -112,8 +112,8 @@ pad.addEventListener("pointermove",e=>{if(!drawing)return;const p=padPos(e);
  last=p;e.preventDefault();});
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>
  pad.addEventListener(ev,()=>{drawing=false;
-  if(signatureStrokes)$("signatureMsg").textContent=
-   L("✓ تم رسم التوقيع","✓ Signature drawn","✓ החתימה צוירה");}));
+  if(signatureStrokes){clearFieldError("signaturePad");$("signatureMsg").textContent=
+   L("✓ تم رسم التوقيع","✓ Signature drawn","✓ החתימה צוירה");}}));
 $("clearSignatureBtn").onclick=()=>{ctx.clearRect(0,0,pad.width,pad.height);
  signatureStrokes=0;$("signatureMsg").textContent="";};
 $("signatureDate").value=new Date().toISOString().slice(0,10);
@@ -152,6 +152,99 @@ const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
  :L("أكملوا بيانات الموقّع: الاسم ورقم الهوية والتاريخ والصفة.","Complete the signer details: name, ID number, date and relationship.","השלימו את פרטי החותם/ת: שם, מספר תעודת זהות, תאריך וקרבה.");
 
 
+// Field-level inline errors (accessibility): each validation error code
+// is also shown in plain words beside its own field, linked with
+// aria-describedby + aria-invalid, and focus moves to the first field
+// that needs fixing. The summary messages and all booking logic stay
+// exactly as they were. Error text is dynamic only, injected in a
+// .continue-hub element that listen.js skips, so the written section
+// text (and its exact-text Arabic recording) never changes. There is
+// deliberately no keyboard "type your name" signature: the agreement
+// requires a drawn signature, and generating a signature image from
+// typed text would not be one.
+const FIELD_ERRORS={
+ name:["fullName","اكتبوا اسم الطالب الكامل.","Write the student's full name.","כתבו את שם התלמיד/ה המלא."],
+ phone:["phone","اكتبوا رقم هاتف صحيح.","Write a correct phone number.","כתבו מספר טלפון תקין."],
+ email:["email","اكتبوا بريدًا إلكترونيًا صحيحًا، أو اتركوه فارغًا.","Write a correct email address, or leave it empty.","כתבו דואר אלקטרוני תקין, או השאירו ריק."],
+ slot:["slots","اختاروا موعدًا متاحًا واحدًا.","Choose one available time.","בחרו מועד פנוי אחד."],
+ startMonth:["startMonth","اختاروا شهر البدء.","Choose the start month.","בחרו את חודש ההתחלה."],
+ consent:["consent","وافقوا على إشعار الخصوصية للمتابعة.","Agree to the Privacy Notice to continue.","אשרו את הודעת הפרטיות כדי להמשיך."],
+ terms:["openAgreementBtn","افتحوا الاتفاقية واقرأوها أولًا.","Open and read the agreement first.","פתחו וקראו את ההסכם תחילה."],
+ agreementNotOpened:["openAgreementBtn","افتحوا الاتفاقية واقرأوها أولًا.","Open and read the agreement first.","פתחו וקראו את ההסכם תחילה."],
+ typedAgreement:["typedAgreement","اكتبوا «أنا موافق» أو «אני מאשר/ת».","Type \u00abأنا موافق\u00bb or \u00abאני מאשר/ת\u00bb.","כתבו «אני מאשר/ת» או «أنا موافق»."],
+ agreementCheckbox:["agreementCheckbox","ضعوا علامة في مربع الإقرار بعد قراءة الاتفاقية.","Tick the declaration box after reading the agreement.","סמנו את תיבת ההצהרה לאחר קריאת ההסכם."],
+ signerName:["signerName","اكتبوا اسم الموقّع/ة الكامل.","Write the signer's full name.","כתבו את שם החותם/ת המלא."],
+ signerId:["signerId","اكتبوا رقم هوية الموقّع/ة (5–9 أرقام).","Write the signer's ID number (5–9 digits).","כתבו את מספר תעודת הזהות של החותם/ת (5–9 ספרות)."],
+ signerRelationship:["signerRelationship","اختاروا صفة الموقّع/ة.","Choose who the signer is.","בחרו מי החותם/ת."],
+ minorNeedsParent:["signerRelationship","الطالب تحت 18: اختاروا أحد الوالدين أو الوصي كموقّع.","Student under 18: choose a parent or guardian as signer.","תלמיד/ה מתחת לגיל 18: בחרו הורה או אפוטרופוס כחותם/ת."],
+ signatureDate:["signatureDate","اختاروا تاريخ توقيع صحيح — اليوم أو خلال الشهر الماضي.","Choose a correct signature date — today or within the last month.","בחרו תאריך חתימה תקין — היום או בחודש האחרון."],
+ signature:["signaturePad","ارسموا توقيعكم في مربع التوقيع.","Draw your signature in the signature box.","ציירו את חתימתכם בתיבת החתימה."],
+ "agreementField:studentFirstName":["studentFirstName","اكتبوا الاسم الأول للطالب.","Write the student's first name.","כתבו את שם התלמיד/ה הפרטי."],
+ "agreementField:studentLastName":["studentLastName","اكتبوا اسم عائلة الطالب.","Write the student's last name.","כתבו את שם המשפחה של התלמיד/ה."],
+ "agreementField:studentBirthDate":["studentBirthDate","اكتبوا تاريخ ولادة صحيح للطالب.","Write a correct date of birth for the student.","כתבו תאריך לידה תקין של התלמיד/ה."],
+ "agreementField:studentId":["studentId","اكتبوا رقم هوية الطالب (5–9 أرقام).","Write the student's ID number (5–9 digits).","כתבו את מספר תעודת הזהות של התלמיד/ה (5–9 ספרות)."],
+ "agreementField:studentSchool":["studentSchool","اكتبوا اسم المدرسة.","Write the school name.","כתבו את שם בית הספר."],
+ "agreementField:studentClass":["studentClass","اكتبوا الصف.","Write the class.","כתבו את הכיתה."],
+ "agreementField:priorPianoYears":["priorPianoYears","اكتبوا عدد سنوات تعلم البيانو السابقة (0–30).","Write the previous years of piano study (0–30).","כתבו את מספר שנות לימודי הפסנתר הקודמות (0–30)."],
+ "agreementField:parentName":["fatherName","اكتبوا اسم الأب أو اسم الأم.","Write the father's name or the mother's name.","כתבו את שם האב או את שם האם."],
+ "agreementField:parentAddress":["parentAddress","اكتبوا عنوان الأهل.","Write the parent address.","כתבו את כתובת ההורים."],
+ "agreementField:parentPhone":["parentPhone","اكتبوا رقم هاتف صحيح للأهل.","Write a correct parent phone number.","כתבו מספר טלפון תקין של ההורים."],
+ "agreementField:parentPhone2":["parentPhone2","اكتبوا رقم هاتف إضافي صحيح، أو اتركوه فارغًا.","Write a correct additional phone number, or leave it empty.","כתבו מספר טלפון נוסף תקין, או השאירו ריק."],
+ "agreementField:parentEmail":["parentEmail","اكتبوا بريدًا إلكترونيًا صحيحًا للأهل، أو اتركوه فارغًا.","Write a correct parent email address, or leave it empty.","כתבו דואר אלקטרוני תקין של ההורים, או השאירו ריק."]};
+let lastFieldErrors=[];
+function fieldErrorEl(field){
+ let el=document.getElementById(field.id+"Error");
+ if(!el){el=document.createElement("p");el.id=field.id+"Error";
+  el.className="field-error continue-hub";
+  el.style.cssText="margin:.35rem 0 .8rem;text-align:start;color:#8b1e2d;font-weight:600";
+  // Checkboxes sit inside their label: the message goes after the
+  // whole label so tapping it never toggles the box.
+  const anchor=field.type==="checkbox"?(field.closest("label")||field):field;
+  anchor.after(el);}
+ return el;}
+function clearFieldError(fieldId){
+ const field=$(fieldId);if(!field)return;
+ const el=document.getElementById(fieldId+"Error");if(el)el.remove();
+ field.removeAttribute("aria-invalid");
+ const described=(field.getAttribute("aria-describedby")||"").split(/\s+/)
+  .filter(x=>x&&x!==fieldId+"Error");
+ if(described.length)field.setAttribute("aria-describedby",described.join(" "));
+ else field.removeAttribute("aria-describedby");
+ lastFieldErrors=lastFieldErrors.filter(c=>FIELD_ERRORS[c]?.[0]!==fieldId);}
+function clearFieldErrors(){
+ [...new Set(lastFieldErrors.map(c=>FIELD_ERRORS[c]?.[0]).filter(Boolean))]
+  .forEach(clearFieldError);
+ lastFieldErrors=[];}
+// Shows one inline message per field (first message wins when two codes
+// point at the same field) and, unless told not to, focuses the first
+// field that needs fixing, in page order. Returns that field, or null.
+function showFieldErrors(errors,{focus=true}={}){
+ clearFieldErrors();lastFieldErrors=[...errors];
+ const seen=new Set(),shown=[];
+ for(const code of errors){const def=FIELD_ERRORS[code];if(!def)continue;
+  const[fieldId,ar,enT,heT]=def;if(seen.has(fieldId))continue;seen.add(fieldId);
+  const field=$(fieldId);if(!field)continue;
+  fieldErrorEl(field).textContent=L(ar,enT,heT);
+  field.setAttribute("aria-invalid","true");
+  const described=new Set((field.getAttribute("aria-describedby")||"").split(/\s+/).filter(Boolean));
+  described.add(fieldId+"Error");
+  field.setAttribute("aria-describedby",[...described].join(" "));
+  shown.push(field);}
+ shown.sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+ const first=shown.find(f=>!f.closest(".hidden"))||null;
+ if(focus&&first){
+  if(first.id==="slots"){const btn=first.querySelector(".slot");
+   if(btn)btn.focus();else{first.setAttribute("tabindex","-1");first.focus();}}
+  else first.focus();}
+ return first;}
+// Fixing a field clears its own message straight away; the next submit
+// re-checks everything as before.
+["input","change"].forEach(ev=>document.addEventListener(ev,e=>{
+ if(e.target.id&&FIELD_ERRORS&&document.getElementById(e.target.id+"Error"))
+  clearFieldError(e.target.id);}));
+document.addEventListener("sally-lang",()=>{
+ if(lastFieldErrors.length)showFieldErrors(lastFieldErrors,{focus:false});});
+
 // Sally ruling (2026-12-22): the agreement (חוזה) is not shown until the
 // student has chosen a time, registered their name and sent that first
 // step; only then is it revealed for reading/signing. Final registration
@@ -162,7 +255,10 @@ $("revealAgreementBtn").addEventListener("click",()=>{
  const slotOk=waitlistMode||selectedSlot!==null;
  if(!nameOk||!phoneOk||!slotOk||!$("startMonth").value){
   $("stepMsg").innerHTML=`<div class="msg err">${L("أكملوا الاسم ورقم الهاتف واختاروا موعدًا متاحًا أولًا، ثم أرسلوا للمتابعة إلى الاتفاقية.","Complete your name and phone and choose an available time first, then send to continue to the agreement.","השלימו שם וטלפון ובחרו מועד פנוי תחילה, ולאחר מכן שלחו כדי להמשיך להסכם.")}</div>`;
-  $("stepMsg").focus();return;}
+  const stepErrors=[...(!nameOk?["name"]:[]),...(!phoneOk?["phone"]:[]),
+   ...(!$("startMonth").value?["startMonth"]:[]),...(!slotOk?["slot"]:[])];
+  if(!showFieldErrors(stepErrors))$("stepMsg").focus();return;}
+ clearFieldErrors();
  $("agreementStep").classList.remove("hidden");
  $("revealAgreementBtn").classList.add("hidden");
  $("openAgreementBtn").focus();});
@@ -178,7 +274,8 @@ function collectInput(){return {fullName:$("fullName").value,phone:$("phone").va
 function fallbackInput(){
  const input=collectInput();const v=validateRegistration(input);
  if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(v.errors)}</div>`;
-  $("formMsg").focus();return null;}
+  if(!showFieldErrors(v.errors))$("formMsg").focus();return null;}
+ clearFieldErrors();
  return input;}
 function requestBody(input){
  const slot=SLOTS.find(s=>s.id===input.slotId),pay=paymentSummary(input.startMonth),
@@ -345,7 +442,9 @@ $("regForm").addEventListener("submit",async e=>{
   termsAgreed:agreementOpened,termsVersion:TERMS_VERSION,...agreementInput()};
  if(waitlistMode){
   const wv=validateWaitlist(input);
-  if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(wv.errors)}</div>`;$("formMsg").focus();return;}
+  if(!wv.ok){$("formMsg").innerHTML=`<div class="msg err">${agreementErrMsg(wv.errors)}</div>`;
+   if(!showFieldErrors(wv.errors))$("formMsg").focus();return;}
+  clearFieldErrors();
   $("submitBtn").disabled=true;
   let data,error;try{({data,error}=await sb.rpc("join_waitlist",{p_full_name:input.fullName.trim(),
    p_phone:input.phone.trim(),p_email:input.email.trim()||null,p_start_month:input.startMonth,
@@ -362,7 +461,9 @@ $("regForm").addEventListener("submit",async e=>{
  const v=validateRegistration(input);
  if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${v.errors.includes("terms")
    ?L("يجب قراءة اتفاقية التسجيل لفترة يناير–يونيو 2027 والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة.","You must read and agree to the January–June 2027 registration agreement before registering — the time cannot be held and Bit cannot be paid without agreement.","יש לקרוא ולאשר את הסכם ההרשמה לינואר–יוני 2027 לפני ההרשמה — לא ניתן לשמור מועד או לשלם ב-Bit ללא הסכמה.")
-   :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;$("formMsg").focus();return;}
+   :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;
+  if(!showFieldErrors(v.errors))$("formMsg").focus();return;}
+ clearFieldErrors();
  $("submitBtn").disabled=true;$("formMsg").innerHTML=`<div class="msg warn">${L("جارٍ تأكيد توفّر الموعد…","Confirming the time is available…","מאשרים שהמועד פנוי…")}</div>`;
  // Availability is confirmed by the DB hold BEFORE any Bit button is shown.
  let data,error;try{({data,error}=await sb.rpc("create_registration",{p_full_name:input.fullName.trim(),

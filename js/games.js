@@ -15,6 +15,8 @@ let progress=(()=>{try{const p={...emptyGuestProgress(),
  if(!p.byGame||typeof p.byGame!=="object")p.byGame=emptyGuestProgress().byGame;
  if(!p.runner||typeof p.runner!=="object")p.runner={completed:[],bestNotes:0};
  if(!Array.isArray(p.runner.completed))p.runner.completed=[];
+ if(!Number.isFinite(p.runner.bestNotes)||p.runner.bestNotes<0)p.runner.bestNotes=0;
+ for(const k of Object.keys(p.byGame))if(!Number.isFinite(p.byGame[k])||p.byGame[k]<0)p.byGame[k]=0;
  for(const k of ["xp","coins","correct","answered","streak","bestStreak"])if(!Number.isFinite(p[k])||p[k]<0)p[k]=0;
  if(!p.avatar||typeof p.avatar!=="object")p.avatar={color:"burgundy",accessory:"none"};
  return p;}catch{return emptyGuestProgress();}})();
@@ -44,6 +46,13 @@ const T={
   hint:"💡 تلميح",fact:f=>`معلومة موسيقية: ${f}`,
   daily:"⭐ تحدي اليوم",dailyDone:"أُنجز تحدي اليوم ✓",combo:n=>n>1?`🔥 سلسلة ${n}`:"",intervalPrompt:"اسمعوا نغمتين. ما المسافة (Interval) بينهما؟",rhythmPrompt:"اسمعوا نمط الإيقاع (Rhythm)، ثم انقروا الوسادة بنفس التوقيت.",rhythmStart:"🥁 ابدأوا النقر",rhythmTap:"انقروا هنا!",rhythmResult:(h,tot,st)=>`أصبتم ${h} من ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"اسمعوا اللحن (Melody) ثم اعزفوه على مفاتيح البيانو (Piano Keys) بنفس الترتيب.",memoryPrompt:"اسمعوا اللحن (Melody) السري، ثم اسمعوا الخيارات واختاروا المطابق.",melodyOption:n=>`اللحن (Melody) ${n}`,listenOption:n=>`▶ سماع ${n}`,yourTurn:"دوركم الآن!",
   accessories:["بدون إكسسوار","تاج","قبعة","نجمة"],
+  session:(n,tot,c)=>`الجولة (Session): السؤال ${n} من ${tot} · إجابات صحيحة: ${c}`,
+  sessionTitle:"انتهت الجولة (Session) 🎉",
+  sessionSummary:(c,tot,coins,xp)=>`أجبتم عن ${c} من ${tot} إجابات صحيحة · +${coins} عملة افتراضية (Virtual Coins) · +${xp} نقطة خبرة (XP)`,
+  sessionMsg:c=>c>=5?"علامة كاملة! أنتم نجوم موسيقى (Music Stars) حقيقيون ⭐":
+   c>=3?"عمل رائع! واصلوا العزف والاستماع 🎵":
+   "محاولة جميلة! كل جولة (Session) تجعل أذنكم الموسيقية (Musical Ear) أقوى 🎧",
+  playAgain:"↻ العبوا جولة (Session) جديدة",
   stats:(p,l)=>`المستوى ${l} · ${p.xp} نقطة خبرة · ${p.coins} عملة افتراضية · إجابات صحيحة ${p.correct}/${p.answered}`},
  en:{dir:"ltr",title:"Sally Music World",sub:"Play, listen, and collect music stars",
   langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Exercise volume",sfxVol:"Effects (SFX) volume",
@@ -69,6 +78,13 @@ const T={
   hint:"💡 Hint",fact:f=>`Music fact: ${f}`,
   daily:"⭐ Daily challenge",dailyDone:"Daily challenge done ✓",combo:n=>n>1?`🔥 Combo ${n}`:"",intervalPrompt:"Hear two notes. What is the interval between them?",rhythmPrompt:"Listen to the rhythm pattern, then tap the pad with the same timing.",rhythmStart:"🥁 Start tapping",rhythmTap:"Tap here!",rhythmResult:(h,tot,st)=>`You hit ${h} of ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"Listen to the melody, then play it back on the piano keys in order.",memoryPrompt:"Hear the secret melody, then listen to the options and pick the match.",melodyOption:n=>`Melody ${n}`,listenOption:n=>`▶ Hear ${n}`,yourTurn:"Your turn!",
   accessories:["No accessory","Crown","Hat","Star"],
+  session:(n,tot,c)=>`Session: question ${n} of ${tot} · correct: ${c}`,
+  sessionTitle:"Session complete 🎉",
+  sessionSummary:(c,tot,coins,xp)=>`You answered ${c} of ${tot} correctly · +${coins} virtual coins · +${xp} XP`,
+  sessionMsg:c=>c>=5?"A perfect score! You are real music stars ⭐":
+   c>=3?"Lovely work! Keep playing and listening 🎵":
+   "Good try! Every session makes your musical ear stronger 🎧",
+  playAgain:"↻ Play another session",
   stats:(p,l)=>`Level ${l} · ${p.xp} XP · ${p.coins} virtual coins · correct ${p.correct}/${p.answered}`},
  he:{dir:"rtl",title:"עולם המוזיקה של סאלי (Sally Music World)",sub:"שחקו, האזינו ואספו כוכבי מוזיקה",
   langBtn:"עברית",soundOn:"הצליל (Note) פועל",soundOff:"הצליל (Note) מושתק",vol:"עוצמת תרגילי השמיעה (Exercise Volume)",sfxVol:"עוצמת האפקטים",
@@ -94,6 +110,13 @@ const T={
   hint:"💡 רמז",fact:f=>`עובדה מוזיקלית: ${f}`,
   daily:"⭐ אתגר היום",dailyDone:"אתגר היום הושלם ✓",combo:n=>n>1?`🔥 רצף ${n}`:"",intervalPrompt:"האזינו לשני צלילים. מה המרווח (Interval) ביניהם?",rhythmPrompt:"האזינו לדפוס הקצב (Rhythm), ואז הקישו על המשטח באותו תזמון.",rhythmStart:"🥁 התחילו להקיש",rhythmTap:"הקישו כאן!",rhythmResult:(h,tot,st)=>`פגעתם ב־${h} מתוך ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"האזינו למנגינה (Melody) ואז נגנו אותה על קלידי הפסנתר (Piano Keys) באותו סדר.",memoryPrompt:"האזינו למנגינה (Melody) הסודית, ואז האזינו לאפשרויות ובחרו את המתאימה.",melodyOption:n=>`מנגינה (Melody) ${n}`,listenOption:n=>`▶ האזנה ${n}`,yourTurn:"תורכם עכשיו!",
   accessories:["ללא אביזר","כתר","כובע","כוכב"],
+  session:(n,tot,c)=>`הסבב (Session): שאלה ${n} מתוך ${tot} · תשובות נכונות: ${c}`,
+  sessionTitle:"הסבב (Session) הסתיים 🎉",
+  sessionSummary:(c,tot,coins,xp)=>`עניתם נכון על ${c} מתוך ${tot} · +${coins} מטבעות וירטואליים (Virtual Coins) · +${xp} נקודות ניסיון (XP)`,
+  sessionMsg:c=>c>=5?"ציון מלא! אתם כוכבי מוזיקה (Music Stars) אמיתיים ⭐":
+   c>=3?"עבודה נהדרת! המשיכו לנגן ולהאזין 🎵":
+   "ניסיון יפה! כל סבב (Session) מחזק את האוזן המוזיקלית (Musical Ear) שלכם 🎧",
+  playAgain:"↻ שחקו סבב (Session) נוסף",
   stats:(p,l)=>`רמה ${l} · ${p.xp} נקודות ניסיון · ${p.coins} מטבעות וירטואליים · תשובות נכונות ${p.correct}/${p.answered}`}};
 const t=()=>T[lang];
 const noteName=id=>{const n=NOTES.find(x=>x.id===id);return n[lang]||n.en;};
@@ -103,8 +126,10 @@ let ctx=null;
 // Separate, remembered audio preferences: exercise/prompt volume, SFX
 // volume, and one mute. Music/narration keep their own controls elsewhere.
 const AUDIO_KEY="sally-game-audio-v1";
-const audioPrefs=(()=>{try{return {muted:false,prompt:70,sfx:60,
- ...JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}")};}catch{return {muted:false,prompt:70,sfx:60};}})();
+const audioPrefs=(()=>{try{const a={muted:false,prompt:70,sfx:60,
+ ...JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}")};
+ for(const k of ["prompt","sfx"])a[k]=Number.isFinite(a[k])?Math.min(100,Math.max(0,a[k])):k==="prompt"?70:60;
+ return a;}catch{return {muted:false,prompt:70,sfx:60};}})();
 let muted=!!audioPrefs.muted,earPromptUntil=0,promptNodes=[],promptTimers=[];
 document.addEventListener("sally-audio-start",e=>{if(e.detail!=="games")stopPrompt();});
 function stopPrompt(){promptTimers.forEach(clearTimeout);promptTimers=[];promptNodes.forEach(n=>{try{n.stop();}catch{}try{n.disconnect();}catch{}});promptNodes=[];earPromptUntil=0;}
@@ -176,7 +201,9 @@ function renderMap(){
   <span class="small">${i.playable?t().play:t().soon}</span>
   <span class="stars" aria-hidden="true">${"★".repeat(starsForMastery(progress.byGame?.[i.id]||0))}</span></button>`).join("");
  document.querySelectorAll("[data-island]").forEach(b=>
-  b.onclick=()=>startGame(b.dataset.island));}
+  // Choosing an island by hand cancels a pending daily challenge, so it
+  // can never be marked done inside a different game.
+  b.onclick=()=>{pendingDaily=null;startGame(b.dataset.island);});}
 function renderLang(){
  document.documentElement.lang=lang;document.documentElement.dir=t().dir;
  $("worldTitle").textContent=t().title;$("worldSub").textContent=t().sub;
@@ -191,7 +218,7 @@ function renderLang(){
  $("playBtn").textContent=t().listen;$("replayBtn").textContent=t().replay;
  $("nextBtn").textContent=t().next;$("hintBtn").textContent=t().hint;$("bookingLink").textContent=t().booking;
  [...$("accessory").options].forEach((o,i)=>o.textContent=t().accessories[i]);
- renderProfile();renderMap();
+ renderProfile();renderMap();renderSession();
  if(currentGame&&question)renderQuestion(false);}
 document.addEventListener("sally-lang",e=>{
  lang=["ar","en","he"].includes(e.detail.lang)?e.detail.lang:"ar";
@@ -215,8 +242,50 @@ $("dailyBtn").onclick=()=>{const today=(()=>{const d=new Date();return `${d.getF
 
 // --- Games ---
 let currentGame=null,question=null,pendingDaily=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null;
+// 5-question session mode for every quiz-style game (all except the Note
+// Runner, whose stages already end with their own summary). Session state
+// is in-memory only: guest XP/coins/badges keep saving per answer exactly
+// as before, so leaving or reloading never loses guest progress. Virtual
+// coins/XP only — no real money, loot, or chat.
+const SESSION_TOTAL=5;
+let session=null; // {game,index,answered,correct,coins,xp,results,done}
+// Dynamic session text must never enter Listen's exact-text narration:
+// js/listen.js skips .harmony-feedback (its dynamic-feedback skip class),
+// buttons, and hidden nodes, so the injected bar carries that class.
+// TODO(listen): rename to a generic dynamic-skip class in listen.js.
+const sessionBar=document.createElement("div");
+sessionBar.id="sessionBar";sessionBar.className="harmony-feedback games-session hidden";
+sessionBar.style.cssText="margin:.8rem 0";
+sessionBar.setAttribute("aria-live","polite");
+$("prompt").before(sessionBar);
+function startSession(){
+ session={game:currentGame,index:1,answered:0,correct:0,coins:0,xp:0,results:[],done:false};
+ renderSession();}
+function renderSession(){
+ if(!session||!currentGame||currentGame==="note_runner"||session.game!==currentGame){
+  sessionBar.innerHTML="";sessionBar.classList.add("hidden");return;}
+ sessionBar.classList.remove("hidden");
+ const dots=Array.from({length:SESSION_TOTAL},(_,i)=>
+  i<session.results.length?(session.results[i]?"✓":"·"):"○").join(" ");
+ if(session.done){
+  const stars=session.correct>=5?3:session.correct>=3?2:session.correct>=1?1:0;
+  sessionBar.innerHTML=`<strong>${t().sessionTitle}</strong>
+   <span aria-hidden="true">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span><br>
+   ${t().sessionSummary(session.correct,SESSION_TOTAL,session.coins,session.xp)}<br>
+   ${t().sessionMsg(session.correct)}<br>
+   <span aria-hidden="true">${dots}</span>
+   <button type="button" id="sessionAgainBtn" style="margin-inline-start:.6rem">${t().playAgain}</button>`;
+  $("sessionAgainBtn").onclick=()=>{startSession();newQuestion();};
+  return;}
+ sessionBar.innerHTML=`<strong>${t().session(session.index,SESSION_TOTAL,session.correct)}</strong>
+  <span aria-hidden="true" style="margin-inline-start:.6rem">${dots}</span>
+  <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${SESSION_TOTAL}"
+   aria-valuenow="${session.answered}" aria-label="${t().session(session.index,SESSION_TOTAL,session.correct)}">
+  <span style="width:${Math.round(session.answered/SESSION_TOTAL*100)}%"></span></div>`;}
 function startGame(id){
- if(id==="note_runner"){currentGame=id;$("gameCard").classList.add("hidden");
+ clearTimeout(rhythmTimer); // a pending rhythm score must not fire in another game
+ if(id==="note_runner"){currentGame=id;session=null;renderSession();
+  $("gameCard").classList.add("hidden");
   $("runnerCard").classList.remove("hidden");renderQuestMap();drawRunner();
   $("runnerCard").scrollIntoView({behavior:"smooth"});return;}
  $("runnerCard").classList.add("hidden");stopRunner();
@@ -224,11 +293,16 @@ function startGame(id){
  const isl=ISLANDS.find(i=>i.id===id);
  $("gameTitle").textContent=isl[lang]||isl.en;
  $("modeWrap").classList.toggle("hidden",id!=="scale_explorer");
- newQuestion();$("gameCard").scrollIntoView({behavior:"smooth"});}
-$("backBtn").onclick=()=>{stopPrompt();$("gameCard").classList.add("hidden");currentGame=null;pendingDaily=null;};
+ startSession();newQuestion();$("gameCard").scrollIntoView({behavior:"smooth"});}
+$("backBtn").onclick=()=>{stopPrompt();clearTimeout(rhythmTimer);
+ $("gameCard").classList.add("hidden");currentGame=null;pendingDaily=null;session=null;renderSession();};
 $("runnerBackBtn").onclick=()=>{stopRunner();$("runnerCard").classList.add("hidden");currentGame=null;};
-$("difficulty").onchange=()=>{if(currentGame)newQuestion();};
-$("scaleMode").onchange=()=>{if(currentGame==="scale_explorer")newQuestion();};
+// Changing difficulty/mode by hand starts a fresh session (and cancels a
+// pending daily challenge, which has its own fixed difficulty).
+$("difficulty").onchange=()=>{if(currentGame&&currentGame!=="note_runner"){
+ pendingDaily=null;startSession();newQuestion();}};
+$("scaleMode").onchange=()=>{if(currentGame==="scale_explorer"){
+ pendingDaily=null;startSession();newQuestion();}};
 function newQuestion(){
  stopPrompt();
  answered=false;buildStep=0;$("feedback").innerHTML="";
@@ -246,6 +320,8 @@ function newQuestion(){
  if(pendingDaily)question.daily=pendingDaily;
  $("hintBtn").classList.toggle("hidden",
   !(currentGame==="composer_detective"&&question.hint));
+ if(session&&session.game===currentGame&&!session.done){
+  session.index=Math.min(session.answered+1,SESSION_TOTAL);renderSession();}
  renderQuestion(false);}
 function choiceButtons(list){return list.map(c=>
  `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c.label}</button>`).join("");}
@@ -265,7 +341,7 @@ function renderQuestion(){
   $("prompt").textContent=t().rhythmPrompt;
   $("choices").innerHTML="";
   extra.innerHTML=`<div class="rhythm-dots" aria-hidden="true">${question.beats.map(()=>"<span>●</span>").join("")}</div>
-   <button type="button" id="rhythmStartBtn">${t().rhythmStart}</button>
+   <button type="button" id="rhythmStartBtn" ${answered?"disabled":""}>${t().rhythmStart}</button>
    <button type="button" id="rhythmPad" class="rhythm-pad" disabled>${t().rhythmTap}</button>`;
   $("rhythmStartBtn").onclick=startRhythmTaps;
   $("rhythmPad").addEventListener("pointerdown",e=>{e.preventDefault();tapRhythm();});
@@ -318,13 +394,22 @@ function playQuestion(){
  $("replayBtn").disabled=false;}
 $("playBtn").onclick=playQuestion;
 $("replayBtn").onclick=playQuestion;
-$("nextBtn").onclick=newQuestion;
+$("nextBtn").onclick=()=>{if(!session?.done)newQuestion();};
 $("hintBtn").onclick=()=>{if(question?.hint)
  $("feedback").innerHTML=`<div class="msg warn">💡 ${(question.hint[lang]||question.hint.en)} (${(question.era[lang]||question.era.en)})</div>`;};
 function finish(correct,correctLabel,btn){
+ // One finish per question: a late rhythm timer or a re-rendered control
+ // must never score (or count toward the session) a second time.
+ if(answered||!currentGame||!question)return;
  stopPrompt();answered=true;earPromptUntil=0;
+ $("hintBtn").classList.add("hidden");
  const r=applyAnswer(progress,question,correct);
  progress=r.progress;
+ if(session&&session.game===currentGame&&!session.done){
+  session.answered++;if(correct)session.correct++;
+  session.results.push(!!correct);
+  session.coins+=r.award.coins;session.xp+=r.award.xp;
+  if(session.answered>=SESSION_TOTAL)session.done=true;}
  if(question.daily&&correct){progress.dailyDone=[...new Set([...(progress.dailyDone||[]),question.daily])];pendingDaily=null;}
  save();renderProfile();renderMap();
  document.querySelectorAll(".choice,.piano-key").forEach(c=>c.disabled=true);
@@ -338,7 +423,10 @@ function finish(correct,correctLabel,btn){
   correct?t().right(r.award.coins,r.award.xp):t().wrong(correctLabel)}</div>${
   question.fact?`<div class="msg warn">${t().fact((question.fact[lang]||question.fact.en))}</div>`:""}${
   question.why?`<div class="msg warn">${t().fact((question.why[lang]||question.why.en))}</div>`:""}${badgeMsg}`;
- $("nextBtn").classList.remove("hidden");}
+ renderSession();
+ if(session?.done){$("nextBtn").classList.add("hidden");
+  const again=$("sessionAgainBtn");if(again)again.focus();}
+ else $("nextBtn").classList.remove("hidden");}
 function answer(value,btn){
  if(answered)return;
  if(currentGame==="composer_detective"){
@@ -363,6 +451,7 @@ function pianoTap(key,btn){
   finish(true,question.sequence.map(k=>k==="C5"?noteName("C"):noteName(k)).join(" ← "),btn);
  else renderQuestion();}
 function startRhythmTaps(){
+ if(answered)return;
  audio();rhythmTaps=[];const pad=$("rhythmPad"),start=$("rhythmStartBtn");
  start.disabled=true;pad.disabled=false;pad.focus();
  // one count-in beat, then the pattern window opens
