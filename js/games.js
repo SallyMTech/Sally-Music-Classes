@@ -31,6 +31,26 @@ function revealIfNeeded(el){
  else if(r.top<140)scrollInstant(r.top-140);}
 function focusNoScroll(el){if(!el)return;
  try{el.focus({preventScroll:true});}catch{el.focus();}}
+// Opening a game must land with the question AND its answers visible
+// on a phone (live check 2026-12-31: Music Logic answers started
+// below the fold). Scroll so the prompt sits under the sticky bars;
+// if the choices still overflow, align their bottom above the
+// bottom bars instead.
+function landOnQuestion(promptEl,choicesEl){
+ (window.requestAnimationFrame||(f=>f()))(()=>{
+  if(!promptEl||!promptEl.isConnected)return;
+  const topBar=150,bottomBar=120;
+  const p=promptEl.getBoundingClientRect();
+  let y=window.scrollY+p.top-topBar;
+  if(choicesEl&&choicesEl.isConnected){
+   const c=choicesEl.getBoundingClientRect();
+   const cBottom=window.scrollY+c.bottom;
+   if(cBottom-y>window.innerHeight-bottomBar)
+    y=Math.min(cBottom-(window.innerHeight-bottomBar),window.scrollY+p.top-90);
+  }
+  const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({top:Math.max(0,y),behavior:reduced?"auto":"smooth"});
+ });}
 const LS_KEY="sally-music-world-guest-v1";
 const lsGet=k=>{try{return localStorage.getItem(k);}catch{return null;}};
 let lang=["ar","en","he"].includes(lsGet("sally-lang"))?lsGet("sally-lang"):["ar","en","he"].includes(lsGet("sally-music-world-lang"))?lsGet("sally-music-world-lang"):"ar";
@@ -335,14 +355,14 @@ function startGame(id){
  if(id==="note_runner"){currentGame=id;session=null;renderSession();
   $("gameCard").classList.add("hidden");
   $("runnerCard").classList.remove("hidden");renderQuestMap();drawRunner();
-  $("runnerCard").scrollIntoView({behavior:(window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false}).matches?"auto":"smooth"});return;}
+  landOnQuestion($("runnerCanvas"),$("runnerStartBtn"));return;}
  $("runnerCard").classList.add("hidden");stopRunner();
  currentGame=id;$("gameCard").classList.remove("hidden");
  const isl=ISLANDS.find(i=>i.id===id);
  $("gameTitle").textContent=isl[lang]||isl.en;
  $("gameHow").textContent=GAME_HOW[id]?(GAME_HOW[id][lang]||GAME_HOW[id].en):"";
  $("modeWrap").classList.toggle("hidden",id!=="scale_explorer");
- startSession();newQuestion();$("gameCard").scrollIntoView({behavior:(window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false}).matches?"auto":"smooth"});}
+ startSession();newQuestion();landOnQuestion($("prompt"),$("choices"));}
 $("backBtn").onclick=()=>{stopPrompt();clearTimeout(rhythmTimer);
  $("gameCard").classList.add("hidden");currentGame=null;pendingDaily=null;session=null;renderSession();
  $("mapTitle").scrollIntoView();focusNoScroll($("mapTitle"));};
@@ -600,7 +620,7 @@ function startChordGame(){currentGame="guess_chord";session=null;
  $("chordCard").classList.remove("hidden");
  chord={level:1,round:0,scores:[0,0],duo:chord.duo,turn:0,q:null,answered:false,listened:false,avoid:null};
  renderChordLang();newChord();
- $("chordCard").scrollIntoView({behavior:(window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false}).matches?"auto":"smooth"});}
+ landOnQuestion($("chordTurn"),$("chordChoices"));}
 function newChord(){chord.round++;chord.level=Math.min(5,1+Math.floor((chord.round-1)/2));
  chord.q=makeChordQuestion(chord.level,Math.random,chord.avoid);
  chord.avoid=chord.q.root+chord.q.quality;chord.answered=false;chord.listened=false;

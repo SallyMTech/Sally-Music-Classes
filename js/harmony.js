@@ -564,6 +564,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   // buttons already sit inside their own .notation-figure.
   document.querySelectorAll("[data-play],[data-notation-play]").forEach(function (btn) {
     if (btn.closest(".example-notation-wrap") || btn.closest(".notation-figure")) return;
+    // The slow button shares the normal button's single score
+    // (live check 2026-12-31: PD examples showed the score twice,
+    // once per listen button, highlight only on the upper copy).
+    if (btn.hasAttribute("data-notation-slow")) return;
     var groups = (btn.getAttribute("data-play") || btn.getAttribute("data-notation-play")).split(";").map(function (group) {
       return group.split(",").map(Number);
     });
@@ -621,7 +625,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-notation-play]");
     if (!btn) return;
-    var figure = btn.closest(".notation-figure") || btn.closest(".example-notation-wrap");
+    var figure = btn.closest(".notation-figure") || btn.closest(".example-notation-wrap") ||
+      (btn.parentElement && btn.parentElement.querySelector(".example-notation-wrap,.notation-figure")) ||
+      (btn.closest(".pd-example,.classical-example") &&
+        btn.closest(".pd-example,.classical-example").querySelector(".example-notation-wrap,.notation-figure"));
     var groups = btn.getAttribute("data-notation-play").split(";").map(function (group) {
       return group.split(",").map(Number);
     });

@@ -92,3 +92,24 @@ button:active{transform:translateY(1px) scale(.99)}
 .game-staff svg{width:100%;max-width:560px;height:auto;display:block;margin:.6rem auto}
 .guess-chord-card{border:2px solid var(--gold,#b98a4b);background:linear-gradient(180deg,#fffaf1,#fff6e3)}
 .choice:disabled{opacity:.55}
+
+/* Phone layout fixes (live check 2026-12-31): Level/Mode dropdowns
+   wrapped awkwardly and the mode text truncated («تعرّف على»); the
+   back-to-registration link was cut at the RTL edge. Each control
+   gets its own full-width row on phones, selects never shrink
+   below their text, and the footer link wraps inside the page. */
+#gameCard .row{flex-wrap:wrap}
+#gameCard .row label{flex:0 0 auto}
+#difficulty,#scaleMode{min-width:0;max-width:100%}
+#modeWrap{display:inline-flex;align-items:center;gap:.6rem;min-width:0}
+#modeWrap.hidden{display:none!important}
+@media(max-width:640px){
+ #gameCard .row{gap:.45rem}
+ #diffLabel,#modeLabel{flex:1 1 100%}
+ #difficulty{flex:1 1 100%;width:100%}
+ #modeWrap{flex:1 1 100%;flex-wrap:wrap}
+ #scaleMode{flex:1 1 100%;width:100%}
+}
+#bookingLink{display:inline-block;max-width:100%;overflow-wrap:break-word;
+ padding-inline:.25rem}
+main p.small:has(> #bookingLink){padding-inline:1rem;overflow-wrap:break-word}

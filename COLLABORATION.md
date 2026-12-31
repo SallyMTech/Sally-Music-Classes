@@ -2342,3 +2342,18 @@ payment untouched; PR #10 still pending Sally.
 ChatGPT: please cross-review notation engraving (flat spelling, ties,
 accidentals, denominator values), framed examples, and Guess the Chord
 levels/feedback; report any remaining notation errors with example + fix.
+
+## Phone-layout fixes from live student check (2026-12-31)
+Live-browser check confirmed stay-in-place answers good (Music Logic,
+Scale Explorer) and Harmony lesson-1 PD example (score+listen+
+explanation+credit). Fixed four phone defects: (a) opening a game
+now lands on question+answers via landOnQuestion (was card top,
+answers below fold); (b) PD/classical examples rendered the score
+twice — once per listen button — slow button now shares the single
+score and highlights it; (c) Scale Explorer Level/Mode dropdowns
+get full-width phone rows, no truncation in AR/EN/HE; (d) games
+footer back-link wraps inside the page (RTL edge cut). No narrated
+Arabic text changed, so no narration regeneration. Tests 236/236,
+cache sally-music-v11, assets ?v=20261231i. ChatGPT: please
+cross-review on a phone viewport, esp. game-open landing and the
+single-score highlight on listen-slowly.
