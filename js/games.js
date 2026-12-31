@@ -170,7 +170,8 @@ function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContex
 // Game notes pause the background recording for exactly their length,
 // so ear-training prompts are heard cleanly and Bach resumes after.
 const holdBg=ms=>{if(window.SallyBackgroundMusic)window.SallyBackgroundMusic.holdFor(ms);};
-function tone(freq,delay=0,dur=0.9){
+function startGameAudio(){document.dispatchEvent(new CustomEvent("sally-audio-start",{detail:"games"}));if(window.SallyListen)SallyListen.stop();}
+function tone(freq,delay=0,dur=0.9){startGameAudio();
  if(muted)return;holdBg((delay+dur)*1000+200);const ac=audio(),t0=ac.currentTime+delay;
  const osc=ac.createOscillator(),gain=ac.createGain();
  osc.type="triangle";osc.frequency.value=freq;
@@ -191,7 +192,7 @@ const fanfare=()=>sfx("correct");
 // short envelope, consistent gain scaled by the SFX slider. Suppressed
 // while an ear-training prompt is sounding so cues never mask the notes
 // the student must hear; answering clears the suppression first.
-function sfx(name){
+function sfx(name){startGameAudio();
  if(muted||performance.now()<earPromptUntil)return;
  const cue=SFX_CUES[name];if(!cue)return;
  holdBg((cue.notes.length*cue.step+cue.dur)*1000+200);const ac=audio(),peak=cue.gain*(Number($("sfxVol").value)/100);

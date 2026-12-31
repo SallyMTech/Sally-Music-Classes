@@ -38,8 +38,8 @@ test('QA 2026-12-31: exact Arabic narration everywhere', () => {
 
 test('QA 2026-12-31: service worker never stores private links or stale code', () => {
   const sw = read('sw.js');
-  assert.match(sw, /sally-music-v6/);
-  assert.match(sw, /if \(url\.search\) return;/);
+  assert.match(sw, /sally-music-v7/);
+  assert.ok(sw.includes("lang|v")); assert.ok(sw.includes("private status links: never stored"));
   assert.match(sw, /narration-ar\\\/manifest\\\.json/);
   assert.ok(!sw.includes('ignoreSearch'));
 });

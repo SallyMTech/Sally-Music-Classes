@@ -387,7 +387,7 @@
         location.href = (last && last.href) || "harmony.html";
       });
       hub.appendChild(b);
-      students.appendChild(hub);
+      students.insertBefore(hub, students.children[1] || null);
     }
   }
   // Labels follow the language switch like the rest of the page.
@@ -435,6 +435,12 @@
   INDEX.forEach(function (e) { e._hay = norm(e[1] + " " + e[2] + " " + e[3] + " " + e[4]); });
 
   var wrap = document.createElement("div");
+  // Lesson numbers are searchable in all three languages.
+  var lessonNo = 0;
+  INDEX.forEach(function (row) {
+    if (/harmony\.html#lesson-/.test(row[0])) { lessonNo++;
+      row[4] += " lesson " + lessonNo + " درس " + lessonNo + " שיעור " + lessonNo; }
+  });
   wrap.className = "drawer-section site-search continue-hub";
   var label = document.createElement("label");
   label.className = "drawer-section-title site-search-label";

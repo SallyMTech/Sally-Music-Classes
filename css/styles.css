@@ -1012,3 +1012,15 @@ body.harmony-page .section-lede{font-size:.96rem;margin:.35rem 0}
  display:grid;place-items:center}
 [dir="rtl"] .harmony-map-btn{border-radius:50%}
 @media(max-width:560px){.harmony-map-btn{width:54px;min-width:54px;max-width:54px;height:54px;min-height:54px;padding:0}}
+
+/* Whole-site quality pass (Sally, 2026-12-31): clean compact tops on
+   every page, faster harmony rendering, comfortable tap targets. */
+.page-hero-inner{padding:1.1rem 1rem .9rem}
+.page-icon{width:40px;height:40px;font-size:1.25rem;margin-bottom:.3rem}
+.page-hero .eyebrow{font-size:.72rem;margin:.2rem 0}
+.page-hero h1{font-size:clamp(1.3rem,4.6vw,1.8rem);margin:.25rem 0 .45rem;line-height:1.45}
+.page-hero .lede{font-size:.98rem;margin:.35rem auto;max-width:640px}
+article.lesson{content-visibility:auto;contain-intrinsic-size:auto 800px}
+.image-credits a{display:inline-flex;align-items:center;min-height:44px}
+.shop-card{border-top:3px solid var(--burgundy)}
+@media(max-width:560px){.section{padding:1.6rem 1rem}.section-head{margin-bottom:1rem}}

@@ -4,10 +4,8 @@
 // (styles, scripts, pictures): cache-first for a fast repeat visit.
 // Never cached: the admin page, sign-in/payment services, and the
 // large narration recordings (they always load fresh).
-var CACHE = "sally-music-v6";
-var PAGES = ["./", "index.html", "arabic-music.html", "classical-music.html",
-  "piano-education.html", "knowledge.html", "harmony.html", "bagrut.html",
-  "games.html", "shop.html", "privacy.html", "404.html"];
+var CACHE = "sally-music-v7";
+var PAGES = ["./", "index.html"];
 var STATIC = ["css/styles.css", "css/games.css", "js/site.js",
   "js/listen.js", "js/background-music.js", "assets/favicon.svg",
   "assets/og.svg", "manifest.webmanifest"];
@@ -36,7 +34,7 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return; // fonts, sign-in: untouched
   if (/\/admin\.html$/.test(url.pathname)) return; // private: never cached
   if (/\.b64(\.p\d+)?$/.test(url.pathname)) return; // recordings: always fresh
-  if (url.search) return; // private status links / language links: never stored
+  if (url.search && !/^[?&](lang|v)=/.test(url.search)) return; // private status links: never stored; lang/version links may cache
   var isPage = req.mode === "navigate" || /\.html$/.test(url.pathname) ||
     url.pathname.endsWith("/");
   // Code and the narration manifest are network-first too, so a

@@ -1128,7 +1128,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     if (!a) return;
     stopPlayback();
     if (window.SallyListen) window.SallyListen.stop();
-    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.holdFor(4000);
+    if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.hold("external-video");
   });
   // Coverage table: labelled keyboard-scrollable wrapper, table
   // semantics preserved.
