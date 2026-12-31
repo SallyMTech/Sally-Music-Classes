@@ -691,7 +691,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     summary.innerHTML = '<p class="section-game-summary-text"></p>' +
       '<button type="button" class="btn btn-ghost" data-section-game-reset></button>';
     panel.append(summary);
-    var btn = section.querySelector('[data-section-game="' + id + '"]');
+    var btn = section.querySelector('button.section-game-btn[data-section-game="' + id + '"]');
     if (btn) {
       btn.setAttribute("aria-expanded", "false");
       btn.setAttribute("aria-controls", panel.id);
@@ -724,7 +724,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     }
   }
   document.addEventListener("click", function (e) {
-    var openBtn = e.target.closest("[data-section-game]");
+    // The panel also has data-section-game. Only its explicit toggle button
+    // may open or close it; choices, retry, reset and audio must stay inside.
+    var openBtn = e.target.closest("button.section-game-btn[data-section-game]");
     if (openBtn) { toggleSectionGame(openBtn); return; }
     var resetBtn = e.target.closest("[data-section-game-reset]");
     if (!resetBtn) return;
