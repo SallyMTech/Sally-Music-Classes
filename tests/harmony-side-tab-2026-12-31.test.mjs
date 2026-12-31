@@ -26,7 +26,7 @@ test('Side tab 2026-12-31: headings + lesson map in one side לשונית, clean
   assert.match(css, /\.harmony-map-btn\{inset-inline-start:\.65rem;top:42%;width:56px/);
   assert.match(css, /border-radius:50%;writing-mode:horizontal-tb/);
   const mapBtn = html.match(/<button type="button" class="harmony-map-btn".*?<\/button>/)[0];
-  assert.ok(mapBtn.includes('🗺️') && mapBtn.includes('aria-label="خارطة الدروس (Lesson Map)"'));
+  assert.ok(mapBtn.includes('harmony-map-icon') && mapBtn.includes('aria-label="خارطة الدروس (Lesson Map)"'));
   assert.ok(!mapBtn.replace(/aria-label="[^"]*"/,'').replace(/data-[a-z-]+="[^"]*"/g,'').includes('خارطة'));
   assert.match(css, /\.harmony-map-panel\{inset-inline-start:0;bottom:0;top:0;width:min\(340px,86vw\)/);
   assert.match(css, /body\.harmony-page \.page-hero h1\{font-size:clamp\(1\.3rem/);
@@ -41,4 +41,22 @@ test('Side tab 2026-12-31: headings + lesson map in one side לשונית, clean
   assert.ok(!html.includes('ألعاب الهارموني'));
   for (const phrase of ['بيت الموسيقى','الموسيقى تُعلَّم بابتسامة','بالقلب أولًا']) assert.ok(!html.includes(phrase), phrase);
   assert.equal((html.match(/classical-example/g) || []).length, 39);
+});
+
+
+test('Folded-map circle matches Sally approved preview (2026-12-31)', () => {
+  const html = read('harmony.html'), css = read('css/styles.css');
+  const mapBtn = html.match(/<button type="button" class="harmony-map-btn".*?<\/button>/)[0];
+  assert.ok(mapBtn.includes('<svg class="harmony-map-icon"'));
+  assert.ok(mapBtn.includes('aria-hidden="true"'));
+  assert.ok(!mapBtn.includes('🗺️'));
+  for (const label of ['data-ar-aria="خارطة الدروس (Lesson Map)"','data-en-aria="Lesson map"','data-he-aria="מפת השיעורים (Lesson Map)"']) {
+    assert.ok(mapBtn.includes(label), label);
+  }
+  assert.match(css, /\.harmony-map-btn\{width:64px;min-width:64px;max-width:64px;height:64px/);
+  assert.match(css, /right:max\(1rem,env\(safe-area-inset-right,0px\)\)/);
+  assert.match(css, /border:2px solid #c9a227;color:#fff6e3/);
+  assert.match(css, /\.harmony-map-icon\{width:36px;height:36px/);
+  assert.match(css, /body\.harmony-page \.bg-music\{inset-inline-start:auto;inset-inline-end:auto;\s+left:max\(1rem/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{[\s\S]*\.harmony-map-btn\{transition:none\}/);
 });

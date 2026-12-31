@@ -1055,3 +1055,45 @@ body.harmony-page .bg-music{inset-inline-start:auto;inset-inline-end:auto;
 .classical-example .pd-source{text-align:center;font-style:italic;color:#6b4a2f;border-top:1px solid #d9c3a5;padding-top:10px;margin-top:14px}
 .classical-example .notation-scroll{border:1px solid #d9c3a5;box-shadow:inset 0 0 0 4px #fffdf7}
 @media(max-width:560px){.classical-example{padding:20px 14px 16px;outline-offset:-9px}.classical-example h4{font-size:.95rem}}
+
+/* Prettier folded-map circle (Sally, 2026-12-31): match her approved
+   preview — deep burgundy disc, fine gold ring, cream folded-map mark,
+   soft lift. Physical bottom-right in AR/EN/HE; music stays bottom-left. */
+.harmony-map-btn{width:64px;min-width:64px;max-width:64px;height:64px;min-height:64px;
+ right:max(1rem,env(safe-area-inset-right,0px));
+ bottom:calc(1rem + env(safe-area-inset-bottom,0px));
+ border:2px solid #c9a227;color:#fff6e3;
+ background:radial-gradient(circle at 35% 28%,#7a2436 0,#5c1f2e 58%,#431423 100%);
+ box-shadow:0 0 0 3px rgba(255,246,227,.92),0 0 0 5px rgba(201,162,39,.55),
+  0 12px 28px rgba(67,20,35,.38);
+ transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.harmony-map-btn:hover,.harmony-map-btn:focus-visible,
+.harmony-map-btn[aria-expanded="true"]{
+ background:radial-gradient(circle at 35% 28%,#8a2b3f 0,#671f31 58%,#4a1825 100%);
+ transform:translateY(-2px);
+ box-shadow:0 0 0 3px #fff6e3,0 0 0 5px rgba(201,162,39,.75),
+  0 16px 32px rgba(67,20,35,.42)}
+.harmony-map-btn:active{transform:translateY(0) scale(.97)}
+.harmony-map-icon{width:36px;height:36px;display:block;overflow:visible;
+ filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.harmony-map-icon path{fill:#fff6e3;stroke:#fff6e3;stroke-width:2.4;
+ stroke-linejoin:round;stroke-linecap:round}
+.harmony-map-icon .harmony-map-fold{fill:none;stroke:#5c1f2e;stroke-width:2.2}
+@media(max-width:560px){
+ .harmony-map-btn{width:62px;min-width:62px;max-width:62px;height:62px;min-height:62px;
+  right:max(.85rem,env(safe-area-inset-right,0px));
+  bottom:calc(.85rem + env(safe-area-inset-bottom,0px))}
+ .harmony-map-icon{width:35px;height:35px}
+ body.harmony-page .bg-music{left:max(.85rem,env(safe-area-inset-left,0px))}
+}
+@media(prefers-reduced-motion:reduce){
+ .harmony-map-btn{transition:none}
+ .harmony-map-btn:hover,.harmony-map-btn:focus-visible,
+ .harmony-map-btn[aria-expanded="true"],.harmony-map-btn:active{transform:none}
+}
+@media(forced-colors:active){
+ .harmony-map-btn{border:2px solid ButtonText;box-shadow:none}
+ .harmony-map-icon path{fill:ButtonText;stroke:ButtonText}
+ .harmony-map-icon .harmony-map-fold{stroke:ButtonFace}
+}
