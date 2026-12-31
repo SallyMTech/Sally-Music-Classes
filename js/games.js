@@ -68,29 +68,29 @@ let progress=(()=>{try{const p={...emptyGuestProgress(),
  return p;}catch{return emptyGuestProgress();}})();
 const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(progress));}catch{}};
 const T={
- ar:{dir:"rtl",title:"عالم سالي الموسيقي (Sally Music World)",sub:"العبوا، اسمعوا، واجمعوا النجوم الموسيقية",
+ ar:{dir:"rtl",title:"عالم سالي الموسيقي (Sally Music World)",sub:"استمتعوا باللعب والاستماع، واجمعوا النجوم الموسيقية",
   langBtn:"English",soundOn:"الصوت يعمل",soundOff:"الصوت صامت",vol:"مستوى صوت التمارين (Voice / Exercise Volume)",sfxVol:"مستوى المؤثرات",
   guest:"وضع الضيف",guestNote:"تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.",
   avatar:"لون الشخصية:",map:"خريطة الجزر الموسيقية",
   mapNote:"عشر جزر مفتوحة الآن. لا توجد محادثة ولا ملفات عامة للأطفال.",
-  soon:"قريبًا 🔒",play:"العبوا",back:"← العودة إلى الخريطة",diff:"المستوى",
+  soon:"قريبًا 🔒",play:"ابدأوا اللعب",back:"← العودة إلى الخريطة",diff:"المستوى",
   diffs:["مبتدئ (Beginner)","متوسط (Medium)","متقدم (Advanced)"],
   mode:"النمط",modes:["تعرّف على السلم (Scale)","ابنِ السلم (Scale)"],
-  listen:"▶ اسمعوا",replay:"↻ إعادة السماع",next:"السؤال التالي ←",
+  listen:"▶ استمعوا",replay:"↻ إعادة السماع",next:"السؤال التالي ←",
   booking:"العودة إلى صفحة التسجيل والدروس",
-  notePrompt:"اسمعوا النغمة المرجعية (Reference Note) دو (Do / C)، ثم النغمة (Note) السرية. ما هي النغمة (Note) السرية؟",
-  notePromptAdv:"اسمعوا النغمة (Note) السرية بدون مرجع. ما هي؟",
-  scalePrompt:"اسمعوا السلم (Scale) كاملًا. هل هو كبير (Major) أم صغير (Minor)؟",
-  buildPrompt:k=>`ابنوا السلم (Scale) ${k==="major"?"الكبير (Major)":"الصغير (Minor)"}: اختاروا خطوة «كاملة» (Whole Step) أو «نصف» (Half Step) بالترتيب.`,
-  major:"كبير (Major)",minor:"صغير (Minor)",whole:"خطوة كاملة (Whole Step)",half:"نصف خطوة (Half Step)",
+  notePrompt:"استمعوا إلى النغمة المرجعية (Reference Note) دو (Do / C)، ثم النغمة (Note) السرية. ما هي النغمة (Note) السرية؟",
+  notePromptAdv:"استمعوا إلى النغمة (Note) السرية بدون مرجع. ما هي؟",
+  scalePrompt:"استمعوا إلى السلم (Scale) كاملًا. هل هو ماجور (Major) أم مينور (Minor)؟",
+  buildPrompt:k=>`ابنوا السلم (Scale) ${k==="major"?"الماجور (Major)":"المينور (Minor)"}: اختاروا خطوة «كاملة» (Whole Step) أو «نصف» (Half Step) بالترتيب.`,
+  major:"ماجور (Major)",minor:"مينور (Minor)",whole:"خطوة كاملة (Whole Step)",half:"نصف خطوة (Half Step)",
   right:(c,x)=>`أحسنتم! ✓ +${c} عملة، +${x} نقطة خبرة.`,
-  wrong:a=>`محاولة جميلة! الإجابة الصحيحة: ${a}. اسمعوها مجددًا وحاولوا في السؤال التالي.`,
+  wrong:a=>`محاولة جميلة! الإجابة الصحيحة: ${a}. استمعوا إليها مجددًا، وستحسنون في السؤال التالي.`,
   newBadge:b=>`شارة جديدة: ${b} 🏅`,
-  composerPrompt:a=>a==="composer"?"اسمعوا المقطوعة المشهورة. من هو الملحن (Composer)؟":
-   a==="piece"?"اسمعوا المقطوعة المشهورة. ما اسمها؟":
-   "اسمعوا المقطوعة. من الملحن (Composer) وما اسمها؟",
+  composerPrompt:a=>a==="composer"?"استمعوا إلى المقطوعة المشهورة. من هو الملحن (Composer)؟":
+   a==="piece"?"استمعوا إلى المقطوعة المشهورة. ما اسمها؟":
+   "استمعوا إلى المقطوعة. من الملحن (Composer) وما اسمها؟",
   hint:"💡 تلميح",fact:f=>`معلومة موسيقية: ${f}`,
-  daily:"⭐ تحدي اليوم",dailyDone:"أُنجز تحدي اليوم ✓",combo:n=>n>1?`🔥 سلسلة ${n}`:"",intervalPrompt:"اسمعوا نغمتين. ما المسافة (Interval) بينهما؟",rhythmPrompt:"اسمعوا نمط الإيقاع (Rhythm)، ثم انقروا الوسادة بنفس التوقيت.",rhythmStart:"🥁 ابدأوا النقر",rhythmTap:"انقروا هنا!",rhythmResult:(h,tot,st)=>`أصبتم ${h} من ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"اسمعوا اللحن (Melody) ثم اعزفوه على مفاتيح البيانو (Piano Keys) بنفس الترتيب.",memoryPrompt:"اسمعوا اللحن (Melody) السري، ثم اسمعوا الخيارات واختاروا المطابق.",melodyOption:n=>`اللحن (Melody) ${n}`,listenOption:n=>`▶ سماع ${n}`,yourTurn:"دوركم الآن!",
+  daily:"⭐ تحدي اليوم",dailyDone:"أُنجز تحدي اليوم ✓",combo:n=>n>1?`🔥 سلسلة ${n}`:"",intervalPrompt:"استمعوا إلى نغمتين. ما المسافة (Interval) بينهما؟",rhythmPrompt:"استمعوا إلى نمط الإيقاع (Rhythm)، ثم انقروا الوسادة بنفس التوقيت.",rhythmStart:"🥁 ابدأوا النقر",rhythmTap:"انقروا هنا!",rhythmResult:(h,tot,st)=>`أصبتم ${h} من ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"استمعوا إلى اللحن (Melody) ثم اعزفوه على مفاتيح البيانو (Piano Keys) بنفس الترتيب.",memoryPrompt:"استمعوا إلى اللحن (Melody) السري، ثم استمعوا إلى الخيارات واختاروا المطابق.",melodyOption:n=>`اللحن (Melody) ${n}`,listenOption:n=>`▶ سماع ${n}`,yourTurn:"دوركم الآن!",
   accessories:["بدون إكسسوار","تاج","قبعة","نجمة"],
   session:(n,tot,c)=>`الجولة (Session): السؤال ${n} من ${tot} · إجابات صحيحة: ${c}`,
   sessionTitle:"انتهت الجولة (Session) 🎉",
@@ -98,7 +98,7 @@ const T={
   sessionMsg:c=>c>=5?"علامة كاملة! أنتم نجوم موسيقى (Music Stars) حقيقيون ⭐":
    c>=3?"عمل رائع! واصلوا العزف والاستماع 🎵":
    "محاولة جميلة! كل جولة (Session) تجعل أذنكم الموسيقية (Musical Ear) أقوى 🎧",
-  playAgain:"↻ العبوا جولة (Session) جديدة",listenFirst:"اكبسوا «اسمعوا» أولًا 🎧",retry:"حاولوا مجددًا",mistake:"الغلط",correct:"الحل الصح",why:"ليش",backMap:"العودة إلى الخريطة",nextGame:"اللعبة التالية",mutedWarn:"الصوت صامت — شغّلوه من القائمة لتسمعوا السؤال.",review:"مراجعة الجولة",
+  playAgain:"↻ جولة (Session) جديدة",listenFirst:"اضغطوا «استمعوا» أولًا 🎧",retry:"المحاولة من جديد",mistake:"موضع الخطأ",correct:"الإجابة الصحيحة",why:"سبب الإجابة",backMap:"العودة إلى الخريطة",nextGame:"اللعبة التالية",mutedWarn:"الصوت صامت حاليًا. يرجى تشغيله من القائمة للاستماع إلى السؤال.",review:"مراجعة الجولة",
   stats:(p,l)=>`المستوى ${l} · ${p.xp} نقطة خبرة · ${p.coins} عملة افتراضية · إجابات صحيحة ${p.correct}/${p.answered}`},
  en:{dir:"ltr",title:"Sally Music World",sub:"Play, listen, and collect music stars",
   langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Exercise volume",sfxVol:"Effects (SFX) volume",
@@ -295,16 +295,16 @@ $("dailyBtn").onclick=()=>{const today=(()=>{const d=new Date();return `${d.getF
  pendingDaily=today;startGame(d.game);if(question)question.daily=today;};
 
 const GAME_HOW={
- note_detective:{ar:"أهلًا بكم في محقق النغمات! اسمعوا دو المرجعية ثم النغمة السرية، شوفوا مكانها على المدرج بعد الجواب، واختاروا اسمها.",en:"Welcome to Note Detective! Hear reference Do, then the secret note, see its staff place after answering, and choose its name.",he:"ברוכים הבאים לבלש הצלילים! האזינו לדו הייחוס ואז לצליל הסודי, ראו את מקומו בחמשה אחרי התשובה, ובחרו את שמו."},
- scale_explorer:{ar:"اسمعوا السلم كاملًا وقرّروا: كبير أم صغير؟ الثالثة هي المفتاح.",en:"Hear the whole scale and decide: major or minor? The third is the key.",he:"האזינו לסולם כולו והחליטו: מז׳ורי או מינורי? הטרצה היא המפתח."},
- composer_detective:{ar:"اسمعوا المقطوعة المشهورة واحزروا الملحن أو اسمها، مع تلميح ومعلومة بعد الجواب.",en:"Hear the famous excerpt and guess composer or title, with a hint and a fact after answering.",he:"האזינו ליצירה המפורסמת ונחשו מלחין או שם, עם רמז ועובדה אחרי התשובה."},
- music_logic:{ar:"أسئلة منطق موسيقي قصيرة مع شرح ليش بعد كل جواب.",en:"Short music-logic questions with a why after every answer.",he:"שאלות היגיון מוזיקלי קצרות עם הסבר למה אחרי כל תשובה."},
- rhythm_quest:{ar:"اسمعوا الإيقاع ثم انقروا بنفس التوقيت. النقرات الزائدة بتنقص النقاط.",en:"Hear the rhythm, then tap in time. Extra taps reduce the score.",he:"האזינו לקצב ואז הקישו באותו תזמון. הקשות מיותרות מורידות ניקוד."},
- interval_lab:{ar:"اسمعوا نغمتين وحدّدوا المسافة بينهما واتجاهها.",en:"Hear two notes and name the interval and its direction.",he:"האזינו לשני צלילים וזהו את המרווח וכיוונו."},
- piano_adventure:{ar:"اسمعوا اللحن واعزفوه على المفاتيح بنفس الترتيب.",en:"Hear the melody and play it back on the keys in order.",he:"האזינו למנגינה ונגנו אותה על הקלידים באותו סדר."},
- melodic_memory:{ar:"اسمعوا اللحن السري ثم قارنوه بالخيارات واختاروا المطابق.",en:"Hear the secret melody, compare the options, and pick the match.",he:"האזינו למנגינה הסודית, השוו לאפשרויות ובחרו את המתאימה."},
- note_runner:{ar:"اركضوا في ثلاث حارات، اجمعوا النغمات واقفزوا فوق علامات السكوت. كل مرحلة تنتهي بملخص ونقاط.",en:"Run in three lanes, collect notes and leap over the rests. Each stage ends with a summary and score.",he:"רוצו בשלושה נתיבים, אספו צלילים וקפצו מעל סימני השתיקה. כל שלב מסתיים בסיכום ובניקוד."},
- guess_chord:{ar:"لعبة جديدة: اسمعوا الأكورد وشوفوا نوتته واحزروه معًا. بتبدأ سهلة وبتصعب مستوى بعد مستوى.",en:"New game: hear the chord, see its notation, and guess together. It starts easy and grows level by level.",he:"משחק חדש: האזינו לאקורד, ראו את תוויו ונחשו יחד. מתחיל קל ומתקשה שלב אחר שלב."}};
+ note_detective:{ar:"أهلًا وسهلًا بكم في محقق النغمات (Note Detective)! استمعوا إلى دو المرجعية ثم إلى النغمة (Note) السرية، وتأمّلوا مكانها على المدرج (Staff) بعد الإجابة، ثم اختاروا اسمها.",en:"Welcome to Note Detective! Hear reference Do, then the secret note, see its staff place after answering, and choose its name.",he:"ברוכים הבאים לבלש הצלילים! האזינו לדו הייחוס ואז לצליל הסודי, ראו את מקומו בחמשה אחרי התשובה, ובחרו את שמו."},
+ scale_explorer:{ar:"استمعوا إلى السلم (Scale) كاملًا، ثم حدّدوا: هل هو ماجور (Major) أم مينور (Minor)؟ النغمة الثالثة هي المفتاح.",en:"Hear the whole scale and decide: major or minor? The third is the key.",he:"האזינו לסולם כולו והחליטו: מז׳ורי או מינורי? הטרצה היא המפתח."},
+ composer_detective:{ar:"استمعوا إلى المقطوعة المشهورة، وخمّنوا الملحن (Composer) أو اسمها، مع تلميح لطيف ومعلومة جميلة بعد الإجابة.",en:"Hear the famous excerpt and guess composer or title, with a hint and a fact after answering.",he:"האזינו ליצירה המפורסמת ונחשו מלחין או שם, עם רמז ועובדה אחרי התשובה."},
+ music_logic:{ar:"أسئلة قصيرة في المنطق الموسيقي (Music Logic)، مع شرح سبب الإجابة بعد كل سؤال.",en:"Short music-logic questions with a why after every answer.",he:"שאלות היגיון מוזיקלי קצרות עם הסבר למה אחרי כל תשובה."},
+ rhythm_quest:{ar:"استمعوا إلى الإيقاع (Rhythm)، ثم انقروا بالتوقيت نفسه. النقرات الزائدة تُنقص النقاط.",en:"Hear the rhythm, then tap in time. Extra taps reduce the score.",he:"האזינו לקצב ואז הקישו באותו תזמון. הקשות מיותרות מורידות ניקוד."},
+ interval_lab:{ar:"استمعوا إلى نغمتين، وحدّدوا المسافة (Interval) بينهما واتجاهها.",en:"Hear two notes and name the interval and its direction.",he:"האזינו לשני צלילים וזהו את המרווח וכיוונו."},
+ piano_adventure:{ar:"استمعوا إلى اللحن (Melody)، ثم اعزفوه على المفاتيح بالترتيب نفسه.",en:"Hear the melody and play it back on the keys in order.",he:"האזינו למנגינה ונגנו אותה על הקלידים באותו סדר."},
+ melodic_memory:{ar:"استمعوا إلى اللحن (Melody) السري، ثم قارنوه بالخيارات واختاروا المطابق.",en:"Hear the secret melody, compare the options, and pick the match.",he:"האזינו למנגינה הסודית, השוו לאפשרויות ובחרו את המתאימה."},
+ note_runner:{ar:"تقدّموا في ثلاث حارات، واجمعوا النغمات (Notes)، وتجاوزوا علامات السكوت (Rests). تنتهي كل مرحلة بملخص ونقاط.",en:"Run in three lanes, collect notes and leap over the rests. Each stage ends with a summary and score.",he:"רוצו בשלושה נתיבים, אספו צלילים וקפצו מעל סימני השתיקה. כל שלב מסתיים בסיכום ובניקוד."},
+ guess_chord:{ar:"لعبة جديدة: استمعوا إلى الأكورد (Chord)، وتأمّلوا تدوينه الموسيقي (Notation)، وخمّنوه معًا. تبدأ بمستوى سهل، ثم تتدرّج الصعوبة مستوى بعد مستوى.",en:"New game: hear the chord, see its notation, and guess together. It starts easy and grows level by level.",he:"משחק חדש: האזינו לאקורד, ראו את תוויו ונחשו יחד. מתחיל קל ומתקשה שלב אחר שלב."}};
 // --- Games ---
 let currentGame=null,question=null,pendingDaily=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null,listened=false,sessionCounted=false,lastFeedback=null,lastNoteId=null;
 // 5-question session mode for every quiz-style game (all except the Note
@@ -618,7 +618,7 @@ renderLang();
 // --- Guess the Chord: new social harmony game (Sally 2026-12-31) ---
 let chord={level:1,round:0,scores:[0,0],duo:false,turn:0,q:null,answered:false,listened:false,avoid:null,history:[]};
 const CT={
- ar:{title:"احزروا الأكورد (Guess the Chord) 🎼",how:"أهلًا وسهلًا! العبوا لحالكم أو مع صديق/عائلة على نفس الجهاز: اسمعوا الأكورد، شوفوا نوتته، وخدوا دوركم بالحزر. بنبدأ بثلاثيات كبيرة وصغيرة سهلة وبنصعب لانقلابات وأكوردات سابعة وهارموني كروماتي. كل جولة ٥ أسئلة لكل لاعب. بدون محادثة وبدون معلومات شخصية.",solo:"لاعب واحد",duo:"لاعبان معًا",listen:"▶ اسمعوا الأكورد (Chord)",next:"الأكورد التالي ←",turn:(p,l,r,tot)=>`دور اللاعب ${p} · المستوى ${l} من 5 · السؤال ${r} من ${tot}`,score:(a,b,duo)=>duo?`اللاعب ١: ${a} · اللاعب ٢: ${b}`:`النقاط: ${a}`,done:(a,b,duo)=>duo?(a===b?"تعادل جميل! 🎉":`فاز اللاعب ${a>b?1:2}! 🎉`):"خلصتوا اللعبة! 🎉"},
+ ar:{title:"احزروا الأكورد (Guess the Chord) 🎼",how:"أهلًا وسهلًا بكم! يمكنكم اللعب منفردين أو مع صديق أو أحد أفراد العائلة على الجهاز نفسه: استمعوا إلى الأكورد (Chord)، وتأمّلوا تدوينه الموسيقي (Notation)، وتبادلوا الأدوار في التخمين. يبدأ المستوى بثلاثيات (Triads) ماجور (Major) ومينور (Minor) سهلة، ثم تتدرّج الصعوبة إلى الانقلابات (Inversions) والأكوردات السابعة (Seventh Chords) والهارموني الكروماتي (Chromatic Harmony). كل جولة خمسة أسئلة لكل لاعب، من دون محادثة أو معلومات شخصية.",solo:"لاعب واحد",duo:"لاعبان معًا",listen:"▶ استمعوا إلى الأكورد (Chord)",next:"الأكورد التالي ←",turn:(p,l,r,tot)=>`دور اللاعب ${p} · المستوى ${l} من 5 · السؤال ${r} من ${tot}`,score:(a,b,duo)=>duo?`اللاعب ١: ${a} · اللاعب ٢: ${b}`:`النقاط: ${a}`,done:(a,b,duo)=>duo?(a===b?"تعادل جميل! 🎉":`أحسنتم! فاز اللاعب ${a>b?1:2} 🎉`):"أحسنتم! أنهيتم اللعبة 🎉"},
  en:{title:"Guess the Chord 🎼",how:"Welcome! Play solo or with a friend/family on the same device: hear the chord, see its notation, and take turns guessing. We start with easy major/minor triads and grow to inversions, seventh chords and chromatic harmony. Each session is 5 questions per player. No chat, no personal data.",solo:"One player",duo:"Two players together",listen:"▶ Hear the chord",next:"Next chord →",turn:(p,l,r,tot)=>`Player ${p}'s turn · Level ${l} of 5 · Question ${r} of ${tot}`,score:(a,b,duo)=>duo?`Player 1: ${a} · Player 2: ${b}`:`Score: ${a}`,done:(a,b,duo)=>duo?(a===b?"A lovely tie! 🎉":`Player ${a>b?1:2} wins! 🎉`):"Game complete! 🎉"},
  he:{title:"נחשו את האקורד (Guess the Chord) 🎼",how:"ברוכים הבאים! שחקו לבד או עם חבר/משפחה על אותו מכשיר: האזינו לאקורד, ראו את תוויו וקחו תורות בניחוש. מתחילים בשלישיות מז׳וריות ומינוריות קלות ומתקדמים להיפוכים, אקורדי ספטימה והרמוניה כרומטית. כל סבב הוא 5 שאלות לכל שחקן. בלי צ׳אט ובלי מידע אישי.",solo:"שחקן אחד",duo:"שני שחקנים יחד",listen:"▶ האזינו לאקורד (Chord)",next:"האקורד הבא ←",turn:(p,l,r,tot)=>`תור שחקן ${p} · שלב ${l} מתוך 5 · שאלה ${r} מתוך ${tot}`,score:(a,b,duo)=>duo?`שחקן 1: ${a} · שחקן 2: ${b}`:`ניקוד: ${a}`,done:(a,b,duo)=>duo?(a===b?"תיקו נהדר! 🎉":`שחקן ${a>b?1:2} ניצח! 🎉`):"המשחק הושלם! 🎉"}};
 const ct=()=>CT[lang];
@@ -659,7 +659,7 @@ function chordStaffSVG(q,answered){
  const spelled=q.spelledNotes.map(t=>t.name+t.octave).join(" ");
  const aria=answered
   ?spelled+(q.resolution?" → "+q.resolution.spelledNotes.map(t=>t.name+t.octave).join(" "):"")
-  :{ar:"نوتة الأكورد (Chord) على المدرج الكبير (Grand Staff) — اسمعوا واحزروا",
+  :{ar:"تدوين الأكورد (Chord Notation) على المدرج الكبير (Grand Staff) — استمعوا إلى المثال واعرضوا النوتة",
     en:"Chord notation on the grand staff — listen and guess",
     he:"תווי האקורד (Chord) על החמשה הכפולה (Grand Staff) — האזינו ונחשו"}[lang]||"Chord notation";
  let out='<svg viewBox="0 0 380 252" role="img" aria-label="'+aria+'">';
@@ -787,8 +787,8 @@ const RT={
   hearts:h=>"❤️".repeat(h),score:s=>`النقاط: ${s}`,notes:n=>`النغمات (Notes): ♪ ${n}`,
   locked:"🔒 أكملوا المرحلة السابقة",done:"✓ أُكملت",
   win:(c,x)=>`وصلتم إلى نهاية المرحلة! 🎉 +${c} عملة افتراضية، +${x} نقطة خبرة.`,
-  lose:"انتهت القلوب هذه المرة — محاولة جميلة! العبوا مجددًا، فالموسيقى تحب المحاولة الثانية. ♪",
-  again:"↻ العبوا المرحلة مجددًا",nextStage:"المرحلة التالية"},
+  lose:"انتهت القلوب هذه المرة، وكانت محاولة جميلة! يمكنكم اللعب من جديد، فالموسيقى تحب المحاولة الثانية. ♪",
+  again:"↻ إعادة المرحلة",nextStage:"المرحلة التالية"},
  en:{title:"Note Runner Adventure 🏃♪",back:"← Back to the map",
   how:"Run in three lanes, collect notes to climb the musical scale, and leap over the rests! Swipe, or use arrow keys: left/right to switch lanes, up to jump, down to slide.",
   start:"▶ Start the adventure",pause:"⏸ Pause",resume:"▶ Resume",

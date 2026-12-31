@@ -17,7 +17,7 @@ test('Side tab 2026-12-31: headings + lesson map in one side לשונית, clean
   assert.deepEqual(nums, Array.from({length:30},(_,i)=>i+1));
   // Labs in page order now.
   assert.ok(panel.indexOf('#major-minor-lab') < panel.indexOf('#notation-lab') ||
-            panel.indexOf('href="#major-minor-lab" data-ar="الكبير') < panel.lastIndexOf('href="#notation-lab"'));
+            panel.indexOf('href="#major-minor-lab" data-ar="الماجور') < panel.lastIndexOf('href="#notation-lab"'));
   // Pathway no longer stacks at the top before Lesson 1.
   assert.ok(html.indexOf('id="lesson-intervals"') < html.indexOf('id="pathway"'));
   assert.equal((html.match(/<h1/g) || []).length, 1);

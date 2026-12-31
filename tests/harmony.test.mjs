@@ -279,7 +279,7 @@ test("worked-example lessons: sequence, notation, audio, feedback + retry", () =
 test("major/minor lab: glosses, original images, music, expanded questions", () => {
   const section = html.slice(html.indexOf('id="major-minor-lab"'), html.indexOf('id="worked-examples"'));
   assert.ok(section.length > 5000);
-  for (const s of ["الكبير (Major)", "الصغير (Minor)", "C Major", "A Minor", "Relative Major/Minor", "Parallel Major/Minor", "Harmonic Minor", "Voice Leading"])
+  for (const s of ["الماجور (Major)", "المينور (Minor)", "C Major", "A Minor", "Relative Major/Minor", "Parallel Major/Minor", "Harmonic Minor", "Voice Leading"])
     assert.ok(section.includes(s), s);
   assert.ok((section.match(/<svg/g) || []).length >= 5);
   // Real notation lab: grand-staff images, audible examples, synced steps.

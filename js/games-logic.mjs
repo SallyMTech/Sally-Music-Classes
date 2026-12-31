@@ -229,14 +229,14 @@ export const COMPOSER_EXCERPTS=[
   notes:[[79,1],[74,.5],[79,.5],[74,.5],[79,.5],[83,1],[86,2],
          [84,1],[83,.5],[81,.5],[79,.5],[76,.5],[78,1],[74,2]]},
  {id:"minuet_g",composer:{ar: "كريستيان بيتزولد (Christian Petzold)", en: "Christian Petzold", he: "כריסטיאן פצולד (Christian Petzold)"},
-  piece:{ar: "مينويت في صول الكبير (Minuet in G major)", en: "Minuet in G major", he: "מינואט בסול מז'ור (Minuet in G major)"},
+  piece:{ar: "مينويت في صول ماجور (Minuet in G major)", en: "Minuet in G major", he: "מינואט בסול מז'ור (Minuet in G major)"},
   era:{ar: "عصر الباروك (Baroque Era)", en: "Baroque era", he: "תקופת הבארוק (Baroque Era)"},
   hint:{ar: "قطعة مشهورة من دفتر آنا ماغدالينا باخ، لكن ملحّنها ليس باخ نفسه.", en: "A famous piece from Anna Magdalena Bach's notebook — but not by Bach himself.", he: "יצירה מפורסמת מתוך מחברת אנה מגדלנה באך — אך לא מאת באך עצמו."},
-  fact:{ar: "مينويت في صول الكبير (Major) (BWV Anh. 114) من تأليف كريستيان بيتزولد، وحُفظت في دفتر آنا ماغدالينا باخ.", en: "Minuet in G major (BWV Anh. 114) was composed by Christian Petzold and preserved in Anna Magdalena Bach's notebook.", he: "המינואט בסול מז'ור (BWV Anh. 114) הולחן בידי כריסטיאן פצולד ונשמר במחברת אנה מגדלנה באך."},
+  fact:{ar: "مينويت في صول ماجور (Major) (BWV Anh. 114) من تأليف كريستيان بيتزولد، وحُفظت في دفتر آنا ماغدالينا باخ.", en: "Minuet in G major (BWV Anh. 114) was composed by Christian Petzold and preserved in Anna Magdalena Bach's notebook.", he: "המינואט בסול מז'ור (BWV Anh. 114) הולחן בידי כריסטיאן פצולד ונשמר במחברת אנה מגדלנה באך."},
   notes:[[74,1],[67,.5],[69,.5],[71,.5],[72,.5],[74,1],[67,1],[67,1],
          [76,1],[72,.5],[74,.5],[76,.5],[78,.5],[79,1],[67,1],[67,1]]},
  {id:"canon",composer:{ar: "باخيلبل (Pachelbel)", en: "Pachelbel", he: "פכלבל (Pachelbel)"},
-  piece:{ar: "كانون في ري الكبير (Canon in D major)", en: "Canon in D major", he: "קנון ברה מז'ור (Canon in D major)"},
+  piece:{ar: "كانون في ري ماجور (Canon in D major)", en: "Canon in D major", he: "קנון ברה מז'ור (Canon in D major)"},
   era:{ar: "عصر الباروك (Baroque Era)", en: "Baroque era", he: "תקופת הבארוק (Baroque Era)"},
   hint:{ar: "لحن هادئ يمشي خطوة خطوة إلى الأسفل، يُعزف كثيرًا في الأعراس.", en: "A calm melody stepping downwards, often played at weddings.", he: "מנגינה רגועה היורדת בצעדים, המנוגנת לעיתים קרובות בחתונות."},
   fact:{ar: "في الكانون، تعزف الآلات اللحن نفسه لكن كل واحدة تبدأ بعد الأخرى.", en: "In a canon, instruments play the same melody, each starting after the last.", he: "בקנון, הכלים מנגנים את אותה מנגינה, וכל כלי מתחיל אחרי קודמו."},
@@ -494,13 +494,13 @@ export const SFX_NAMES=Object.keys(SFX_CUES);
 // The staff renderer draws exactly these spelled tones, so what the
 // student sees, hears and is told in the feedback always agree.
 export const CHORD_QUALITIES={
- major:{steps:[0,4,7],ar:"كبير (Major)",en:"Major",he:"מז׳ורי (Major)",why:{ar:"الثالثة (Third) كبيرة: أربع أنصاف درجات (Semitones) فوق الأساس (Root).",en:"The third is major: four semitones above the root.",he:"הטרצה (Third) גדולה: ארבעה חצאי טונים (Semitones) מעל היסוד (Root)."}},
- minor:{steps:[0,3,7],ar:"صغير (Minor)",en:"Minor",he:"מינורי (Minor)",why:{ar:"الثالثة (Third) صغيرة: ثلاث أنصاف درجات (Semitones) فوق الأساس (Root).",en:"The third is minor: three semitones above the root.",he:"הטרצה (Third) קטנה: שלושה חצאי טונים (Semitones) מעל היסוד (Root)."}},
+ major:{steps:[0,4,7],ar:"ماجور (Major)",en:"Major",he:"מז׳ורי (Major)",why:{ar:"الثالثة (Third) كبيرة: أربع أنصاف درجات (Semitones) فوق الأساس (Root).",en:"The third is major: four semitones above the root.",he:"הטרצה (Third) גדולה: ארבעה חצאי טונים (Semitones) מעל היסוד (Root)."}},
+ minor:{steps:[0,3,7],ar:"مينور (Minor)",en:"Minor",he:"מינורי (Minor)",why:{ar:"الثالثة (Third) صغيرة: ثلاث أنصاف درجات (Semitones) فوق الأساس (Root).",en:"The third is minor: three semitones above the root.",he:"הטרצה (Third) קטנה: שלושה חצאי טונים (Semitones) מעל היסוד (Root)."}},
  diminished:{steps:[0,3,6],ar:"ناقص (Diminished)",en:"Diminished",he:"מוקטן (Diminished)",why:{ar:"الثالثة (Third) صغيرة والخامسة (Fifth) ناقصة: ست أنصاف درجات (Semitones).",en:"Minor third and diminished fifth: six semitones.",he:"טרצה (Third) קטנה וקווינטה (Fifth) מוקטנת: שישה חצאי טונים (Semitones)."}},
  augmented:{steps:[0,4,8],ar:"زائد (Augmented)",en:"Augmented",he:"מוגדל (Augmented)",why:{ar:"الثالثة (Third) كبيرة والخامسة (Fifth) زائدة: ثماني أنصاف درجات (Semitones).",en:"Major third and augmented fifth: eight semitones.",he:"טרצה (Third) גדולה וקווינטה (Fifth) מוגדלת: שמונה חצאי טונים (Semitones)."}},
- dom7:{steps:[0,4,7,10],ar:"سابع مسيطر (Dominant Seventh)",en:"Dominant Seventh",he:"ספטימה דומיננטית (Dominant Seventh)",why:{ar:"ثلاثية كبيرة (Major Triad) مع سابعة صغيرة (Minor Seventh) تشدّ نحو التونيك (Tonic).",en:"Major triad with a minor seventh pulling to the tonic.",he:"שלישייה מז׳ורית (Major Triad) עם ספטימה קטנה (Minor Seventh) המושכת לטוניקה (Tonic)."}},
- maj7:{steps:[0,4,7,11],ar:"سابع كبير (Major Seventh)",en:"Major Seventh",he:"ספטימה גדולה (Major Seventh)",why:{ar:"ثلاثية كبيرة (Major Triad) مع سابعة كبيرة (Major Seventh) لامعة.",en:"Major triad with a bright major seventh.",he:"שלישייה מז׳ורית (Major Triad) עם ספטימה גדולה (Major Seventh) בהירה."}},
- min7:{steps:[0,3,7,10],ar:"سابع صغير (Minor Seventh)",en:"Minor Seventh",he:"ספטימה קטנה (Minor Seventh)",why:{ar:"ثلاثية صغيرة (Minor Triad) مع سابعة صغيرة (Minor Seventh) ناعمة.",en:"Minor triad with a soft minor seventh.",he:"שלישייה מינורית (Minor Triad) עם ספטימה קטנה (Minor Seventh) רכה."}},
+ dom7:{steps:[0,4,7,10],ar:"سابع مسيطر (Dominant Seventh)",en:"Dominant Seventh",he:"ספטימה דומיננטית (Dominant Seventh)",why:{ar:"ثلاثية ماجور (Major Triad) مع سابعة صغيرة (Minor Seventh) تشدّ نحو التونيك (Tonic).",en:"Major triad with a minor seventh pulling to the tonic.",he:"שלישייה מז׳ורית (Major Triad) עם ספטימה קטנה (Minor Seventh) המושכת לטוניקה (Tonic)."}},
+ maj7:{steps:[0,4,7,11],ar:"سابع ماجور (Major Seventh)",en:"Major Seventh",he:"ספטימה גדולה (Major Seventh)",why:{ar:"ثلاثية ماجور (Major Triad) مع سابعة كبيرة (Major Seventh) لامعة.",en:"Major triad with a bright major seventh.",he:"שלישייה מז׳ורית (Major Triad) עם ספטימה גדולה (Major Seventh) בהירה."}},
+ min7:{steps:[0,3,7,10],ar:"سابع مينور (Minor Seventh)",en:"Minor Seventh",he:"ספטימה קטנה (Minor Seventh)",why:{ar:"ثلاثية مينور (Minor Triad) مع سابعة صغيرة (Minor Seventh) ناعمة.",en:"Minor triad with a soft minor seventh.",he:"שלישייה מינורית (Minor Triad) עם ספטימה קטנה (Minor Seventh) רכה."}},
  halfdim7:{steps:[0,3,6,10],ar:"نصف ناقص سابع (Half-Diminished Seventh)",en:"Half-Diminished Seventh",he:"חצי־מוקטן (Half-Diminished Seventh)",why:{ar:"ثلاثية ناقصة (Diminished Triad) مع سابعة صغيرة (Minor Seventh).",en:"Diminished triad with a minor seventh.",he:"שלישייה מוקטנת (Diminished Triad) עם ספטימה קטנה (Minor Seventh)."}}};
 const LETTER_ORDER=["C","D","E","F","G","A","B"];
 const LETTER_SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -558,16 +558,16 @@ const CHORD_CONTEXT={
 // scale degrees [degree, semitones from the tonic], bass first, so
 // spelling follows the degree (♭2 is D♭ in C minor, #4 is F♯).
 const CHORD_KEYS=[
- {tonic:"C",midi:60,flats:3,ar:"دو صغير (C Minor)",en:"C minor",he:"דו מינור (C Minor)"},
- {tonic:"D",midi:62,flats:1,ar:"ري صغير (D Minor)",en:"D minor",he:"רה מינור (D Minor)"},
- {tonic:"G",midi:55,flats:2,ar:"صول صغير (G Minor)",en:"G minor",he:"סול מינור (G Minor)"},
- {tonic:"A",midi:57,flats:0,ar:"لا صغير (A Minor)",en:"A minor",he:"לה מינור (A Minor)"}];
+ {tonic:"C",midi:60,flats:3,ar:"دو مينور (C Minor)",en:"C minor",he:"דו מינור (C Minor)"},
+ {tonic:"D",midi:62,flats:1,ar:"ري مينور (D Minor)",en:"D minor",he:"רה מינור (D Minor)"},
+ {tonic:"G",midi:55,flats:2,ar:"صول مينور (G Minor)",en:"G minor",he:"סול מינור (G Minor)"},
+ {tonic:"A",midi:57,flats:0,ar:"لا مينور (A Minor)",en:"A minor",he:"לה מינור (A Minor)"}];
 const RESOLVE_TO_V=[[5,-5],[7,-1],[2,2],[5,7]];
 const RESOLVE_TO_I=[[1,-12],[1,0],[3,3],[5,7]];
 const CHORD_FUNCTIONS={
  neapolitan:{roman:"N⁶",tones:[[4,-7],[6,-4],[2,1]],resolution:RESOLVE_TO_V,resolutionRoman:"V",
   label:{ar:"نابوليتان سادس (Neapolitan Sixth, N⁶)",en:"Neapolitan Sixth (N⁶)",he:"נפוליטני שישי (Neapolitan Sixth, N⁶)"},
-  why:k=>({ar:`ثلاثية كبيرة (Major Triad) مبنية على الدرجة الثانية المنخفضة (♭2) في ${k.ar}، بالانقلاب الأول (1st Inversion): الباس (Bass) هو الدرجة الرابعة. هي هارموني ما قبل المسيطر (Predominant) وتتحرك عادةً إلى المسيطر (Dominant, V) — الأكورد الثاني الذي سمعتموه — غالبًا عبر الكادنس السداسي الرباعي (Cadential 6/4). قارنوها مع ii°⁶: هناك الدرجة الثانية طبيعية، وهنا منخفضة.`,
+  why:k=>({ar:`ثلاثية ماجور (Major Triad) مبنية على الدرجة الثانية المنخفضة (♭2) في ${k.ar}، بالانقلاب الأول (1st Inversion): الباس (Bass) هو الدرجة الرابعة. هي هارموني ما قبل المسيطر (Predominant) وتتحرك عادةً إلى المسيطر (Dominant, V) — الأكورد الثاني الذي سمعتموه — غالبًا عبر الكادنس السداسي الرباعي (Cadential 6/4). قارنوها مع ii°⁶: هناك الدرجة الثانية طبيعية، وهنا منخفضة.`,
    en:`A major triad built on lowered scale degree 2 (♭2) in ${k.en}, in first inversion with scale degree 4 in the bass. It is predominant harmony and normally moves to the dominant (V) — the second chord you heard — often through a cadential 6/4. Compare ii°⁶: there degree 2 is natural, here it is lowered.`,
    he:`שלישייה מז׳ורית (Major Triad) על הדרגה השנייה המונמכת (♭2) ב${k.he}, בהיפוך ראשון (1st Inversion): הבס (Bass) הוא הדרגה הרביעית. זו הרמוניה קדם־דומיננטית (Predominant) והיא עוברת בדרך כלל לדומיננטה (Dominant, V) — האקורד השני ששמעתם — לעיתים דרך קדנצה 6/4 (Cadential 6/4). השוו ל־ii°⁶: שם הדרגה השנייה טבעית, וכאן מונמכת.`})},
  supertonic:{roman:"ii°⁶",tones:[[4,-7],[6,-4],[2,2]],resolution:RESOLVE_TO_V,resolutionRoman:"V",
