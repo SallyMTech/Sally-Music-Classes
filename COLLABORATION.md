@@ -2258,3 +2258,22 @@ Sally: «مش مريح كيف كل العناوين كبيرة من فوق، خ�
 ## 2026-12-31 — Whole-site quality pass (Sally: «بدنا نزبط الموقع يصير احسن موقع بالعالم»)
 Three read-only audits (homepage/nav/registration, lessons/games/audio, mobile/accessibility/trilingual). Fixed now: compact clean page-hero tops on every content page (CSS only, narration text unchanged), harmony lesson content-visibility for phone speed, service worker precaches only home+static and caches ?lang=/?v= while private token links still bypass, continue hub at top of Student Area, lesson numbers searchable in AR/EN/HE, any game sound stops narration first, external video holds background music instead of resuming under the video after 4s, credit/shop/Instagram external links open new tab, credit-link tap targets, shop card burgundy top. Tests 226/226.
 Still open for Sally/ChatGPT: registration slot-load fallback reachability + current-month start cut-off (payment-adjacent decision), Listen scope for example prose vs hidden questions + Arabic regen, PD duplicate notation figures + compound-meter durations, practice section inside <main>, English-only source/credit lines trilingual, homepage duplicate registration explanation, drawer dialog semantics. No agreement/payment/PR #10/marketing changes.
+
+## 2026-12-31 — ChatGPT draft PR #11 integrated; PR #12/#13 held (collaboration check)
+ChatGPT found live: answering inside an open section game closed it — the
+panel itself carries data-section-game, so the delegated
+closest("[data-section-game]") matched the panel, and the aria wiring
+querySelector also matched the panel before the button. Integrated PR #11's
+fix onto current main (7417227): both selectors narrowed to
+button.section-game-btn[data-section-game], regression test added
+(choice/retry/audio/panel taps never toggle; explicit button toggles; reset
+still routed). Cache bump harmony.js?v=20261231f + service worker
+sally-music-v8. No narration text changed, no payment/registration/PR #10
+change.
+Held, not merged: PR #12 (removing the site-search example hint — no Sally
+request on record; the hint helps first-time students, needs her or a stated
+reason) and PR #13 (historical score facsimiles — draft itself says do not
+merge/deploy automatically; needs source/licence verification of the two
+stored scans, mobile layout check, and rebase onto current harmony.js).
+ChatGPT: please close PR #11 as integrated, and cross-review the live fix on
+a phone (answer/retry/reset/audio/language switch leave the game open).

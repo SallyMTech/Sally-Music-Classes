@@ -186,3 +186,54 @@ test("every section has a classical example: score+audio+explanation, original/p
     assert.match(block, /data-he="[^"]{40,}"/);
   }
 });
+
+test("section-game click delegation only toggles from its explicit button", () => {
+  // ChatGPT draft PR #11, integrated 2026-12-31: the panel itself has
+  // data-section-game, so a broad closest() matched it and any answer /
+  // retry / audio tap inside the open game closed the panel.
+  const start = js.indexOf('document.addEventListener("click", function (e) {\n    // The panel also has data-section-game.');
+  assert.ok(start >= 0);
+  const end = js.indexOf("\n  });", start);
+  assert.ok(end > start);
+  let listener;
+  const toggles = [];
+  const doc = { addEventListener(type, handler) {
+    assert.equal(type, "click");
+    listener = handler;
+  } };
+  new Function("document", "toggleSectionGame", js.slice(start, end + 6))(
+    doc, (button) => toggles.push(button)
+  );
+  const panel = { tag: "DIV" };
+  const open = { tag: "BUTTON" };
+  for (const action of ["choice", "retry", "audio", "panel"]) {
+    listener({ target: { closest(selector) {
+      if (selector === "[data-section-game]") return panel;
+      return null;
+    } } });
+    assert.equal(toggles.length, 0, action);
+  }
+  listener({ target: { closest(selector) {
+    if (selector === "[data-section-game]" ||
+        selector === "button.section-game-btn[data-section-game]") return open;
+    return null;
+  } } });
+  assert.deepEqual(toggles, [open]);
+  const resetPanel = { dataset: {}, querySelectorAll: () => [], querySelector: () => null };
+  const reset = { closest(selector) { return selector === ".section-game" ? resetPanel : null; } };
+  new Function("document", "toggleSectionGame", "updateSectionGame",
+    "requestAnimationFrame", "revealIfNeeded", "focusNoScroll",
+    js.slice(start, end + 6))(
+    doc, (button) => toggles.push(button), (p) => assert.equal(p, resetPanel),
+    () => {}, () => {}, () => {}
+  );
+  listener({ target: { closest(selector) {
+    if (selector === "[data-section-game]") return panel;
+    if (selector === "[data-section-game-reset]") return reset;
+    return null;
+  } } });
+  assert.equal(resetPanel.dataset.wrongStreak, "0");
+  assert.deepEqual(toggles, [open]);
+  // The aria wiring must also target the button, not the panel.
+  assert.ok(js.includes('button.section-game-btn[data-section-game="' + "' + id + '" + '"]'));
+});
