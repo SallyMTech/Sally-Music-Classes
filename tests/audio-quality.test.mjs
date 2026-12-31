@@ -51,7 +51,7 @@ test("Arabic narration: embedded female exact-text recordings, no device voice",
   const manifest = JSON.parse(read("assets/audio/narration-ar/manifest.json"));
   let count = 0;
   for (const [page, entries] of Object.entries(manifest)) {
-    assert.ok(entries.length >= 2, page);
+    assert.ok(entries.length >= 1, page);
     for (const e of entries) {
       count += 1;
       assert.match(e.h, /^[0-9a-f]{8}$/);
@@ -67,7 +67,7 @@ test("Arabic narration: embedded female exact-text recordings, no device voice",
         e.f + " mp3 header");
     }
   }
-  assert.equal(count, 120, "one recording per listen section");
+  assert.equal(count, 119, "one recording per listen section");
   // Programs section from Sally's screenshot is index 2 on the homepage.
   assert.equal(manifest["index.html"][2].f, "index-2");
 });

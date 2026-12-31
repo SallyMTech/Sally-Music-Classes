@@ -506,14 +506,15 @@ export function makeChordQuestion(level=1,rng=Math.random,avoid=null){
  let notes=q.steps.map(st=>60+root.semitone+st);
  if(inversion)notes=[...notes.slice(inversion),...notes.slice(0,inversion).map(n=>n+12)];
  const bass=NOTES.find(n=>n.semitone===((notes[0]%12)+12)%12);
- const label=lang=>`${root[lang]||root.en} ${q[lang]||q.en}`+(inversion?` — ${["","1st inversion","2nd inversion"][inversion]}`:"");
+ const INV={ar:["","الانقلاب الأول (1st Inversion)","الانقلاب الثاني (2nd Inversion)"],en:["","1st inversion","2nd inversion"],he:["","היפוך ראשון (1st Inversion)","היפוך שני (2nd Inversion)"]};
+ const label=lang=>`${root[lang]||root.en} ${q[lang]||q.en}`+(inversion?` — ${INV[lang]?INV[lang][inversion]:INV.en[inversion]}`:"");
  const choicesSet=new Set([rootId+quality+inversion]);
  const choices=[{id:rootId+quality+inversion,ar:label("ar"),en:label("en"),he:label("he")}];
  while(choices.length<4){
   const cq=pick(rng,CHORD_POOL[lv]),cr=pick(rng,CHORD_ROOTS[lv]),ci=lv===3?Math.floor(rng()*3):0;
   const id=cr+cq+ci;if(choicesSet.has(id))continue;choicesSet.add(id);
   const r2=NOTES.find(n=>n.id===cr),q2=CHORD_QUALITIES[cq];
-  const lab=lang=>`${r2[lang]||r2.en} ${q2[lang]||q2.en}`+(ci?` — ${["","1st inversion","2nd inversion"][ci]}`:"");
+  const lab=lang=>`${r2[lang]||r2.en} ${q2[lang]||q2.en}`+(ci?` — ${INV[lang]?INV[lang][ci]:INV.en[ci]}`:"");
   choices.push({id,ar:lab("ar"),en:lab("en"),he:lab("he")});}
  return {id:`chord-${Date.now()}-${++qCounter}`,game:"guess_chord",
   difficulty:lv<=2?"beginner":lv<=4?"medium":"advanced",level:lv,

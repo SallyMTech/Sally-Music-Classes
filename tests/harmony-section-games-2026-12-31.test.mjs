@@ -115,7 +115,7 @@ test("section-game behaviour: progress, stars, retry, review, saved best", () =>
   assert.match(js, /data-section-game-reset/); // play again
   assert.match(js, /wrongStreak >= 2/); // gentle review after 2 wrong
   assert.match(js, /aria-controls/);
-  assert.match(js, /panel\.hidden = !open/); // opens in place
+  assert.match(js, /panel\.hidden = false/); // opens in place; close keeps place via keepPlace
   // Worked-example guided/independent headings move into the game.
   assert.match(js, /h4\[data-stage="guided"\]/);
   // One delegated toggle for page + modal-clone buttons, and opening

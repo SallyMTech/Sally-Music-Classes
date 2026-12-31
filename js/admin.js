@@ -14,15 +14,41 @@ const lang=()=>["ar","en","he"].includes(document.documentElement.lang)?document
 const L=(ar,en,he)=>lang()==="he"?he:lang()==="en"?en:ar;
 const locale=()=>lang()==="he"?"he-IL":lang();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Plain trilingual messages for known action error codes; unknown
+// errors stay generic (no technical wording on the page).
+function actionError(error){
+ const m=String(error?.message||error||"");
+ const known={
+  bit_not_configured:L("احفظي رابط Bit الخاص أولًا من قسم «زر Bit الخاص» فوق، بعدين وافقي — هيك بيظهر الزر للطالب دغري.","Save your private Bit link first in the Private Bit button section above, then approve — the button then appears to the student right away.","שמרי תחילה את קישור ה-Bit הפרטי בחלק כפתור Bit פרטי למעלה, ואז אשרי — הכפתור יופיע לתלמיד/ה מיד."),
+  invalid_bit_url:L("الرابط مش صحيح — الصقي رابط Bit الكامل تبعك.","That link is not valid — paste your full Bit link.","הקישור אינו תקין — הדביקי את קישור ה-Bit המלא שלך."),
+  not_admin:L("هذا الحساب ليس حساب إدارة.","This account is not an admin account.","חשבון זה אינו חשבון ניהול."),
+  forbidden:L("هذا الحساب ليس حساب إدارة.","This account is not an admin account.","חשבון זה אינו חשבון ניהול."),
+  invalid_transition:L("هذا الطلب تغيّرت حالته من قبل — حدّثي الصفحة وشوفي حالته الحالية.","This request has already changed state — refresh the page to see its current state.","מצב הבקשה כבר השתנה — רענני את העמוד כדי לראות את מצבה הנוכחי."),
+  registration_not_found:L("ما لقينا هذا الطلب — حدّثي الصفحة.","We could not find this request — refresh the page.","לא מצאנו את הבקשה — רענני את העמוד."),
+  registration_expired:L("انتهت مهلة هذا الطلب.","This request has expired.","הבקשה פגה."),
+  slot_unavailable:L("هذا الموعد لم يعد متاحًا.","This time is no longer available.","המועד הזה כבר אינו זמין."),
+  not_approved:L("الطالب لسه مش موافق عليه.","The student is not approved yet.","התלמיד/ה עדיין לא אושר/ה.")};
+ for(const code of Object.keys(known))if(m.includes(code))return known[code];
+ return L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב.");}
 async function load(){
+ // Partial failure: render every section that loaded, name the ones
+ // that did not in plain words, and offer Refresh — never blank all.
+ const settle=p=>p.then(r=>r).catch(error=>({data:null,error}));
  const [{data:r,error:e1},{data:p,error:e2},{data:st,error:e3},{data:pr,error:e4},{data:wl,error:e5}]=await Promise.all([
-  sb.from("registrations").select("*,students(full_name,phone,email),slots(starts_at,ends_at)").order("created_at",{ascending:false}),
-  sb.from("payments").select("*,registrations(start_month,students(full_name),slots(starts_at))").order("period_month",{ascending:false}),
-  sb.from("students").select("*").order("full_name"),
-  sb.from("progress_entries").select("*,students(full_name)").order("lesson_date",{ascending:false}).limit(50),
-  sb.from("waitlist").select("*").order("created_at",{ascending:true})]);
- if(e1||e2||e3||e4||e5){$("dashMsg").innerHTML=`<div class="msg err">${L("ما قدرنا نحمّل الطلبات. حدّثي الصفحة وحاولي مرة تانية.","We could not load the requests. Refresh the page and try again.","לא הצלחנו לטעון את הבקשות. רענני את העמוד ונסי שוב.")}</div>`;return;}
- regs=r||[];students=st||[];cache={payments:p||[],waitlist:wl||[],progress:pr||[]};renderRegs();renderStats(p||[],wl||[]);
+  settle(sb.from("registrations").select("*,students(full_name,phone,email),slots(starts_at,ends_at)").order("created_at",{ascending:false})),
+  settle(sb.from("payments").select("*,registrations(start_month,students(full_name),slots(starts_at))").order("period_month",{ascending:false})),
+  settle(sb.from("students").select("*").order("full_name")),
+  settle(sb.from("progress_entries").select("*,students(full_name)").order("lesson_date",{ascending:false}).limit(50)),
+  settle(sb.from("waitlist").select("*").order("created_at",{ascending:true}))]);
+ const failed=[];
+ const sectionError=(ar,en,he)=>L(ar,en,he);
+ if(!e1){regs=r||[];renderRegs();}
+ else{failed.push(sectionError("طلبات التسجيل","registration requests","בקשות ההרשמה"));
+  $("regs").innerHTML=`<tr><td colspan="7">${L("ما قدرنا نحمّل طلبات التسجيل.","We could not load the registration requests.","לא הצלחנו לטעון את בקשות ההרשמה.")}</td></tr>`;}
+ if(!e3)students=st||[];else failed.push(sectionError("الطلاب","students","התלמידים"));
+ cache={payments:e2?cache.payments:(p||[]),waitlist:e5?cache.waitlist:(wl||[]),progress:e4?cache.progress:(pr||[])};
+ renderStats(cache.payments,cache.waitlist);
+ if(!e2){
  $("payments").innerHTML=(p||[]).map(x=>`<tr><td>${esc(x.registrations?.students?.full_name||"")}<br><span class="small">${L("الجمعة","Friday","יום שישי")} ${esc(String(x.registrations?.slots?.starts_at||"").slice(0,5))}</span></td><td>${esc(x.period_month)}${x.period_month===x.registrations?.start_month?L(" (أول دفعة — شهر البدء)"," (first payment — start month)"," (תשלום ראשון — חודש ההתחלה)"):""}</td>
   <td>${esc(x.registrations?.start_month||"")}</td><td>${esc(x.amount_ils)} ₪</td>
   <td>${x.status==="received"?L("تم الاستلام ✓","Received ✓","התקבל ✓"):L("مستحقة","Due","לתשלום")}</td>
@@ -30,15 +56,27 @@ async function load(){
   ||`<tr><td colspan="6">${L("لا دفعات بعد.","No payments yet.","אין תשלומים עדיין.")}</td></tr>`;
  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{if(!confirm(L("تأكيد استلام دفعة Bit؟","Confirm Bit payment received?","לאשר קבלת תשלום Bit?")))return;
   const{error}=await sb.rpc("admin_mark_payment_received",{p_payment_id:b.dataset.pay});
-  if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
+  if(error)alert(actionError(error));load();});
+ }else{failed.push(sectionError("الدفعات","payments","התשלומים"));
+  $("payments").innerHTML=`<tr><td colspan="6">${L("ما قدرنا نحمّل الدفعات.","We could not load the payments.","לא הצלחנו לטעון את התשלומים.")}</td></tr>`;}
+ if(!e5){
  $("waitlist").innerHTML=(wl||[]).map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.full_name)}</td>
   <td dir="ltr">${esc(w.phone)}</td><td>${esc(w.preferred_start_month||"")}</td>
   <td>${w.terms_agreed_at?`${L("وقّع ✓","Signed ✓","חתום ✓")} ${esc(new Date(w.terms_agreed_at).toLocaleDateString(locale()))}<br><button data-wsig="${w.id}">${L("عرض التوقيع","View signature","הצגת חתימה")}</button>` :L("لم يوقّع ✗","Not signed ✗","לא חתום ✗")}</td><td>${{waiting:L("بانتظار مكان","Waiting for a place","ממתין/ה למקום"),offered:L("انفتح مكان","A place opened","התפנה מקום"),removed:L("انشال","Removed","הוסר")}[w.status]||L("بانتظار مكان","Waiting for a place","ממתין/ה למקום")}</td></tr>`).join("")
   ||`<tr><td colspan="6">${L("قائمة الانتظار فارغة.","Waitlist is empty.","רשימת ההמתנה ריקה.")}</td></tr>`;
+ }else{failed.push(sectionError("قائمة الانتظار","the waitlist","רשימת ההמתנה"));
+  $("waitlist").innerHTML=`<tr><td colspan="6">${L("ما قدرنا نحمّل قائمة الانتظار.","We could not load the waitlist.","לא הצלחנו לטעון את רשימת ההמתנה.")}</td></tr>`;}
+ if(!e3&&!e4){
  $("progStudent").innerHTML=students.map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join("");
  $("progList").innerHTML=(pr||[]).length?(pr||[]).map(x=>`<div class="card"><strong>${esc(x.students?.full_name)}</strong>
   · ${esc(x.lesson_date)} ${x.focus?"· "+esc(x.focus):""}<p>${esc(x.notes)}</p>
-  ${x.practice_goal?`<p class="small">${L("هدف التمرين: ","Practice goal: ","יעד אימון: ")}${esc(x.practice_goal)}</p>`:""}</div>`).join(""):`<p class="small">${L("لا ملاحظات تقدّم بعد.","No progress notes yet.","אין הערות התקדמות עדיין.")}</p>`;}
+  ${x.practice_goal?`<p class="small">${L("هدف التمرين: ","Practice goal: ","יעד אימון: ")}${esc(x.practice_goal)}</p>`:""}</div>`).join(""):`<p class="small">${L("لا ملاحظات تقدّم بعد.","No progress notes yet.","אין הערות התקדמות עדיין.")}</p>`;
+ }else{if(e4)failed.push(sectionError("ملاحظات التقدّم","progress notes","הערות ההתקדמות"));
+  $("progList").innerHTML=`<p class="small">${L("ما قدرنا نحمّل ملاحظات التقدّم.","We could not load the progress notes.","לא הצלחנו לטעון את הערות ההתקדמות.")}</p>`;}
+ $("dashMsg").innerHTML=failed.length
+  ?`<div class="msg err">${L("ما قدرنا نحمّل: ","We could not load: ","לא הצלחנו לטעון: ")}${esc(failed.join(L("، ",", ","، ")))}. ${L("بقية الأقسام ظاهرة تحت.","The other sections are shown below.","שאר החלקים מופיעים למטה.")} <button type="button" id="dashRefresh">${L("تحديث","Refresh","רענון")}</button></div>`
+  :"";
+ const refreshBtn=$("dashRefresh");if(refreshBtn)refreshBtn.onclick=load;}
 function renderRegs(){
  const q=$("search").value.trim();
  const rows=regs.filter(r=>!q||JSON.stringify(r.students).includes(q));
@@ -56,22 +94,20 @@ function renderRegs(){
  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("الموافقة على الطالب وفتح دفع Bit له لمدة 24 ساعة؟","Approve the student and open Bit payment for 24 hours?","לאשר את התלמיד/ה ולפתוח תשלום Bit ל-24 שעות?")))return;
   b.disabled=true;const{error}=await sb.rpc("admin_approve_registration",{p_registration_id:b.dataset.approve});
-  if(error)alert(String(error.message).includes("bit_not_configured")
-   ?L("احفظي رابط Bit الخاص أولًا من قسم «زر Bit الخاص» فوق، بعدين وافقي — هيك بيظهر الزر للطالب دغري.","Save your private Bit link first in the Private Bit button section above, then approve — the button then appears to the student right away.","שמרי תחילה את קישור ה-Bit הפרטי בחלק כפתור Bit פרטי למעלה, ואז אשרי — הכפתור יופיע לתלמיד/ה מיד.")
-   :L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
+  if(error)alert(actionError(error));load();});
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("رفض الطلب وتحرير الموعد؟ لن يظهر للطالب أي دفع.","Reject the request and release the time? No payment will be shown to the student.","לדחות את הבקשה ולשחרר את המועד? לא יוצג לתלמיד/ה כל תשלום.")))return;
   b.disabled=true;const{error}=await sb.rpc("admin_reject_registration",{p_registration_id:b.dataset.reject});
-  if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
+  if(error)alert(actionError(error));load();});
  document.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("تأكيد استلام Bit وتثبيت التسجيل؟","Confirm Bit receipt and finalise registration?","לאשר קבלת Bit ולסיים את ההרשמה?")))return;
   b.disabled=true;
   const{error}=await sb.rpc("admin_confirm_registration",{p_registration_id:b.dataset.confirm});
-  if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});
+  if(error)alert(actionError(error));load();});
  document.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{
   if(!confirm(L("إلغاء التسجيل وتحرير الموعد؟","Cancel the registration and release the time?","לבטל את ההרשמה ולשחרר את המועד?")))return;
   b.disabled=true;const{error}=await sb.rpc("admin_cancel_registration",{p_registration_id:b.dataset.cancel});
-  if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));load();});}
+  if(error)alert(actionError(error));load();});}
 $("search").addEventListener("input",renderRegs);
 function showSetPassword(){
  $("loginCard").classList.add("hidden");
@@ -116,7 +152,7 @@ $("progForm").addEventListener("submit",async e=>{e.preventDefault();
  const{error}=await sb.from("progress_entries").insert({student_id:$("progStudent").value,
   lesson_date:$("progDate").value,focus:$("progFocus").value||null,
   notes:$("progNotes").value,practice_goal:$("progGoal").value||null});
- if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));else{e.target.reset();load();}});
+ if(error)alert(actionError(error));else{e.target.reset();load();}});
 
 function renderStats(payments,waitlist){
  const pending=regs.filter(r=>r.status==="pending_approval").length;

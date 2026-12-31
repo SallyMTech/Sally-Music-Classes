@@ -397,14 +397,14 @@ function newQuestion(){
  renderQuestion(false);}
 function choiceButtons(list){return list.map(c=>
  `<button type="button" class="choice" data-answer="${c.id}" ${answered||!listened?"disabled":""}>${c.label}</button>`).join("");}
-function staffSVG(midis,labels){
+function staffSVG(midis,labels,ariaLabel){
  const pos={C:28,D:29,E:30,F:31,G:32,A:33,B:34};
  const y=d=>150-d*4.5+126;
  const notes=midis.map((m,i)=>{const names=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
   const name=names[((m%12)+12)%12],letter=name[0],oct=Math.floor(m/12)-1;
   const d=oct*7+({C:0,D:1,E:2,F:3,G:4,A:5,B:6}[letter]);
   return {m,name,letter,oct,d,x:150+i*70,y:y(d)};});
- let out='<svg viewBox="0 0 420 190" role="img" aria-label="'+notes.map(n=>n.name+n.oct).join(" ")+'">';
+ let out='<svg viewBox="0 0 420 190" role="img" aria-label="'+(ariaLabel||notes.map(n=>n.name+n.oct).join(" "))+'">';
  out+='<rect x="4" y="4" width="412" height="182" rx="14" fill="#fffdf7"/>';
  [30,32,34,36,38].forEach(d=>{out+='<line x1="30" x2="390" y1="'+y(d)+'" y2="'+y(d)+'" class="notation-line"/>';});
  out+='<text x="36" y="92" font-size="44" class="notation-clef">𝄞</text>';
@@ -603,7 +603,7 @@ function buildAnswer(step,btn){
 renderLang();
 
 // --- Guess the Chord: new social harmony game (Sally 2026-12-31) ---
-let chord={level:1,round:0,scores:[0,0],duo:false,turn:0,q:null,answered:false,listened:false,avoid:null};
+let chord={level:1,round:0,scores:[0,0],duo:false,turn:0,q:null,answered:false,listened:false,avoid:null,history:[]};
 const CT={
  ar:{title:"احزروا الأكورد (Guess the Chord) 🎼",how:"أهلًا وسهلًا! العبوا لحالكم أو مع صديق/عائلة على نفس الجهاز: اسمعوا الأكورد، شوفوا نوتته، وخدوا دوركم بالحزر. بنبدأ بثلاثيات كبيرة وصغيرة سهلة وبنصعب لانقلابات وأكوردات سابعة وهارموني كروماتي. بدون محادثة وبدون معلومات شخصية.",solo:"لاعب واحد",duo:"لاعبان معًا",listen:"▶ اسمعوا الأكورد (Chord)",next:"الأكورد التالي ←",turn:(p,l,r)=>`دور اللاعب ${p} · المستوى ${l} من 5 · الجولة ${r} من 10`,score:(a,b,duo)=>duo?`اللاعب ١: ${a} · اللاعب ٢: ${b}`:`النقاط: ${a}`,done:(a,b,duo)=>duo?(a===b?"تعادل جميل! 🎉":`فاز اللاعب ${a>b?1:2}! 🎉`):"خلصتوا اللعبة! 🎉"},
  en:{title:"Guess the Chord 🎼",how:"Welcome! Play solo or with a friend/family on the same device: hear the chord, see its notation, and take turns guessing. We start with easy major/minor triads and grow to inversions, seventh chords and chromatic harmony. No chat, no personal data.",solo:"One player",duo:"Two players together",listen:"▶ Hear the chord",next:"Next chord →",turn:(p,l,r)=>`Player ${p}'s turn · Level ${l} of 5 · Round ${r} of 10`,score:(a,b,duo)=>duo?`Player 1: ${a} · Player 2: ${b}`:`Score: ${a}`,done:(a,b,duo)=>duo?(a===b?"A lovely tie! 🎉":`Player ${a>b?1:2} wins! 🎉`):"Game complete! 🎉"},
@@ -618,7 +618,7 @@ function renderChordLang(){if(!$("chordTitle")||typeof CT==="undefined")return;
 function startChordGame(){currentGame="guess_chord";session=null;
  $("gameCard").classList.add("hidden");$("runnerCard").classList.add("hidden");
  $("chordCard").classList.remove("hidden");
- chord={level:1,round:0,scores:[0,0],duo:chord.duo,turn:0,q:null,answered:false,listened:false,avoid:null};
+ chord={level:1,round:0,scores:[0,0],duo:chord.duo,turn:0,q:null,answered:false,listened:false,avoid:null,history:[]};
  renderChordLang();newChord();
  landOnQuestion($("chordTurn"),$("chordChoices"));}
 function newChord(){chord.round++;chord.level=Math.min(5,1+Math.floor((chord.round-1)/2));
@@ -627,13 +627,17 @@ function newChord(){chord.round++;chord.level=Math.min(5,1+Math.floor((chord.rou
  $("chordFeedback").innerHTML="";$("chordSummary").innerHTML="";renderChord();}
 function renderChord(){if(!chord.q)return;
  $("chordTurn").textContent=ct().turn(chord.turn+1,chord.level,chord.round)+" · "+ct().score(chord.scores[0],chord.scores[1],chord.duo);
- $("chordStaff").innerHTML=chord.answered?staffSVG(chord.q.notes):staffSVG(chord.q.notes,"? ? ?");
+ // Before answering, screen readers get a generic label only —
+ // never the note names that would leak the answer.
+ const staffAria={ar:"نوتة الأكورد (Chord) — اسمعوا واحزروا",en:"Chord notation — listen and guess",he:"תווי האקורד (Chord) — האזינו ונחשו"}[lang]||"Chord notation";
+ $("chordStaff").innerHTML=chord.answered?staffSVG(chord.q.notes):staffSVG(chord.q.notes,"? ? ?",staffAria);
  $("chordChoices").innerHTML=chord.q.choices.map(c=>
   `<button type="button" class="choice" data-chord="${c.id}" ${chord.answered||!chord.listened?"disabled":""}>${c[lang]||c.en}</button>`).join("");
  document.querySelectorAll("[data-chord]").forEach(b=>b.onclick=()=>answerChord(b.dataset.chord,b));
  $("chordNextBtn").classList.toggle("hidden",!chord.answered||chord.round>=10);}
 function answerChord(value,btn){if(chord.answered||!chord.listened)return;
  chord.answered=true;const ok=value===chord.q.answerId;
+ chord.history.push({ok,answer:chord.q.answer});
  if(ok)chord.scores[chord.turn]+=chord.level*10;
  const r=applyAnswer(progress,chord.q,ok);progress=r.progress;save();renderProfile();renderMap();
  document.querySelectorAll("[data-chord]").forEach(c=>{c.disabled=true;
@@ -644,8 +648,10 @@ function answerChord(value,btn){if(chord.answered||!chord.listened)return;
  if(chord.duo)chord.turn=1-chord.turn;
  renderChord();
  if(chord.round>=10){const stars=chord.scores[0]+chord.scores[1]>=150?3:chord.scores[0]+chord.scores[1]>=80?2:1;
-  $("chordSummary").innerHTML=`<div class="msg ok"><strong>${ct().done(chord.scores[0],chord.scores[1],chord.duo)}</strong> ${"★".repeat(stars)}${"☆".repeat(3-stars)}<br>${ct().score(chord.scores[0],chord.scores[1],chord.duo)}<br><button type="button" id="chordAgain">${t().playAgain}</button></div>`;
-  $("chordAgain").onclick=startChordGame;}}
+  const review=chord.history.map((h,i)=>(i+1)+". "+(h.ok?"✓":"✗")+" "+(h.answer[lang]||h.answer.en)).join(" · ");
+  $("chordSummary").innerHTML=`<div class="msg ok"><strong>${ct().done(chord.scores[0],chord.scores[1],chord.duo)}</strong> ${"★".repeat(stars)}${"☆".repeat(3-stars)}<br>${ct().score(chord.scores[0],chord.scores[1],chord.duo)}<br><strong>${t().review}:</strong> ${review}<br><button type="button" id="chordAgain">${t().playAgain}</button> <button type="button" id="chordNextGame">${t().nextGame}</button></div>`;
+  $("chordAgain").onclick=startChordGame;
+  $("chordNextGame").onclick=()=>{const ids=ISLANDS.map(i=>i.id);startGame(ids[(ids.indexOf("guess_chord")+1)%ids.length]);};}}
 $("chordPlayBtn").onclick=()=>{if(!chord.q)return;chord.listened=true;audio();stopPrompt();
  chord.q.notes.forEach((m,i)=>playMidi(m,i*.22,1.1));
  chord.q.notes.forEach(m=>playMidi(m,.95,1.4));renderChord();};

@@ -7,9 +7,9 @@ test('Whole-site quality 2026-12-31: clean tops, speed, audio, findability', () 
   assert.match(css, /article\.lesson\{content-visibility:auto/);
   assert.match(css, /\.image-credits a\{display:inline-flex;align-items:center;min-height:44px\}/);
   assert.match(sw, /var PAGES = \["\.\/", "index\.html"\];/);
-  assert.match(sw, /\(lang\|v\)=/);
+  assert.match(sw, /searchParams\.keys\(\)/);
   assert.ok(site.includes('students.insertBefore(hub'));
-  assert.ok(site.includes('Lesson numbers are searchable'));
+  assert.ok(site.includes('Numbers follow the Harmony lesson order'));
   assert.ok(games.includes('function startGameAudio()'));
   assert.ok(harmony.includes('hold("external-video")'));
   for (const f of ['arabic-music.html','classical-music.html','shop.html','index.html']) {
