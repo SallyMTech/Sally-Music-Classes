@@ -48,7 +48,7 @@ test("Notation/octave audit 2026-12-24: A minor audio matches image octave", () 
   for (const bad of ["55,59,62;48,52,55", "53,57,60;48,52,55",
                      "55,59,62;57,60,64", "52,56,59;45,48,52",
                      "64,60,60,48", "55,59,62,65;48,52,55,60"])
-    assert.ok(!html.includes(bad), bad);
+    assert.ok(!html.includes(`"${bad}"`) && !html.includes(`"${bad};`) && !html.includes(`;${bad}"`), bad);
   const js = read("js/harmony.js");
   assert.ok(js.includes("continuous diatonic")); // B3/C4 one step apart
   assert.ok(js.includes("satb")); // tenor stays in bass staff

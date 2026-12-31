@@ -13,7 +13,7 @@ test('legal: pinned supabase, synthesized PD music only',()=>{assert.ok(read('js
 test('listen TTS + harmony modal, no large piano picture',()=>{const l=read('js/listen.js');
  for(const ok of ['speechSynthesis','ar-SA','en-US','he-IL','data-listen-pause','data-listen-stop'])assert.ok(l.includes(ok),ok);
  for(const p of ['index.html','harmony.html','arabic-music.html','privacy.html'])assert.ok(read(p).includes('js/listen.js'),p);
- const h=read('js/harmony.js');assert.ok(h.includes('harmony-modal'));assert.ok(!h.includes('scrollIntoView'));
+ const h=read('js/harmony.js');assert.ok(h.includes('harmony-modal'));assert.ok(h.includes('panel.scrollIntoView')); // tap fix: game scrolls into view
  const i=read('index.html'),css=read('css/styles.css');for(const bad of ['Konzerthaus','Jorge Royan','piano-band','Grand%20piano'])assert.ok(!i.includes(bad),bad);assert.ok(!css.includes('piano-band'));});
 test('UX QA: skip links, viewport, alt, touch targets',()=>{for(const p of ['index.html','admin.html','games.html','harmony.html','privacy.html']){const s=read(p);assert.ok(s.includes('class="skip"'),p);assert.ok(s.includes('viewport'),p);assert.ok(!/<img(?![^>]*alt=)/.test(s),p)}assert.ok(read('css/styles.css').includes('min-height:44px'))});
 
@@ -29,7 +29,7 @@ test('TTS default speed 1.2x with speed control',()=>{const l=read('js/listen.js
 
 test('headings in side לשונית on every public page, minimalist kept (Sally 2026-12-21)',()=>{
  const pages=['index.html','arabic-music.html','classical-music.html','knowledge.html','harmony.html','bagrut.html','games.html','privacy.html'];
- const titles=['الرئيسية','عن سالي','البرامج','التسجيل','منطقة الطلاب','الموسيقى العربية (Arabic Music)','الموسيقى الكلاسيكية (Classical Music)','تعليم البيانو (Piano Education)','موسوعة الموسيقى (Music Knowledge)','الهارموني (Harmony)','تحضير البجروت (Bagrut Prep)','عالم سالي الموسيقي (Sally Music World)','المتجر'];
+ const titles=['الرئيسية','عن سالي','البرامج','التسجيل','منطقة الطلاب','الموسيقى العربية (Arabic Music)','الموسيقى الكلاسيكية (Classical Music)','تعليم البيانو (Piano Education)','موسوعة الموسيقى (Music Knowledge)','الهارموني وقيادة الأصوات (Harmony and Voice Leading)','تحضير البجروت (Bagrut Prep)','عالم سالي الموسيقي (Sally Music World)','المتجر'];
  for(const p of pages){const s=read(p);const nav=s.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)[0];
   const labels=[...nav.matchAll(/data-ar="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(labels,titles,p);

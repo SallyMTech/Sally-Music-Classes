@@ -568,13 +568,15 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     "lesson-added-dissonance","lesson-other-chromatic",
     "lesson-chromatic-large","lesson-keyboard-reduction","youtube-examples"];
   var SG = {
-    title:{ar:"🎮 لعبة هذا القسم: هل فهمتم؟",en:"🎮 This section's game: did you understand?",he:"🎮 משחק החלק הזה: הבנתם?"},
-    intro:{ar:"ثلاثة أسئلة عن هذا القسم فقط، من الأسهل إلى الأصعب. الغلط يشرح السبب ويمكنكم المحاولة مجددًا بدون عقاب.",
-      en:"Three questions about this section only, easiest to hardest. A mistake explains why and you can retry with no penalty.",
-      he:"שלוש שאלות על החלק הזה בלבד, מהקל לקשה. טעות מסבירה למה ואפשר לנסות שוב בלי עונש."},
+    title:{ar:"🎮 Games of Harmony and Music Theory: هل فهمتم؟",en:"🎮 Games of Harmony and Music Theory: did you understand?",he:"🎮 Games of Harmony and Music Theory: הבנתם?"},
+    intro:{ar:"خمسة أسئلة عن هذا القسم فقط، من الأسهل إلى الأصعب. إذا أخطأتم يظهر الغلط والحل الصح وليش، ويمكنكم المحاولة مجددًا بدون عقاب.",
+      en:"Five questions about this section only, easiest to hardest. A mistake shows the mistake, the correct solution and why, and you can retry with no penalty.",
+      he:"חמש שאלות על החלק הזה בלבד, מהקל לקשה. טעות מציגה את הטעות, הפתרון הנכון ולמה, ואפשר לנסות שוב בלי עונש."},
     levels:[{ar:"السؤال 1 · تسخين",en:"Question 1 · Warm-up",he:"שאלה 1 · חימום"},
       {ar:"السؤال 2 · تطبيق",en:"Question 2 · Apply it",he:"שאלה 2 · יישום"},
-      {ar:"السؤال 3 · تحدّي",en:"Question 3 · Challenge",he:"שאלה 3 · אתגר"}],
+      {ar:"السؤال 3 · تطبيق أكثر",en:"Question 3 · Apply more",he:"שאלה 3 · יישום נוסף"},
+      {ar:"السؤال 4 · تحدّي",en:"Question 4 · Challenge",he:"שאלה 4 · אתגר"},
+      {ar:"السؤال 5 · تحدّي أخير",en:"Question 5 · Final challenge",he:"שאלה 5 · אתגר אחרון"}],
     progress:{ar:"أُجيب صحيحًا",en:"answered correctly",he:"נענו נכון"},
     firstTry:{ar:"من أول محاولة",en:"first try",he:"בניסיון ראשון"},
     best:{ar:"أفضل نتيجة محفوظة",en:"saved best",he:"התוצאה הטובה ביותר"},
@@ -629,7 +631,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     }
     qs.forEach(function (q, i) {
       var lab = q.querySelector(".section-game-level");
-      if (lab) lab.textContent = SG.levels[Math.min(i, 2)][lang()];
+      if (lab) lab.textContent = SG.levels[Math.min(i, SG.levels.length - 1)][lang()];
     });
     var summary = panel.querySelector(".section-game-summary");
     if (summary) {
@@ -637,9 +639,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       if (reset) reset.textContent = SG.reset[lang()];
       var text = summary.querySelector(".section-game-summary-text");
       if (correct === qs.length && qs.length) {
-        text.textContent = firstTry >= 3 ? SG.done3[lang()]
-          : firstTry === 2 ? SG.done2[lang()]
-          : firstTry === 1 ? SG.done1[lang()] : SG.done0[lang()];
+        text.textContent = firstTry >= qs.length ? SG.done3[lang()]
+          : firstTry >= Math.ceil(qs.length * 0.6) ? SG.done2[lang()]
+          : firstTry >= 1 ? SG.done1[lang()] : SG.done0[lang()];
         summary.classList.remove("hidden");
         saveSectionGame(panel.dataset.sectionGame, firstTry, qs.length);
       } else if (wrongStreak >= 2) {
@@ -679,7 +681,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         panel.append(prev);
       var lab = document.createElement("p");
       lab.className = "section-game-ui section-game-level";
-      lab.textContent = SG.levels[Math.min(i, 2)][lang()];
+      lab.textContent = SG.levels[Math.min(i, SG.levels.length - 1)][lang()];
       q.prepend(lab);
       panel.append(q);
     });
@@ -693,35 +695,37 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     if (btn) {
       btn.setAttribute("aria-expanded", "false");
       btn.setAttribute("aria-controls", panel.id);
-      btn.addEventListener("click", function () {
-        var open = panel.hidden;
-        panel.hidden = !open;
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) {
-          updateSectionGame(panel);
-          var title = panel.querySelector(".section-game-title");
-          if (title) title.focus();
-        }
-      });
     }
     updateSectionGame(panel);
   });
+  function toggleSectionGame(openBtn) {
+    var root = openBtn.closest(".harmony-modal-card") ||
+      openBtn.closest("article, section") || document;
+    var panel = root.querySelector(".section-game");
+    if (!panel && openBtn.getAttribute("aria-controls"))
+      panel = document.getElementById(openBtn.getAttribute("aria-controls"));
+    if (!panel) return;
+    var open = panel.hidden;
+    panel.hidden = !open;
+    openBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      updateSectionGame(panel);
+      // The panel lives where the questions were, far above this
+      // end-of-section button; on a phone the tap looked dead
+      // because the game opened off-screen. Bring it to the tap.
+      var reduce = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      var title = panel.querySelector(".section-game-title");
+      if (title) {
+        title.setAttribute("tabindex", "-1");
+        try { title.focus({ preventScroll: true }); } catch (err) { title.focus(); }
+      }
+    }
+  }
   document.addEventListener("click", function (e) {
     var openBtn = e.target.closest("[data-section-game]");
-    if (openBtn && openBtn.closest(".harmony-modal")) {
-      var root = openBtn.closest(".harmony-modal-card") || document;
-      var mp = root.querySelector(".section-game");
-      if (mp) {
-        mp.hidden = !mp.hidden;
-        openBtn.setAttribute("aria-expanded", mp.hidden ? "false" : "true");
-        if (!mp.hidden) {
-          updateSectionGame(mp);
-          var mTitle = mp.querySelector(".section-game-title");
-          if (mTitle) { mTitle.setAttribute("tabindex", "-1"); mTitle.focus(); }
-        }
-      }
-      return;
-    }
+    if (openBtn) { toggleSectionGame(openBtn); return; }
     var resetBtn = e.target.closest("[data-section-game-reset]");
     if (!resetBtn) return;
     var panel = resetBtn.closest(".section-game");
@@ -735,7 +739,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         b.setAttribute("aria-pressed", "false");
       });
       var fb = q.querySelector(".harmony-feedback");
-      if (fb) { fb.textContent = ""; fb.classList.add("hidden"); }
+      if (fb) { fb.innerHTML = ""; fb.classList.add("hidden"); }
       var retry = q.querySelector("[data-retry]");
       if (retry) retry.classList.add("hidden");
     });
@@ -778,7 +782,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         b.setAttribute("aria-pressed", "false");
       });
       var rfb = rq.querySelector(".harmony-feedback");
-      rfb.textContent = ""; rfb.classList.add("hidden");
+      rfb.innerHTML = ""; rfb.classList.add("hidden");
       retryBtn.classList.add("hidden");
       var first = rq.querySelector("[data-choice]");
       if (first) first.focus();
@@ -807,12 +811,31 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         b.classList.add("choice-right");
       else if (!right && b === btn) b.classList.add("choice-wrong");
     });
-    fb.textContent = (right
-      ? (lang() === "he" ? "נכון. " : lang() === "en" ? "Correct. " : "صحيح. ")
-      : (lang() === "he" ? "לא בדיוק — הנה ההסבר, ואז נסו שוב. "
-         : lang() === "en" ? "Not quite — here is why, then try again. "
-         : "ليس تمامًا — إليكم السبب، ثم حاولوا مجددًا. "))
-      + (fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar"));
+    var FB = {
+      ar: { ok: "صحيح ✅", mistake: "الغلط", correct: "الحل الصح", why: "ليش" },
+      en: { ok: "Correct ✅", mistake: "The mistake", correct: "Correct solution", why: "Why" },
+      he: { ok: "נכון ✅", mistake: "הטעות", correct: "הפתרון הנכון", why: "למה" }
+    }[lang()];
+    var esc = function (t) {
+      return String(t || "").replace(/[&<>"]/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+      });
+    };
+    var choiceText = function (b) {
+      return b ? (b.getAttribute("data-" + lang()) || b.textContent.trim()) : "";
+    };
+    var correctBtn = Array.from(q.querySelectorAll("[data-choice]"))
+      .find(function (b) { return Number(b.getAttribute("data-choice")) === answer; });
+    var whyText = fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar");
+    fb.innerHTML =
+      (right
+        ? '<span class="fb-line fb-ok"><strong>' + esc(FB.ok) + "</strong></span>"
+        : '<span class="fb-line fb-mistake"><strong>' + esc(FB.mistake) + ":</strong> " +
+          esc(choiceText(btn)) + "</span>") +
+      '<span class="fb-line fb-correct"><strong>' + esc(FB.correct) + ":</strong> " +
+      esc(choiceText(correctBtn)) + "</span>" +
+      '<span class="fb-line fb-why"><strong>' + esc(FB.why) + ":</strong> " +
+      esc(whyText) + "</span>";
     fb.classList.remove("hidden");
     var retry = q.querySelector("[data-retry]");
     if (retry) retry.classList.remove("hidden");

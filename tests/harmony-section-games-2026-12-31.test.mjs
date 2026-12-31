@@ -7,6 +7,7 @@ const html = read("harmony.html");
 const js = read("js/harmony.js");
 const listen = read("js/listen.js");
 const css = read("css/styles.css");
+const site = read("js/site.js");
 
 // Sally, 2026-12-31: «بدي بعد كل قسم كباس واحد اكمل الاسئلة ويطب لعبة
 // عن القسم نتاكد اذا الشخص فهم» — after every Harmony section, ONE
@@ -59,14 +60,14 @@ test("every Harmony section ends with exactly one «أكمل الأسئلة» bu
   }
 });
 
-test("every Harmony section game has 3 trilingual explained questions", () => {
+test("every Harmony section game has 5 trilingual explained questions", () => {
   let total = 0;
   let added = 0;
   let addedPlay = 0;
   for (const id of SECTIONS) {
     const body = sectionBody(id);
     const chunks = body.split(/<div class="harmony-q/).slice(1);
-    assert.equal(chunks.length, 3, id + " has a 3-question game");
+    assert.equal(chunks.length, 5, id + " has a 5-question game");
     for (const chunk of chunks) {
       total++;
       const answer = chunk.match(/^\s*(?:section-game-added")?\s*data-answer="(\d+)"/) ||
@@ -100,9 +101,9 @@ test("every Harmony section game has 3 trilingual explained questions", () => {
       }
     }
   }
-  assert.equal(total, 117); // 39 sections x 3 questions
-  assert.equal(added, 49); // new questions added 2026-12-31
-  assert.equal(addedPlay, 39); // most new questions show notation + audio
+  assert.equal(total, 195); // 39 sections x 5 questions (Sally asked for more)
+  assert.equal(added, 127); // 49 + 78 more added after Sally iPhone feedback
+  assert.ok(addedPlay >= 70, "most added questions show notation + audio: " + addedPlay);
 });
 
 test("section-game behaviour: progress, stars, retry, review, saved best", () => {
@@ -117,10 +118,22 @@ test("section-game behaviour: progress, stars, retry, review, saved best", () =>
   assert.match(js, /panel\.hidden = !open/); // opens in place
   // Worked-example guided/independent headings move into the game.
   assert.match(js, /h4\[data-stage="guided"\]/);
-  // Modal clone button toggles its own cloned panel.
-  assert.match(js, /openBtn\.closest\("\.harmony-modal"\)/);
-  // Answers lock once correct and wrong answers explain without
-  // revealing the correct choice.
+  // One delegated toggle for page + modal-clone buttons, and opening
+  // scrolls the panel to the tap (Sally iPhone: game opened far above
+  // the end-of-section button and looked dead).
+  assert.match(js, /function toggleSectionGame/);
+  assert.match(js, /panel\.scrollIntoView/);
+  assert.match(readFileSync("css/styles.css", "utf8"), /scroll-margin-top:110px/);
+  assert.match(css, /touch-action:manipulation/);
+  // Feedback explains mistake + correct solution + why, 3 languages.
+  for (const label of ["الغلط", "الحل الصح", "ليش", "The mistake",
+                       "Correct solution", "Why", "הטעות", "הפתרון הנכון", "למה"])
+    assert.ok(js.includes(label), label);
+  assert.match(js, /fb-mistake/);
+  assert.match(js, /fb-correct/);
+  assert.match(js, /fb-why/);
+  // Answers lock once correct; wrong answers now show the mistake,
+  // the correct solution and why (Sally explicitly asked for this).
   assert.match(js, /answeredRight === "1"\) return/);
   assert.match(css, /\.section-game-btn\{/);
   assert.match(css, /\.section-game\[hidden\]\{display:none\}/);
@@ -143,4 +156,33 @@ test("section games keep narration exact and Sally's naming rules", () => {
   // Standalone Key/Time Signature games are still there.
   assert.ok(html.includes('id="game-key-signature"'));
   assert.ok(html.includes('id="game-time-signature"'));
+});
+
+test("Sally naming: Harmony and Voice Leading / Games of Harmony and Music Theory", () => {
+  // Explanation is titled «Harmony and Voice Leading» (Sally), never
+  // «Classical Harmony»; the games are only «Games of Harmony and
+  // Music Theory», never «ألعاب الهارموني» / "Harmony games".
+  assert.ok(html.includes("<title>Harmony and Voice Leading — Sally Music Classes</title>"));
+  assert.ok(html.includes('data-en="Harmony and Voice Leading"'));
+  assert.ok(site.includes('"Harmony and Voice Leading"'));
+  assert.ok(js.includes("Games of Harmony and Music Theory"));
+  assert.ok(html.includes("Games of Harmony and Music Theory"));
+  assert.ok(site.includes("Games of Harmony and Music Theory"));
+  for (const bad of ["Classical Harmony", "ألعاب الهارموني", "Harmony games",
+                     "Harmony Games", "משחקי הרמוניה", "لعبة هذا القسم"])
+    for (const src of [html, js, site])
+      assert.ok(!src.includes(bad), bad);
+});
+
+test("every section has a classical example: score+audio+explanation, original/public-domain only", () => {
+  const blocks = html.match(/class="classical-example section-game-added"/g) || [];
+  assert.equal(blocks.length, 39);
+  const parts = html.split(/class="classical-example section-game-added"/).slice(1);
+  for (const part of parts) {
+    const block = part.slice(0, part.indexOf("</div>"));
+    assert.match(block, /data-notation-play="/);
+    assert.match(block, /data-ar="[^"]{40,}"/);
+    assert.match(block, /data-en="[^"]{40,}"/);
+    assert.match(block, /data-he="[^"]{40,}"/);
+  }
 });

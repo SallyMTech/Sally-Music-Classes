@@ -914,12 +914,12 @@ footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible
 @media print{.site-search{display:none}}
 
 /* One «أكمل الأسئلة» button per Harmony section (Sally, 2026-12-31):
-   opens that section's 3-question understanding game in place. */
-.section-game-btn{display:block;width:100%;margin:1.2rem 0 .4rem;padding:.9rem 1.2rem;
+   opens that section's 5-question understanding game in place. */
+.section-game-btn{display:block;width:100%;margin:1.2rem 0 .4rem;padding:.9rem 1.2rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:1;
   border:0;border-radius:999px;background:var(--burgundy);color:var(--cream);
   font:inherit;font-size:1.08rem;font-weight:800;cursor:pointer;min-height:52px}
 .section-game-btn:hover,.section-game-btn:focus-visible{background:#4a1825}
-.section-game{border:2px solid var(--gold-soft);border-radius:18px;background:#fffaf1;
+.section-game{border:2px solid var(--gold-soft);border-radius:18px;background:#fffaf1;scroll-margin-top:110px;
   padding:1rem 1.1rem;margin:1rem 0}
 .section-game[hidden]{display:none}
 .section-game-head{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between}
@@ -932,3 +932,12 @@ footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible
 .section-game-level{font-weight:800;color:var(--burgundy);margin:.2rem 0}
 @media (prefers-reduced-motion:reduce){.section-game-progress>span{transition:none}}
 @media print{.section-game-btn,.section-game{display:none!important}}
+
+/* Structured game feedback: mistake / correct solution / why */
+.harmony-feedback .fb-line{display:block;margin:.25rem 0;line-height:1.65}
+.harmony-feedback .fb-mistake{color:#8f1d16}
+.harmony-feedback .fb-correct{color:#14532d}
+.harmony-feedback .fb-ok{color:#14532d}
+.harmony-choices button{min-height:48px;touch-action:manipulation}
+.classical-example{border:2px solid #c9a227;background:#fff8ec;border-radius:14px;padding:14px 16px;margin:16px 0}
+.classical-example h4{margin:0 0 8px;color:#5c1220}

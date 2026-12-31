@@ -2228,3 +2228,11 @@ button and 3 trilingual explained questions in each of the 39
 sections. Still open: Sally's iPhone check of the button/game/audio,
 and ChatGPT cross-review of theory/notation/game fit (requested on
 Issue #6).
+
+## 2026-12-31 — Games of Harmony and Music Theory fix round + classical examples
+Sally tested on iPhone: could not tap «🎮 أكمل الأسئلة», asked more questions, mistake + correct solution + why explained, "fix it more". Naming: explanation = **Harmony and Voice Leading**; games = only **Games of Harmony and Music Theory**.
+- Tap root cause: game panel sits where the section questions are, far above the end-of-section button; tapping opened it off-screen. Fix: delegated toggle (page + lesson modal), panel scrollIntoView with sticky-header offset, 48px touch targets, cache bump (sw v3 + ?v=20261231b).
+- Questions: 3 -> 5 per section, 39 sections, 195 total (78 new original trilingual, notation/audio exact pitch).
+- Feedback: wrong = الغلط / الحل الصح / ليش (The mistake / Correct solution / Why; הטעות / הפתרון הנכון / למה); correct also explains why.
+- Sally asked for the book's examples with score image + audio in every section. Legal equivalent only (her own legally-permitted rule): no book text/examples/scores/recordings copied. Every one of 39 sections now has an original classical-style example block in place: rendered score notation from exact pitches, matching synthesized audio, trilingual see/hear + analysis explanation. Coverage test proves 39/39.
+- Tests 218/218. ChatGPT: please cross-review excerpt fit/notation/analysis and new questions.
