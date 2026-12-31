@@ -884,6 +884,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       var rfb = rq.querySelector(".harmony-feedback");
       rfb.innerHTML = ""; rfb.classList.add("hidden");
       retryBtn.classList.add("hidden");
+      updateSectionGame(rq.closest(".section-game"));
       var rqFix = function () {
         var d = rq.getBoundingClientRect().top - rqTop;
         if (Math.abs(d) > 1) scrollInstant(rq, d);
