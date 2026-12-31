@@ -36,8 +36,8 @@ test('Arabic dynamic text: exact recording or honest refusal, never device/male'
   // and the message says why and what to do.
   assert.ok(listen.includes('mode: lang() === "ar" ? "embedded" : "device"'));
   assert.ok(listen.includes('var exactOnly = true;'));
-  assert.ok(listen.includes('سكّروا الجزء المفتوح وجرّبوا مرة تانية'));
-  assert.ok(listen.includes('ما بيطابقه بالضبط'));
+  assert.ok(listen.includes('يرجى إغلاق الجزء المفتوح والمحاولة مرة أخرى'));
+  assert.ok(listen.includes('لا يطابق النص تمامًا'));
 });
 
 test('female voice: known unnamed Chrome English voice accepted, no male fallback', () => {

@@ -18,19 +18,19 @@ function renderPaymentSummary(){
   ?`<strong>התשלום הנדרש:</strong> <strong>₪450 לחודש</strong> מ<strong>${monthName(p.firstDueMonth)}</strong> עד <strong>סוף יוני 2027</strong> — <strong>${p.monthsCount} חודשים, סך הכול ₪${p.totalTuitionIls.toLocaleString("he-IL")}</strong>, זכאות ל<strong>${p.lessonsEntitlement} שיעורים</strong>. התשלום הראשון בתחילת חודש ההתחלה, ולאחר מכן ב-1 בכל חודש — ב-Bit רק לאחר אישור סאלי והחתימה.`
   :en()
   ?`<strong>Required payment:</strong> <strong>\u20aa450/month</strong> from <strong>${monthName(p.firstDueMonth)}</strong> through <strong>June 2027</strong> \u2014 <strong>${p.monthsCount} months, total \u20aa${p.totalTuitionIls.toLocaleString("en")}</strong>, entitlement <strong>${p.lessonsEntitlement} lessons</strong>. First payment due at the beginning of your start month, then on the 1st of each month \u2014 by Bit only after Sally approves and you sign.`
-  :`<strong>الدفع المطلوب:</strong> <strong>450 شيكل شهريًا</strong> من <strong>${monthName(p.firstDueMonth)}</strong> حتى <strong>يونيو 2027</strong> \u2014 <strong>${p.monthsCount} أشهر، المجموع ${p.totalTuitionIls.toLocaleString("ar")} شيكل</strong>، والاستحقاق <strong>${p.lessonsEntitlement} درسًا</strong>. أول دفعة في بداية شهر البدء، ثم في الأول من كل شهر \u2014 والدفع عبر Bit فقط بعد موافقة سالي والتوقيع.`;}
+  :`<strong>الرسوم الشهرية:</strong> <strong>450 شيكلًا شهريًا</strong> من <strong>${monthName(p.firstDueMonth)}</strong> حتى <strong>يونيو 2027</strong> \u2014 <strong>${p.monthsCount} أشهر، المجموع ${p.totalTuitionIls.toLocaleString("ar")} شيكلًا</strong>، وتشمل <strong>${p.lessonsEntitlement} درسًا</strong>. تُدفع الدفعة الأولى في بداية شهر البدء، ثم في الأول من كل شهر \u2014 والدفع عبر Bit فقط بعد موافقة سالي والتوقيع.`;}
 $("startMonth").addEventListener("change",renderPaymentSummary);
 renderPaymentSummary();
 function renderSlots(avail){
  // DB returns ONLY earliest two bookable slots (contiguous filling), or a
  // waitlist flag when all five are full. Full Friday table is never shown.
  if(avail?.some(x=>x.waitlist_open)){waitlistMode=true;selectedSlot=null;
-  $("slots").innerHTML=`<div class="msg warn">${L("جميع مواعيد الجمعة محجوزة حاليًا. املأوا بياناتكم للانضمام إلى قائمة الانتظار — لا يُطلب أي دفع عبر Bit لقائمة الانتظار.","All Friday times are currently booked. Fill in your details to join the waitlist — no Bit payment is requested for the waitlist.","כל מועדי יום שישי תפוסים כרגע. מלאו את פרטיכם כדי להצטרף לרשימת ההמתנה — לא נדרש תשלום ב-Bit עבור רשימת ההמתנה.")}</div>`;
+  $("slots").innerHTML=`<div class="msg warn">${L("جميع مواعيد يوم الجمعة محجوزة حاليًا. يسعدنا أن تتركوا بياناتكم للانضمام إلى قائمة الانتظار، وسنتواصل معكم عند توفّر موعد. لا يُطلب أي دفع لقائمة الانتظار.","All Friday times are currently booked. Fill in your details to join the waitlist — no Bit payment is requested for the waitlist.","כל מועדי יום שישי תפוסים כרגע. מלאו את פרטיכם כדי להצטרף לרשימת ההמתנה — לא נדרש תשלום ב-Bit עבור רשימת ההמתנה.")}</div>`;
   $("submitBtn").textContent=L("الانضمام إلى قائمة الانتظار","Join the waitlist","הצטרפות לרשימת ההמתנה");return;}
  waitlistMode=false;$("submitBtn").textContent=L("إرسال طلب التسجيل لموافقة سالي","Send registration request for Sally's approval","שליחת בקשת הרשמה לאישור סאלי");
  if(!avail){$("slots").innerHTML=`<div class="msg warn" aria-live="polite">${L("جارٍ تحميل المواعيد المتاحة…","Loading available times…","טוען מועדים פנויים…")}</div>`;return;}
  const visible=avail.filter(x=>x.available&&SLOTS.some(s=>s.id===x.slot_id)).slice(0,2);
- if(!visible.length){$("slots").innerHTML=`<div class="msg warn">${L("لا مواعيد متاحة للعرض حاليًا. حاولوا لاحقًا أو تواصلوا مع سالي.","No times are available to show right now. Please try later or contact Sally.","אין מועדים פנויים להצגה כרגע. נסו מאוחר יותר או פנו לסאלי.")}</div>`;return;}
+ if(!visible.length){$("slots").innerHTML=`<div class="msg warn">${L("لا تظهر مواعيد متاحة حاليًا. يرجى المحاولة لاحقًا، أو التواصل مع سالي، ويسعدنا مساعدتكم.","No times are available to show right now. Please try later or contact Sally.","אין מועדים פנויים להצגה כרגע. נסו מאוחר יותר או פנו לסאלי.")}</div>`;return;}
  $("slots").innerHTML=visible.map(a=>{const s=SLOTS.find(x=>x.id===a.slot_id);
   return `<button type="button" class="slot" role="radio" aria-checked="${selectedSlot===s.id}"
    data-slot="${s.id}">${L("الجمعة","Friday","יום שישי")}<br><strong>${s.start}–${s.end}</strong><br>
@@ -90,7 +90,7 @@ function openAgreement(){
  const viewer=$("agreementViewer");
  renderAgreement();viewer.classList.remove("hidden");
  agreementOpened=true;clearFieldError("openAgreementBtn");
- $("agreementOpenedMsg").textContent=L("✓ فُتحت الاتفاقية — اقرأوها كاملة ثم اكتبوا الموافقة ووقّعوا بالأسفل.",
+ $("agreementOpenedMsg").textContent=L("✓ فُتحت الاتفاقية — يرجى قراءتها كاملة، ثم كتابة الموافقة والتوقيع في الأسفل.",
   "✓ Agreement opened — read it fully, then type your agreement and sign below.",
   "✓ ההסכם נפתח — קראו אותו במלואו, ולאחר מכן כתבו את הסכמתכם וחתמו למטה.");
  viewer.scrollIntoView({behavior:"smooth"});}
@@ -140,15 +140,15 @@ function agreementRpcParams(a){return {
  p_signature_png_base64:a.signaturePngBase64,
  p_signature_strokes:a.signatureStrokes};}
 const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
- ?L("يجب فتح الاتفاقية وقراءتها داخل الموقع أولًا — بدون ذلك لا يمكن التسجيل.","You must open and read the agreement inside the site first — registration is impossible without it.","יש לפתוח ולקרוא את ההסכם בתוך האתר תחילה — ללא זאת לא ניתן להירשם.")
+ ?L("يرجى فتح الاتفاقية وقراءتها داخل الموقع أولًا، فهي خطوة ضرورية لإتمام التسجيل.","You must open and read the agreement inside the site first — registration is impossible without it.","יש לפתוח ולקרוא את ההסכם בתוך האתר תחילה — ללא זאת לא ניתן להירשם.")
  :errors.includes("typedAgreement")
- ?L("اكتبوا «أنا موافق» أو «אני מאשר/ת» للموافقة على الاتفاقية.","Type \u00abأنا موافق\u00bb or \u00abאני מאשר/ת\u00bb to agree to the agreement.","כתבו «אני מאשר/ת» או «أنا موافق» כדי לאשר את ההסכם.")
+ ?L("يرجى كتابة «أنا موافق» أو «אני מאשר/ת» للموافقة على الاتفاقية.","Type \u00abأنا موافق\u00bb or \u00abאני מאשר/ת\u00bb to agree to the agreement.","כתבו «אני מאשר/ת» או «أنا موافق» כדי לאשר את ההסכם.")
  :errors.includes("signature")
- ?L("ارسموا توقيعكم في مربع التوقيع — بدون توقيع لا يمكن التسجيل.","Draw your signature in the signature box — registration is impossible without a signature.","ציירו את חתימתכם בתיבת החתימה — ללא חתימה לא ניתן להירשם.")
+ ?L("يرجى رسم التوقيع في مربع التوقيع، فهو ضروري لإتمام التسجيل.","Draw your signature in the signature box — registration is impossible without a signature.","ציירו את חתימתכם בתיבת החתימה — ללא חתימה לא ניתן להירשם.")
  :errors.includes("minorNeedsParent")
- ?L("الطالب تحت 18: يجب أن يوقّع أحد الوالدين أو الوصي.","Student under 18: a parent or guardian must sign.","תלמיד/ה מתחת לגיל 18: הורה או אפוטרופוס חייבים לחתום.")
- :errors.some(e=>e.startsWith("agreementField")||e==="agreementCheckbox")?L("أكملوا كل حقول الاتفاقية المطلوبة ووافقوا على مربع الإقرار.","Complete all required agreement fields and tick the declaration box.","השלימו את כל שדות ההסכם הנדרשים וסמנו את תיבת ההצהרה.")
- :L("أكملوا بيانات الموقّع: الاسم ورقم الهوية والتاريخ والصفة.","Complete the signer details: name, ID number, date and relationship.","השלימו את פרטי החותם/ת: שם, מספר תעודת זהות, תאריך וקרבה.");
+ ?L("إذا كان الطالب دون 18 عامًا، فيرجى أن يوقّع أحد الوالدين أو الوصي.","Student under 18: a parent or guardian must sign.","תלמיד/ה מתחת לגיל 18: הורה או אפוטרופוס חייבים לחתום.")
+ :errors.some(e=>e.startsWith("agreementField")||e==="agreementCheckbox")?L("يرجى إكمال جميع حقول الاتفاقية المطلوبة، ووضع علامة في مربع الإقرار.","Complete all required agreement fields and tick the declaration box.","השלימו את כל שדות ההסכם הנדרשים וסמנו את תיבת ההצהרה.")
+ :L("يرجى إكمال بيانات الموقّع/ة: الاسم، ورقم الهوية، والتاريخ، والصفة.","Complete the signer details: name, ID number, date and relationship.","השלימו את פרטי החותם/ת: שם, מספר תעודת זהות, תאריך וקרבה.");
 
 
 // Field-level inline errors (accessibility): each validation error code
@@ -162,34 +162,34 @@ const agreementErrMsg=errors=>errors.includes("agreementNotOpened")
 // requires a drawn signature, and generating a signature image from
 // typed text would not be one.
 const FIELD_ERRORS={
- name:["fullName","اكتبوا اسم الطالب الكامل.","Write the student's full name.","כתבו את שם התלמיד/ה המלא."],
- phone:["phone","اكتبوا رقم هاتف صحيح.","Write a correct phone number.","כתבו מספר טלפון תקין."],
- email:["email","اكتبوا بريدًا إلكترونيًا صحيحًا، أو اتركوه فارغًا.","Write a correct email address, or leave it empty.","כתבו דואר אלקטרוני תקין, או השאירו ריק."],
- slot:["slots","اختاروا موعدًا متاحًا واحدًا.","Choose one available time.","בחרו מועד פנוי אחד."],
- startMonth:["startMonth","اختاروا شهر البدء.","Choose the start month.","בחרו את חודש ההתחלה."],
- consent:["consent","وافقوا على إشعار الخصوصية للمتابعة.","Agree to the Privacy Notice to continue.","אשרו את הודעת הפרטיות כדי להמשיך."],
+ name:["fullName","يرجى كتابة اسم الطالب الكامل.","Write the student's full name.","כתבו את שם התלמיד/ה המלא."],
+ phone:["phone","يرجى كتابة رقم هاتف صحيح.","Write a correct phone number.","כתבו מספר טלפון תקין."],
+ email:["email","يرجى كتابة بريدًا إلكترونيًا صحيحًا، أو اتركوه فارغًا.","Write a correct email address, or leave it empty.","כתבו דואר אלקטרוני תקין, או השאירו ריק."],
+ slot:["slots","يرجى اختيار موعدًا متاحًا واحدًا.","Choose one available time.","בחרו מועד פנוי אחד."],
+ startMonth:["startMonth","يرجى اختيار شهر البدء.","Choose the start month.","בחרו את חודש ההתחלה."],
+ consent:["consent","يرجى الموافقة على إشعار الخصوصية للمتابعة.","Agree to the Privacy Notice to continue.","אשרו את הודעת הפרטיות כדי להמשיך."],
  terms:["openAgreementBtn","افتحوا الاتفاقية واقرأوها أولًا.","Open and read the agreement first.","פתחו וקראו את ההסכם תחילה."],
  agreementNotOpened:["openAgreementBtn","افتحوا الاتفاقية واقرأوها أولًا.","Open and read the agreement first.","פתחו וקראו את ההסכם תחילה."],
- typedAgreement:["typedAgreement","اكتبوا «أنا موافق» أو «אני מאשר/ת».","Type \u00abأنا موافق\u00bb or \u00abאני מאשר/ת\u00bb.","כתבו «אני מאשר/ת» או «أنا موافق»."],
+ typedAgreement:["typedAgreement","يرجى كتابة «أنا موافق» أو «אני מאשר/ת».","Type \u00abأنا موافق\u00bb or \u00abאני מאשר/ת\u00bb.","כתבו «אני מאשר/ת» או «أنا موافق»."],
  agreementCheckbox:["agreementCheckbox","ضعوا علامة في مربع الإقرار بعد قراءة الاتفاقية.","Tick the declaration box after reading the agreement.","סמנו את תיבת ההצהרה לאחר קריאת ההסכם."],
- signerName:["signerName","اكتبوا اسم الموقّع/ة الكامل.","Write the signer's full name.","כתבו את שם החותם/ת המלא."],
- signerId:["signerId","اكتبوا رقم هوية الموقّع/ة (5–9 أرقام).","Write the signer's ID number (5–9 digits).","כתבו את מספר תעודת הזהות של החותם/ת (5–9 ספרות)."],
- signerRelationship:["signerRelationship","اختاروا صفة الموقّع/ة.","Choose who the signer is.","בחרו מי החותם/ת."],
- minorNeedsParent:["signerRelationship","الطالب تحت 18: اختاروا أحد الوالدين أو الوصي كموقّع.","Student under 18: choose a parent or guardian as signer.","תלמיד/ה מתחת לגיל 18: בחרו הורה או אפוטרופוס כחותם/ת."],
- signatureDate:["signatureDate","اختاروا تاريخ توقيع صحيح — اليوم أو خلال الشهر الماضي.","Choose a correct signature date — today or within the last month.","בחרו תאריך חתימה תקין — היום או בחודש האחרון."],
- signature:["signaturePad","ارسموا توقيعكم في مربع التوقيع.","Draw your signature in the signature box.","ציירו את חתימתכם בתיבת החתימה."],
- "agreementField:studentFirstName":["studentFirstName","اكتبوا الاسم الأول للطالب.","Write the student's first name.","כתבו את שם התלמיד/ה הפרטי."],
- "agreementField:studentLastName":["studentLastName","اكتبوا اسم عائلة الطالب.","Write the student's last name.","כתבו את שם המשפחה של התלמיד/ה."],
- "agreementField:studentBirthDate":["studentBirthDate","اكتبوا تاريخ ولادة صحيح للطالب.","Write a correct date of birth for the student.","כתבו תאריך לידה תקין של התלמיד/ה."],
- "agreementField:studentId":["studentId","اكتبوا رقم هوية الطالب (5–9 أرقام).","Write the student's ID number (5–9 digits).","כתבו את מספר תעודת הזהות של התלמיד/ה (5–9 ספרות)."],
- "agreementField:studentSchool":["studentSchool","اكتبوا اسم المدرسة.","Write the school name.","כתבו את שם בית הספר."],
- "agreementField:studentClass":["studentClass","اكتبوا الصف.","Write the class.","כתבו את הכיתה."],
- "agreementField:priorPianoYears":["priorPianoYears","اكتبوا عدد سنوات تعلم البيانو السابقة (0–30).","Write the previous years of piano study (0–30).","כתבו את מספר שנות לימודי הפסנתר הקודמות (0–30)."],
- "agreementField:parentName":["fatherName","اكتبوا اسم الأب أو اسم الأم.","Write the father's name or the mother's name.","כתבו את שם האב או את שם האם."],
- "agreementField:parentAddress":["parentAddress","اكتبوا عنوان الأهل.","Write the parent address.","כתבו את כתובת ההורים."],
- "agreementField:parentPhone":["parentPhone","اكتبوا رقم هاتف صحيح للأهل.","Write a correct parent phone number.","כתבו מספר טלפון תקין של ההורים."],
- "agreementField:parentPhone2":["parentPhone2","اكتبوا رقم هاتف إضافي صحيح، أو اتركوه فارغًا.","Write a correct additional phone number, or leave it empty.","כתבו מספר טלפון נוסף תקין, או השאירו ריק."],
- "agreementField:parentEmail":["parentEmail","اكتبوا بريدًا إلكترونيًا صحيحًا للأهل، أو اتركوه فارغًا.","Write a correct parent email address, or leave it empty.","כתבו דואר אלקטרוני תקין של ההורים, או השאירו ריק."]};
+ signerName:["signerName","يرجى كتابة اسم الموقّع/ة الكامل.","Write the signer's full name.","כתבו את שם החותם/ת המלא."],
+ signerId:["signerId","يرجى كتابة رقم هوية الموقّع/ة (5–9 أرقام).","Write the signer's ID number (5–9 digits).","כתבו את מספר תעודת הזהות של החותם/ת (5–9 ספרות)."],
+ signerRelationship:["signerRelationship","يرجى اختيار صفة الموقّع/ة.","Choose who the signer is.","בחרו מי החותם/ת."],
+ minorNeedsParent:["signerRelationship","إذا كان الطالب دون 18 عامًا، فيرجى اختيار أحد الوالدين أو الوصي كموقّع.","Student under 18: choose a parent or guardian as signer.","תלמיד/ה מתחת לגיל 18: בחרו הורה או אפוטרופוס כחותם/ת."],
+ signatureDate:["signatureDate","يرجى اختيار تاريخ توقيع صحيح — اليوم أو خلال الشهر الماضي.","Choose a correct signature date — today or within the last month.","בחרו תאריך חתימה תקין — היום או בחודש האחרון."],
+ signature:["signaturePad","يرجى رسم التوقيع في مربع التوقيع.","Draw your signature in the signature box.","ציירו את חתימתכם בתיבת החתימה."],
+ "agreementField:studentFirstName":["studentFirstName","يرجى كتابة الاسم الأول للطالب.","Write the student's first name.","כתבו את שם התלמיד/ה הפרטי."],
+ "agreementField:studentLastName":["studentLastName","يرجى كتابة اسم عائلة الطالب.","Write the student's last name.","כתבו את שם המשפחה של התלמיד/ה."],
+ "agreementField:studentBirthDate":["studentBirthDate","يرجى كتابة تاريخ ولادة صحيح للطالب.","Write a correct date of birth for the student.","כתבו תאריך לידה תקין של התלמיד/ה."],
+ "agreementField:studentId":["studentId","يرجى كتابة رقم هوية الطالب (5–9 أرقام).","Write the student's ID number (5–9 digits).","כתבו את מספר תעודת הזהות של התלמיד/ה (5–9 ספרות)."],
+ "agreementField:studentSchool":["studentSchool","يرجى كتابة اسم المدرسة.","Write the school name.","כתבו את שם בית הספר."],
+ "agreementField:studentClass":["studentClass","يرجى كتابة الصف.","Write the class.","כתבו את הכיתה."],
+ "agreementField:priorPianoYears":["priorPianoYears","يرجى كتابة عدد سنوات تعلّم البيانو (Piano) السابقة (0–30).","Write the previous years of piano study (0–30).","כתבו את מספר שנות לימודי הפסנתר הקודמות (0–30)."],
+ "agreementField:parentName":["fatherName","يرجى كتابة اسم الأب أو اسم الأم.","Write the father's name or the mother's name.","כתבו את שם האב או את שם האם."],
+ "agreementField:parentAddress":["parentAddress","يرجى كتابة عنوان الأهل.","Write the parent address.","כתבו את כתובת ההורים."],
+ "agreementField:parentPhone":["parentPhone","يرجى كتابة رقم هاتف صحيح للأهل.","Write a correct parent phone number.","כתבו מספר טלפון תקין של ההורים."],
+ "agreementField:parentPhone2":["parentPhone2","يرجى كتابة رقم هاتف إضافي صحيح، أو اتركوه فارغًا.","Write a correct additional phone number, or leave it empty.","כתבו מספר טלפון נוסף תקין, או השאירו ריק."],
+ "agreementField:parentEmail":["parentEmail","يرجى كتابة بريدًا إلكترونيًا صحيحًا للأهل، أو اتركوه فارغًا.","Write a correct parent email address, or leave it empty.","כתבו דואר אלקטרוני תקין של ההורים, או השאירו ריק."]};
 let lastFieldErrors=[];
 function fieldErrorEl(field){
  let el=document.getElementById(field.id+"Error");
@@ -253,7 +253,7 @@ $("revealAgreementBtn").addEventListener("click",()=>{
  const phoneOk=/^\+?[0-9][0-9\s-]{7,17}$/.test($("phone").value.trim());
  const slotOk=waitlistMode||selectedSlot!==null;
  if(!nameOk||!phoneOk||!slotOk||!$("startMonth").value){
-  $("stepMsg").innerHTML=`<div class="msg err">${L("أكملوا الاسم ورقم الهاتف واختاروا موعدًا متاحًا أولًا، ثم أرسلوا للمتابعة إلى الاتفاقية.","Complete your name and phone and choose an available time first, then send to continue to the agreement.","השלימו שם וטלפון ובחרו מועד פנוי תחילה, ולאחר מכן שלחו כדי להמשיך להסכם.")}</div>`;
+  $("stepMsg").innerHTML=`<div class="msg err">${L("يرجى إكمال الاسم ورقم الهاتف واختيار موعد متاح أولًا، ثم الإرسال للمتابعة إلى الاتفاقية.","Complete your name and phone and choose an available time first, then send to continue to the agreement.","השלימו שם וטלפון ובחרו מועד פנוי תחילה, ולאחר מכן שלחו כדי להמשיך להסכם.")}</div>`;
   const stepErrors=[...(!nameOk?["name"]:[]),...(!phoneOk?["phone"]:[]),
    ...(!$("startMonth").value?["startMonth"]:[]),...(!slotOk?["slot"]:[])];
   if(!showFieldErrors(stepErrors))$("stepMsg").focus();return;}
@@ -334,7 +334,7 @@ async function copyRequest(text){
 function fallbackMsg(ar,enT,heT){$("formMsg").innerHTML=`<div class="msg ok">${L(ar,enT,heT)}</div>`;}
 $("sendEmailBtn").addEventListener("click",()=>{
  const input=fallbackInput();if(!input)return;downloadSignature(input);
- fallbackMsg("نزّلنا صورة التوقيع عندكم — أرفقوها مع إيميل الطلب قبل الإرسال. لا دفع قبل موافقة سالي.",
+ fallbackMsg("تم تنزيل صورة التوقيع على جهازكم. يرجى إرفاقها مع رسالة الطلب قبل الإرسال. لا دفع قبل موافقة سالي.",
   "We downloaded the signature image to your device — attach it to the request email before sending. No payment before Sally approves.",
   "הורדנו את תמונת החתימה למכשיר שלכם — צרפו אותה לאימייל הבקשה לפני השליחה. אין תשלום לפני אישור סאלי.");
  const a=document.createElement("a");
@@ -344,8 +344,8 @@ $("sendInstagramBtn").addEventListener("click",async()=>{
  const input=fallbackInput();if(!input)return;downloadSignature(input);
  window.open("https://www.instagram.com/sally_music_classes/","_blank","noopener");
  const ok=await copyRequest(requestBody(input));
- fallbackMsg(ok?"نسخنا نص الطلب ونزّلنا صورة التوقيع — الصقوا النص في رسالة إنستغرام وأرفقوا صورة التوقيع. لا دفع قبل موافقة سالي."
-   :"نزّلنا صورة التوقيع — أرسلوا بيانات الطلب في رسالة إنستغرام وأرفقوا صورة التوقيع. لا دفع قبل موافقة سالي.",
+ fallbackMsg(ok?"تم نسخ نص الطلب وتنزيل صورة التوقيع. يرجى لصق النص في رسالة إنستغرام وإرفاق صورة التوقيع. لا دفع قبل موافقة سالي."
+   :"تم تنزيل صورة التوقيع. يرجى إرسال بيانات الطلب في رسالة إنستغرام وإرفاق صورة التوقيع. لا دفع قبل موافقة سالي.",
   ok?"We copied the request text and downloaded the signature image — paste the text into an Instagram message and attach the signature image. No payment before Sally approves."
    :"We downloaded the signature image — send your request details in an Instagram message and attach the signature image. No payment before Sally approves.",
   ok?"העתקנו את נוסח הבקשה והורדנו את תמונת החתימה — הדביקו את הנוסח בהודעת אינסטגרם וצרפו את תמונת החתימה. אין תשלום לפני אישור סאלי."
@@ -356,12 +356,12 @@ $("sendShareBtn").addEventListener("click",async()=>{
  const payload=file?{title:L("طلب تسجيل","Registration request","בקשת הרשמה"),
   text:requestBody(input),files:[file]}:null;
  if(payload&&navigator.share&&navigator.canShare&&navigator.canShare(payload)){
-  fallbackMsg("اختاروا الإيميل أو إنستغرام لإرسال الطلب مع صورة التوقيع. لا دفع قبل موافقة سالي.",
+  fallbackMsg("يرجى اختيار البريد الإلكتروني أو إنستغرام لإرسال الطلب مع صورة التوقيع. لا دفع قبل موافقة سالي.",
    "Choose email or Instagram to send the request with the signature image. No payment before Sally approves.",
    "בחרו אימייל או אינסטגרם כדי לשלוח את הבקשה עם תמונת החתימה. אין תשלום לפני אישור סאלי.");
   try{await navigator.share(payload);}catch(e){}
  }else{downloadSignature(input);await copyRequest(requestBody(input));
-  fallbackMsg("جهازكم لا يدعم إرسال صورة التوقيع مباشرة — نزّلنا صورة التوقيع ونسخنا نص الطلب؛ أرفقوا الصورة مع إيميل الطلب أو رسالة إنستغرام.",
+  fallbackMsg("لا يمكن إرسال صورة التوقيع مباشرة من هذا الجهاز، لذلك تم تنزيل الصورة ونسخ نص الطلب. يرجى إرفاق الصورة مع رسالة الطلب أو رسالة إنستغرام.",
    "Your device does not support sending the signature image directly — we downloaded the signature image and copied the request text; attach the image to the request email or Instagram message.",
    "המכשיר שלכם אינו תומך בשליחת תמונת החתימה ישירות — הורדנו את תמונת החתימה והעתקנו את נוסח הבקשה; צרפו את התמונה לאימייל הבקשה או להודעת האינסטגרם.");}});
 window.__sallyBookingReady=true;
@@ -373,7 +373,7 @@ const sbReady=import("./supabase-client.js").then(m=>{sb=m.getSupabase();return 
 sbReady.then(()=>{if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;
  $("submitBtn").classList.add("hidden");$("fallbackActions").classList.remove("hidden");}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
- const slotFail=()=>{renderSlots([]);$("setupWarn").classList.remove("hidden");$("fallbackActions").classList.remove("hidden");$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا أو تواصلوا مع سالي.","Could not load times. Please try later or contact Sally.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר או פנו לסאלי.")}</div>`;};
+ const slotFail=()=>{renderSlots([]);$("setupWarn").classList.remove("hidden");$("fallbackActions").classList.remove("hidden");$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد حاليًا. يرجى المحاولة لاحقًا، أو التواصل مع سالي، ويسعدنا مساعدتكم.","Could not load times. Please try later or contact Sally.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר או פנו לסאלי.")}</div>`;};
  if(error)slotFail(); else renderSlots(data);}).catch(slotFail);}});
 // Approval-before-Bit: after registering, the student gets a private status
 // link (registration id + one-time token; DB stores only the token hash).
@@ -405,7 +405,7 @@ async function checkStatus(ref,quiet=false){
  const slot=`${L("الجمعة","Friday","יום שישי")} ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
  if(st.status==="pending_approval"){
   box.innerHTML=`<div class="msg warn">${L(
-   `<strong>طلبكم بانتظار موافقة سالي.</strong><br>الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}. <strong>لا تدفعوا عبر Bit بعد</strong> — أول ما توافق سالي بيظهر زر Bit هون على صفحة المتابعة الخاصة فيكم. احفظوا رابط المتابعة الخاص بكم ولا تشاركوه.`,
+   `<strong>شكرًا لكم، طلبكم بانتظار موافقة سالي.</strong><br>الموعد ${slot} محجوز مؤقتًا باسمكم حتى ${fmtDT(st.hold_expires_at)}. لا حاجة إلى أي دفع الآن؛ فبعد موافقة سالي سيظهر زر Bit هنا في صفحة المتابعة الخاصة بكم. يرجى حفظ رابط المتابعة وعدم مشاركته.`,
    `<strong>Your request is awaiting Sally's approval.</strong><br>The time ${slot} is held temporarily in your name until ${fmtDT(st.hold_expires_at)}. <strong>Do not pay by Bit yet</strong> — the Bit button will appear right here on your private status page as soon as Sally approves. Save your private status link and do not share it.`,
    `<strong>בקשתכם ממתינה לאישור סאלי.</strong><br>המועד ${slot} שמור זמנית על שמכם עד ${fmtDT(st.hold_expires_at)}. <strong>אל תשלמו ב-Bit עדיין</strong> — כפתור ה-Bit יופיע כאן בעמוד המעקב הפרטי שלכם מיד לאחר אישורה של סאלי. שמרו את קישור המעקב הפרטי שלכם ואל תשתפו אותו.`)}</div>
    <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
@@ -413,7 +413,7 @@ async function checkStatus(ref,quiet=false){
   const pay=paymentSummary(st.start_month);
   const bitHtml=bitButton(st.bit_payment_url);
   box.innerHTML=`<div class="msg ok">${L(
-   `<strong>وافقت سالي على تسجيلكم ✓</strong><br>الموعد ${slot} محجوز لكم.${bitHtml?` ادفعوا أول دفعة <strong>450 شيكل عن شهر ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل ${fmtDT(st.payment_expires_at)} من الزر تحت، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ حتى نهاية يونيو 2027.`:" زر Bit مش جاهز هسا — تواصلوا مع سالي وما تدفعوا قبل ما يظهر الزر هون."}`,
+   `<strong>يسعدنا إعلامكم بأن سالي وافقت على تسجيلكم ✓</strong><br>الموعد ${slot} محجوز لكم.${bitHtml?` يرجى إتمام الدفعة الأولى، <strong>450 شيكلًا عن شهر ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر زر Bit في الأسفل قبل ${fmtDT(st.payment_expires_at)}، مع كتابة اسم الطالب وموعد يوم الجمعة في ملاحظة الدفع إن توفّرت. وبعد ذلك تكون الرسوم 450 شيكلًا في الأول من كل شهر حتى نهاية يونيو 2027.`:" زر Bit ليس جاهزًا بعد. يرجى التواصل مع سالي، وعدم الدفع قبل ظهور الزر هنا."}`,
    `<strong>Sally approved your registration ✓</strong><br>The time ${slot} is held for you.${bitHtml?` Pay the first <strong>₪450 for ${monthName(pay.firstDueMonth)}</strong> (your start month) by Bit before ${fmtDT(st.payment_expires_at)} using the button below, and write the student's name and Friday time in the payment note if available. Then ₪450 on the 1st of each following month through June 2027.`:" The Bit button is not ready yet — contact Sally and do not pay until the button appears here."}`,
    `<strong>סאלי אישרה את הרשמתכם ✓</strong><br>המועד ${slot} שמור עבורכם.${bitHtml?` שלמו את התשלום הראשון <strong>₪450 עבור ${monthName(pay.firstDueMonth)}</strong> (חודש ההתחלה) ב-Bit לפני ${fmtDT(st.payment_expires_at)} באמצעות הכפתור למטה, וכתבו את שם התלמיד/ה ומועד יום שישי בהערת התשלום אם אפשר. לאחר מכן ₪450 ב-1 בכל חודש הבא עד סוף יוני 2027.`:" כפתור ה-Bit עדיין לא מוכן — פנו לסאלי ואל תשלמו עד שהכפתור יופיע כאן."}`)}</div>
    ${bitHtml}
@@ -421,17 +421,17 @@ async function checkStatus(ref,quiet=false){
   if($("paidBtn"))$("paidBtn").onclick=async()=>{
    let e2;try{({error:e2}=await sb.rpc("mark_payment_submitted",
     {p_registration_id:ref.registration_id,p_status_token:ref.status_token}));}catch(e){e2=e;}
-   $("paidMsg").innerHTML=e2?`<div class="msg err">${L("تعذّر تسجيل الدفع. حاولوا مجددًا.","Could not record the payment. Please try again.","לא ניתן היה לרשום את התשלום. נסו שוב.")}</div>`
+   $("paidMsg").innerHTML=e2?`<div class="msg err">${L("تعذّر تسجيل الدفع حاليًا. يرجى المحاولة مرة أخرى.","Could not record the payment. Please try again.","לא ניתן היה לרשום את התשלום. נסו שוב.")}</div>`
     :`<div class="msg ok">${L("شكرًا! أُبلغت سالي بالدفع وستؤكّد الاستلام وتثبيت التسجيل.","Thank you! Sally has been notified and will confirm receipt and finalise registration.","תודה! סאלי קיבלה הודעה על התשלום ותאשר את הקבלה ואת ההרשמה.")}</div>`;};
  }else if(st.status==="confirmed"){
   box.innerHTML=`<div class="msg ok">${L(
-   `<strong>التسجيل مؤكد ✓</strong> موعدكم ${slot}، والرسوم 450 شيكل في الأول من كل شهر عبر Bit حتى نهاية يونيو 2027.`,
+   `<strong>تم تأكيد التسجيل ✓ أهلًا وسهلًا بكم.</strong> موعدكم ${slot}، والرسوم 450 شيكلًا في الأول من كل شهر عبر Bit حتى نهاية يونيو 2027.`,
    `<strong>Registration confirmed ✓</strong> Your time is ${slot}; fees are ₪450 on the 1st of each month by Bit through June 2027.`,
    `<strong>ההרשמה אושרה ✓</strong> המועד שלכם הוא ${slot}; התשלום הוא ₪450 ב-1 בכל חודש ב-Bit עד סוף יוני 2027.`)}</div>`;
  }else if(st.status==="rejected"){
-  box.innerHTML=`<div class="msg err">${L("لم تتم الموافقة على طلب التسجيل هذا، وتحرّر الموعد. للاستفسار تواصلوا مع سالي. لم يُطلب أي دفع.","This registration request was not approved and the time was released. Contact Sally with questions. No payment was requested.","בקשת הרשמה זו לא אושרה והמועד שוחרר. לשאלות פנו לסאלי. לא נדרש כל תשלום.")}</div>`;
+  box.innerHTML=`<div class="msg err">${L("نشكركم على اهتمامكم. لم تتم الموافقة على طلب التسجيل هذا في الوقت الحالي، وقد أصبح الموعد متاحًا من جديد. يسعدنا تواصلكم مع سالي لأي استفسار. لم يُطلب أي دفع.","This registration request was not approved and the time was released. Contact Sally with questions. No payment was requested.","בקשת הרשמה זו לא אושרה והמועד שוחרר. לשאלות פנו לסאלי. לא נדרש כל תשלום.")}</div>`;
  }else{
-  box.innerHTML=`<div class="msg err">${L("انتهت مهلة هذا الطلب وتحرّر الموعد. يمكنكم إرسال طلب جديد من النموذج. لم يُطلب أي دفع.","This request expired and the time was released. You can send a new request from the form. No payment was requested.","הבקשה פגה והמועד שוחרר. ניתן לשלוח בקשה חדשה מהטופס. לא נדרש כל תשלום.")}</div>`;}
+  box.innerHTML=`<div class="msg err">${L("انتهت مهلة هذا الطلب، وأصبح الموعد متاحًا من جديد. يسعدنا استقبال طلب جديد منكم عبر النموذج في أي وقت. لم يُطلب أي دفع.","This request expired and the time was released. You can send a new request from the form. No payment was requested.","הבקשה פגה והמועד שוחרר. ניתן לשלוח בקשה חדשה מהטופס. לא נדרש כל תשלום.")}</div>`;}
  const rb=$("recheckBtn");if(rb)rb.onclick=()=>checkStatus(ref);
  // Live approval: while pending (or payment reported), re-check quietly so
  // the Bit button / confirmation appears without the student refreshing.
@@ -459,16 +459,16 @@ $("regForm").addEventListener("submit",async e=>{
    p_terms_agreed:input.termsAgreed,p_terms_version:input.termsVersion,
    ...agreementRpcParams(input)}));}catch(e){error=e;}
   $("submitBtn").disabled=false;
-  if(error){$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر الانضمام لقائمة الانتظار. حاولوا مجددًا.","Could not join the waitlist. Please try again.","לא ניתן היה להצטרף לרשימת ההמתנה. נסו שוב.")}</div>`;return;}
+  if(error){$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر الانضمام إلى قائمة الانتظار حاليًا. يرجى المحاولة مرة أخرى.","Could not join the waitlist. Please try again.","לא ניתן היה להצטרף לרשימת ההמתנה. נסו שוב.")}</div>`;return;}
   const row=Array.isArray(data)?data[0]:data;
   $("formMsg").innerHTML=`<div class="msg ok">${L(
-   `تمت إضافتكم إلى قائمة الانتظار (الموقع ${row.position}). سنتواصل معكم عند توفّر موعد. لا دفع مطلوب الآن.`,
+   `شكرًا لكم، تمت إضافتكم إلى قائمة الانتظار (ترتيبكم ${row.position}). سنتواصل معكم عند توفّر موعد مناسب. لا دفع مطلوب الآن.`,
    `You were added to the waitlist (position ${row.position}). We will contact you when a time opens. No payment is due now.`,
    `נוספתם לרשימת ההמתנה (מיקום ${row.position}). ניצור קשר כשיתפנה מועד. אין תשלום כעת.`)}</div>`;
   $("regForm").reset();return;}
  const v=validateRegistration(input);
  if(!v.ok){$("formMsg").innerHTML=`<div class="msg err">${v.errors.includes("terms")
-   ?L("يجب قراءة اتفاقية التسجيل لفترة يناير–يونيو 2027 والموافقة عليه قبل التسجيل — لا يمكن حجز الموعد أو الدفع عبر Bit دون الموافقة.","You must read and agree to the January–June 2027 registration agreement before registering — the time cannot be held and Bit cannot be paid without agreement.","יש לקרוא ולאשר את הסכם ההרשמה לינואר–יוני 2027 לפני ההרשמה — לא ניתן לשמור מועד או לשלם ב-Bit ללא הסכמה.")
+   ?L("يرجى قراءة اتفاقية التسجيل لفترة يناير–يونيو 2027 والموافقة عليها قبل إتمام التسجيل، إذ لا يمكن حجز الموعد أو الدفع عبر Bit دون هذه الموافقة.","You must read and agree to the January–June 2027 registration agreement before registering — the time cannot be held and Bit cannot be paid without agreement.","יש לקרוא ולאשר את הסכם ההרשמה לינואר–יוני 2027 לפני ההרשמה — לא ניתן לשמור מועד או לשלם ב-Bit ללא הסכמה.")
    :L("يرجى إكمال الحقول المطلوبة واختيار موعد واحد متاح.","Please complete the required fields and choose one available time.","השלימו את השדות הנדרשים ובחרו מועד פנוי אחד.")}</div>`;
   if(!showFieldErrors(v.errors))$("formMsg").focus();return;}
  clearFieldErrors();
@@ -481,10 +481,10 @@ $("regForm").addEventListener("submit",async e=>{
   ...agreementRpcParams(input)}));}catch(e){error={message:String(e&&e.message||e)};}
  if(error){$("submitBtn").disabled=false;
   $("formMsg").innerHTML=`<div class="msg err">${String(error.message).includes("terms_not_agreed")||String(error.message).includes("signature_required")
-   ?L("يجب فتح الاتفاقية وكتابة الموافقة والتوقيع قبل التسجيل — بدون توقيع لا يمكن التسجيل.","You must open the agreement, type your agreement and sign before registering — registration is impossible without a signature.","יש לפתוח את ההסכם, לכתוב את ההסכמה ולחתום לפני ההרשמה — ללא חתימה לא ניתן להירשם.")
+   ?L("يرجى فتح الاتفاقية وكتابة الموافقة والتوقيع قبل إتمام التسجيل.","You must open the agreement, type your agreement and sign before registering — registration is impossible without a signature.","יש לפתוח את ההסכם, לכתוב את ההסכמה ולחתום לפני ההרשמה — ללא חתימה לא ניתן להירשם.")
    :String(error.message).includes("slot_unavailable")
-   ?L("عذرًا، هذا الموعد لم يعد متاحًا. اختاروا من المواعيد المعروضة.","Sorry, this time is no longer available. Choose from the times shown.","מצטערים, מועד זה כבר אינו פנוי. בחרו מהמועדים המוצגים.")
-   :L("حدث خطأ. تحققوا من البيانات وحاولوا مجددًا.","An error occurred. Check your details and try again.","אירעה שגיאה. בדקו את הפרטים ונסו שוב.")}</div>`;
+   ?L("عذرًا، لم يعد هذا الموعد متاحًا. يرجى اختيار موعد آخر من المواعيد المعروضة، ويسعدنا خدمتكم.","Sorry, this time is no longer available. Choose from the times shown.","מצטערים, מועד זה כבר אינו פנוי. בחרו מהמועדים המוצגים.")
+   :L("حدث خطأ غير متوقع. يرجى التحقق من البيانات والمحاولة مرة أخرى.","An error occurred. Check your details and try again.","אירעה שגיאה. בדקו את הפרטים ונסו שוב.")}</div>`;
   try{const {data:avail}=await sb.rpc("get_slot_availability");if(avail)renderSlots(avail);}catch(e){}return;}
  const reg=Array.isArray(data)?data[0]:data;
  // Sally must approve first: NO Bit button here, whatever the hold state.
@@ -492,10 +492,10 @@ $("regForm").addEventListener("submit",async e=>{
  $("regForm").classList.add("hidden");
  const box=$("statusBox");box.classList.remove("hidden");
  box.innerHTML=`<div class="msg ok">${L(
-  `<strong>تم استلام طلب التسجيل ✓</strong><br>موعد الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${escHtml(input.fullName.trim())} حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>. لا تدفعوا عبر Bit بعد — وصل طلبكم لسالي للموافقة، وأول ما توافق بيظهر زر Bit على رابط المتابعة الخاص فيكم، ومهلة الدفع 24 ساعة من الموافقة.`,
+  `<strong>شكرًا لكم، تم استلام طلب التسجيل ✓</strong><br>موعد يوم الجمعة ${slot.start}–${slot.end} محجوز مؤقتًا باسم ${escHtml(input.fullName.trim())} حتى ${fmtDT(reg.hold_expires_at)}، <strong>بانتظار موافقة سالي</strong>. لا حاجة إلى أي دفع الآن؛ فقد وصل طلبكم إلى سالي للموافقة، وبعد موافقتها سيظهر زر Bit في صفحة المتابعة الخاصة بكم، وتكون مهلة الدفع 24 ساعة من الموافقة.`,
   `<strong>Registration request received ✓</strong><br>Friday ${slot.start}–${slot.end} is held temporarily for ${escHtml(input.fullName.trim())} until ${fmtDT(reg.hold_expires_at)}, <strong>awaiting Sally's approval</strong>. Do not pay by Bit yet — your request has reached Sally for approval, and the Bit button will appear on your private status link as soon as she approves, with 24 hours to pay.`,
   `<strong>בקשת ההרשמה התקבלה ✓</strong><br>יום שישי ${slot.start}–${slot.end} שמור זמנית עבור ${escHtml(input.fullName.trim())} עד ${fmtDT(reg.hold_expires_at)}, <strong>בציפייה לאישור סאלי</strong>. אל תשלמו ב-Bit עדיין — בקשתכם הגיעה לסאלי לאישור, וכפתור ה-Bit יופיע בקישור המעקב הפרטי שלכם מיד לאחר אישורה, עם 24 שעות לתשלום.`)}</div>
-  <p><strong>${L("رابط المتابعة الخاص بكم","Your private status link","קישור המעקב הפרטי שלכם")}</strong> (${L("احفظوه ولا تشاركوه","save it and do not share it","שמרו אותו ואל תשתפו אותו")}):</p>
+  <p><strong>${L("رابط المتابعة الخاص بكم","Your private status link","קישור המעקב הפרטי שלכם")}</strong> (${L("يرجى حفظه وعدم مشاركته","save it and do not share it","שמרו אותו ואל תשתפו אותו")}):</p>
   <input readonly dir="ltr" value="${escAttr(statusUrl(reg))}" onclick="this.select()">
   <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
  $("recheckBtn").onclick=()=>checkStatus(reg);

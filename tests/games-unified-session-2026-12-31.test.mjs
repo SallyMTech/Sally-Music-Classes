@@ -9,7 +9,7 @@ test("unified sessions: chord is 5 questions per player, runner ends with action
  assert.match(js,/chordTotal=\(\)=>chord\.duo\?CHORD_PER_PLAYER\*2:CHORD_PER_PLAYER/);
  assert.doesNotMatch(js,/chord\.round>=10|chord\.round<10|من 10|of 10|מתוך 10/);
  // how-to-play states the session length in all three languages
- for(const s of ["كل جولة ٥ أسئلة لكل لاعب","5 questions per player","5 שאלות לכל שחקן"])
+ for(const s of ["كل جولة خمسة أسئلة لكل لاعب","5 questions per player","5 שאלות לכל שחקן"])
   assert.ok(js.includes(s),s);
  // every island (incl. Note Runner) has a trilingual how-to on the map
  assert.match(js,/note_runner:\{ar:/);
@@ -129,7 +129,7 @@ test("chord flow: solo session ends after 5, duo is 5 each",async()=>{
  island.onclick();
  assert.match($("chordTurn").textContent,/السؤال 1 من 5/);
  assert.match($("chordProgress").innerHTML,/aria-valuemax="5"/);
- assert.match($("chordHint").textContent,/اسمعوا/); // listen-first hint
+ assert.match($("chordHint").textContent,/استمعوا/); // listen-first hint
  for(let q=1;q<=5;q++){
   $("chordPlayBtn").onclick();
   const btn=document.querySelectorAll("[data-chord]")[0];

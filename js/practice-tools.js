@@ -36,7 +36,7 @@
     '<button type="button" class="btn btn-ghost" id="ptTimerReset"></button></div>' +
     '<p class="small" data-pt="timerHint"></p></div></div>';
   var T = {
-    ar: { metroTitle: "المترونوم (Metronome)", metroHint: "ابدأوا ببطء، وزيدوا السرعة (Tempo) فقط عندما يصبح العزف نظيفًا.",
+    ar: { metroTitle: "المترونوم (Metronome)", metroHint: "يُفضَّل البدء ببطء، ثم زيادة السرعة (Tempo) تدريجيًا عندما يصبح العزف دقيقًا وواضحًا.",
       timerTitle: "مؤقّت التمرين", timerHint: "تمرين قصير مركّز كل يوم أفضل من تمرين طويل متقطّع.",
       start: "ابدأ", stop: "أوقف", pause: "إيقاف مؤقت", resume: "تابعوا", reset: "تصفير", slower: "سرعة أبطأ (Tempo) بنبضة واحدة", faster: "سرعة أسرع (Tempo) بنبضة واحدة", timerLabel: "وقت التمرين المنقضي",
       tap: "انقروا مع النبضة (Tap Tempo)", tapAgain: "انقروا مرة أخرى مع النبضة (Beat)…",

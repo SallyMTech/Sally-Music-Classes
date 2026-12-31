@@ -22,7 +22,7 @@ test("Arabic music page: artists, maqam, rhythm, tarab, no lyrics",()=>{
   assert.match(arabic,new RegExp(n));
  for(const n of ["Fairuz","Zaki Nassif","Umm Kulthum","Maqam Rast","quarter-tone"])
   assert.match(arabic,new RegExp(n));
- assert.match(arabic,/دون كلمات أغانٍ محمية/);});
+ assert.match(arabic,/استماعٍ أعمق إلى موسيقاهم/);});
 
 test("Classical page: eras, composers, forms, listening guide, game link",()=>{
  for(const n of ["الباروك","العصر الكلاسيكي","الرومانسي","الانطباعي","باخ","موتسارت","بيتهوفن","شوبان","ديبوسي","Clair de lune","السوناتا","السيمفونية","الكونشيرتو"])

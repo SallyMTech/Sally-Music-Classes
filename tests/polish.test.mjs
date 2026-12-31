@@ -37,7 +37,7 @@ test("background music: real CC0 Bach recording with circular player", () => {
     "firstInteraction", "pointerdown", "touchstart", "keydown",
     "sally-bg-music", "sally-bg-music-muted", "function hold", "function release", "function holdFor", "setEnabled",
     "Classical piano in the background — Bach first, starts on first tap",
-    "بيانو كلاسيكي في الخلفية — باخ أولًا"])
+    "موسيقى بيانو (Piano) كلاسيكية في الخلفية — نبدأ بباخ"])
     assert.ok(s.includes(ok), ok);
   assert.ok(!/autoplay\s*=/.test(s), "no autoplay attribute");
   assert.ok(!s.includes("createOscillator"), "synthesized playlist removed");
@@ -76,7 +76,7 @@ test("admin dashboard stats + empty states", () => {
   assert.ok(read("admin.html").includes('id="stats"'));
   const s = read("js/admin.js");
   assert.ok(s.includes("renderStats"));
-  assert.ok(s.includes("لا دفعات بعد"));
+  assert.ok(s.includes("لا توجد دفعات بعد"));
 });
 
 test("editorial hero copy per ChatGPT note", () => {

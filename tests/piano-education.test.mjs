@@ -28,7 +28,7 @@ test("trilingual data attributes throughout",()=>{
  assert.match(html,/data-title-he=/);});
 
 test("curated, explicitly not exhaustive, in all three languages",()=>{
- assert.match(html,/مختارات منسّقة/);assert.match(html,/ليست قائمة شاملة/);
+ assert.match(html,/مختارات جميلة أعددناها لكم بعناية/);assert.match(html,/عالم أوسع بكثير بانتظاركم/);
  assert.match(html,/curated selection, not an exhaustive/i);
  assert.match(html,/לא רשימה ממצה/);});
 

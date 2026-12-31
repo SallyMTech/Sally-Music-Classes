@@ -15,7 +15,7 @@ test('search: exact Harmony lesson number AR/EN/HE, ArrowUp wrap, no hint',()=>{
 
 test('service worker: cache only when every query key is lang or v',()=>{
  const sw=read('sw.js');
- assert.ok(sw.includes('sally-music-v14'));
+ assert.ok(sw.includes('sally-music-v15'));
  assert.ok(sw.includes('[...url.searchParams.keys()].every'));
  assert.ok(sw.includes('k === "lang" || k === "v"'));
  assert.ok(!sw.includes('/^[?&](lang|v)=/'));

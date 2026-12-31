@@ -40,7 +40,7 @@
     resume: function () {}, speak: function () {}
   };
   var LABELS = {
-    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو هادئ", preparing: "لحظة… عم نجهّز الصوت", noVoice: "تعذّر تحميل الصوت، جرّبوا مرة تانية" },
+    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو هادئ", preparing: "لحظة من فضلكم… نجهّز الصوت", noVoice: "تعذّر تحميل الصوت حاليًا. يرجى المحاولة مرة أخرى" },
     en: { listen: "Listen", pause: "Pause", resume: "Resume", stop: "Stop", speed: "Speed", piano: "Soft piano", preparing: "One moment… preparing the voice", noVoice: "A female voice is not available on this device for this section yet" },
     he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר רך", preparing: "רגע… מכינים את הקול", noVoice: "קול נשי אינו זמין במכשיר זה לחלק זה עדיין" }
   };
@@ -447,7 +447,7 @@
       current = null; stopPiano(0.6);
       if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
       if (st) st.textContent = error && error.message === "narration-needs-update"
-        ? "التسجيل الصوتي لهذا الجزء قيد التحديث. النص على الشاشة تغيّر بعد ما انفتح جزء منه، فما رح نشغّل تسجيل ما بيطابقه بالضبط. سكّروا الجزء المفتوح وجرّبوا مرة تانية، أو اقرأوا النص المكتوب هسا."
+        ? "التسجيل الصوتي لهذا الجزء قيد التحديث، لأن النص على الشاشة تغيّر بعد فتح جزء منه. لن نشغّل تسجيلًا لا يطابق النص تمامًا. يرجى إغلاق الجزء المفتوح والمحاولة مرة أخرى، أو قراءة النص المكتوب الآن."
         : LABELS.ar.noVoice;
       refresh();
     }
