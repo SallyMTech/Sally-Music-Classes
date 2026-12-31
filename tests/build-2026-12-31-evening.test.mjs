@@ -15,7 +15,7 @@ test('search: exact Harmony lesson number AR/EN/HE, ArrowUp wrap, no hint',()=>{
 
 test('service worker: cache only when every query key is lang or v',()=>{
  const sw=read('sw.js');
- assert.ok(sw.includes('sally-music-v12'));
+ assert.ok(sw.includes('sally-music-v13'));
  assert.ok(sw.includes('[...url.searchParams.keys()].every'));
  assert.ok(sw.includes('k === "lang" || k === "v"'));
  assert.ok(!sw.includes('/^[?&](lang|v)=/'));
@@ -48,7 +48,7 @@ test('harmony section games: feedback survives language, next link, close keeps 
 
 test('guess the chord: no screen-reader leak, localized inversions, review + next game',()=>{
  const g=read('js/games.js');
- assert.ok(g.includes('staffAria'));assert.ok(g.includes('ariaLabel||notes.map'));
+ assert.ok(g.includes('chordStaffSVG'));assert.ok(g.includes('ariaLabel||notes.map'));
  assert.ok(g.includes('chord.history'));assert.ok(g.includes('chordNextGame'));
  // deterministic level-3 questions carry localized inversion labels
  let found=false;

@@ -67,7 +67,8 @@ test("Arabic narration: embedded female exact-text recordings, no device voice",
         e.f + " mp3 header");
     }
   }
-  assert.equal(count, 119, "one recording per listen section");
+  // 121 = 119 + games welcome + Guess the Chord card (2026-12-31).
+  assert.equal(count, 121, "one recording per listen section");
   // Programs section from Sally's screenshot is index 2 on the homepage.
   assert.equal(manifest["index.html"][2].f, "index-2");
 });

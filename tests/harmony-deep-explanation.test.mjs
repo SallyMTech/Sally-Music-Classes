@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../harmony.html", import.meta.url), "utf8");
-const lessons = ["intervals","triads","satb","voiceleading","cadences","figured","nonchord","sevenths","secondary","modulation","mixture","neapolitan","augmented-sixth","sequences","phrase","enharmonic","large-form"];
+const lessons = ["intervals","triads","satb","voiceleading","cadences","figured","nonchord","sevenths","secondary","modulation","mixture","neapolitan","augmented-sixth","sequences","phrase","enharmonic","large-form","key-scales-modes","rhythm-meter","counterpoint","tonic-dominant-elaboration","submediant-areas","predominant-sevenths","inversion-techniques","figuration","leading-tone-sevenths","added-dissonance","other-chromatic","chromatic-large","keyboard-reduction"];
 
 test("each numbered harmony lesson includes a substantive trilingual deeper explanation", () => {
   for (const id of lessons) {

@@ -25,6 +25,7 @@ function practiceHarness(lang = "ar") {
     "#ptBeat": el(), "#ptTapBtn": el(), "#ptTapStatus": el(),
     "#ptMeter": el("0"), "#ptBeatCount": el(), "#ptClock": el(),
     "#ptTimerBtn": el(), "#ptTimerReset": el(),
+    "#ptBpmDown": el(), "#ptBpmUp": el(),
   };
   els["#ptMeter"].option = el();
   const root = {

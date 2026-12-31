@@ -1,6 +1,6 @@
 # Real-music example sources — Harmony lessons 1–30 (2026-12-31)
 
-Sally: «افحص مثال مثال» — each example checked individually. Composition public domain AND edition/source public domain or original. Notation engraved originally from exact pitches; audio synthesized from the same pitches (notation-vs-audio identical by construction, spelling/key/time verified in tests/pd-examples-2026-12-31.test.mjs, no parallel fifths/octaves). Nothing copied from Harmony and Voice Leading or any modern edition; the book was not available in the workspace, so sources were identified independently from standard public-domain repertoire (substitution noted where original).
+Sally: «افحص مثال مثال» — each example checked individually. Composition public domain AND edition/source public domain or original. Notation engraved originally from exact pitches; audio synthesized from the same pitches (notation-vs-audio identical by construction, spelling/key/time verified in tests/pd-examples-2026-12-31.test.mjs, no parallel fifths/octaves in the reductions, deliberate labelled training fault excepted; re-audited 2026-12-31 (Task A) including the 39 section examples, Mozart/Beethoven bar ranges and voice-leading claims corrected). Nothing copied from Harmony and Voice Leading or any modern edition; the book was not available in the workspace, so sources were identified independently from standard public-domain repertoire (substitution noted where original).
 
 | Lesson | Composer / piece / bars | Original source edition | Licence / PD evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Sally: «افحص مثال مثال» — each example checked individually. Com
 | lesson-modulation | Wolfgang Amadeus Mozart — Piano Sonata in C major, K. 545, I. Allegro; I, exposition bars 1-28 key plan (C major to G major), harmonic reduction, not consecutive bars | Mozarts Werke, Serie XX (Breitkopf & Haertel, 1878), IMSLP PD scan; first edition Zulehner, Mainz, 1805 (Breitkopf & Haertel, Leipzig, 1878) | Composition public domain (Mozart d.1791); edition public domain on IMSLP https://imslp.org/wiki/Piano_Sonata_No.16,_K.545_(Mozart,_Wolfgang_Amadeus) |
 | lesson-mixture | Ludwig van Beethoven — Piano Sonata No. 8 in C minor, Op. 13 (Pathetique), II. Adagio cantabile; II, theme in Ab major; second episode bars 33-40 in Ab minor (Abm-Cb-Eb7/Bb); return of theme. Short reduction comparing sections | First edition (Joseph Eder, Vienna, 1800, plate 128), IMSLP PD scan (Joseph Eder, Vienna, 1800) | Composition public domain (Beethoven d.1827); first edition public domain on IMSLP https://imslp.org/wiki/Piano%20Sonata%20No.8,%20Op.13%20(Beethoven,%20Ludwig%20van) |
 | lesson-neapolitan | Ludwig van Beethoven — Piano Sonata No. 8 in C minor, Op. 13 (Pathetique), I. Grave - Allegro di molto e con brio; I, Neapolitan passage c. bar 27 (Ab - Db/F - G7 - Cm/G - Cm), short reduction | First edition (Joseph Eder, Vienna, 1800, plate 128), IMSLP PD scan (Joseph Eder, Vienna, 1800) | Composition public domain (Beethoven d.1827); first edition public domain on IMSLP https://imslp.org/wiki/Piano%20Sonata%20No.8,%20Op.13%20(Beethoven,%20Ludwig%20van) |
-| lesson-augmented-sixth | Original example for Sally Music Classes — Original example in C minor (German augmented sixth); Original four-voice example, no source piece | Original example written for Sally Music Classes; no third-party piece or edition used (Sally Music Classes, 2026) | Original material; no third-party composition or edition  |
+| lesson-augmented-sixth | Ludwig van Beethoven — Bagatelle in G minor, Op. 119 No. 1; Italian augmented sixth in bar 3, beat 3, resolving to dominant D major (bars 1–4 compressed) | Breitkopf & Haertel complete works, Serie 18 (IMSLP PD scan) | Composition public domain (Beethoven d.1827); edition public domain on IMSLP https://imslp.org/wiki/11_Bagatelles,_Op.119_(Beethoven,_Ludwig_van) |
 | lesson-sequences | Wolfgang Amadeus Mozart — Piano Sonata in C major, K. 545, I. Allegro; I, sequence and cadence bars 18-25 (descending fifths in G major), harmonic reduction | Mozarts Werke, Serie XX (Breitkopf & Haertel, 1878), IMSLP PD scan; first edition Zulehner, Mainz, 1805 (Breitkopf & Haertel, Leipzig, 1878) | Composition public domain (Mozart d.1791); edition public domain on IMSLP https://imslp.org/wiki/Piano_Sonata_No.16,_K.545_(Mozart,_Wolfgang_Amadeus) |
 | lesson-phrase | Joseph Haydn — Symphony No. 94 in G major, Hob. I:94, II. Andante; II. Andante theme bars 1-8, phrase endpoints only (E over I, G over V, E over I, C over I) | Holograph manuscript, 1791, IMSLP PD scan; Rietz edition, Breitkopf & Haertel, 1855 (Manuscript, 1791) | Composition public domain (Haydn d.1809); manuscript/1855 edition public domain on IMSLP https://imslp.org/wiki/Symphony_No.94_(Haydn,_Joseph) |
 | lesson-enharmonic | Frederic Chopin — Prelude in D-flat major, Op. 28 No. 15 (Raindrop); Outer section in Db major and middle section from bar 28 in C# minor; repeated Ab/G# pedal. Reduction keeps Db key signature and shows respelling with accidentals; original changes key signature | Preludes Op.28, first French edition (Catelin, Paris, c.1839), IMSLP PD scan (Catelin, Paris, c.1839) | Composition public domain (Chopin d.1849); first edition public domain on IMSLP https://imslp.org/wiki/Preludes_Op.28_(Chopin,_Frederic) |
@@ -49,18 +49,18 @@ Sally: «تقلش مثال اصلي احكي من اي مقطوعة ماخوذ»
 | Lesson 6 | Johann Pachelbel — Canon in D major — bars 1–4 |
 | Standalone 1 | Clementi — Sonatina Op. 36 No. 6 — First movement, opening |
 | Standalone 2 | Schubert — Death and the Maiden, D 531 — D minor opening compared with D major coda |
-| Standalone 3 | Mozart — Requiem: Lacrimosa — Bars 3-4 |
+| Standalone 3 | Mozart — Requiem: Lacrimosa — Bars 3-5 (tonic return at bar 5) |
 | Standalone 4 | Tchaikovsky — Symphony No. 5 — E minor/E major comparison, non-consecutive |
 | Standalone 5 | Handel — Messiah: Hallelujah — Opening |
 | Standalone 6 | Beethoven — Symphony No. 1 — First movement, opening |
 | Standalone 7 | Haydn — Piano Sonata Hob. XVI:32 — First movement |
 | Standalone 8 | Petzold — Minuet in G minor, BWV Anh. 115 — Repair; training fault kept separate |
 | Lesson 7 | Johann Sebastian Bach — Air, Orchestral Suite No. 3 in D major, BWV 1068, Movement II — bars 1–2 |
-| Lesson 8 | Wolfgang Amadeus Mozart — Eine kleine Nachtmusik, K 525, Movement I — bars 1–4 |
+| Lesson 8 | Wolfgang Amadeus Mozart — Eine kleine Nachtmusik, K 525, Movement I — bars 1–5 (I bars 1–2, V7 bars 3–4, tonic return bar 5) |
 | Lesson 9 | Johann Sebastian Bach — Prelude in C major, BWV 846, The Well-Tempered Clavier I — bars 9–11 |
-| Lesson 10 | Wolfgang Amadeus Mozart — Piano Sonata in C major, K 545, Movement I — bars 11–15 |
+| Lesson 10 | Wolfgang Amadeus Mozart — Piano Sonata in C major, K 545, Movement I — transition, half cadence bars 11–12, second theme in G major bars 13–14 |
 | Lesson 11 | Franz Schubert — Der Neugierige, Die schöne Müllerin, D 795 No. 6 — bar 25 |
-| Lesson 12 | Ludwig van Beethoven — Piano Sonata in C sharp minor, Op. 27 No. 2 (Moonlight), Movement I — bars 3–4 |
+| Lesson 12 | Ludwig van Beethoven — Piano Sonata in C sharp minor, Op. 27 No. 2 (Moonlight), Movement I — bars 3–5 (VI/N6 bar 3, V7 bar 4, tonic bar 5) |
 | Lesson 13 | Ludwig van Beethoven — Bagatelle in G minor, Op. 119 No. 1 — bars 1–4 |
 | Lesson 14 | Frédéric Chopin — Prelude in E minor, Op. 28 No. 4 — bars 1–4 |
 | Lesson 15 | Ludwig van Beethoven — Symphony No. 9 in D minor, Op. 125, Movement IV, Ode theme — Ode theme, bars 1–8 |
@@ -69,7 +69,7 @@ Sally: «تقلش مثال اصلي احكي من اي مقطوعة ماخوذ»
 | Lesson 18 | Johann Sebastian Bach — Bourrée from Lute Suite in E minor, BWV 996 — Bourrée |
 | Lesson 19 | Ludwig van Beethoven — Symphony No. 5 in C minor, Op. 67 — I, mm. 1–5 |
 | Lesson 20 | Johann Sebastian Bach — Invention No. 1 in C major, BWV 772 — mm. 1–2 |
-| Lesson 21 | Wolfgang Amadeus Mozart — Eine kleine Nachtmusik, K. 525 — I, mm. 1–4 |
+| Lesson 21 | Wolfgang Amadeus Mozart — Eine kleine Nachtmusik, K. 525 — I, mm. 1–5 |
 | Lesson 22 | Ludwig van Beethoven — Symphony No. 1 in C major, Op. 21 — I, mm. 1–4 |
 | Lesson 23 | Johann Sebastian Bach — Prelude in C major, BWV 846 — mm. 16–19 |
 | Lesson 24 | Johann Pachelbel — Canon in D major — ground-bass harmonic cycle |

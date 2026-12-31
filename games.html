@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Frank+Ruhl+Libre:wght@400;600;700&family=Heebo:wght@400;600;700&family=Lora:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/logo.svg">
-<link rel="stylesheet" href="css/styles.css?v=20261231i"><link rel="stylesheet" href="css/games.css?v=20261231i"><meta name="theme-color" content="#5c1f2e">
+<link rel="stylesheet" href="css/styles.css?v=20261231i"><link rel="stylesheet" href="css/games.css?v=20261231l"><meta name="theme-color" content="#5c1f2e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sally Music Classes">
 <meta property="og:title" content="Sally Music World — عالم سالي الموسيقي">
@@ -32,7 +32,7 @@
 <h1 id="worldTitle" class="music-world-wordmark">عالم سالي الموسيقي</h1><p id="worldSub">العبوا، اسمعوا، واجمعوا النجوم الموسيقية</p>
 <div class="row" style="justify-content:center">
 <div id="langToggle" class="lang-switch" role="group" aria-label="اللغة / Language / שפה"><button type="button" data-lang-btn="ar" aria-pressed="true">العربية</button><button type="button" data-lang-btn="en" aria-pressed="false">English</button><button type="button" data-lang-btn="he" aria-pressed="false">עברית</button></div>
-<button type="button" id="soundBtn" aria-pressed="true">🔊 <span id="soundLabel">الصوت يعمل</span></button>
+<button type="button" id="soundBtn" aria-pressed="true"><span aria-hidden="true">🔊</span> <span id="soundLabel">الصوت يعمل</span></button>
 <label class="vol"><span id="volLabel">مستوى الصوت</span>
 <input type="range" id="vol" min="0" max="100" value="70" aria-label="Volume"></label>
 <label class="vol"><span id="sfxVolLabel">مستوى المؤثرات</span>
@@ -52,10 +52,10 @@
 <div id="stats" aria-live="polite"></div><div class="xpbar" aria-hidden="true"><span id="xpFill"></span></div><div id="badges"></div><p class="row"><button type="button" id="dailyBtn">⭐</button><span id="dailyNote" class="small"></span></p></div></div>
 <div class="row" role="group" aria-label="لون الشخصية" data-ar-aria="لون الشخصية" data-en-aria="Avatar color" data-he-aria="צבע הדמות">
 <span id="avatarLabel">لون الشخصية:</span>
-<button type="button" class="swatch" data-color="burgundy" style="background:#5c1f2e" aria-label="عنابي" data-ar-aria="عنابي" data-en-aria="Burgundy" data-he-aria="בורדו"></button>
-<button type="button" class="swatch" data-color="gold" style="background:#b98a4b" aria-label="ذهبي" data-ar-aria="ذهبي" data-en-aria="Gold" data-he-aria="זהב"></button>
-<button type="button" class="swatch" data-color="teal" style="background:#1f6f6b" aria-label="أخضر مزرق" data-ar-aria="أخضر مزرق" data-en-aria="Teal" data-he-aria="טורקיז כהה"></button>
-<button type="button" class="swatch" data-color="plum" style="background:#6b3a6e" aria-label="برقوقي" data-ar-aria="برقوقي" data-en-aria="Plum" data-he-aria="שזיף"></button>
+<button type="button" class="swatch" data-color="burgundy" aria-pressed="true" style="background:#5c1f2e" aria-label="عنابي" data-ar-aria="عنابي" data-en-aria="Burgundy" data-he-aria="בורדו"></button>
+<button type="button" class="swatch" data-color="gold" aria-pressed="false" style="background:#b98a4b" aria-label="ذهبي" data-ar-aria="ذهبي" data-en-aria="Gold" data-he-aria="זהב"></button>
+<button type="button" class="swatch" data-color="teal" aria-pressed="false" style="background:#1f6f6b" aria-label="أخضر مزرق" data-ar-aria="أخضر مزرق" data-en-aria="Teal" data-he-aria="טורקיז כהה"></button>
+<button type="button" class="swatch" data-color="plum" aria-pressed="false" style="background:#6b3a6e" aria-label="برقوقي" data-ar-aria="برقوقي" data-en-aria="Plum" data-he-aria="שזיף"></button>
 <select id="accessory" aria-label="إكسسوار" data-ar-aria="إكسسوار" data-en-aria="Accessory" data-he-aria="אביזר">
 <option value="none">بدون إكسسوار</option><option value="crown">تاج</option>
 <option value="hat">قبعة</option><option value="star">نجمة</option></select>
@@ -90,14 +90,15 @@
 <button type="button" id="chordBackBtn">← العودة إلى الخريطة</button>
 <h2 id="chordTitle">احزروا الأكورد (Guess the Chord) 🎼</h2>
 <p id="chordHow"></p>
-<div class="row" role="group" aria-label="Players">
+<div class="row" role="group" aria-label="عدد اللاعبين" data-ar-aria="عدد اللاعبين" data-en-aria="Number of players" data-he-aria="מספר השחקנים">
 <button type="button" id="chordSoloBtn" aria-pressed="true"></button>
 <button type="button" id="chordDuoBtn" aria-pressed="false"></button></div>
-<p id="chordTurn" aria-live="polite"></p>
+<p id="chordTurn" aria-live="polite"></p><div id="chordProgress" class="harmony-feedback games-session" aria-live="polite"></div><p id="chordHint" class="harmony-feedback small hidden" aria-live="polite"></p>
+<p id="chordContext" class="chord-context"></p>
 <div id="chordStaff" class="game-staff"></div>
 <div class="row"><button type="button" id="chordPlayBtn">▶ اسمعوا الأكورد (Chord)</button>
 <button type="button" id="chordNextBtn" class="hidden"></button></div>
-<div id="chordChoices" class="choices" role="group"></div>
+<div id="chordChoices" class="choices" role="group" aria-label="الخيارات" data-ar-aria="الخيارات" data-en-aria="Choices" data-he-aria="אפשרויות בחירה"></div>
 <div id="chordFeedback" aria-live="polite"></div>
 <div id="chordSummary" aria-live="polite"></div>
 </section>
@@ -125,5 +126,5 @@
 <p class="admin-entry-wrap"><a class="admin-entry" href="admin.html" rel="nofollow" data-ar="الإدارة" data-en="Admin" data-he="ניהול">الإدارة</a></p>
 <p class="copyright rights-reserved" dir="ltr" lang="en">© 2027 Sally Gharzuzi — Sally Music Classes. All rights reserved.</p>
 </footer>
-<script src="js/site.js"></script><script type="module" src="js/games.js?v=20261231j"></script><script src="js/background-music.js" defer></script>
+<script src="js/site.js"></script><script type="module" src="js/games.js?v=20261231l"></script><script src="js/background-music.js" defer></script>
 <script src="js/listen.js" defer></script></body></html>
