@@ -134,7 +134,11 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   function columnDurations(count, timeSig, pickup) {
     var time = /^\d+\/\d+$/.test(timeSig || "") ? timeSig
       : count <= 2 ? "2/4" : count === 3 ? "3/4" : "4/4";
-    var beats = Number(time.split("/")[0]);
+    var parts = time.split("/").map(Number);
+    var compound = parts[1] === 8 && parts[0] >= 6 && parts[0] % 3 === 0;
+    var beats = compound ? parts[0] / 3 : parts[0];
+    // The denominator defines the simple beat; compound beats contain three eighths.
+    var quarterPerBeat = (4 / parts[1]) * (compound ? 3 : 1);
     var durs = [];
     for (var i = 0; i < count; i++) durs.push(1);
     var afterPickup = count - (pickup || 0);
@@ -143,7 +147,23 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       if (rem !== 0) durs[count - 1] = beats - rem + 1;
       else if (count === 1) durs[0] = beats;
     }
-    return { time: time, beats: beats, durs: durs };
+    return { time: time, beats: beats, durs: durs, quarterPerBeat: quarterPerBeat };
+  }
+  // Consecutive equal pitches are not automatically tied. A repeated
+  // melodic note or complete chord is a new attack; independent voices
+  // sharing a common tone may sustain it. An explicitly respelled
+  // identical chord is an enharmonic reinterpretation and stays held.
+  function tieCommonTone(groups, i, v, opts) {
+    var a = groups[i - 1], b = groups[i];
+    if (!a || !b || a.length !== b.length || a.length < 2 || a[v] !== b[v]) return false;
+    if (!a.every(function (n, k) { return n === b[k]; })) return true;
+    opts = opts || {};
+    if (opts.keyChange && opts.keyChange.at === i) return true;
+    var spell = opts.spell || {};
+    return a.some(function (n) {
+      return (spell[(i - 1) + ":" + n] || spell[n] || "") !==
+        (spell[i + ":" + n] || spell[n] || "");
+    });
   }
   function scheduleGroups(groups, btn, stepMs, opts) {
     opts = opts || {};
@@ -156,9 +176,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     groups.forEach(function (group, i) {
       var level = 0.16 / Math.sqrt(Math.max(1, group.length));
       group.forEach(function (n, v) {
-        if (i > 0 && groups[i - 1][v] === n) return; // tied: hold
+        if (tieCommonTone(groups, i, v, opts)) return; // tied: hold
         var holdBeats = cd.durs[i], hold = 1;
-        while (i + hold < groups.length && groups[i + hold][v] === n) {
+        while (i + hold < groups.length && tieCommonTone(groups, i + hold, v, opts)) {
           holdBeats += cd.durs[i + hold]; hold++;
         }
         tone(n, t + starts[i] * stepMs / 1000,
@@ -188,12 +208,20 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   var SHARP_SPELL = [["C",""],["C","♯"],["D",""],["D","♯"],["E",""],["F",""],
     ["F","♯"],["G",""],["G","♯"],["A",""],["A","♯"],["B",""]];
   var LETTER_IDX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-  function spellNote(midi, overrides, col) {
+  function spellNote(midi, overrides, col, signature) {
     // Per-column spelling (data-spell="3:68:Ab;4:68:G#") wins over the
     // whole-example spelling, so an enharmonic respelling mid-example
     // (lesson 16) is drawn exactly as the text describes it.
     var o = overrides && (overrides[col + ":" + midi] || overrides[midi]);
-    if (o) return { letter: o[0], acc: o.slice(1) === "b" ? "♭" : o.slice(1) === "#" ? "♯" : o.slice(1) === "n" ? "♮" : "",
+    // A key-signature spelling takes precedence over the chromatic sharp
+    // fallback. Explicit overrides still take precedence, including a natural.
+    if (!o && signature) {
+      var pcs = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+      o = signature.find(function (sig) {
+        return (pcs[sig[0]] + (sig[1] === "b" ? -1 : 1) + 12) % 12 === midi % 12;
+      });
+    }
+    if (o) return { letter: o[0], acc: o.slice(1) === "b" ? "♭" : o.slice(1) === "#" ? "♯" : "",
       octave: Math.round((midi - ({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[o[0]] +
         (o.slice(1) === "b" ? -1 : o.slice(1) === "#" ? 1 : 0))) / 12) - 1 };
     var s = SHARP_SPELL[((midi % 12) + 12) % 12];
@@ -209,7 +237,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     return map;
   }
   function notationSVG(groups, overrides, keySig, timeSig, opts) {
-    opts = opts || {};
+    opts = Object.assign({}, opts || {}, {spell: overrides});
     // SATB examples (4 voices written soprano-first) keep each voice on its
     // own staff: soprano/alto in treble, tenor/bass in bass, even when a
     // voice crosses middle C. Other examples use piano grand-staff split.
@@ -235,6 +263,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     // cancelling naturals / new signs are drawn before that column and
     // later columns shift right to clear them.
     var keyChange = opts.keyChange || null; // {at, signs:[...]}
+    function signatureAt(i) { return keyChange && i >= keyChange.at ? keyChange.signs : keySigns; }
     var changeW = keyChange ? Math.max(keySigns.length, keyChange.signs.length) * 13 + 16 : 0;
     var timeX = 84 + keySigns.length * 13;
     var startX = timeX + 44;
@@ -258,7 +287,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       (keySigns.length ? NOTA.key + keySigns.map(function (k) {
         return k[0] + (k[1] === "b" ? "♭" : "♯"); }).join(" ") + ". " : NOTA.none) +
       NOTA.time + time + ". " +
-      groups.map(function (g, gi) { return g.map(function (m) { var n = spellNote(m, overrides, gi);
+      groups.map(function (g, gi) { return g.map(function (m) { var n = spellNote(m, overrides, gi, signatureAt(gi));
         return n.letter + n.acc + n.octave; }).join(" "); }).join(" | ") + '">'];
     out.push('<rect x="4" y="4" width="' + (width - 8) + '" height="' + (height - 8) + '" rx="14" fill="#fffdf7"/>');
     groups.forEach(function (g, i) {
@@ -348,11 +377,12 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         accState = {};
       }
       var barIdx = i < pickup ? -1 : Math.floor((i - pickup) / beatsPerBar);
-      if (barIdx !== currentBar) { currentBar = barIdx; accState = {}; }
+      var newBar = barIdx !== currentBar;
+      if (newBar) { currentBar = barIdx; accState = {}; }
       if (opts.accents && opts.accents.indexOf(i) >= 0)
         out.push('<text x="' + x + '" y="20" text-anchor="middle" font-size="17" class="notation-accidental">&gt;</text>');
       var notes = group.map(function (midi, v) {
-        var n = spellNote(midi, overrides, i);
+        var n = spellNote(midi, overrides, i, signatureAt(i));
         var d = n.octave * 7 + LETTER_IDX[n.letter];
         var treble = satb ? v < 2 : midi >= 60;
         return { midi: midi, voice: v, n: n, d: d, treble: treble, x: x, y: yFor(d), dx: 0 };
@@ -378,8 +408,17 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           out.push('<line x1="' + (nt.x - 11) + '" x2="' + (nt.x + 11) + '" y1="' + yFor(d) +
             '" y2="' + yFor(d) + '" class="notation-line"/>');
       });
-      var durBeats = cd.durs[i];
-      if (durBeats >= 4) { /* whole note: no stem */ }
+      var durBeats = cd.durs[i] * cd.quarterPerBeat;
+      var dotted = [0.75,1.5,3,6].includes(durBeats);
+      var flag = durBeats === 0.5 || durBeats === 0.75;
+      function drawFlag(sx, sy, up) {
+        if (!flag) return;
+        var sign = up ? 1 : -1;
+        out.push('<path d="M' + sx + ' ' + sy + ' q2 ' + (5*sign) +
+          ' 8 ' + (10*sign) + ' q5 ' + (6*sign) + ' 1 ' + (13*sign) +
+          '" fill="none" class="notation-stem notation-flag"/>');
+      }
+      if (durBeats >= 4) { /* whole or dotted whole: no stem */ }
       else if (satb) {
         // One stem per voice: soprano/tenor up, alto/bass down.
         notes.forEach(function (nt) {
@@ -388,6 +427,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var len = 32;
           out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + nt.y + '" y2="' +
             (up ? nt.y - len : nt.y + len) + '" class="notation-stem"/>');
+          drawFlag(sx, up ? nt.y - len : nt.y + len, up);
         });
       } else {
         [true, false].forEach(function (treble) {
@@ -404,6 +444,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var y1 = up ? Math.max.apply(null, ys) : Math.min.apply(null, ys);
           var y2 = up ? Math.min.apply(null, ys) - 32 : Math.max.apply(null, ys) + 32;
           out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + y1 + '" y2="' + y2 + '" class="notation-stem"/>');
+          drawFlag(sx, y2, up);
         });
       }
       // Accidentals: an accidental carries through its bar, so a
@@ -415,20 +456,26 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         var prev = i > 0 ? placed[i - 1][nt.voice] : null;
         var respelled = prev && prev.midi === nt.midi &&
           (prev.n.letter !== nt.n.letter || prev.n.acc !== nt.n.acc);
-        var key = nt.n.letter + nt.n.octave;
+        // Accidentals are scoped to their staff, written octave and bar.
+        var key = (nt.treble ? "T:" : "B:") + nt.n.letter + nt.n.octave;
         var def = keyAcc[nt.n.letter] || "";
+        nt.tiedAcrossBar = tieCommonTone(groups, i, nt.voice, opts) && prev && (newBar || prev.tiedAcrossBar) && prev.midi === nt.midi &&
+          prev.n.letter === nt.n.letter && prev.n.acc === nt.n.acc &&
+          prev.treble === nt.treble && !(keyChange && i === keyChange.at);
+        if (nt.tiedAcrossBar) return false;
         var state = key in accState ? accState[key] : def;
         if (respelled) { nt.showAcc = nt.n.acc || "♮"; return true; }
         if (nt.n.acc !== state) { nt.showAcc = nt.n.acc || "♮"; return true; }
         if (nt.n.acc === def && accHistory[key] && accHistory[key] !== def &&
             !(prev && prev.midi === nt.midi)) {
-          nt.showAcc = def || "♮"; return true; // courtesy sign
+          nt.showAcc = "(" + (def || "♮") + ")"; return true; // courtesy sign
         }
         return false;
       })
         .sort(function (a, b2) { return a.y - b2.y; });
       notes.forEach(function (nt) {
-        var key = nt.n.letter + nt.n.octave;
+        var key = (nt.treble ? "T:" : "B:") + nt.n.letter + nt.n.octave;
+        if (nt.tiedAcrossBar) return; // a tie does not establish the accidental for new attacks
         accState[key] = nt.n.acc;
         if (nt.n.acc !== (keyAcc[nt.n.letter] || "")) accHistory[key] = nt.n.acc;
         else if (accHistory[key]) accHistory[key] = nt.n.acc;
@@ -444,8 +491,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="6.6" ry="4.3" ' +
           'transform="rotate(-18 ' + nt.x + ' ' + nt.y + ')" class="notation-note' +
           (durBeats >= 2 ? ' notation-note-open' : '') + '"/>');
-        if (durBeats === 3)
-          out.push('<circle cx="' + (nt.x + 13) + '" cy="' + nt.y + '" r="2.1" class="notation-dot"/>');
+        if (dotted)
+          out.push('<circle cx="' + (nt.x + 13) + '" cy="' + (nt.y - (nt.d % 2 === 0 ? 4.5 : 0)) + '" r="2.1" class="notation-dot"/>');
       });
       out.push('<text x="' + x + '" y="196" text-anchor="middle" font-size="12.5" class="notation-note-name">' +
         notes.map(function (nt) { return nt.n.letter + nt.n.acc + nt.n.octave; }).join(" ") + '</text>');
@@ -456,7 +503,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       for (var gi = 0; gi < placed.length - 1; gi++) {
         placed[gi].forEach(function (nt, v) {
           var nx = placed[gi + 1][v];
-          if (!nx || nx.midi !== nt.midi) return;
+          if (!nx || nx.midi !== nt.midi || !tieCommonTone(groups, gi + 1, v, opts)) return;
           var respelled = nx.n.letter !== nt.n.letter || nx.n.acc !== nt.n.acc;
           var dir = satb ? (v % 2 === 0 ? -1 : 1) : (nt.treble ? -1 : 1);
           // If the neighbouring voice on that side is within a third,
@@ -492,7 +539,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     });
   }
   function notationOpts(btn) {
-    var opts = {};
+    var opts = {spell: parseSpell(btn.getAttribute("data-spell"))};
     var pickup = Number(btn.getAttribute("data-pickup"));
     if (pickup > 0) opts.pickup = pickup;
     var kc = btn.getAttribute("data-key-change");
@@ -516,12 +563,24 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   // whose button promises "see the score" — they previously played
   // audio with no score rendered (QA 2026-12-31). Notation-lab
   // buttons already sit inside their own .notation-figure.
+  function sameNotation(normal, slow) {
+    return ["data-notation-play", "data-key", "data-spell", "data-time",
+      "data-pickup", "data-key-change", "data-accents"].every(function (attr) {
+      return normal.getAttribute(attr) === slow.getAttribute(attr);
+    });
+  }
   document.querySelectorAll("[data-play],[data-notation-play]").forEach(function (btn) {
     if (btn.closest(".example-notation-wrap") || btn.closest(".notation-figure")) return;
     var groups = (btn.getAttribute("data-play") || btn.getAttribute("data-notation-play")).split(";").map(function (group) {
       return group.split(",").map(Number);
     });
     var parent = btn.parentElement;
+    // One score per excerpt: its slow button controls the very same
+    // notation and synchronized highlighting, without a duplicate figure.
+    var slowButtons = btn.hasAttribute("data-notation-play") && !btn.hasAttribute("data-notation-slow") && parent
+      ? Array.from(parent.querySelectorAll("button[data-notation-slow][data-notation-play]")).filter(function (slow) {
+          return sameNotation(btn, slow);
+        }) : [];
     if (parent && parent.tagName === "P") { // div/figure cannot nest in p
       var div = document.createElement("div");
       div.className = parent.className;
@@ -538,6 +597,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     btn.setAttribute("aria-pressed", "false");
     btn.replaceWith(wrap);
     wrap.append(figure, btn);
+    slowButtons.forEach(function (slow) {
+      slow.setAttribute("aria-pressed", "false");
+      wrap.append(document.createTextNode(" "), slow);
+    });
   });
   // Notation aria-labels follow the page language.
   document.addEventListener("sally-lang", function () {
@@ -566,9 +629,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var wrap = btn.closest(".example-notation-wrap");
     playGroups(btn.getAttribute("data-play").split(";").map(function (group) {
       return group.split(",").map(Number);
-    }), btn, { time: btn.getAttribute("data-time"),
-      pickup: Number(btn.getAttribute("data-pickup")) || 0,
-      onStep: function (i) { highlightColumn(wrap, i); } });
+    }), btn, Object.assign(notationOpts(btn), { time: btn.getAttribute("data-time"),
+      onStep: function (i) { highlightColumn(wrap, i); } }));
   });
   // Real notation lab: highlight the exact staff column being heard and
   // explain that step in the current language.
@@ -580,9 +642,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       return group.split(",").map(Number);
     });
     btn.setAttribute("aria-pressed", "false");
-    playGroups(groups, btn, {
+    playGroups(groups, btn, Object.assign(notationOpts(btn), {
       time: btn.getAttribute("data-time"),
-      pickup: Number(btn.getAttribute("data-pickup")) || 0,
       stepMs: btn.hasAttribute("data-notation-slow") ? 1700 : 1050,
       onStep: function (i) {
         if (!figure) return;
@@ -591,7 +652,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         var status = figure.querySelector(".notation-status");
         if (step && status) status.textContent = step.getAttribute("data-" + lang()) || step.getAttribute("data-ar");
       }
-    });
+    }));
   });
 
   // --- One game per Harmony section (Sally, 2026-12-31) -----------------
@@ -1074,7 +1135,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       pathEl.querySelector("[data-path-play]").addEventListener("click", function (e) {
         var wrap = e.currentTarget.closest(".example-notation-wrap");
         playGroups(current.notes, e.currentTarget,
-          { onStep: function (i) { highlightColumn(wrap, i); } });
+          { time: current.time, spell: current.spell || {}, onStep: function (i) { highlightColumn(wrap, i); } });
       });
       pathEl.querySelectorAll("[data-path-choice]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -1206,3 +1267,4 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   }
 
 })();
+
