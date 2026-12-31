@@ -2284,3 +2284,8 @@ a phone (answer/retry/reset/audio/language switch leave the game open).
 - Map entry: small circular map-only button fixed at bottom corner opposite background-music circle, safe-area aware, accessible label only; panel unchanged.
 - Tests 229/229, check OK. PR #10 untouched pending Sally; admin untouched.
 - Logo visible from outside: real logo in top bar (direct assets/logo.svg, 54px), favicon/apple-touch/manifest and OG/Twitter share image now carry Sally's real logo. Tests 229/229.
+
+## 2026-12-31 map bottom-right always
+- Sally: «الخريطة ليش بالنص حطها من اتحا على اليمين» (map appeared mid-page on her iPhone; put it bottom-right).
+- Cause: earlier side-tab rule placed the circle at top:42% and the bottom-corner rule used logical inset-inline-start, so the physical side flipped with language direction and a cached stylesheet could still show the middle position.
+- Fix: explicit physical right + bottom (safe-area aware) in Arabic/English/Hebrew; background-music circle moves to bottom-left on harmony.html only so circles never overlap. Cache bump styles.css?v=20261231g + service worker sally-music-v9. Map-only circle, panel/headings/content unchanged. Tests 229/229, check OK. ChatGPT: please cross-review phone position in AR/EN/HE.

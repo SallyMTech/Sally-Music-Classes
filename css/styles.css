@@ -1038,3 +1038,12 @@ article.lesson{content-visibility:auto;contain-intrinsic-size:auto 800px}
 /* Logo visible from outside (Sally, 2026-12-31): clear top-bar logo. */
 .brand-logo{width:54px;height:54px;flex:none}
 @media(max-width:560px){.brand-logo{width:50px;height:50px}}
+
+/* Map bottom-right always (Sally, 2026-12-31): explicit physical
+   corner in Arabic, English and Hebrew; music moves to bottom-left
+   on this page so the two circles never overlap. */
+.harmony-map-btn{position:fixed;top:auto;left:auto;transform:none;
+ right:max(.85rem,env(safe-area-inset-right,0px));
+ bottom:calc(.85rem + env(safe-area-inset-bottom,0px))}
+body.harmony-page .bg-music{inset-inline-start:auto;inset-inline-end:auto;
+ left:max(1rem,env(safe-area-inset-left,0px));right:auto;align-items:flex-start}
