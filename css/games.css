@@ -84,3 +84,11 @@ button:active{transform:translateY(1px) scale(.99)}
 .choice.locked,.piano-key.locked{opacity:.75;cursor:default}
 #feedback{min-height:3.2rem}
 #gameCard,#runnerCard{scroll-margin-top:110px}
+.games-welcome{background:linear-gradient(180deg,#fffaf1,#fff3df);border:1px solid var(--gold,#b98a4b)}
+.welcome-steps{display:flex;gap:.6rem;flex-wrap:wrap;list-style:none;padding:0}
+.welcome-steps li{background:#5c1f2e;color:#fff6e3;border-radius:999px;padding:.45rem .9rem;font-weight:700}
+.game-how{background:#fff8ec;border-inline-start:4px solid var(--gold,#b98a4b);padding:.7rem 1rem;border-radius:10px}
+.island-how{display:block;margin:.35rem 0;line-height:1.45}
+.game-staff svg{width:100%;max-width:560px;height:auto;display:block;margin:.6rem auto}
+.guess-chord-card{border:2px solid var(--gold,#b98a4b);background:linear-gradient(180deg,#fffaf1,#fff6e3)}
+.choice:disabled{opacity:.55}

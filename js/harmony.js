@@ -143,7 +143,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       if (rem !== 0) durs[count - 1] = beats - rem + 1;
       else if (count === 1) durs[0] = beats;
     }
-    return { time: time, beats: beats, durs: durs };
+    return { time: time, beats: beats, den: Number(time.split("/")[1]) || 4, durs: durs };
   }
   function scheduleGroups(groups, btn, stepMs, opts) {
     opts = opts || {};
@@ -188,6 +188,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   var SHARP_SPELL = [["C",""],["C","♯"],["D",""],["D","♯"],["E",""],["F",""],
     ["F","♯"],["G",""],["G","♯"],["A",""],["A","♯"],["B",""]];
   var LETTER_IDX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  var currentKeySigns = [];
   function spellNote(midi, overrides, col) {
     // Per-column spelling (data-spell="3:68:Ab;4:68:G#") wins over the
     // whole-example spelling, so an enharmonic respelling mid-example
@@ -196,8 +197,16 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     if (o) return { letter: o[0], acc: o.slice(1) === "b" ? "♭" : o.slice(1) === "#" ? "♯" : o.slice(1) === "n" ? "♮" : "",
       octave: Math.round((midi - ({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[o[0]] +
         (o.slice(1) === "b" ? -1 : o.slice(1) === "#" ? 1 : 0))) / 12) - 1 };
-    var s = SHARP_SPELL[((midi % 12) + 12) % 12];
-    return { letter: s[0], acc: s[1], octave: Math.floor(midi / 12) - 1 };
+    var pc = ((midi % 12) + 12) % 12;
+    // Flat keys spell black keys as flats (B♭/E♭, never A♯/D♯ in a
+    // flat key signature) — Gould, Behind Bars: spelling follows key.
+    var FLAT_SPELL = [["C",""],["D","♭"],["D",""],["E","♭"],["E",""],["F",""],
+      ["G","♭"],["G",""],["A","♭"],["A",""],["B","♭"],["B",""]];
+    var useFlat = currentKeySigns.some(function (k) { return k[1] === "b"; });
+    var s = useFlat ? FLAT_SPELL[pc] : SHARP_SPELL[pc];
+    var oct = Math.floor(midi / 12) - 1;
+    if (useFlat && s[1] === "♭" && s[0] === "C") oct += 1;
+    return { letter: s[0], acc: s[1], octave: oct };
   }
   function parseSpell(attr) {
     var map = {};
@@ -221,6 +230,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     // the clef, before the first note; extra signs push the notes right.
     var keySigns = (keySig || "").split(",").map(function (s) { return s.trim(); })
       .filter(Boolean);
+    currentKeySigns = keySigns;
     // Time signature (Sally, 2026-12-25): written at the start of the
     // staff, after the clef and after the key signature, before the
     // first note — top number over bottom number, in both staves.
@@ -235,7 +245,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     // cancelling naturals / new signs are drawn before that column and
     // later columns shift right to clear them.
     var keyChange = opts.keyChange || null; // {at, signs:[...]}
-    var changeW = keyChange ? Math.max(keySigns.length, keyChange.signs.length) * 13 + 16 : 0;
+    var changeW = keyChange ? (keySigns.length + keyChange.signs.length) * 13 + 30 : 0;
     var timeX = 84 + keySigns.length * 13;
     var startX = timeX + 44;
     function colX(i) { return startX + i * colW + (keyChange && i >= keyChange.at ? changeW : 0); }
@@ -254,7 +264,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         time: "סימן המשקל (Time Signature) " }
     }[lang()];
     var out = ['<svg viewBox="0 0 ' + width + ' ' + height + '" style="width:' + width +
-      'px;max-width:100%;min-width:' + Math.min(width, 560) + 'px" role="img" lang="' + lang() + '" aria-label="' + NOTA.staff +
+      'px;max-width:100%" role="img" lang="' + lang() + '" aria-label="' + NOTA.staff +
       (keySigns.length ? NOTA.key + keySigns.map(function (k) {
         return k[0] + (k[1] === "b" ? "♭" : "♯"); }).join(" ") + ". " : NOTA.none) +
       NOTA.time + time + ". " +
@@ -270,6 +280,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       out.push('<line x1="34" x2="' + (width - 22) + '" y1="' + yFor(d) + '" y2="' + yFor(d) + '" class="notation-line"/>');
     });
     out.push('<line x1="34" x2="34" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-bar"/>');
+    // Grand-staff brace (Gould: brace joins the two staves).
+    out.push('<path d="M30 ' + yFor(38) + ' C18 ' + (yFor(38)+18) + ', 26 ' + (yFor(28)-8) + ', 14 ' + yFor(28) +
+      ' C26 ' + (yFor(28)+8) + ', 18 ' + (yFor(18)-18) + ', 30 ' + yFor(18) +
+      '" fill="none" class="notation-brace"/>');
     // Barlines group the beats by the time signature (every 4 beats
     // in 4/4, every 3 in 3/4), then a final double bar.
     for (var b = 0; b < groups.length - 1; b++) {
@@ -278,8 +292,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       var bx = (colX(b) + colX(b + 1)) / 2;
       out.push('<line x1="' + bx + '" x2="' + bx + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
     }
-    out.push('<line x1="' + (width - 30) + '" x2="' + (width - 30) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
-    out.push('<line x1="' + (width - 24) + '" x2="' + (width - 24) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-bar"/>');
+    out.push('<line x1="' + (width - 31) + '" x2="' + (width - 31) + '" y1="' + yFor(38) + '" y2="' + yFor(18) + '" class="notation-line"/>');
+    out.push('<rect x="' + (width - 27) + '" y="' + yFor(38) + '" width="5" height="' + (yFor(18)-yFor(38)) + '" class="notation-final-bar"/>');
     out.push('<text x="40" y="84" font-size="44" class="notation-clef example-clef">𝄞</text>');
     out.push('<text x="42" y="130" font-size="40" class="notation-clef bass example-clef-bass">𝄢</text>');
     // Key signature (data-key="Bb", "F#" or "Bb,Eb,Ab"): signs are
@@ -362,8 +376,14 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       // opposite sides of the stem so both heads stay readable.
       var byPitch = notes.slice().sort(function (a, b2) { return a.d - b2.d; });
       for (var k = 1; k < byPitch.length; k++) {
+        // Only displace seconds on the same staff; cross-staff heads
+        // are already separated. Direction follows stem: up-stem
+        // upper head right, down-stem lower head left.
+        if (byPitch[k].treble !== byPitch[k - 1].treble) continue;
         if (byPitch[k].d - byPitch[k - 1].d <= 1 && byPitch[k].dx === byPitch[k - 1].dx) {
-          byPitch[k].dx = byPitch[k - 1].dx === 0 ? 13 : 0;
+          var stemUp = satb ? byPitch[k].voice % 2 === 0 : byPitch[k].d < (byPitch[k].treble ? 34 : 22);
+          if (stemUp) byPitch[k].dx = byPitch[k - 1].dx === 0 ? 14 : 0;
+          else byPitch[k - 1].dx = byPitch[k].dx === 0 ? -14 : 0;
         }
       }
       notes.forEach(function (nt) { nt.x += nt.dx; });
@@ -379,13 +399,16 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
             '" y2="' + yFor(d) + '" class="notation-line"/>');
       });
       var durBeats = cd.durs[i];
-      if (durBeats >= 4) { /* whole note: no stem */ }
+      var durQuarters = durBeats * 4 / (cd.den || 4);
+      if (durQuarters >= 4) { /* whole note: no stem */ }
       else if (satb) {
         // One stem per voice: soprano/tenor up, alto/bass down.
         notes.forEach(function (nt) {
           var up = nt.voice % 2 === 0;
           var sx = nt.x + (up ? 6.5 : -6.5);
-          var len = 32;
+          // Inner voices (alto/tenor) shorter so stems do not plunge
+          // into the opposite staff; outer voices a full octave.
+          var len = (nt.voice === 1 || nt.voice === 2) ? 23 : 32;
           out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + nt.y + '" y2="' +
             (up ? nt.y - len : nt.y + len) + '" class="notation-stem"/>');
         });
@@ -399,10 +422,13 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           }, sub[0]);
           var up = far.d < mid;
           var displaced = sub.some(function (n) { return n.dx > 0; });
-          var sx = x + (up || displaced ? 6.5 : -6.5);
+          var sx = x + (up ? 6.5 : -6.5);
           var ys = sub.map(function (n) { return n.y; });
           var y1 = up ? Math.max.apply(null, ys) : Math.min.apply(null, ys);
           var y2 = up ? Math.min.apply(null, ys) - 32 : Math.max.apply(null, ys) + 32;
+          // Cap stems at the opposite staff middle line.
+          if (up) y2 = Math.max(y2, yFor(treble ? 40 : 28));
+          else y2 = Math.min(y2, yFor(treble ? 28 : 16));
           out.push('<line x1="' + sx + '" x2="' + sx + '" y1="' + y1 + '" y2="' + y2 + '" class="notation-stem"/>');
         });
       }
@@ -418,11 +444,12 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         var key = nt.n.letter + nt.n.octave;
         var def = keyAcc[nt.n.letter] || "";
         var state = key in accState ? accState[key] : def;
+        if (prev && prev.midi === nt.midi && !respelled) return false; // tied: no fresh accidental
         if (respelled) { nt.showAcc = nt.n.acc || "♮"; return true; }
         if (nt.n.acc !== state) { nt.showAcc = nt.n.acc || "♮"; return true; }
         if (nt.n.acc === def && accHistory[key] && accHistory[key] !== def &&
             !(prev && prev.midi === nt.midi)) {
-          nt.showAcc = def || "♮"; return true; // courtesy sign
+          nt.showAcc = "(" + (def || "♮") + ")"; return true; // courtesy sign
         }
         return false;
       })
@@ -433,19 +460,34 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         if (nt.n.acc !== (keyAcc[nt.n.letter] || "")) accHistory[key] = nt.n.acc;
         else if (accHistory[key]) accHistory[key] = nt.n.acc;
       });
-      var lastY = -99, level = 0;
-      accs.forEach(function (nt) {
-        level = (nt.y - lastY < 20) ? level + 1 : 0;
-        lastY = nt.y;
-        out.push('<text x="' + (nt.x - 20 - level * 13) + '" y="' + (nt.y + 6) +
+      // Gould accidental order: highest nearest, then lowest,
+      // alternating inward; reuse a column when vertical room allows.
+      var ordered = [], lo = 0, hi = accs.length - 1;
+      while (lo <= hi) { ordered.push(accs[lo++]); if (lo <= hi) ordered.push(accs[hi--]); }
+      var colYs = [];
+      ordered.forEach(function (nt) {
+        var level = 0;
+        while (colYs[level] && colYs[level].some(function (y) { return Math.abs(y - nt.y) < 20; })) level++;
+        (colYs[level] = colYs[level] || []).push(nt.y);
+        out.push('<text x="' + (x - 20 - level * 13) + '" y="' + (nt.y + 6) +
           '" font-size="24" class="notation-accidental example-accidental">' + (nt.showAcc || nt.n.acc) + '</text>');
       });
       notes.forEach(function (nt) {
         out.push('<ellipse cx="' + nt.x + '" cy="' + nt.y + '" rx="6.6" ry="4.3" ' +
           'transform="rotate(-18 ' + nt.x + ' ' + nt.y + ')" class="notation-note' +
-          (durBeats >= 2 ? ' notation-note-open' : '') + '"/>');
-        if (durBeats === 3)
-          out.push('<circle cx="' + (nt.x + 13) + '" cy="' + nt.y + '" r="2.1" class="notation-dot"/>');
+          (durQuarters >= 2 ? ' notation-note-open' : '') + '"/>');
+        // Augmentation dot: dotted values (3, 1.5, 0.75 quarters);
+        // on a line, dot sits in the space above (Gould).
+        if ([3, 1.5, 0.75].indexOf(durQuarters) >= 0)
+          out.push('<circle cx="' + (nt.x + 13) + '" cy="' + (nt.y - (nt.d % 2 === 0 ? 4.5 : 0)) + '" r="2.1" class="notation-dot"/>');
+        // Flags for eighth/sixteenth columns (compound metres).
+        if (durQuarters < 1) {
+          var fUp = satb ? nt.voice % 2 === 0 : nt.d < (nt.treble ? 34 : 22);
+          var fx = nt.x + (fUp ? 6.5 : -6.5), fy = nt.y + (fUp ? -32 : 32);
+          out.push('<path d="M' + fx + ' ' + fy + ' q10 4 8 14 q-3 -8 -8 -9" class="notation-flag"/>');
+          if (durQuarters < 0.5)
+            out.push('<path d="M' + fx + ' ' + (fy + (fUp ? 9 : -9)) + ' q10 4 8 14 q-3 -8 -8 -9" class="notation-flag"/>');
+        }
       });
       out.push('<text x="' + x + '" y="196" text-anchor="middle" font-size="12.5" class="notation-note-name">' +
         notes.map(function (nt) { return nt.n.letter + nt.n.acc + nt.n.octave; }).join(" ") + '</text>');
@@ -458,7 +500,11 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var nx = placed[gi + 1][v];
           if (!nx || nx.midi !== nt.midi) return;
           var respelled = nx.n.letter !== nt.n.letter || nx.n.acc !== nt.n.acc;
-          var dir = satb ? (v % 2 === 0 ? -1 : 1) : (nt.treble ? -1 : 1);
+          if (respelled) return; // enharmonic respelling is not a tie
+          // Ties sit opposite the stem (Gould): up-stem voices tie
+          // below the notehead, down-stem voices above.
+          var dir = satb ? (v % 2 === 0 ? 1 : -1)
+            : (nt.d < (nt.treble ? 34 : 22) ? 1 : -1);
           // If the neighbouring voice on that side is within a third,
           // the arc would sit on that voice's pitch level and read as
           // its tie (E→E♭, A→G♯); flip to the free side instead.
@@ -470,7 +516,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var mx = (nt.x + nx.x) / 2, my = (y1 + y2) / 2 + dir * 3.5;
           out.push('<path d="M' + (nt.x + 8) + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' +
             (nx.x - 8) + ' ' + y2 + '" fill="none" class="notation-stem"' +
-            (respelled ? ' stroke-dasharray="3 3"' : '') + '/>');
+            '/>');
         });
       }
     }

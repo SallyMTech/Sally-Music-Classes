@@ -47,11 +47,11 @@ test("guest progress: XP/coins/badges, idempotent per question (no double pay)",
  const r3=applyAnswer(p,q2,false);
  assert.equal(r3.progress.coins,5);assert.equal(r3.progress.answered,2);
  assert.equal(levelForXp(0),1);assert.ok(levelForXp(400)>=3);});
-test("world map: 9 playable islands, none locked",()=>{
+test("world map: 10 playable islands, none locked",()=>{
  assert.deepEqual(ISLANDS.filter(i=>i.playable).map(i=>i.id),
   ["note_detective","scale_explorer","note_runner",
    "composer_detective","music_logic","rhythm_quest","interval_lab",
-   "piano_adventure","melodic_memory"]);
+   "piano_adventure","melodic_memory","guess_chord"]);
  assert.equal(ISLANDS.filter(i=>!i.playable).length,0);});
 test("note runner: lanes, collect notes, jump rests, hearts, finish",()=>{
  let run=makeRunnerRun(0,rng(4));
@@ -159,8 +159,8 @@ test("composer/logic UI: hint button, synthesized excerpts, no recordings",()=>{
 import {INTERVALS,makeIntervalQuestion,makeRhythmQuestion,scoreRhythmTaps,
  makePianoQuestion,pianoKeyMidi,makeMemoryQuestion,dailyChallenge,
  starsForMastery,levelProgress} from "../js/games-logic.mjs";
-test("world expansion: nine islands all playable, new badges",()=>{
- assert.equal(ISLANDS.length,9);assert.ok(ISLANDS.every(i=>i.playable));
+test("world expansion: ten islands all playable, new badges",()=>{
+ assert.equal(ISLANDS.length,10);assert.ok(ISLANDS.every(i=>i.playable));
  for(const id of ["rhythm_star","interval_star","piano_star","memory_star","combo_5","explorer"])
   assert.ok(BADGES.some(b=>b.id===id),id);});
 test("interval lab: choices unique, answer present, range sane",()=>{

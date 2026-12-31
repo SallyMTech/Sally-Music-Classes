@@ -72,7 +72,7 @@ test("lesson corrections retain distinctions and avoid absolute exceptions", () 
 
 test("mobile score keeps engraving scale and playback highlights scroll within the score", () => {
   const js = read("js/harmony.js");
-  assert.ok(js.includes("min-width:"));
+  assert.ok(!js.includes("min-width:")); // phone: score fits width, no forced 560px scroll
   assert.ok(js.includes("scroller.scrollLeft"));
   assert.ok(js.includes("highlightColumn(figure, i)"));
 });

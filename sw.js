@@ -4,7 +4,7 @@
 // (styles, scripts, pictures): cache-first for a fast repeat visit.
 // Never cached: the admin page, sign-in/payment services, and the
 // large narration recordings (they always load fresh).
-var CACHE = "sally-music-v9";
+var CACHE = "sally-music-v10";
 var PAGES = ["./", "index.html"];
 var STATIC = ["css/styles.css", "css/games.css", "js/site.js",
   "js/listen.js", "js/background-music.js", "assets/favicon.svg",

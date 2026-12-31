@@ -454,7 +454,7 @@ test("time signatures after clef and key signature, barlines by meter", () => {
   assert.match(js, /var timeX = 84 \+ keySigns\.length \* 13;/);
   assert.match(js, /var startX = timeX \+ 44;/);
   assert.match(js, /class="notation-time"/);
-  assert.match(css, /\.notation-time\{font:700 24px Georgia,serif/);
+  assert.match(css, /\.notation-time\{font:700 19px Georgia,serif/);
   // Default meters and the lesson-19 explicit counts.
   assert.match(js, /count <= 2 \? "2\/4" : count === 3 \? "3\/4" : "4\/4"/);
   assert.ok(html.includes('data-time="4/4"'));

@@ -3,7 +3,7 @@ import {NOTES,ISLANDS,BADGES,noteFreq,scaleFreqs,scaleStepPattern,
  levelForXp,RUNNER_STAGES,makeRunnerRun,stepRunner,applyRunnerRun,
  runnerStageUnlocked,makeComposerQuestion,makeLogicQuestion,midiFreq,
  makeIntervalQuestion,makeRhythmQuestion,scoreRhythmTaps,makePianoQuestion,
- pianoKeyMidi,PIANO_KEYS,makeMemoryQuestion,dailyChallenge,starsForMastery,levelProgress,SFX_CUES} from "./games-logic.mjs";
+ pianoKeyMidi,PIANO_KEYS,makeMemoryQuestion,makeChordQuestion,CHROMATIC_NOTES,dailyChallenge,starsForMastery,levelProgress,SFX_CUES} from "./games-logic.mjs";
 const $=id=>document.getElementById(id);
 // Stay-in-place (Sally, 2026-12-31: answering made the page "disappear"
 // and she lost her place in ALL games). Answering mutates height above
@@ -52,9 +52,9 @@ const T={
   langBtn:"English",soundOn:"الصوت يعمل",soundOff:"الصوت صامت",vol:"مستوى صوت التمارين (Voice / Exercise Volume)",sfxVol:"مستوى المؤثرات",
   guest:"وضع الضيف",guestNote:"تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.",
   avatar:"لون الشخصية:",map:"خريطة الجزر الموسيقية",
-  mapNote:"تسع جزر مفتوحة الآن. لا توجد محادثة ولا ملفات عامة للأطفال.",
+  mapNote:"عشر جزر مفتوحة الآن. لا توجد محادثة ولا ملفات عامة للأطفال.",
   soon:"قريبًا 🔒",play:"العبوا",back:"← العودة إلى الخريطة",diff:"المستوى",
-  diffs:["مبتدئ — مع نغمة مرجعية (Reference Note) دو (Do / C)","متوسط — كل النغمات (Notes) مع نغمة مرجعية (Reference Note)","متقدم — سمع مطلق (Absolute Pitch)، بدون مرجع"],
+  diffs:["مبتدئ (Beginner)","متوسط (Medium)","متقدم (Advanced)"],
   mode:"النمط",modes:["تعرّف على السلم (Scale)","ابنِ السلم (Scale)"],
   listen:"▶ اسمعوا",replay:"↻ إعادة السماع",next:"السؤال التالي ←",
   booking:"العودة إلى صفحة التسجيل والدروس",
@@ -78,15 +78,15 @@ const T={
   sessionMsg:c=>c>=5?"علامة كاملة! أنتم نجوم موسيقى (Music Stars) حقيقيون ⭐":
    c>=3?"عمل رائع! واصلوا العزف والاستماع 🎵":
    "محاولة جميلة! كل جولة (Session) تجعل أذنكم الموسيقية (Musical Ear) أقوى 🎧",
-  playAgain:"↻ العبوا جولة (Session) جديدة",
+  playAgain:"↻ العبوا جولة (Session) جديدة",listenFirst:"اكبسوا «اسمعوا» أولًا 🎧",retry:"حاولوا مجددًا",mistake:"الغلط",correct:"الحل الصح",why:"ليش",backMap:"العودة إلى الخريطة",nextGame:"اللعبة التالية",mutedWarn:"الصوت صامت — شغّلوه من القائمة لتسمعوا السؤال.",review:"مراجعة الجولة",
   stats:(p,l)=>`المستوى ${l} · ${p.xp} نقطة خبرة · ${p.coins} عملة افتراضية · إجابات صحيحة ${p.correct}/${p.answered}`},
  en:{dir:"ltr",title:"Sally Music World",sub:"Play, listen, and collect music stars",
   langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Exercise volume",sfxVol:"Effects (SFX) volume",
   guest:"Guest mode",guestNote:"Guest progress (XP, coins, badges) is saved on this device only — not a student account. Coins are virtual, for play only: no purchases, no real prizes.",
   avatar:"Avatar color:",map:"Music Islands Map",
-  mapNote:"Nine islands are open now. No chat, no public child profiles.",
+  mapNote:"Ten islands are open now. No chat, no public child profiles.",
   soon:"Coming soon 🔒",play:"Play",back:"← Back to the map",diff:"Difficulty",
-  diffs:["Beginner — with reference note (Do)","Medium — all notes with reference","Advanced — absolute pitch, no reference"],
+  diffs:["Beginner","Medium","Advanced"],
   mode:"Mode",modes:["Recognize the scale","Build the scale"],
   listen:"▶ Listen",replay:"↻ Replay",next:"Next question →",
   booking:"Back to registration and lessons",
@@ -110,15 +110,15 @@ const T={
   sessionMsg:c=>c>=5?"A perfect score! You are real music stars ⭐":
    c>=3?"Lovely work! Keep playing and listening 🎵":
    "Good try! Every session makes your musical ear stronger 🎧",
-  playAgain:"↻ Play another session",
+  playAgain:"↻ Play another session",listenFirst:"Tap Listen first 🎧",retry:"Try again",mistake:"The mistake",correct:"Correct solution",why:"Why",backMap:"Back to the map",nextGame:"Next game",mutedWarn:"Sound is muted — turn it on in the menu to hear the question.",review:"Session review",
   stats:(p,l)=>`Level ${l} · ${p.xp} XP · ${p.coins} virtual coins · correct ${p.correct}/${p.answered}`},
  he:{dir:"rtl",title:"עולם המוזיקה של סאלי (Sally Music World)",sub:"שחקו, האזינו ואספו כוכבי מוזיקה",
   langBtn:"עברית",soundOn:"הצליל (Note) פועל",soundOff:"הצליל (Note) מושתק",vol:"עוצמת תרגילי השמיעה (Exercise Volume)",sfxVol:"עוצמת האפקטים",
   guest:"מצב אורח",guestNote:"התקדמות האורח (נקודות ניסיון, מטבעות ותגים) נשמרת במכשיר זה בלבד — לא בחשבון תלמיד. המטבעות וירטואליים למשחק בלבד: אין רכישות ואין פרסים אמיתיים.",
   avatar:"צבע הדמות:",map:"מפת איי המוזיקה",
-  mapNote:"תשעה איים פתוחים כעת. אין צ׳אט ואין פרופילים ציבוריים לילדים.",
+  mapNote:"עשרה איים פתוחים כעת. אין צ׳אט ואין פרופילים ציבוריים לילדים.",
   soon:"בקרוב 🔒",play:"שחקו",back:"← חזרה למפה",diff:"רמה",
-  diffs:["מתחילים — עם צליל ייחוס (Reference Note) דו (Do / C)","בינוני — כל הצלילים (Notes) עם צליל ייחוס (Reference Note)","מתקדמים — שמיעה מוחלטת (Absolute Pitch), ללא ייחוס"],
+  diffs:["מתחילים (Beginner)","בינוני (Medium)","מתקדמים (Advanced)"],
   mode:"מצב",modes:["זיהוי הסולם (Scale)","בניית הסולם (Scale)"],
   listen:"▶ האזינו",replay:"↻ האזנה חוזרת",next:"השאלה הבאה ←",
   booking:"חזרה להרשמה ולשיעורים",
@@ -142,10 +142,10 @@ const T={
   sessionMsg:c=>c>=5?"ציון מלא! אתם כוכבי מוזיקה (Music Stars) אמיתיים ⭐":
    c>=3?"עבודה נהדרת! המשיכו לנגן ולהאזין 🎵":
    "ניסיון יפה! כל סבב (Session) מחזק את האוזן המוזיקלית (Musical Ear) שלכם 🎧",
-  playAgain:"↻ שחקו סבב (Session) נוסף",
+  playAgain:"↻ שחקו סבב (Session) נוסף",listenFirst:"הקישו האזינו קודם 🎧",retry:"נסו שוב",mistake:"הטעות",correct:"הפתרון הנכון",why:"למה",backMap:"חזרה למפה",nextGame:"המשחק הבא",mutedWarn:"הצליל מושתק — הפעילו אותו בתפריט כדי לשמוע את השאלה.",review:"סקירת הסבב",
   stats:(p,l)=>`רמה ${l} · ${p.xp} נקודות ניסיון · ${p.coins} מטבעות וירטואליים · תשובות נכונות ${p.correct}/${p.answered}`}};
 const t=()=>T[lang];
-const noteName=id=>{const n=NOTES.find(x=>x.id===id);return n[lang]||n.en;};
+const noteName=id=>{const n=CHROMATIC_NOTES.find(x=>x.id===id)||NOTES.find(x=>x.id===id);return n?(n[lang]||n.en):id;};
 
 // --- Web Audio: created/resumed ONLY inside a user gesture (button tap) ---
 let ctx=null;
@@ -225,6 +225,7 @@ function renderMap(){
   ${i.playable?"":"disabled aria-disabled=\"true\""}>
   <span class="icon">${i.playable?"♪":"🔒"}</span>
   <strong>${i[lang]||i.en}</strong><br>
+  <span class="small island-how">${GAME_HOW[i.id]?(GAME_HOW[i.id][lang]||GAME_HOW[i.id].en):""}</span><br>
   <span class="small">${i.playable?t().play:t().soon}</span>
   <span class="stars" aria-hidden="true">${"★".repeat(starsForMastery(progress.byGame?.[i.id]||0))}</span></button>`).join("");
  document.querySelectorAll("[data-island]").forEach(b=>
@@ -246,11 +247,15 @@ function renderLang(){
  $("nextBtn").textContent=t().next;$("hintBtn").textContent=t().hint;$("bookingLink").textContent=t().booking;
  [...$("accessory").options].forEach((o,i)=>o.textContent=t().accessories[i]);
  renderProfile();renderMap();renderSession();
- if(currentGame&&question)renderQuestion(false);}
+ if(currentGame){const isl=ISLANDS.find(i=>i.id===currentGame);
+  if(isl)$("gameTitle").textContent=isl[lang]||isl.en;
+  if(GAME_HOW[currentGame])$("gameHow").textContent=GAME_HOW[currentGame][lang]||GAME_HOW[currentGame].en;}
+ if(currentGame&&question)renderQuestion(false);
+ if(lastFeedback)showFeedback(lastFeedback);}
 document.addEventListener("sally-lang",e=>{
  lang=["ar","en","he"].includes(e.detail.lang)?e.detail.lang:"ar";
  try{localStorage.setItem("sally-music-world-lang",lang);}catch{}
- renderLang();
+ renderLang();renderChordLang();
  if(currentGame==="note_runner"){renderQuestMap();drawRunner();}});
 $("vol").value=audioPrefs.prompt;$("sfxVol").value=audioPrefs.sfx;
 $("soundBtn").setAttribute("aria-pressed",String(!muted));
@@ -267,8 +272,18 @@ $("dailyBtn").onclick=()=>{const today=(()=>{const d=new Date();return `${d.getF
  if(d.game==="note_runner")return startGame(d.game);
  pendingDaily=today;startGame(d.game);if(question)question.daily=today;};
 
+const GAME_HOW={
+ note_detective:{ar:"أهلًا بكم في محقق النغمات! اسمعوا دو المرجعية ثم النغمة السرية، شوفوا مكانها على المدرج بعد الجواب، واختاروا اسمها.",en:"Welcome to Note Detective! Hear reference Do, then the secret note, see its staff place after answering, and choose its name.",he:"ברוכים הבאים לבלש הצלילים! האזינו לדו הייחוס ואז לצליל הסודי, ראו את מקומו בחמשה אחרי התשובה, ובחרו את שמו."},
+ scale_explorer:{ar:"اسمعوا السلم كاملًا وقرّروا: كبير أم صغير؟ الثالثة هي المفتاح.",en:"Hear the whole scale and decide: major or minor? The third is the key.",he:"האזינו לסולם כולו והחליטו: מז׳ורי או מינורי? הטרצה היא המפתח."},
+ composer_detective:{ar:"اسمعوا المقطوعة المشهورة واحزروا الملحن أو اسمها، مع تلميح ومعلومة بعد الجواب.",en:"Hear the famous excerpt and guess composer or title, with a hint and a fact after answering.",he:"האזינו ליצירה המפורסמת ונחשו מלחין או שם, עם רמז ועובדה אחרי התשובה."},
+ music_logic:{ar:"أسئلة منطق موسيقي قصيرة مع شرح ليش بعد كل جواب.",en:"Short music-logic questions with a why after every answer.",he:"שאלות היגיון מוזיקלי קצרות עם הסבר למה אחרי כל תשובה."},
+ rhythm_quest:{ar:"اسمعوا الإيقاع ثم انقروا بنفس التوقيت. النقرات الزائدة بتنقص النقاط.",en:"Hear the rhythm, then tap in time. Extra taps reduce the score.",he:"האזינו לקצב ואז הקישו באותו תזמון. הקשות מיותרות מורידות ניקוד."},
+ interval_lab:{ar:"اسمعوا نغمتين وحدّدوا المسافة بينهما واتجاهها.",en:"Hear two notes and name the interval and its direction.",he:"האזינו לשני צלילים וזהו את המרווח וכיוונו."},
+ piano_adventure:{ar:"اسمعوا اللحن واعزفوه على المفاتيح بنفس الترتيب.",en:"Hear the melody and play it back on the keys in order.",he:"האזינו למנגינה ונגנו אותה על הקלידים באותו סדר."},
+ melodic_memory:{ar:"اسمعوا اللحن السري ثم قارنوه بالخيارات واختاروا المطابق.",en:"Hear the secret melody, compare the options, and pick the match.",he:"האזינו למנגינה הסודית, השוו לאפשרויות ובחרו את המתאימה."},
+ guess_chord:{ar:"لعبة جديدة: اسمعوا الأكورد وشوفوا نوتته واحزروه معًا. بتبدأ سهلة وبتصعب مستوى بعد مستوى.",en:"New game: hear the chord, see its notation, and guess together. It starts easy and grows level by level.",he:"משחק חדש: האזינו לאקורד, ראו את תוויו ונחשו יחד. מתחיל קל ומתקשה שלב אחר שלב."}};
 // --- Games ---
-let currentGame=null,question=null,pendingDaily=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null;
+let currentGame=null,question=null,pendingDaily=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null,listened=false,sessionCounted=false,lastFeedback=null,lastNoteId=null;
 // 5-question session mode for every quiz-style game (all except the Note
 // Runner, whose stages already end with their own summary). Session state
 // is in-memory only: guest XP/coins/badges keep saving per answer exactly
@@ -293,16 +308,20 @@ function renderSession(){
   sessionBar.innerHTML="";sessionBar.classList.add("hidden");return;}
  sessionBar.classList.remove("hidden");
  const dots=Array.from({length:SESSION_TOTAL},(_,i)=>
-  i<session.results.length?(session.results[i]?"✓":"·"):"○").join(" ");
+  i<session.results.length?(session.results[i].correct?"✓":"✗"):"○").join(" ");
  if(session.done){
   const stars=session.correct>=5?3:session.correct>=3?2:session.correct>=1?1:0;
   sessionBar.innerHTML=`<strong>${t().sessionTitle}</strong>
    <span aria-hidden="true">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span><br>
    ${t().sessionSummary(session.correct,SESSION_TOTAL,session.coins,session.xp)}<br>
    ${t().sessionMsg(session.correct)}<br>
-   <span aria-hidden="true">${dots}</span>
-   <button type="button" id="sessionAgainBtn" style="margin-inline-start:.6rem">${t().playAgain}</button>`;
+   <span aria-hidden="true">${dots}</span><br><strong>${t().review}:</strong> ${session.results.map((r,i)=>(i+1)+". "+(r.correct?"✓":"✗")+" "+r.label).join(" · ")}<br>
+   <button type="button" id="sessionAgainBtn" style="margin-inline-start:.6rem">${t().playAgain}</button>
+   <button type="button" id="sessionMapBtn">${t().backMap}</button>
+   <button type="button" id="sessionNextBtn">${t().nextGame}</button>`;
   $("sessionAgainBtn").onclick=()=>keepPlace($("prompt"),()=>{startSession();newQuestion();});
+  $("sessionMapBtn").onclick=()=>$("backBtn").click();
+  $("sessionNextBtn").onclick=()=>{const ids=ISLANDS.map(i=>i.id);startGame(ids[(ids.indexOf(currentGame)+1)%ids.length]);};
   return;}
  sessionBar.innerHTML=`<strong>${t().session(session.index,SESSION_TOTAL,session.correct)}</strong>
   <span aria-hidden="true" style="margin-inline-start:.6rem">${dots}</span>
@@ -311,18 +330,22 @@ function renderSession(){
   <span style="width:${Math.round(session.answered/SESSION_TOTAL*100)}%"></span></div>`;}
 function startGame(id){
  clearTimeout(rhythmTimer); // a pending rhythm score must not fire in another game
+ if(id==="guess_chord")return startChordGame();
+ $("chordCard").classList.add("hidden");
  if(id==="note_runner"){currentGame=id;session=null;renderSession();
   $("gameCard").classList.add("hidden");
   $("runnerCard").classList.remove("hidden");renderQuestMap();drawRunner();
-  $("runnerCard").scrollIntoView({behavior:"smooth"});return;}
+  $("runnerCard").scrollIntoView({behavior:(window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false}).matches?"auto":"smooth"});return;}
  $("runnerCard").classList.add("hidden");stopRunner();
  currentGame=id;$("gameCard").classList.remove("hidden");
  const isl=ISLANDS.find(i=>i.id===id);
  $("gameTitle").textContent=isl[lang]||isl.en;
+ $("gameHow").textContent=GAME_HOW[id]?(GAME_HOW[id][lang]||GAME_HOW[id].en):"";
  $("modeWrap").classList.toggle("hidden",id!=="scale_explorer");
- startSession();newQuestion();$("gameCard").scrollIntoView({behavior:"smooth"});}
+ startSession();newQuestion();$("gameCard").scrollIntoView({behavior:(window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false}).matches?"auto":"smooth"});}
 $("backBtn").onclick=()=>{stopPrompt();clearTimeout(rhythmTimer);
- $("gameCard").classList.add("hidden");currentGame=null;pendingDaily=null;session=null;renderSession();};
+ $("gameCard").classList.add("hidden");currentGame=null;pendingDaily=null;session=null;renderSession();
+ $("mapTitle").scrollIntoView();focusNoScroll($("mapTitle"));};
 $("runnerBackBtn").onclick=()=>{stopRunner();$("runnerCard").classList.add("hidden");currentGame=null;};
 // Changing difficulty/mode by hand starts a fresh session (and cancels a
 // pending daily challenge, which has its own fixed difficulty).
@@ -332,11 +355,12 @@ $("scaleMode").onchange=()=>{if(currentGame==="scale_explorer"){
  pendingDaily=null;keepPlace($("prompt"),()=>{startSession();newQuestion();});}};
 function newQuestion(){
  stopPrompt();
- answered=false;buildStep=0;$("feedback").innerHTML="";
+ answered=false;sessionCounted=false;lastFeedback=null;listened=currentGame==="music_logic";
+ buildStep=0;$("feedback").innerHTML="";$("gameStaff").innerHTML="";
  $("nextBtn").classList.add("hidden");$("replayBtn").disabled=true;
  const diff=$("difficulty").value;
  pianoStep=0;rhythmTaps=[];clearTimeout(rhythmTimer);
- question=currentGame==="note_detective"?makeNoteQuestion(diff)
+ question=currentGame==="note_detective"?makeNoteQuestion(diff,Math.random,lastNoteId)
   :currentGame==="composer_detective"?makeComposerQuestion(diff)
   :currentGame==="music_logic"?makeLogicQuestion(diff)
   :currentGame==="interval_lab"?makeIntervalQuestion(diff)
@@ -344,6 +368,7 @@ function newQuestion(){
   :currentGame==="piano_adventure"?makePianoQuestion(diff)
   :currentGame==="melodic_memory"?makeMemoryQuestion(diff)
   :makeScaleQuestion($("scaleMode").value,diff);
+ if(currentGame==="note_detective")lastNoteId=question.target;
  if(pendingDaily)question.daily=pendingDaily;
  $("hintBtn").classList.toggle("hidden",
   !(currentGame==="composer_detective"&&question.hint));
@@ -351,7 +376,24 @@ function newQuestion(){
   session.index=Math.min(session.answered+1,SESSION_TOTAL);renderSession();}
  renderQuestion(false);}
 function choiceButtons(list){return list.map(c=>
- `<button type="button" class="choice" data-answer="${c.id}" ${answered?"disabled":""}>${c.label}</button>`).join("");}
+ `<button type="button" class="choice" data-answer="${c.id}" ${answered||!listened?"disabled":""}>${c.label}</button>`).join("");}
+function staffSVG(midis,labels){
+ const pos={C:28,D:29,E:30,F:31,G:32,A:33,B:34};
+ const y=d=>150-d*4.5+126;
+ const notes=midis.map((m,i)=>{const names=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+  const name=names[((m%12)+12)%12],letter=name[0],oct=Math.floor(m/12)-1;
+  const d=oct*7+({C:0,D:1,E:2,F:3,G:4,A:5,B:6}[letter]);
+  return {m,name,letter,oct,d,x:150+i*70,y:y(d)};});
+ let out='<svg viewBox="0 0 420 190" role="img" aria-label="'+notes.map(n=>n.name+n.oct).join(" ")+'">';
+ out+='<rect x="4" y="4" width="412" height="182" rx="14" fill="#fffdf7"/>';
+ [30,32,34,36,38].forEach(d=>{out+='<line x1="30" x2="390" y1="'+y(d)+'" y2="'+y(d)+'" class="notation-line"/>';});
+ out+='<text x="36" y="92" font-size="44" class="notation-clef">𝄞</text>';
+ notes.forEach(n=>{for(let d=28;d>=n.d;d-=2)if(d<30)out+='<line x1="'+(n.x-11)+'" x2="'+(n.x+11)+'" y1="'+y(d)+'" y2="'+y(d)+'" class="notation-line"/>';
+  if(n.name.length>1)out+='<text x="'+(n.x-22)+'" y="'+(n.y+6)+'" font-size="22" class="notation-accidental">'+(n.name[1]==="#"?"♯":"♭")+'</text>';
+  out+='<ellipse cx="'+n.x+'" cy="'+n.y+'" rx="7" ry="4.6" transform="rotate(-18 '+n.x+' '+n.y+')" class="notation-note"/>';
+  out+='<line x1="'+(n.x+(n.d<34?6.5:-6.5))+'" x2="'+(n.x+(n.d<34?6.5:-6.5))+'" y1="'+n.y+'" y2="'+(n.y+(n.d<34?-32:32))+'" class="notation-stem"/>';
+  out+='<text x="'+n.x+'" y="176" text-anchor="middle" class="notation-note-name">'+(labels||n.name+n.oct)+'</text>';});
+ return out+'</svg>';}
 function renderQuestion(){
  if(!question)return;
  const extra=$("extraPlay");extra.innerHTML="";
@@ -372,6 +414,7 @@ function renderQuestion(){
    <button type="button" id="rhythmPad" class="rhythm-pad" disabled>${t().rhythmTap}</button>`;
   $("rhythmStartBtn").onclick=startRhythmTaps;
   $("rhythmPad").addEventListener("pointerdown",e=>{e.preventDefault();tapRhythm();});
+  $("rhythmPad").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tapRhythm();}});
  }else if(currentGame==="piano_adventure"){
   $("prompt").textContent=t().pianoPrompt+` (${Math.min(pianoStep+1,question.sequence.length)}/${question.sequence.length})`;
   $("choices").innerHTML="";
@@ -383,7 +426,7 @@ function renderQuestion(){
   extra.innerHTML=`<div class="row">${question.options.map((o,i)=>
    `<button type="button" data-hear="${i}">${t().listenOption(i+1)}</button>`).join("")}</div>`;
   extra.querySelectorAll("[data-hear]").forEach(b=>b.onclick=()=>{
-   audio();playMelody(question.options[Number(b.dataset.hear)]);});
+   audio();stopPrompt();playMelody(question.options[Number(b.dataset.hear)]);});
   $("choices").innerHTML=choiceButtons(question.options.map((o,i)=>({id:String(i),label:t().melodyOption(i+1)})));
  }else if(question.mode==="recognize"){
   $("prompt").textContent=t().scalePrompt;
@@ -398,7 +441,9 @@ function renderQuestion(){
  document.querySelectorAll("[data-step]").forEach(b=>
   b.onclick=()=>buildAnswer(b.dataset.step,b));}
 function playQuestion(){
- if(!question)return;document.dispatchEvent(new CustomEvent("sally-audio-start",{detail:"games"}));audio();stopPrompt();
+ if(!question)return;listened=true;
+ if(muted)$("feedback").innerHTML=`<div class="msg warn">${t().mutedWarn}</div>`;
+ document.dispatchEvent(new CustomEvent("sally-audio-start",{detail:"games"}));audio();stopPrompt();
  earPromptUntil=performance.now()+4500; // SFX stay silent under the prompt
  if(currentGame==="composer_detective"){
   let at=0;for(const [midi,beats] of question.notes){
@@ -418,40 +463,52 @@ function playQuestion(){
    promptTimers.push(setTimeout(()=>playNote(question.target),1000));}
   else playNote(question.target);
  }else playScale(question.root,question.kind);
- $("replayBtn").disabled=false;}
+ $("replayBtn").disabled=false;renderQuestion();}
 $("playBtn").onclick=playQuestion;
 $("replayBtn").onclick=playQuestion;
 $("nextBtn").onclick=()=>{if(!session?.done)keepPlace($("prompt"),newQuestion);};
 $("hintBtn").onclick=()=>{if(question?.hint)
  $("feedback").innerHTML=`<div class="msg warn">💡 ${(question.hint[lang]||question.hint.en)} (${(question.era[lang]||question.era.en)})</div>`;};
-function finish(correct,correctLabel,btn){
+function showFeedback(f){
+ lastFeedback=f;
+ $("feedback").innerHTML=`<div class="msg ${f.correct?"ok":"err"}"><strong>${f.correct?t().right(f.coins,f.xp):t().mistake+": "+(f.chosen||"")}</strong><br>
+ <strong>${t().correct}:</strong> ${f.correctLabel}<br><strong>${t().why}:</strong> ${f.why||""}</div>${f.extra||""}
+ ${!f.correct?`<button type="button" id="retryBtn">${t().retry}</button>`:""}`;
+ const rb=$("retryBtn");if(rb)rb.onclick=()=>{answered=false;lastFeedback=null;$("feedback").innerHTML="";
+  document.querySelectorAll(".choice,.piano-key").forEach(c=>{c.removeAttribute("aria-disabled");c.disabled=false;c.classList.remove("locked","wrong");});
+  $("nextBtn").classList.add("hidden");};}
+function finish(correct,correctLabel,btn,detail){
  // One finish per question: a late rhythm timer or a re-rendered control
  // must never score (or count toward the session) a second time.
  if(answered||!currentGame||!question)return;
- keepPlace(btn&&btn.isConnected?btn:$("gameCard"),()=>finishInPlace(correct,correctLabel,btn));}
-function finishInPlace(correct,correctLabel,btn){
+ keepPlace(btn&&btn.isConnected?btn:$("gameCard"),()=>finishInPlace(correct,correctLabel,btn,detail));}
+function finishInPlace(correct,correctLabel,btn,detail){
  stopPrompt();answered=true;earPromptUntil=0;
  $("hintBtn").classList.add("hidden");
  const r=applyAnswer(progress,question,correct);
  progress=r.progress;
- if(session&&session.game===currentGame&&!session.done){
+ if(session&&session.game===currentGame&&!session.done&&!sessionCounted){
+  sessionCounted=true;
   session.answered++;if(correct)session.correct++;
-  session.results.push(!!correct);
+  session.results.push({correct:!!correct,label:correctLabel});
   session.coins+=r.award.coins;session.xp+=r.award.xp;
   if(session.answered>=SESSION_TOTAL)session.done=true;}
  if(question.daily&&correct){progress.dailyDone=[...new Set([...(progress.dailyDone||[]),question.daily])];pendingDaily=null;}
  save();renderProfile();renderMap();
  document.querySelectorAll(".choice,.piano-key").forEach(c=>{c.setAttribute("aria-disabled","true");c.classList.add("locked");});
  if(btn)btn.classList.add(correct?"right":"wrong");
+ document.querySelectorAll("[data-answer]").forEach(c=>{
+  if(detail&&c.dataset.answer===detail.answerId)c.classList.add("right");});
  if(correct){fanfare();setTimeout(()=>sfx("coin"),380);}
  else sfx("gentleWrong");
  if(r.newBadges.length)setTimeout(()=>sfx("checkpoint"),650);
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(b[lang]||b.en)}</div>`;}).join("");
- $("feedback").innerHTML=`<div class="msg ${correct?"ok":"err"}">${
-  correct?t().right(r.award.coins,r.award.xp):t().wrong(correctLabel)}</div>${
-  question.fact?`<div class="msg warn">${t().fact((question.fact[lang]||question.fact.en))}</div>`:""}${
-  question.why?`<div class="msg warn">${t().fact((question.why[lang]||question.why.en))}</div>`:""}${badgeMsg}`;
+ showFeedback({correct,correctLabel,coins:r.award.coins,xp:r.award.xp,
+  chosen:detail?detail.chosen:"",why:detail&&detail.why?detail.why:
+   question.why?(question.why[lang]||question.why.en):
+   question.fact?(question.fact[lang]||question.fact.en):correctLabel,
+  extra:badgeMsg});
  renderSession();
  if(session?.done){$("nextBtn").classList.add("hidden");
   const again=$("sessionAgainBtn");if(again)focusNoScroll(again);
@@ -459,24 +516,30 @@ function finishInPlace(correct,correctLabel,btn){
  else{$("nextBtn").classList.remove("hidden");
   revealIfNeeded($("feedback"));}}
 function answer(value,btn){
- if(answered)return;
+ if(answered||!listened)return;
+ const chosen=btn?btn.textContent.trim():"";
  if(currentGame==="composer_detective"){
-  finish(value===question.target,(question.answer[lang]||question.answer.en),btn);
+  finish(value===question.target,(question.answer[lang]||question.answer.en),btn,{chosen,answerId:question.target,why:question.fact?(question.fact[lang]||question.fact.en):""});
  }else if(currentGame==="music_logic"||currentGame==="interval_lab"){
   const ans=question.choices.find(c=>c.id===question.answerId);
-  finish(value===question.answerId,(ans[lang]||ans.en),btn);
+  finish(value===question.answerId,(ans[lang]||ans.en),btn,{chosen,answerId:question.answerId});
  }else if(currentGame==="melodic_memory"){
-  finish(Number(value)===question.answerIndex,t().melodyOption(question.answerIndex+1),btn);
+  finish(Number(value)===question.answerIndex,t().melodyOption(question.answerIndex+1)+" ("+question.target.map(noteName).join(" ")+")",btn,{chosen,answerId:String(question.answerIndex),why:question.target.map(noteName).join(" ← ")});
  }else if(currentGame==="note_detective"){
   const ok=value===question.target;
-  if(ok)playNote(question.target);
-  finish(ok,noteName(question.target),btn);
- }else finish(value===question.kind,t()[question.kind],btn);}
+  $("gameStaff").innerHTML=staffSVG([60+(CHROMATIC_NOTES.find(n=>n.id===question.target)?.semitone||0)]);
+  const rel=question.reference?((CHROMATIC_NOTES.find(n=>n.id===question.target)?.semitone||0)+" semitones above Do"):"";
+  finish(ok,noteName(question.target),btn,{chosen,answerId:question.target,why:rel});
+  setTimeout(()=>playNote(question.target),60);
+ }else finish(value===question.kind,t()[question.kind],btn,{chosen,answerId:question.kind,why:question.kind==="major"?"W-W-H-W-W-W-H":"W-H-W-W-H-W-W"});}
 function pianoTap(key,btn){
  if(answered)return;audio();playMidi(pianoKeyMidi(key),0,.8);
  if(key!==question.sequence[pianoStep]){
   btn.classList.add("wrong");sfx("gentleWrong");
-  pianoStep=0;keepPlace($("extraPlay"),renderQuestion);return;} // gentle restart, no penalty
+  showFeedback({correct:false,chosen:noteName(key==="C5"?"C":key),
+   correctLabel:noteName(question.sequence[pianoStep]==="C5"?"C":question.sequence[pianoStep]),
+   why:question.sequence.map(k=>noteName(k==="C5"?"C":k)).join(" ← ")});
+  pianoStep=0;return;} // gentle restart, no penalty
  btn.classList.add("right");pianoStep++;
  if(pianoStep>=question.sequence.length)
   finish(true,question.sequence.map(k=>k==="C5"?noteName("C"):noteName(k)).join(" ← "),btn);
@@ -508,7 +571,10 @@ function buildAnswer(step,btn){
  if(answered)return;
  const pattern=scaleStepPattern(question.kind);
  if(step!==pattern[buildStep]){
-  finish(false,pattern.map(s=>s==="W"?t().whole:t().half).join(" ← "),btn);return;}
+  btn.classList.add("wrong");sfx("gentleWrong");
+  showFeedback({correct:false,chosen:step==="W"?t().whole:t().half,
+   correctLabel:pattern[buildStep]==="W"?t().whole:t().half,
+   why:pattern.map(s=>s==="W"?t().whole:t().half).join(" ← ")});return;}
  buildStep++;
  tone(scaleFreqs(question.root,question.kind)[buildStep]);
  if(buildStep>=pattern.length){playScale(question.root,question.kind);
@@ -516,6 +582,57 @@ function buildAnswer(step,btn){
  else keepPlace($("choices"),renderQuestion);}
 renderLang();
 
+// --- Guess the Chord: new social harmony game (Sally 2026-12-31) ---
+let chord={level:1,round:0,scores:[0,0],duo:false,turn:0,q:null,answered:false,listened:false,avoid:null};
+const CT={
+ ar:{title:"احزروا الأكورد (Guess the Chord) 🎼",how:"أهلًا وسهلًا! العبوا لحالكم أو مع صديق/عائلة على نفس الجهاز: اسمعوا الأكورد، شوفوا نوتته، وخدوا دوركم بالحزر. بنبدأ بثلاثيات كبيرة وصغيرة سهلة وبنصعب لانقلابات وأكوردات سابعة وهارموني كروماتي. بدون محادثة وبدون معلومات شخصية.",solo:"لاعب واحد",duo:"لاعبان معًا",listen:"▶ اسمعوا الأكورد (Chord)",next:"الأكورد التالي ←",turn:(p,l,r)=>`دور اللاعب ${p} · المستوى ${l} من 5 · الجولة ${r} من 10`,score:(a,b,duo)=>duo?`اللاعب ١: ${a} · اللاعب ٢: ${b}`:`النقاط: ${a}`,done:(a,b,duo)=>duo?(a===b?"تعادل جميل! 🎉":`فاز اللاعب ${a>b?1:2}! 🎉`):"خلصتوا اللعبة! 🎉"},
+ en:{title:"Guess the Chord 🎼",how:"Welcome! Play solo or with a friend/family on the same device: hear the chord, see its notation, and take turns guessing. We start with easy major/minor triads and grow to inversions, seventh chords and chromatic harmony. No chat, no personal data.",solo:"One player",duo:"Two players together",listen:"▶ Hear the chord",next:"Next chord →",turn:(p,l,r)=>`Player ${p}'s turn · Level ${l} of 5 · Round ${r} of 10`,score:(a,b,duo)=>duo?`Player 1: ${a} · Player 2: ${b}`:`Score: ${a}`,done:(a,b,duo)=>duo?(a===b?"A lovely tie! 🎉":`Player ${a>b?1:2} wins! 🎉`):"Game complete! 🎉"},
+ he:{title:"נחשו את האקורד (Guess the Chord) 🎼",how:"ברוכים הבאים! שחקו לבד או עם חבר/משפחה על אותו מכשיר: האזינו לאקורד, ראו את תוויו וקחו תורות בניחוש. מתחילים בשלישיות מז׳וריות ומינוריות קלות ומתקדמים להיפוכים, אקורדי ספטימה והרמוניה כרומטית. בלי צ׳אט ובלי מידע אישי.",solo:"שחקן אחד",duo:"שני שחקנים יחד",listen:"▶ האזינו לאקורד (Chord)",next:"האקורד הבא ←",turn:(p,l,r)=>`תור שחקן ${p} · שלב ${l} מתוך 5 · סבב ${r} מתוך 10`,score:(a,b,duo)=>duo?`שחקן 1: ${a} · שחקן 2: ${b}`:`ניקוד: ${a}`,done:(a,b,duo)=>duo?(a===b?"תיקו נהדר! 🎉":`שחקן ${a>b?1:2} ניצח! 🎉`):"המשחק הושלם! 🎉"}};
+const ct=()=>CT[lang];
+function renderChordLang(){if(!$("chordTitle")||typeof CT==="undefined")return;
+ $("chordTitle").textContent=ct().title;$("chordHow").textContent=ct().how;
+ $("chordSoloBtn").textContent=ct().solo;$("chordDuoBtn").textContent=ct().duo;
+ $("chordPlayBtn").textContent=ct().listen;$("chordNextBtn").textContent=ct().next;
+ $("chordBackBtn").textContent=t().back;
+ if(chord.q)renderChord();}
+function startChordGame(){currentGame="guess_chord";session=null;
+ $("gameCard").classList.add("hidden");$("runnerCard").classList.add("hidden");
+ $("chordCard").classList.remove("hidden");
+ chord={level:1,round:0,scores:[0,0],duo:chord.duo,turn:0,q:null,answered:false,listened:false,avoid:null};
+ renderChordLang();newChord();
+ $("chordCard").scrollIntoView({behavior:(window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false}).matches?"auto":"smooth"});}
+function newChord(){chord.round++;chord.level=Math.min(5,1+Math.floor((chord.round-1)/2));
+ chord.q=makeChordQuestion(chord.level,Math.random,chord.avoid);
+ chord.avoid=chord.q.root+chord.q.quality;chord.answered=false;chord.listened=false;
+ $("chordFeedback").innerHTML="";$("chordSummary").innerHTML="";renderChord();}
+function renderChord(){if(!chord.q)return;
+ $("chordTurn").textContent=ct().turn(chord.turn+1,chord.level,chord.round)+" · "+ct().score(chord.scores[0],chord.scores[1],chord.duo);
+ $("chordStaff").innerHTML=chord.answered?staffSVG(chord.q.notes):staffSVG(chord.q.notes,"? ? ?");
+ $("chordChoices").innerHTML=chord.q.choices.map(c=>
+  `<button type="button" class="choice" data-chord="${c.id}" ${chord.answered||!chord.listened?"disabled":""}>${c[lang]||c.en}</button>`).join("");
+ document.querySelectorAll("[data-chord]").forEach(b=>b.onclick=()=>answerChord(b.dataset.chord,b));
+ $("chordNextBtn").classList.toggle("hidden",!chord.answered||chord.round>=10);}
+function answerChord(value,btn){if(chord.answered||!chord.listened)return;
+ chord.answered=true;const ok=value===chord.q.answerId;
+ if(ok)chord.scores[chord.turn]+=chord.level*10;
+ const r=applyAnswer(progress,chord.q,ok);progress=r.progress;save();renderProfile();renderMap();
+ document.querySelectorAll("[data-chord]").forEach(c=>{c.disabled=true;
+  if(c.dataset.chord===chord.q.answerId)c.classList.add("right");});
+ if(btn&&!ok)btn.classList.add("wrong");
+ if(ok)fanfare();else sfx("gentleWrong");
+ $("chordFeedback").innerHTML=`<div class="msg ${ok?"ok":"err"}"><strong>${ok?t().right(r.award.coins,r.award.xp):t().mistake+": "+btn.textContent.trim()}</strong><br><strong>${t().correct}:</strong> ${chord.q.answer[lang]||chord.q.answer.en}<br><strong>${t().why}:</strong> ${chord.q.why[lang]||chord.q.why.en}</div>`;
+ if(chord.duo)chord.turn=1-chord.turn;
+ renderChord();
+ if(chord.round>=10){const stars=chord.scores[0]+chord.scores[1]>=150?3:chord.scores[0]+chord.scores[1]>=80?2:1;
+  $("chordSummary").innerHTML=`<div class="msg ok"><strong>${ct().done(chord.scores[0],chord.scores[1],chord.duo)}</strong> ${"★".repeat(stars)}${"☆".repeat(3-stars)}<br>${ct().score(chord.scores[0],chord.scores[1],chord.duo)}<br><button type="button" id="chordAgain">${t().playAgain}</button></div>`;
+  $("chordAgain").onclick=startChordGame;}}
+$("chordPlayBtn").onclick=()=>{if(!chord.q)return;chord.listened=true;audio();stopPrompt();
+ chord.q.notes.forEach((m,i)=>playMidi(m,i*.22,1.1));
+ chord.q.notes.forEach(m=>playMidi(m,.95,1.4));renderChord();};
+$("chordNextBtn").onclick=()=>{if(chord.round<10)newChord();};
+$("chordSoloBtn").onclick=()=>{chord.duo=false;$("chordSoloBtn").setAttribute("aria-pressed","true");$("chordDuoBtn").setAttribute("aria-pressed","false");renderChord();};
+$("chordDuoBtn").onclick=()=>{chord.duo=true;$("chordDuoBtn").setAttribute("aria-pressed","true");$("chordSoloBtn").setAttribute("aria-pressed","false");renderChord();};
+$("chordBackBtn").onclick=()=>{$("chordCard").classList.add("hidden");currentGame=null;$("mapTitle").scrollIntoView();};
 // --- Note Runner: original 3-lane musical adventure (canvas) ---
 let run=null,runStage=0,runRaf=null,runPaused=false,pendingMove=null,scaleClimb=0;
 const RT={
@@ -628,7 +745,9 @@ function endRunInPlace(){
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(b[lang]||b.en)}</div>`;}).join("");
  $("runnerFeedback").innerHTML=`<div class="msg ${run.finished?"ok":"warn"}">${
-  run.finished?rt().win(r.award.coins,r.award.xp):rt().lose}</div>${badgeMsg}`;}
+  run.finished?rt().win(r.award.coins,r.award.xp):rt().lose}<br>${rt().score(run.score)} · ${rt().notes(run.notes)} · ${rt().hearts(run.hearts)}</div>${badgeMsg}
+  ${run.finished&&runStage<2?`<button type="button" id="runnerNextStage">${t().nextGame}</button>`:""}`;
+ const ns=$("runnerNextStage");if(ns)ns.onclick=()=>{runStage++;run=null;renderQuestMap();drawRunner();};}
 $("runnerStartBtn").onclick=()=>{audio(); // user gesture: audio allowed
  run=makeRunnerRun(runStage);scaleClimb=0;runPaused=false;
  $("runnerFeedback").innerHTML="";$("runnerPauseBtn").disabled=false;

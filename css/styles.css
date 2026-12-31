@@ -113,7 +113,7 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 label{display:block;margin:.95rem 0 .3rem;font-weight:700;color:var(--burgundy)}
 input,select,textarea{width:100%;padding:.8rem .95rem;border:1.5px solid #d9c3a5;border-radius:14px;
   font:inherit;background:#fff;color:var(--ink)}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:3px solid var(--gold);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:3px solid var(--gold-text,#85551c);outline-offset:2px}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin-top:.4rem}
 .slot{border:2px solid #d9c3a5;background:#fff;border-radius:16px;padding:1.05rem;cursor:pointer;
   font:inherit;color:var(--ink);transition:border-color .15s,background .15s,transform .15s}
@@ -796,11 +796,11 @@ footer .admin-entry:hover,footer .admin-entry:focus-visible{opacity:1;text-decor
 .notation-voice{font:700 17px Georgia,serif;fill:#8a6d2f}
 .notation-chord{font:700 20px Georgia,serif;fill:#5c1f2e}
 .notation-roman{font:700 24px Georgia,serif;fill:#5c1f2e}
-.notation-note{fill:#2b1b1b;stroke:#2b1b1b;stroke-width:2.4}
+.notation-note{fill:#2b1b1b;stroke:#2b1b1b;stroke-width:1.6}
 .notation-note.highlight{fill:#f3d98b;stroke:#8f1d35;stroke-width:3.4}
-.notation-stem{stroke:#2b1b1b;stroke-width:2.2}
+.notation-stem{stroke:#2b1b1b;stroke-width:1.5}.notation-brace{stroke:#3b2a2a;stroke-width:2.2}.notation-final-bar{fill:#3b2a2a}.notation-flag{fill:#2b1b1b}
 .notation-stem.highlight{stroke:#8f1d35;stroke-width:3}
-.notation-time{font:700 24px Georgia,serif;fill:#3b2a2a}
+.notation-time{font:700 19px Georgia,serif;fill:#3b2a2a}
 .notation-figure .notation-time{font-size:30px}
 .notation-accidental{font-size:30px;font-weight:700;fill:#8f1d35}
 .notation-note-name{font:700 15px Georgia,serif;fill:#6b4a2f}
@@ -1047,3 +1047,11 @@ article.lesson{content-visibility:auto;contain-intrinsic-size:auto 800px}
  bottom:calc(.85rem + env(safe-area-inset-bottom,0px))}
 body.harmony-page .bg-music{inset-inline-start:auto;inset-inline-end:auto;
  left:max(1rem,env(safe-area-inset-left,0px));right:auto;align-items:flex-start}
+
+/* Composer excerpt museum frame (Sally 2026-12-31): Bach/Mozart/etc.
+   examples sit in a distinct burgundy/cream/gold frame with plaque. */
+.classical-example{position:relative;border:3px double #b98a4b;outline:6px solid #5c1f2e;outline-offset:-12px;background:linear-gradient(180deg,#fffaf1,#fff3df);border-radius:18px;padding:26px 22px 20px;margin:22px 0;box-shadow:0 10px 28px rgba(92,31,46,.18)}
+.classical-example h4{display:block;text-align:center;background:#5c1f2e;color:#fff6e3;border:1px solid #b98a4b;border-radius:999px;padding:.55rem 1rem;margin:0 auto 14px;max-width:92%;font-size:1.02rem;letter-spacing:.01em}
+.classical-example .pd-source{text-align:center;font-style:italic;color:#6b4a2f;border-top:1px solid #d9c3a5;padding-top:10px;margin-top:14px}
+.classical-example .notation-scroll{border:1px solid #d9c3a5;box-shadow:inset 0 0 0 4px #fffdf7}
+@media(max-width:560px){.classical-example{padding:20px 14px 16px;outline-offset:-9px}.classical-example h4{font-size:.95rem}}

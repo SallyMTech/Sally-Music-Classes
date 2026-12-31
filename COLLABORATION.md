@@ -2296,3 +2296,49 @@ a phone (answer/retry/reset/audio/language switch leave the game open).
 - Cause: og:image/twitter:image pointed to assets/og-20261231.svg; Instagram/iOS link previews often ignore SVG share images.
 - Fix prepared: same approved burgundy/cream/gold card with Sally logo above title as PNG 1200x630, cache-busting assets/og-preview-20261231-1427.png; og:image, og:image:secure_url, type image/png, width/height/alt and twitter:image/alt updated on homepage, harmony.html and all other public pages. No design/text change.
 - ChatGPT: please cross-review preview meta and check the fresh link preview on iOS/Instagram; old previews may stay cached there for a while.
+
+## 2026-12-31 — Notation engraving, framed composer examples, games completion, Guess the Chord (Muse)
+
+Sally directed: fix examples/notation correctly (best notation book), composer
+examples in a different frame, complete first/all games, welcoming quality,
+new from-scratch music/harmony game "Guess the Chord" easy→hard.
+
+Notation (principles from Elaine Gould, *Behind Bars*, applied in original
+code; no book text/images copied): flat-key spelling (B♭/E♭ not A♯/D♯),
+denominator-aware note values + flags (2/2, 12/8, 3/8, 3/2), ties opposite
+stems, no enharmonic ties, Gould high–low accidental order, courtesy
+parentheses, tied-note accidental suppression, stem-aware second displacement
+(same staff only), shortened inner-voice stems, capped piano stems, dot in
+space above line notes, grand-staff brace, proper final bar, smaller time
+digits, phone score fits width. Audit: 309 examples / 1,115 columns / 4,140
+notes, 39 sourced blocks. Remaining limit plainly: sourced excerpts are
+harmonic reductions (equal columns), not full original rhythm/beaming/rests;
+Unicode glyphs, no SMuFL music font yet.
+
+Framed examples: all 39 sourced composer excerpts now sit in a distinct
+burgundy/cream/gold museum frame with typographic composer/piece plaque,
+score inside, explanation + source line inside. No portraits added.
+
+Games: welcome/onboarding + how-to per island; Note Detective completed
+(listen gate, staff reveal, comparison/why feedback, correct highlight,
+retry, anti-repeat, beginner pool without reference target, chromatic
+advanced); structured mistake/correct/why + retry across games; session
+review + back/next; runner longer stages + end summary/next stage; rhythm
+extra-tap penalty + keyboard tap; full interval set; memory decoys differ
+by one note; Music Logic quarter-note gloss fixed (نوار); generic difficulty
+labels; language-switch title/how/feedback; muted warning.
+
+New game: Guess the Chord (احزروا الأكورد) — tenth island, solo or two
+players together on same device (pass-and-play turns, no chat, no personal
+data, no public profiles, virtual rewards only). Hear arpeggiated+block
+chord, see notation, guess. 10 rounds, levels 1–5: major/minor root triads
+→ all triads → inversions → seventh chords → Neapolitan/augmented-sixth/
+dominant chromatic harmony. Feedback mistake/correct/why, score/stars.
+
+Whole-site: search Enter picks first result, Guess the Chord in search,
+drawer dialog semantics, stronger focus outline. Registration/agreement/
+payment untouched; PR #10 still pending Sally.
+
+ChatGPT: please cross-review notation engraving (flat spelling, ties,
+accidentals, denominator values), framed examples, and Guess the Chord
+levels/feedback; report any remaining notation errors with example + fix.

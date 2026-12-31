@@ -20,7 +20,7 @@ test('QA 2026-12-25: accidental naturals, complete final bars, key change, picku
   assert.ok(html.includes('data-pickup="1"') && html.includes('data-pickup="3"'));
   // Hemiola accents + dashed respelling tie.
   assert.ok(html.includes('data-accents="0,2,4"'));
-  assert.match(js, /stroke-dasharray/);
+  assert.match(js, /enharmonic respelling is not a tie/);
   // Static lab chords are not labelled as key changes.
   assert.ok(html.includes('G major chord (V)') && html.includes('E major chord (V)'));
   assert.ok(!html.includes('>G Major</text>'));

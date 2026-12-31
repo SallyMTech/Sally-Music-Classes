@@ -28,10 +28,19 @@ const pick=(rng,arr)=>arr[Math.floor(rng()*arr.length)];
 function shuffle(rng,arr){const a=[...arr];for(let i=a.length-1;i>0;i--){
  const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 let qCounter=0;
-export function makeNoteQuestion(difficulty="beginner",rng=Math.random){
+export const CHROMATIC_NOTES=[...NOTES,
+ {id:"C#",ar:"دو دييز (Do♯ / C♯)",en:"Do♯ (C♯)",he:"דו דיאז (Do♯ / C♯)",semitone:1},
+ {id:"Eb",ar:"مي بيمول (Mi♭ / E♭)",en:"Mi♭ (E♭)",he:"מי במול (Mi♭ / E♭)",semitone:3},
+ {id:"F#",ar:"فا دييز (Fa♯ / F♯)",en:"Fa♯ (F♯)",he:"פה דיאז (Fa♯ / F♯)",semitone:6},
+ {id:"Ab",ar:"لا بيمول (La♭ / A♭)",en:"La♭ (A♭)",he:"לה במול (La♭ / A♭)",semitone:8},
+ {id:"Bb",ar:"سي بيمول (Si♭ / B♭)",en:"Si♭ (B♭)",he:"סי במול (Si♭ / B♭)",semitone:10}];
+export function makeNoteQuestion(difficulty="beginner",rng=Math.random,avoid=null){
  const d=DIFFICULTIES[difficulty];if(!d)throw new Error("invalid_difficulty");
- const target=pick(rng,NOTES);
- const others=shuffle(rng,NOTES.filter(n=>n.id!==target.id)).slice(0,d.choices-1);
+ const pool=difficulty==="beginner"?NOTES.filter(n=>["C","D","E","G"].includes(n.id))
+  :difficulty==="advanced"?CHROMATIC_NOTES:NOTES;
+ let target=pick(rng,pool);
+ for(let i=0;i<8&&(target.id===avoid||(d.reference&&target.id===REFERENCE_NOTE));i++)target=pick(rng,pool);
+ const others=shuffle(rng,pool.filter(n=>n.id!==target.id)).slice(0,d.choices-1);
  return {id:`note-${Date.now()}-${++qCounter}`,game:"note_detective",
   difficulty,target:target.id,reference:d.reference?REFERENCE_NOTE:null,
   choices:shuffle(rng,[target,...others]).map(n=>n.id)};}
@@ -92,7 +101,7 @@ export const BADGES=[
 
 export function emptyGuestProgress(){
  return {guest:true,xp:0,coins:0,correct:0,answered:0,
-  byGame:{note_detective:0,scale_explorer:0,note_runner:0,composer_detective:0,music_logic:0,rhythm_quest:0,interval_lab:0,piano_adventure:0,melodic_memory:0},badges:[],awardedIds:[],streak:0,bestStreak:0,dailyDone:[],runner:{completed:[],bestNotes:0},
+  byGame:{note_detective:0,scale_explorer:0,note_runner:0,composer_detective:0,music_logic:0,rhythm_quest:0,interval_lab:0,piano_adventure:0,melodic_memory:0,guess_chord:0},badges:[],awardedIds:[],streak:0,bestStreak:0,dailyDone:[],runner:{completed:[],bestNotes:0},
   avatar:{color:"burgundy",accessory:"none"}};}
 // Apply an answer to guest progress. Same question id twice = no double
 // award (mirrors the server coin-ledger idempotency key).
@@ -120,16 +129,17 @@ export const ISLANDS=[
  {id:"rhythm_quest",ar: "مغامرة الإيقاع (Rhythm Quest)", en: "Rhythm Quest", he: "הרפתקת הקצב (Rhythm Quest)",playable:true},
  {id:"interval_lab",ar: "مختبر المسافات (Interval Lab)", en: "Interval Lab", he: "מעבדת המרווחים (Interval Lab)",playable:true},
  {id:"piano_adventure",ar: "مغامرة البيانو (Piano Adventure)", en: "Piano Adventure", he: "הרפתקת הפסנתר (Piano Adventure)",playable:true},
- {id:"melodic_memory",ar: "الذاكرة اللحنية (Melodic Memory)", en: "Melodic Memory", he: "זיכרון מלודי (Melodic Memory)",playable:true}];
+ {id:"melodic_memory",ar: "الذاكرة اللحنية (Melodic Memory)", en: "Melodic Memory", he: "זיכרון מלודי (Melodic Memory)",playable:true},
+ {id:"guess_chord",ar: "احزروا الأكورد (Guess the Chord)", en: "Guess the Chord", he: "נחשו את האקורד (Guess the Chord)",playable:true}];
 
 // --- Note Runner: original 3-lane musical adventure runner ---
 // Inspired by the genre Sally asked for; entirely original name, art,
 // characters and mechanics. No copied assets/branding. Collect notes to
 // climb the scale, dodge "rest" obstacles, finish quest stages.
 export const RUNNER_STAGES=[
- {id:"meadow",ar: "مرج النغمات (Melody Meadow)", en: "Melody Meadow", he: "אחו המנגינה (Melody Meadow)",goal:600,speed:1,coins:15,xp:30},
- {id:"river",ar: "نهر الإيقاع (Rhythm River)", en: "Rhythm River", he: "נהר הקצב (Rhythm River)",goal:900,speed:1.35,coins:25,xp:50},
- {id:"castle",ar: "قلعة السلم (Scale) الموسيقي (Scale Castle)", en: "Scale Castle", he: "טירת הסולם (Scale Castle)",goal:1300,speed:1.7,coins:40,xp:80}];
+ {id:"meadow",ar: "مرج النغمات (Melody Meadow)", en: "Melody Meadow", he: "אחו המנגינה (Melody Meadow)",goal:1800,speed:1,coins:15,xp:30},
+ {id:"river",ar: "نهر الإيقاع (Rhythm River)", en: "Rhythm River", he: "נהר הקצב (Rhythm River)",goal:2400,speed:1.35,coins:25,xp:50},
+ {id:"castle",ar: "قلعة السلم (Scale) الموسيقي (Scale Castle)", en: "Scale Castle", he: "טירת הסולם (Scale Castle)",goal:3000,speed:1.7,coins:40,xp:80}];
 export const RUNNER_LANES=[-1,0,1];
 export function runnerStageUnlocked(progress,stageIndex){
  if(stageIndex===0)return true;
@@ -276,7 +286,7 @@ export function makeComposerQuestion(difficulty="beginner",rng=Math.random){
 // Logical music challenges: symbols, instruments, eras, next-note logic.
 export const LOGIC_QUESTIONS=[
  {cat:"symbols",ar: "ماذا يعني رمز ♩ في الموسيقى؟", en: "What does the symbol ♩ mean?", he: "מה פירוש הסמל ♩ במוזיקה?",
-  choices:[{ar: "نغمة ربع (كروش / A quarter note)", en: "A quarter note", he: "תו רבע (A quarter note)"},{ar: "سكتة (A rest)", en: "A rest", he: "שתיקה (A rest)"},
+  choices:[{ar: "نغمة ربع (نوار / A quarter note)", en: "A quarter note", he: "תו רבע (A quarter note)"},{ar: "سكتة (A rest)", en: "A rest", he: "שתיקה (A rest)"},
            {ar: "مفتاح صول (Treble clef)", en: "Treble clef", he: "מפתח סול (Treble clef)"}],answer:0,
   why:{ar: "النغمة الربع تدوم نبضة واحدة في ميزان 4/4.", en: "A quarter note lasts one beat in 4/4 time.", he: "תו רבע נמשך פעימה אחת במשקל 4/4."}},
  {cat:"symbols",ar: "ماذا يعني رمز 𝄞؟", en: "What does the symbol 𝄞 mean?", he: "מה פירוש הסמל 𝄞?",
@@ -359,12 +369,18 @@ export function makeLogicQuestion(difficulty="beginner",rng=Math.random){
 // challenge + mastery stars. All original synthesized exercises, no
 // recordings, no real money. English term beside every Arabic/Hebrew term.
 export const INTERVALS=[
+ {semitones:0,ar:"يونيسون (Unison)",en:"Unison",he:"אוניסון (Unison)"},
+ {semitones:1,ar:"ثانية صغيرة (Minor Second)",en:"Minor Second",he:"סקונדה קטנה (Minor Second)"},
  {semitones:2,ar:"ثانية كبيرة (Major Second)",en:"Major Second",he:"סקונדה גדולה (Major Second)"},
  {semitones:3,ar:"ثالثة صغيرة (Minor Third)",en:"Minor Third",he:"טרצה קטנה (Minor Third)"},
  {semitones:4,ar:"ثالثة كبيرة (Major Third)",en:"Major Third",he:"טרצה גדולה (Major Third)"},
  {semitones:5,ar:"رابعة تامة (Perfect Fourth)",en:"Perfect Fourth",he:"קוורטה זכה (Perfect Fourth)"},
  {semitones:7,ar:"خامسة تامة (Perfect Fifth)",en:"Perfect Fifth",he:"קווינטה זכה (Perfect Fifth)"},
+ {semitones:6,ar:"تريتون (Tritone)",en:"Tritone",he:"טריטון (Tritone)"},
+ {semitones:8,ar:"سادسة صغيرة (Minor Sixth)",en:"Minor Sixth",he:"סקסטה קטנה (Minor Sixth)"},
  {semitones:9,ar:"سادسة كبيرة (Major Sixth)",en:"Major Sixth",he:"סקסטה גדולה (Major Sixth)"},
+ {semitones:10,ar:"سابعة صغيرة (Minor Seventh)",en:"Minor Seventh",he:"ספטימה קטנה (Minor Seventh)"},
+ {semitones:11,ar:"سابعة كبيرة (Major Seventh)",en:"Major Seventh",he:"ספטימה גדולה (Major Seventh)"},
  {semitones:12,ar:"أوكتاف (Octave)",en:"Octave",he:"אוקטבה (Octave)"}];
 export function makeIntervalQuestion(difficulty="beginner",rng=Math.random){
  if(!DIFFICULTIES[difficulty])throw new Error("invalid_difficulty");
@@ -405,7 +421,8 @@ export function scoreRhythmTaps(question,tapsMs){
   tapsMs.forEach((tap,i)=>{if(used.has(i))return;
    const err=Math.abs(tap-off);if(err<bestErr){bestErr=err;best=i;}});
   if(best>=0&&bestErr<=tol){hits++;used.add(best);}}
- const ratio=question.offsetsMs.length?hits/question.offsetsMs.length:0;
+ const extra=Math.max(0,tapsMs.length-hits);
+ const ratio=question.offsetsMs.length?Math.max(0,(hits-extra*0.5)/question.offsetsMs.length):0;
  const stars=ratio>=0.9?3:ratio>=0.65?2:ratio>=0.4?1:0;
  return {hits,total:question.offsetsMs.length,ratio,stars,passed:stars>=2};}
 
@@ -427,7 +444,9 @@ export function makeMemoryQuestion(difficulty="beginner",rng=Math.random){
  const len={beginner:3,medium:4,advanced:6}[difficulty];
  const melody=()=>Array.from({length:len},()=>NOTES[Math.floor(rng()*NOTES.length)].id);
  const target=melody();const seen=new Set([target.join(",")]);const decoys=[];
- while(decoys.length<2){const d=melody();if(!seen.has(d.join(","))){seen.add(d.join(","));decoys.push(d);}}
+ while(decoys.length<2){const d=[...target];const i=Math.floor(rng()*len);
+  let n=pick(rng,NOTES).id;if(n===d[i])n=n==="C"?"D":"C";d[i]=n;
+  if(!seen.has(d.join(","))){seen.add(d.join(","));decoys.push(d);}}
  const options=shuffle(rng,[target,...decoys]);
  return {id:`memory-${Date.now()}-${++qCounter}`,game:"melodic_memory",difficulty,
   target,options,answerIndex:options.indexOf(target)};}
@@ -460,3 +479,44 @@ export const SFX_CUES={
  gate:{notes:[65,69,72],step:.11,dur:.60,gain:.11},
  levelComplete:{notes:[72,76,79,84,88],step:.11,dur:.70,gain:.12}};
 export const SFX_NAMES=Object.keys(SFX_CUES);
+
+// Guess the Chord (Sally 2026-12-31): new from-scratch social harmony
+// game. Easy first (major/minor triads, root position), then harder:
+// all triads, inversions, seventh chords, chromatic harmony labels.
+export const CHORD_QUALITIES={
+ major:{steps:[0,4,7],ar:"كبير (Major)",en:"Major",he:"מז׳ורי (Major)",why:{ar:"الثالثة كبيرة: أربع أنصاف درجات فوق الأساس.",en:"The third is major: four semitones above the root.",he:"הטרצה גדולה: ארבעה חצאי טונים מעל היסוד."}},
+ minor:{steps:[0,3,7],ar:"صغير (Minor)",en:"Minor",he:"מינורי (Minor)",why:{ar:"الثالثة صغيرة: ثلاث أنصاف درجات فوق الأساس.",en:"The third is minor: three semitones above the root.",he:"הטרצה קטנה: שלושה חצאי טונים מעל היסוד."}},
+ diminished:{steps:[0,3,6],ar:"ناقص (Diminished)",en:"Diminished",he:"מוקטן (Diminished)",why:{ar:"الثالثة صغيرة والخامسة ناقصة: ست أنصاف درجات.",en:"Minor third and diminished fifth: six semitones.",he:"טרצה קטנה וקווינטה מוקטנת: שישה חצאי טונים."}},
+ augmented:{steps:[0,4,8],ar:"زائد (Augmented)",en:"Augmented",he:"מוגדל (Augmented)",why:{ar:"الثالثة كبيرة والخامسة زائدة: ثماني أنصاف درجات.",en:"Major third and augmented fifth: eight semitones.",he:"טרצה גדולה וקווינטה מוגדלת: שמונה חצאי טונים."}},
+ dom7:{steps:[0,4,7,10],ar:"سابع مسيطر (Dominant Seventh)",en:"Dominant Seventh",he:"ספטימה דומיננטית (Dominant Seventh)",why:{ar:"ثلاثية كبيرة مع سابعة صغيرة تشد نحو التونيك.",en:"Major triad with a minor seventh pulling to tonic.",he:"שלישייה מז׳ורית עם ספטימה קטנה המושכת לטוניקה."}},
+ maj7:{steps:[0,4,7,11],ar:"سابع كبير (Major Seventh)",en:"Major Seventh",he:"ספטימה גדולה (Major Seventh)",why:{ar:"ثلاثية كبيرة مع سابعة كبيرة لامعة.",en:"Major triad with a bright major seventh.",he:"שלישייה מז׳ורית עם ספטימה גדולה בהירה."}},
+ min7:{steps:[0,3,7,10],ar:"سابع صغير (Minor Seventh)",en:"Minor Seventh",he:"ספטימה קטנה (Minor Seventh)",why:{ar:"ثلاثية صغيرة مع سابعة صغيرة ناعمة.",en:"Minor triad with a soft minor seventh.",he:"שלישייה מינורית עם ספטימה קטנה רכה."}},
+ halfdim7:{steps:[0,3,6,10],ar:"نصف ناقص سابع (Half-Diminished Seventh)",en:"Half-Diminished Seventh",he:"חצי־מוקטן (Half-Diminished Seventh)",why:{ar:"ثلاثية ناقصة مع سابعة صغيرة.",en:"Diminished triad with a minor seventh.",he:"שלישייה מוקטנת עם ספטימה קטנה."}},
+ neapolitan:{steps:[0,4,7],ar:"نابوليتان (Neapolitan, ♭II)",en:"Neapolitan (♭II)",he:"נפוליטני (Neapolitan, ♭II)",why:{ar:"ثلاثية كبيرة على الدرجة الثانية المنخفضة قبل المسيطر.",en:"Major triad on lowered scale degree two, before the dominant.",he:"שלישייה מז׳ורית על הדרגה השנייה המונמכת, לפני הדומיננטה."}},
+ aug6:{steps:[0,4,6,10],ar:"سادسة زائدة (Augmented Sixth)",en:"Augmented Sixth",he:"סקסטה מוגדלת (Augmented Sixth)",why:{ar:"المسافة الزائدة تنفتح نحو المسيطر.",en:"The augmented sixth opens outward to the dominant.",he:"הסקסטה המוגדלת נפתחת החוצה אל הדומיננטה."}}};
+const CHORD_ROOTS={1:["C","F","G"],2:["C","D","E","F","G","A"],3:["C","D","F","G","A"],4:["C","D","F","G"],5:["C","D","F","G"]};
+const CHORD_POOL={1:["major","minor"],2:["major","minor","diminished","augmented"],
+ 3:["major","minor"],4:["dom7","maj7","min7","halfdim7"],5:["neapolitan","aug6","dom7"]};
+export function makeChordQuestion(level=1,rng=Math.random,avoid=null){
+ const lv=Math.min(5,Math.max(1,level));
+ let quality=pick(rng,CHORD_POOL[lv]),rootId=pick(rng,CHORD_ROOTS[lv]);
+ for(let i=0;i<8&&avoid===rootId+quality;i++){quality=pick(rng,CHORD_POOL[lv]);rootId=pick(rng,CHORD_ROOTS[lv]);}
+ const root=NOTES.find(n=>n.id===rootId),q=CHORD_QUALITIES[quality];
+ const inversion=lv===3?Math.floor(rng()*3):0;
+ let notes=q.steps.map(st=>60+root.semitone+st);
+ if(inversion)notes=[...notes.slice(inversion),...notes.slice(0,inversion).map(n=>n+12)];
+ const bass=NOTES.find(n=>n.semitone===((notes[0]%12)+12)%12);
+ const label=lang=>`${root[lang]||root.en} ${q[lang]||q.en}`+(inversion?` — ${["","1st inversion","2nd inversion"][inversion]}`:"");
+ const choicesSet=new Set([rootId+quality+inversion]);
+ const choices=[{id:rootId+quality+inversion,ar:label("ar"),en:label("en"),he:label("he")}];
+ while(choices.length<4){
+  const cq=pick(rng,CHORD_POOL[lv]),cr=pick(rng,CHORD_ROOTS[lv]),ci=lv===3?Math.floor(rng()*3):0;
+  const id=cr+cq+ci;if(choicesSet.has(id))continue;choicesSet.add(id);
+  const r2=NOTES.find(n=>n.id===cr),q2=CHORD_QUALITIES[cq];
+  const lab=lang=>`${r2[lang]||r2.en} ${q2[lang]||q2.en}`+(ci?` — ${["","1st inversion","2nd inversion"][ci]}`:"");
+  choices.push({id,ar:lab("ar"),en:lab("en"),he:lab("he")});}
+ return {id:`chord-${Date.now()}-${++qCounter}`,game:"guess_chord",
+  difficulty:lv<=2?"beginner":lv<=4?"medium":"advanced",level:lv,
+  root:rootId,quality,inversion,notes,bass:bass?bass.id:rootId,
+  choices:shuffle(rng,choices),answerId:rootId+quality+inversion,
+  answer:{ar:label("ar"),en:label("en"),he:label("he")},why:q.why};}

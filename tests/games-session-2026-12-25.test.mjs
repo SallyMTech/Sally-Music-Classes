@@ -116,9 +116,11 @@ test("session flow: progress, summary, play again, guest progress preserved",asy
  const island=document.querySelectorAll("[data-island]")
   .find(b=>b.dataset.island==="note_detective");
  assert.ok(island,"note detective island rendered");
+ let lastTarget=null;
  const answerCorrectly=seed=>{
+  $("playBtn").onclick(); // listen gate: hear before answering
   Math.random=rng(seed);
-  const target=makeNoteQuestion("beginner",rng(seed)).target;
+  const target=makeNoteQuestion("beginner",rng(seed),lastTarget).target;lastTarget=target;
   const btn=document.querySelectorAll("[data-answer]")
    .find(b=>b.dataset.answer===target);
   assert.ok(btn,"choice for target "+target);btn.onclick();};
