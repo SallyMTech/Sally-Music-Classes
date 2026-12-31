@@ -1004,3 +1004,11 @@ body.harmony-page .section-lede{font-size:.96rem;margin:.35rem 0}
  body.harmony-page .example-notation{padding:.25rem}
 }
 @media(prefers-reduced-motion:reduce){.harmony-map-btn,.harmony-map-panel{transition:none}}
+
+/* Map entry is a small circle with only the map image (Sally,
+   2026-12-31): no visible writing, accessible name kept. */
+.harmony-map-btn{inset-inline-start:.65rem;top:42%;width:56px;min-width:56px;height:56px;min-height:56px;
+ padding:0;border-radius:50%;writing-mode:horizontal-tb;font-size:1.65rem;line-height:1;
+ display:grid;place-items:center}
+[dir="rtl"] .harmony-map-btn{border-radius:50%}
+@media(max-width:560px){.harmony-map-btn{width:54px;min-width:54px;max-width:54px;height:54px;min-height:54px;padding:0}}

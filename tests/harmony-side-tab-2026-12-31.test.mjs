@@ -23,7 +23,11 @@ test('Side tab 2026-12-31: headings + lesson map in one side לשונית, clean
   assert.equal((html.match(/<h1/g) || []).length, 1);
   // Slim vertical side tab + full-height side panel, logical side only.
   assert.match(css, /\.harmony-map-btn\{inset-inline-start:0;bottom:auto;top:42%/);
-  assert.match(css, /writing-mode:vertical-rl/);
+  assert.match(css, /\.harmony-map-btn\{inset-inline-start:\.65rem;top:42%;width:56px/);
+  assert.match(css, /border-radius:50%;writing-mode:horizontal-tb/);
+  const mapBtn = html.match(/<button type="button" class="harmony-map-btn".*?<\/button>/)[0];
+  assert.ok(mapBtn.includes('🗺️') && mapBtn.includes('aria-label="خارطة الدروس (Lesson Map)"'));
+  assert.ok(!mapBtn.replace(/aria-label="[^"]*"/,'').replace(/data-[a-z-]+="[^"]*"/g,'').includes('خارطة'));
   assert.match(css, /\.harmony-map-panel\{inset-inline-start:0;bottom:0;top:0;width:min\(340px,86vw\)/);
   assert.match(css, /body\.harmony-page \.page-hero h1\{font-size:clamp\(1\.3rem/);
   assert.match(css, /\.harmony-map-head\{position:sticky/);
