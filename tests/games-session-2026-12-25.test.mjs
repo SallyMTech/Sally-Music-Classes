@@ -46,7 +46,7 @@ test("audit fixes: one finish per question, rhythm/daily leaks closed",()=>{
  const js=read("js/games.js");
  assert.match(js,/if\(answered\|\|!currentGame\|\|!question\)return;/);
  assert.match(js,/stopPrompt\(\);answered=true/); // pinned by qa-2026-12-24
- assert.match(js,/function startRhythmTaps\(\)\{\n if\(answered\)return;/);
+ assert.match(js,/function startRhythmTaps\(\)\{\n if\(answered\|\|rhythmRunning\)return;/); // aria-disabled start, no focus drop (2026-12-31)
  assert.match(js,/id="rhythmStartBtn" \$\{answered\?"disabled":""\}/);
  assert.match(js,/clearTimeout\(rhythmTimer\); \/\/ a pending rhythm score/);
  assert.match(js,/pendingDaily=null;startGame\(b\.dataset\.island\)/);

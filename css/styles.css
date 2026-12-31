@@ -941,3 +941,10 @@ footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible
 .harmony-choices button{min-height:48px;touch-action:manipulation}
 .classical-example{border:2px solid #c9a227;background:#fff8ec;border-radius:14px;padding:14px 16px;margin:16px 0}
 .classical-example h4{margin:0 0 8px;color:#5c1220}
+
+/* Stay-in-place answers (Sally, 2026-12-31) + real-music examples */
+.harmony-q .harmony-feedback{min-height:2.6rem}
+.harmony-q{scroll-margin-top:110px}
+.pd-example{border:2px solid var(--gold-soft);border-radius:18px;background:#fffaf1;padding:1rem 1.2rem;margin:1.2rem 0}
+.pd-example h4{margin:.2rem 0;color:var(--burgundy)}
+.pd-source{font-size:.9rem;opacity:.85}

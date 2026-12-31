@@ -372,7 +372,7 @@ test("every harmony listening example carries notation (Sally 2026-12-24)", () =
   // Static examples: renderer attaches a grand-staff figure to each
   // data-play button, drawn from the exact pitches it plays, with the
   // heard column highlighted; the path game's listening question too.
-  assert.match(js, /querySelectorAll\("\[data-play\]"\)/);
+  assert.match(js, /querySelectorAll\("\[data-play\],\[data-notation-play\]"\)/); // incl. classical/PD examples: score actually rendered (QA 2026-12-31)
   assert.match(js, /example-notation-wrap/);
   assert.match(js, /notationSVG\(groups, parseSpell/);
   assert.match(js, /notationSVG\(current\.notes/);
@@ -384,7 +384,7 @@ test("every harmony listening example carries notation (Sally 2026-12-24)", () =
     assert.ok(html.includes(`data-spell="${spell}"`), spell);
   assert.ok((html.match(/data-play=/g) || []).length >= 50);
   // Notation lab figures remain.
-  assert.equal((html.match(/data-notation-play=/g) || []).length, 45); // 6 lab + 39 classical examples
+  assert.equal((html.match(/data-notation-play=/g) || []).length, 105); // 6 lab + 39 classical + 30 PD real-music x2 (listen+slow), 2026-12-31
 });
 
 // Sally 2026-12-24 (14:00): «الصور واختيار النوتات مش صحيح… اتأكدوا من
@@ -415,8 +415,8 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   // C-minor example three flats (B♭ E♭ A♭, in that order) at the start
   // of both staves — not E♭/A♭ accidentals chord by chord.
   assert.ok(html.includes('data-key="Bb"'));
-  assert.equal((html.match(/data-key="F#"/g) || []).length, 26); // incl. section-game + classical examples in G major / E minor
-  assert.equal((html.match(/data-key="Bb,Eb,Ab"/g) || []).length, 11);
+  assert.equal((html.match(/data-key="F#"/g) || []).length, 34); // incl. PD real-music examples (listen+slow), 2026-12-31
+  assert.equal((html.match(/data-key="Bb,Eb,Ab"/g) || []).length, 19); // incl. PD examples x2
   // Fixed sign positions: treble line/space, bass one octave lower.
   for (const pos of ['"Bb": [34, 20]', '"Eb": [37, 23]', '"Ab": [33, 19]',
       '"Db": [36, 22]', '"Gb": [32, 18]', '"F#": [38, 24]', '"C#": [35, 21]',

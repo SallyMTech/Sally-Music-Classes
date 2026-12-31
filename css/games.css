@@ -76,3 +76,11 @@ h1,h2,h3{text-wrap:balance}
 button:active{transform:translateY(1px) scale(.99)}
 @media(hover:none){.island:hover{transform:none}}
 @media(forced-colors:active){button,.island{border:1px solid ButtonText}}
+
+/* Stay-in-place answers (Sally, 2026-12-31): locked choices stay
+   focusable (aria-disabled) so iOS does not drop focus/jump, and the
+   feedback area reserves space so feedback appearing does not shove
+   the question around. */
+.choice.locked,.piano-key.locked{opacity:.75;cursor:default}
+#feedback{min-height:3.2rem}
+#gameCard,#runnerCard{scroll-margin-top:110px}

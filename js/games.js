@@ -5,6 +5,32 @@ import {NOTES,ISLANDS,BADGES,noteFreq,scaleFreqs,scaleStepPattern,
  makeIntervalQuestion,makeRhythmQuestion,scoreRhythmTaps,makePianoQuestion,
  pianoKeyMidi,PIANO_KEYS,makeMemoryQuestion,dailyChallenge,starsForMastery,levelProgress,SFX_CUES} from "./games-logic.mjs";
 const $=id=>document.getElementById(id);
+// Stay-in-place (Sally, 2026-12-31: answering made the page "disappear"
+// and she lost her place in ALL games). Answering mutates height above
+// the tapped button (profile/map/session re-render) and below it
+// (feedback/next), and iOS Safari has no scroll anchoring, so the
+// viewport jumps. keepPlace pins the tapped element's viewport top
+// across the mutation; focusNoScroll never scrolls on focus.
+function keepPlace(el,fn){
+ if(!el||!el.getBoundingClientRect||!el.isConnected){fn();return;}
+ const top=el.getBoundingClientRect().top;fn();
+ const fix=()=>{if(!el.isConnected)return;
+  const d=el.getBoundingClientRect().top-top;
+  if(Math.abs(d)>1)scrollInstant(d);};
+ fix();requestAnimationFrame(fix);setTimeout(fix,80);}
+function scrollInstant(d){
+ const root=document.documentElement,old=root.style.scrollBehavior;
+ root.style.scrollBehavior="auto";window.scrollBy(0,d);
+ root.style.scrollBehavior=old;}
+// After answering, feedback + next must be visible without hunting:
+// one minimal instant scroll only if they sit below the fixed bars.
+function revealIfNeeded(el){
+ if(!el||!el.isConnected)return;
+ const r=el.getBoundingClientRect();
+ if(r.bottom>window.innerHeight-120)scrollInstant(r.bottom-(window.innerHeight-120));
+ else if(r.top<140)scrollInstant(r.top-140);}
+function focusNoScroll(el){if(!el)return;
+ try{el.focus({preventScroll:true});}catch{el.focus();}}
 const LS_KEY="sally-music-world-guest-v1";
 const lsGet=k=>{try{return localStorage.getItem(k);}catch{return null;}};
 let lang=["ar","en","he"].includes(lsGet("sally-lang"))?lsGet("sally-lang"):["ar","en","he"].includes(lsGet("sally-music-world-lang"))?lsGet("sally-music-world-lang"):"ar";
@@ -275,7 +301,7 @@ function renderSession(){
    ${t().sessionMsg(session.correct)}<br>
    <span aria-hidden="true">${dots}</span>
    <button type="button" id="sessionAgainBtn" style="margin-inline-start:.6rem">${t().playAgain}</button>`;
-  $("sessionAgainBtn").onclick=()=>{startSession();newQuestion();};
+  $("sessionAgainBtn").onclick=()=>keepPlace($("prompt"),()=>{startSession();newQuestion();});
   return;}
  sessionBar.innerHTML=`<strong>${t().session(session.index,SESSION_TOTAL,session.correct)}</strong>
   <span aria-hidden="true" style="margin-inline-start:.6rem">${dots}</span>
@@ -300,9 +326,9 @@ $("runnerBackBtn").onclick=()=>{stopRunner();$("runnerCard").classList.add("hidd
 // Changing difficulty/mode by hand starts a fresh session (and cancels a
 // pending daily challenge, which has its own fixed difficulty).
 $("difficulty").onchange=()=>{if(currentGame&&currentGame!=="note_runner"){
- pendingDaily=null;startSession();newQuestion();}};
+ pendingDaily=null;keepPlace($("prompt"),()=>{startSession();newQuestion();});}};
 $("scaleMode").onchange=()=>{if(currentGame==="scale_explorer"){
- pendingDaily=null;startSession();newQuestion();}};
+ pendingDaily=null;keepPlace($("prompt"),()=>{startSession();newQuestion();});}};
 function newQuestion(){
  stopPrompt();
  answered=false;buildStep=0;$("feedback").innerHTML="";
@@ -383,7 +409,7 @@ function playQuestion(){
  }else if(currentGame==="rhythm_quest"){
   const beatMs=60000/question.bpm;
   question.offsetsMs.forEach(off=>tone(880,off/1000,.18));
-  promptTimers.push(setTimeout(()=>{const b=$("rhythmStartBtn");if(b)b.focus();},question.durationMs));
+  promptTimers.push(setTimeout(()=>{const b=$("rhythmStartBtn");if(b)focusNoScroll(b);},question.durationMs));
  }else if(currentGame==="piano_adventure"||currentGame==="melodic_memory"){
   playMelody(currentGame==="piano_adventure"?question.sequence:question.target);
  }else if(currentGame==="note_detective"){
@@ -394,13 +420,15 @@ function playQuestion(){
  $("replayBtn").disabled=false;}
 $("playBtn").onclick=playQuestion;
 $("replayBtn").onclick=playQuestion;
-$("nextBtn").onclick=()=>{if(!session?.done)newQuestion();};
+$("nextBtn").onclick=()=>{if(!session?.done)keepPlace($("prompt"),newQuestion);};
 $("hintBtn").onclick=()=>{if(question?.hint)
  $("feedback").innerHTML=`<div class="msg warn">💡 ${(question.hint[lang]||question.hint.en)} (${(question.era[lang]||question.era.en)})</div>`;};
 function finish(correct,correctLabel,btn){
  // One finish per question: a late rhythm timer or a re-rendered control
  // must never score (or count toward the session) a second time.
  if(answered||!currentGame||!question)return;
+ keepPlace(btn&&btn.isConnected?btn:$("gameCard"),()=>finishInPlace(correct,correctLabel,btn));}
+function finishInPlace(correct,correctLabel,btn){
  stopPrompt();answered=true;earPromptUntil=0;
  $("hintBtn").classList.add("hidden");
  const r=applyAnswer(progress,question,correct);
@@ -412,7 +440,7 @@ function finish(correct,correctLabel,btn){
   if(session.answered>=SESSION_TOTAL)session.done=true;}
  if(question.daily&&correct){progress.dailyDone=[...new Set([...(progress.dailyDone||[]),question.daily])];pendingDaily=null;}
  save();renderProfile();renderMap();
- document.querySelectorAll(".choice,.piano-key").forEach(c=>c.disabled=true);
+ document.querySelectorAll(".choice,.piano-key").forEach(c=>{c.setAttribute("aria-disabled","true");c.classList.add("locked");});
  if(btn)btn.classList.add(correct?"right":"wrong");
  if(correct){fanfare();setTimeout(()=>sfx("coin"),380);}
  else sfx("gentleWrong");
@@ -425,8 +453,10 @@ function finish(correct,correctLabel,btn){
   question.why?`<div class="msg warn">${t().fact((question.why[lang]||question.why.en))}</div>`:""}${badgeMsg}`;
  renderSession();
  if(session?.done){$("nextBtn").classList.add("hidden");
-  const again=$("sessionAgainBtn");if(again)again.focus();}
- else $("nextBtn").classList.remove("hidden");}
+  const again=$("sessionAgainBtn");if(again)focusNoScroll(again);
+  revealIfNeeded($("feedback"));}
+ else{$("nextBtn").classList.remove("hidden");
+  revealIfNeeded($("feedback"));}}
 function answer(value,btn){
  if(answered)return;
  if(currentGame==="composer_detective"){
@@ -444,25 +474,29 @@ function answer(value,btn){
 function pianoTap(key,btn){
  if(answered)return;audio();playMidi(pianoKeyMidi(key),0,.8);
  if(key!==question.sequence[pianoStep]){
-  btn.classList.add("wrong");sfx("gentleWrong");setTimeout(()=>btn.classList.remove("wrong"),450);
-  pianoStep=0;renderQuestion();return;} // gentle restart, no penalty
+  btn.classList.add("wrong");sfx("gentleWrong");
+  pianoStep=0;keepPlace($("extraPlay"),renderQuestion);return;} // gentle restart, no penalty
  btn.classList.add("right");pianoStep++;
  if(pianoStep>=question.sequence.length)
   finish(true,question.sequence.map(k=>k==="C5"?noteName("C"):noteName(k)).join(" ← "),btn);
- else renderQuestion();}
+ else keepPlace($("extraPlay"),renderQuestion);}
+let rhythmRunning=false;
 function startRhythmTaps(){
- if(answered)return;
+ if(answered||rhythmRunning)return;
+ rhythmRunning=true;
  audio();rhythmTaps=[];const pad=$("rhythmPad"),start=$("rhythmStartBtn");
- start.disabled=true;pad.disabled=false;pad.focus();
+ start.setAttribute("aria-disabled","true");pad.disabled=false;focusNoScroll(pad);
  // one count-in beat, then the pattern window opens
  tone(660,0,.2);rhythmStartAt=performance.now()+60000/question.bpm;
  $("feedback").innerHTML=`<div class="msg warn">${t().yourTurn}</div>`;
  clearTimeout(rhythmTimer);
- rhythmTimer=setTimeout(()=>{pad.disabled=true;start.disabled=false;
+ rhythmTimer=setTimeout(()=>{rhythmRunning=false;
+  keepPlace(pad,()=>{pad.disabled=true;start.removeAttribute("aria-disabled");
   const res=scoreRhythmTaps(question,rhythmTaps);
-  finish(res.passed,t().rhythmResult(res.hits,res.total,res.stars),null);
+  finishInPlace(res.passed,t().rhythmResult(res.hits,res.total,res.stars),null);
   $("feedback").insertAdjacentHTML("afterbegin",
    `<div class="msg ${res.passed?"ok":"warn"}">${t().rhythmResult(res.hits,res.total,res.stars)}</div>`);
+  revealIfNeeded($("feedback"));});
  },60000/question.bpm+question.durationMs+500);}
 function tapRhythm(){
  const now=performance.now()-rhythmStartAt;if(now<-200)return;
@@ -478,7 +512,7 @@ function buildAnswer(step,btn){
  tone(scaleFreqs(question.root,question.kind)[buildStep]);
  if(buildStep>=pattern.length){playScale(question.root,question.kind);
   finish(true,t()[question.kind],btn);}
- else renderQuestion();}
+ else keepPlace($("choices"),renderQuestion);}
 renderLang();
 
 // --- Note Runner: original 3-lane musical adventure (canvas) ---
@@ -518,7 +552,10 @@ function renderQuestMap(){
    ${i+1}. ${s[lang]||s.en}<br><span class="small">${
     done?rt().done:unlocked?"♪":rt().locked}</span></button>`;}).join("");
  document.querySelectorAll("[data-stage]").forEach(b=>
-  b.onclick=()=>{runStage=Number(b.dataset.stage);run=null;renderQuestMap();drawRunner();});
+  b.onclick=()=>keepPlace($("questMap"),()=>{
+   runStage=Number(b.dataset.stage);run=null;renderQuestMap();drawRunner();
+   const nb=document.querySelector(`[data-stage="${runStage}"]`);
+   if(nb)focusNoScroll(nb);}));
  updateRunnerHud();}
 function updateRunnerHud(){
  $("runnerHearts").textContent=rt().hearts(run?run.hearts:3);
@@ -581,6 +618,8 @@ function runnerLoop(ts){
  drawRunner();updateRunnerHud();
  runRaf=requestAnimationFrame(runnerLoop);}
 function endRun(){
+ keepPlace($("runnerCard"),endRunInPlace);}
+function endRunInPlace(){
  stopRunner();drawRunner();updateRunnerHud();
  const r=applyRunnerRun(progress,run);progress=r.progress;save();
  if(run.finished)sfx("levelComplete");
@@ -592,7 +631,7 @@ function endRun(){
 $("runnerStartBtn").onclick=()=>{audio(); // user gesture: audio allowed
  run=makeRunnerRun(runStage);scaleClimb=0;runPaused=false;
  $("runnerFeedback").innerHTML="";$("runnerPauseBtn").disabled=false;
- renderQuestMap();$("runnerCanvas").focus();stopRunner();
+ renderQuestMap();focusNoScroll($("runnerCanvas"));stopRunner();
  $("runnerPauseBtn").disabled=false;runnerLoop();};
 $("runnerPauseBtn").onclick=()=>{runPaused=!runPaused;renderQuestMap();
  if(!runPaused)runnerLoop();};

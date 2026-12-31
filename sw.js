@@ -4,7 +4,7 @@
 // (styles, scripts, pictures): cache-first for a fast repeat visit.
 // Never cached: the admin page, sign-in/payment services, and the
 // large narration recordings (they always load fresh).
-var CACHE = "sally-music-v3";
+var CACHE = "sally-music-v4";
 var PAGES = ["./", "index.html", "arabic-music.html", "classical-music.html",
   "piano-education.html", "knowledge.html", "harmony.html", "bagrut.html",
   "games.html", "shop.html", "privacy.html", "404.html"];

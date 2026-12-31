@@ -4,6 +4,47 @@
 import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQuestion, explainHarmonyAnswer } from "./harmony-logic.mjs";
 (function () {
   var ctx = null, master = null, active = [], playingBtn = null, playTimer = null, stepTimers = [], playToken = 0;
+  // Stay-in-place (Sally, 2026-12-31: answering made the page
+  // "disappear" in ALL games). Feedback/score/summary mutations change
+  // height around the tapped button and iOS Safari has no scroll
+  // anchoring, so pin the tapped element's viewport top across them.
+  function keepPlace(el, fn) {
+    if (!el || !el.getBoundingClientRect || !el.isConnected) { fn(); return; }
+    var top = el.getBoundingClientRect().top; fn();
+    var fix = function () {
+      if (!el.isConnected) return;
+      var d = el.getBoundingClientRect().top - top;
+      if (Math.abs(d) > 1) scrollInstant(el, d);
+    };
+    fix(); requestAnimationFrame(fix); setTimeout(fix, 80);
+  }
+  // Inside the lesson modal the scroll container is the modal card,
+  // never the window behind it.
+  function scrollInstant(el, d) {
+    var card = el && el.closest ? el.closest(".harmony-modal-card") : null;
+    if (card) { card.scrollTop += d; return; }
+    var root = document.documentElement, old = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto"; window.scrollBy(0, d);
+    root.style.scrollBehavior = old;
+  }
+  function revealIfNeeded(el) {
+    if (!el || !el.isConnected) return;
+    var card = el.closest ? el.closest(".harmony-modal-card") : null;
+    var r = el.getBoundingClientRect();
+    if (card) {
+      var cr = card.getBoundingClientRect();
+      if (r.bottom > cr.bottom - 16) card.scrollTop += r.bottom - (cr.bottom - 16);
+      else if (r.top < cr.top + 16) card.scrollTop += r.top - (cr.top + 16);
+      return;
+    }
+    if (r.bottom > window.innerHeight - 120)
+      scrollInstant(el, r.bottom - (window.innerHeight - 120));
+    else if (r.top < 140) scrollInstant(el, r.top - 140);
+  }
+  function focusNoScroll(el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
+  }
   function audio() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -470,10 +511,14 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   function scrollAttrs() {
     return 'tabindex="0" role="region" aria-label="' + SCROLL_LABEL[lang()] + '"';
   }
-  // Attach a notation figure to every static listening example.
-  document.querySelectorAll("[data-play]").forEach(function (btn) {
-    if (btn.closest(".example-notation-wrap")) return;
-    var groups = btn.getAttribute("data-play").split(";").map(function (group) {
+  // Attach a notation figure to every static listening example,
+  // including classical/real-music examples (data-notation-play),
+  // whose button promises "see the score" — they previously played
+  // audio with no score rendered (QA 2026-12-31). Notation-lab
+  // buttons already sit inside their own .notation-figure.
+  document.querySelectorAll("[data-play],[data-notation-play]").forEach(function (btn) {
+    if (btn.closest(".example-notation-wrap") || btn.closest(".notation-figure")) return;
+    var groups = (btn.getAttribute("data-play") || btn.getAttribute("data-notation-play")).split(";").map(function (group) {
       return group.split(",").map(Number);
     });
     var parent = btn.parentElement;
@@ -497,10 +542,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   // Notation aria-labels follow the page language.
   document.addEventListener("sally-lang", function () {
     document.querySelectorAll(".example-notation-wrap").forEach(function (wrap) {
-      var btn = wrap.querySelector("[data-play]");
+      var btn = wrap.querySelector("[data-play],[data-notation-play]");
       var scroller = wrap.querySelector(".notation-scroll");
       if (!btn || !scroller || wrap.closest(".harmony-modal")) return;
-      var groups = btn.getAttribute("data-play").split(";").map(function (g) {
+      var groups = (btn.getAttribute("data-play") || btn.getAttribute("data-notation-play")).split(";").map(function (g) {
         return g.split(",").map(Number);
       });
       scroller.setAttribute("aria-label", SCROLL_LABEL[lang()]);
@@ -530,7 +575,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-notation-play]");
     if (!btn) return;
-    var figure = btn.closest(".notation-figure");
+    var figure = btn.closest(".notation-figure") || btn.closest(".example-notation-wrap");
     var groups = btn.getAttribute("data-notation-play").split(";").map(function (group) {
       return group.split(",").map(Number);
     });
@@ -744,8 +789,14 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       if (retry) retry.classList.add("hidden");
     });
     updateSectionGame(panel);
+    // Whole collapse happened above; land on the first question.
+    var resetFix = function () {
+      var firstQ = panel.querySelector(":scope > .harmony-q");
+      if (firstQ) revealIfNeeded(firstQ);
+    };
+    requestAnimationFrame(resetFix);
     var first = panel.querySelector("[data-choice]");
-    if (first) first.focus();
+    if (first) focusNoScroll(first);
   });
   // Practice: each .harmony-q has choice buttons; feedback explains why in
   // the current language. A wrong answer is marked without revealing the
@@ -776,6 +827,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var retryBtn = e.target.closest("[data-retry]");
     if (retryBtn) {
       var rq = retryBtn.closest(".harmony-q");
+      var rqTop = rq.getBoundingClientRect().top;
       delete rq.dataset.answeredChoice; delete rq.dataset.answeredRight;
       rq.querySelectorAll("[data-choice]").forEach(function (b) {
         b.classList.remove("choice-right", "choice-wrong");
@@ -784,12 +836,18 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       var rfb = rq.querySelector(".harmony-feedback");
       rfb.innerHTML = ""; rfb.classList.add("hidden");
       retryBtn.classList.add("hidden");
+      var rqFix = function () {
+        var d = rq.getBoundingClientRect().top - rqTop;
+        if (Math.abs(d) > 1) scrollInstant(rq, d);
+      };
+      rqFix(); requestAnimationFrame(rqFix);
       var first = rq.querySelector("[data-choice]");
-      if (first) first.focus();
+      if (first) focusNoScroll(first);
       return;
     }
     var btn = e.target.closest(".harmony-q [data-choice]");
     if (!btn || btn.closest("#harmony-path-game")) return;
+    var btnTop = btn.getBoundingClientRect().top;
     var q = btn.closest(".harmony-q");
     if (q.dataset.answeredRight === "1") return; // locked once correct
     var answer = Number(q.getAttribute("data-answer"));
@@ -840,6 +898,13 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var retry = q.querySelector("[data-retry]");
     if (retry) retry.classList.remove("hidden");
     updateSectionGame(q.closest(".section-game"));
+    var fixPlace = function () {
+      if (!btn.isConnected) return;
+      var d = btn.getBoundingClientRect().top - btnTop;
+      if (Math.abs(d) > 1) scrollInstant(btn, d);
+    };
+    fixPlace(); requestAnimationFrame(fixPlace);
+    setTimeout(function () { fixPlace(); revealIfNeeded(retry && !retry.classList.contains("hidden") ? retry : fb); }, 80);
   });
 
   // Visible feedback follows a language switch instead of staying stale.
@@ -1000,7 +1065,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         '" data-path-next>' + T.next[lang] + "</button></p></div>";
       pathEl.querySelectorAll("[data-level]").forEach(function (b) {
         b.addEventListener("click", function () {
-          progress.level = Number(b.getAttribute("data-level")); current = null; save(); render();
+          progress.level = Number(b.getAttribute("data-level")); current = null; save();
+          keepPlace(pathEl, render);
         });
       });
       pathEl.querySelector("[data-path-play]").addEventListener("click", function (e) {
@@ -1011,6 +1077,13 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       pathEl.querySelectorAll("[data-path-choice]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           if (answered) return; answered = true;
+          var btnTop = btn.getBoundingClientRect().top;
+          var fixPlace = function () {
+            if (!btn.isConnected) return;
+            var d = btn.getBoundingClientRect().top - btnTop;
+            if (Math.abs(d) > 1) scrollInstant(btn, d);
+          };
+          requestAnimationFrame(fixPlace); setTimeout(fixPlace, 80);
           var choice = Number(btn.getAttribute("data-path-choice"));
           var result = explainHarmonyAnswer(current, choice, lang);
           var applied = applyHarmonyAnswer(progress, current, result.correct);
@@ -1031,12 +1104,15 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           fb.textContent = lastFeedback[lang];
           fb.classList.remove("hidden");
           pathEl.querySelector("[data-path-next]").classList.remove("hidden");
+          setTimeout(function () {
+            revealIfNeeded(pathEl.querySelector("[data-path-next]"));
+          }, 90);
         });
       });
       pathEl.querySelector("[data-path-next]").addEventListener("click", function () {
-        current = null; render();
+        keepPlace(pathEl, function () { current = null; render(); });
         var firstChoice = pathEl.querySelector("[data-path-choice]");
-        if (firstChoice) firstChoice.focus();
+        if (firstChoice) focusNoScroll(firstChoice);
       });
     }
     render();
