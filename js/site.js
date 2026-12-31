@@ -139,12 +139,12 @@
       ["index.html#programs","البرامج","Programs","תוכניות הלימוד"],
       ["index.html#register","التسجيل","Registration","הרשמה"],
       ["index.html#students","منطقة الطلاب","Student Area","אזור התלמידים"],
-      ["arabic-music.html","الموسيقى العربية","Arabic Music","מוזיקה ערבית"],
-      ["classical-music.html","الموسيقى الكلاسيكية","Classical Music","מוזיקה קלאסית"],
-      ["piano-education.html","تعليم البيانو","Piano Education","חינוך לפסנתר"],
+      ["arabic-music.html","الموسيقى العربية (Arabic Music)","Arabic Music","מוזיקה ערבית (Arabic Music)"],
+      ["classical-music.html","الموسيقى الكلاسيكية (Classical Music)","Classical Music","מוזיקה קלאסית (Classical Music)"],
+      ["piano-education.html","تعليم البيانو (Piano Education)","Piano Education","חינוך לפסנתר (Piano Education)"],
       ["knowledge.html","موسوعة الموسيقى","Music Knowledge","אנציקלופדיית המוזיקה"],
       ["harmony.html","الهارموني وقيادة الأصوات (Harmony and Voice Leading)","Harmony and Voice Leading","הרמוניה והולכת קולות (Harmony and Voice Leading)"],
-      ["bagrut.html","تحضير البجروت","Bagrut Prep","הכנה לבגרות"],
+      ["bagrut.html","تحضير البجروت (Bagrut Prep)","Bagrut Prep","הכנה לבגרות (Bagrut Prep)"],
       ["games.html","عالم سالي الموسيقي","Sally Music World","עולם המוזיקה של סאלי"],
       ["shop.html","المتجر","Shop","חנות"]
     ].forEach(function (item) {

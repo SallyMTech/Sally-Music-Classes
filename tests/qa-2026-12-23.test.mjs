@@ -34,7 +34,7 @@ test('QA focus: listen hold/pause/manifest, booking catches, admin fields',()=>{
  assert.ok(l.includes('release("narration")'));assert.ok(!l.includes('release("listen")'));
  assert.ok(l.includes('loadingPaused'));assert.ok(l.includes('manifestPromise = null'));
  const b=read('js/booking.js');
- assert.ok(b.includes('catch(()=>{renderSlots([])'));
+ assert.ok(b.includes('catch(slotFail)')); // QA 2026-12-31: RPC error shows fallback too
  assert.ok((b.match(/catch\(e\)\{error/g)||[]).length>=2);
  const a=read('js/admin.js');
  assert.ok(a.includes('row.agreement_fields'));assert.ok(a.includes('Confirm Bit receipt'));});

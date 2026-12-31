@@ -373,8 +373,8 @@ const sbReady=import("./supabase-client.js").then(m=>{sb=m.getSupabase();return 
 sbReady.then(()=>{if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;
  $("submitBtn").classList.add("hidden");$("fallbackActions").classList.remove("hidden");}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
- if(error){renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;}
- else renderSlots(data);}).catch(()=>{renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;});}});
+ const slotFail=()=>{renderSlots([]);$("setupWarn").classList.remove("hidden");$("fallbackActions").classList.remove("hidden");$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا أو تواصلوا مع سالي.","Could not load times. Please try later or contact Sally.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר או פנו לסאלי.")}</div>`;};
+ if(error)slotFail(); else renderSlots(data);}).catch(slotFail);}});
 // Approval-before-Bit: after registering, the student gets a private status
 // link (registration id + one-time token; DB stores only the token hash).
 // Bit is rendered ONLY when the token-verified status RPC says Sally

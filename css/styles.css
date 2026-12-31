@@ -10,7 +10,7 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:"Amiri",Georgia,serif;background:var(--cream);color:var(--ink);line-height:1.75;font-size:1.06rem}
 h1,h2,h3,.brand-name,.footer-name{font-family:Cinzel,"Amiri",Georgia,serif;color:var(--burgundy);line-height:1.35}
 a{color:var(--burgundy2)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--gold-text);outline-offset:3px;border-radius:6px}
 .skip{position:absolute;inset-inline-start:1rem;top:-4rem;background:var(--burgundy);color:#fff;padding:.6rem 1.1rem;border-radius:0 0 12px 12px;z-index:50;transition:top .2s}
 .skip:focus{top:0;color:#fff}
 .hidden{display:none!important}
@@ -880,7 +880,7 @@ body:has(.harmony-modal) .harmony-map-btn,body:has(.harmony-modal) .harmony-map-
 /* Tables keep table semantics; the wrapper scrolls, not the table. */
 table{display:table;overflow:visible}
 .table-scroll{overflow-x:auto}
-.table-scroll:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.table-scroll:focus-visible{outline:3px solid var(--gold-text);outline-offset:2px}
 /* Focus ring stays visible on burgundy/dark surfaces. */
 .topbar :focus-visible,.hero :focus-visible,.page-hero :focus-visible,
 footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible{

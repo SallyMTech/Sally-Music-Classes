@@ -136,8 +136,9 @@
   });
   btn.addEventListener("click", function () {
     interacted = true;
-    // Label reflects actual playback; the button toggles the
-    // visitor's on/off choice (remembered), even during a hold.
+    // QA 2026-12-31: enabled-but-paused (hold/autoplay block) reads
+    // "Play" — tapping must resume, not switch music off for good.
+    if (enabled && !(audio && !audio.paused)) { start(); labels(); return; }
     setEnabled(!enabled);
   });
   muteBtn.addEventListener("click", function () { setMuted(!muted); });
@@ -153,7 +154,7 @@
     // First tap on an audio control: that sound goes first; the Bach
     // recording starts by itself when its hold is released.
     if (e.target && e.target.closest &&
-        e.target.closest(".listen-bar, [data-ear-training], .game-island, #games, .harmony-choices, [data-play], [data-notation-play], [data-path-play], #ptMetroBtn, #soundBtn")) return;
+        e.target.closest(".listen-bar, [data-ear-training], .game-island, #games, .harmony-choices, [data-play], [data-notation-play], [data-path-play], #ptMetroBtn, #soundBtn, input, select, textarea, label, #signaturePad, #regForm, .drawer, [data-drawer]")) return;
     start();
   }
   document.addEventListener("pointerdown", firstInteraction, true);
