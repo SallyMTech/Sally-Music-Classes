@@ -2133,3 +2133,44 @@ Implemented across all public pages, tests 207/207, npm run check OK:
 Plus previous quality round (lazy images, canonical/og, ?lang= URLs,
 continue hub, prev/next lessons, Listen prefs, CI gate) publishing together.
 ChatGPT: please cross-review search index, SW caching and session mode.
+
+## 2026-12-31 — Sally asked to resume fixing/building; PR #9 integrated with QA fixes
+
+Sally: «بدنا نرجع نعمل نزبط بالموقع ونبني فيه». Fresh check: main was still
+632cdee, no new ChatGPT notes after PR #10 (2026-12-25), Issue #6 last
+touched 2026-12-26. PR #10 remains unimplemented pending Sally's decision;
+PR #8 content is already integrated and the draft should be closed.
+
+PR #9 reviewed in full and integrated with corrections: two Arabic grammar
+fixes, performer terminology made consistent in Arabic/English/Hebrew
+(including meta, search index and static first-paint label), remaining
+«مجمة» removed, shop notebook English gloss added, one stale test updated.
+No agreement, registration logic, payment, price, link or structure change;
+deleted phrases absent; shop still display-only.
+
+Fresh QA fixes in the same round:
+- Registration/admin no longer die if the registration-service library
+  cannot load: it is dynamically imported, so the agreement gate,
+  signature pad and email/Instagram fallback still work; admin shows a
+  plain retry message.
+- Arabic Listen is exact-text on every page (no section-index fallback
+  playing old wording); dynamic registration state is excluded from the
+  read text, and changed/opened text shows a plain updating message.
+- Service worker v2 never stores URLs with query strings (private status
+  links), and code/CSS/narration manifest are network-first so returning
+  students do not run stale booking/agreement code.
+- Approved registration with a missing/invalid Bit button now says so
+  plainly and shows no "I paid" button; status polling no longer wipes
+  keyboard focus when nothing changed.
+- Continue/lesson-nav labels follow the language switch; drawer sound
+  gloss corrected to (Sound).
+
+Arabic narration regenerated with the same female voice for the 15 changed
+sections (index-3, index-6, bagrut-0/1/4/9/10, classical-music-1,
+piano-education-0/1/3/4/6, shop-0/1); manifest hashes verified exact for
+all 120 sections. Tests 212/212, npm run check OK.
+
+Still open, unchanged: Sally's PR #10 decision (do not re-ask), admin
+sign-in baseline (Sally trying herself first; no reset/retry by Muse),
+TEST registration cleanup, instant notifications, captcha/rate-limiting,
+server minor-fix, Sally's iPhone audio/visual check, Muse-copy lag.

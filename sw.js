@@ -4,7 +4,7 @@
 // (styles, scripts, pictures): cache-first for a fast repeat visit.
 // Never cached: the admin page, sign-in/payment services, and the
 // large narration recordings (they always load fresh).
-var CACHE = "sally-music-v1";
+var CACHE = "sally-music-v2";
 var PAGES = ["./", "index.html", "arabic-music.html", "classical-music.html",
   "piano-education.html", "knowledge.html", "harmony.html", "bagrut.html",
   "games.html", "shop.html", "privacy.html", "404.html"];
@@ -36,10 +36,16 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return; // fonts, sign-in: untouched
   if (/\/admin\.html$/.test(url.pathname)) return; // private: never cached
   if (/\.b64(\.p\d+)?$/.test(url.pathname)) return; // recordings: always fresh
+  if (url.search) return; // private status links / language links: never stored
   var isPage = req.mode === "navigate" || /\.html$/.test(url.pathname) ||
     url.pathname.endsWith("/");
-  if (isPage) {
-    // Network-first for pages.
+  // Code and the narration manifest are network-first too, so a
+  // returning student never runs stale booking/agreement code or a
+  // stale recording list after an update.
+  var isFresh = isPage || /\.(?:js|mjs|css|webmanifest)$/.test(url.pathname) ||
+    /narration-ar\/manifest\.json$/.test(url.pathname);
+  if (isFresh) {
+    // Network-first for pages and code.
     e.respondWith(fetch(req).then(function (res) {
       if (res.ok) {
         var copy = res.clone();
@@ -47,8 +53,8 @@ self.addEventListener("fetch", function (e) {
       }
       return res;
     }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        return hit || caches.match("index.html");
+      return caches.match(req).then(function (hit) {
+        return hit || (isPage ? caches.match("index.html") : Response.error());
       });
     }));
     return;

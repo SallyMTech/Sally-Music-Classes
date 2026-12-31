@@ -12,7 +12,7 @@ test("admin has a set-password form for invite/recovery links",()=>{
 });
 
 test("admin captures recovery/invite hash before Supabase consumes it",()=>{
- const capture=js.indexOf("authLinkType"),client=js.indexOf("const sb=getSupabase()");
+ const capture=js.indexOf("authLinkType"),client=js.indexOf("import(\"./supabase-client.js\")");
  assert.ok(capture>-1&&client>-1&&capture<client);
  assert.match(js,/\["recovery","invite"\]\.includes\(authLinkType\)/);
  assert.match(js,/PASSWORD_RECOVERY/);
@@ -20,7 +20,7 @@ test("admin captures recovery/invite hash before Supabase consumes it",()=>{
 
 test("password is set via Supabase updateUser, dashboard gated until then",()=>{
  assert.match(js,/sb\.auth\.updateUser\(\{password:pw\}\)/);
- assert.match(js,/if\(sb&&!authLinkMode\)show\(\);/);
+ assert.match(js,/if\(!authLinkMode\)show\(\);/);
  assert.match(js,/history\.replaceState\(null,"",location\.pathname\)/);
 });
 

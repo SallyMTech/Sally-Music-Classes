@@ -44,7 +44,7 @@ test("Bagrut: tracks, 10-12 roadmap, recital+written, Hebrew terms, disclaimer",
   assert.match(bagrut,new RegExp(n));
  for(const n of ["الصف العاشر","الصف الحادي عشر","الصف الثاني عشر","نظرية","تطوير السمع","التاريخ","الهارموني","الفرق"])
   assert.match(bagrut,new RegExp(n));
- assert.match(bagrut,/تحققوا من حوزير/);assert.match(bagrut,/musiciansunion\.org\.il/);
+ assert.match(bagrut,/تحقّقوا من التعميم الرسمي/);assert.match(bagrut,/musiciansunion\.org\.il/);
  assert.match(bagrut,/data-check=/);assert.match(bagrut,/class="quiz"/);
  assert.match(bagrut,/href="games\.html"/);});
 

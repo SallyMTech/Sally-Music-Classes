@@ -1,4 +1,3 @@
-import {getSupabase} from "./supabase-client.js";
 // Capture invite/recovery link params BEFORE the Supabase client consumes
 // and clears the URL hash (detectSessionInUrl). Dashboard-sent recovery and
 // invite emails redirect to the Site URL; index.html forwards the hash here.
@@ -7,13 +6,14 @@ const authQuery=new URLSearchParams(location.search);
 const authLinkType=authHash.get("type")||authQuery.get("type")||"";
 const authLinkError=authHash.get("error_description")||authQuery.get("error_description")||"";
 let authLinkMode=["recovery","invite"].includes(authLinkType);
-const $=id=>document.getElementById(id);window.__sallyAdminReady=true;const sb=getSupabase();
+const $=id=>document.getElementById(id);window.__sallyAdminReady=true;
+let sb=null;
+const sbReady=import("./supabase-client.js").then(m=>{sb=m.getSupabase();return sb;}).catch(()=>null);
 let regs=[],students=[],cache={payments:[],waitlist:[],progress:[]};
 const lang=()=>["ar","en","he"].includes(document.documentElement.lang)?document.documentElement.lang:"ar";
 const L=(ar,en,he)=>lang()==="he"?he:lang()==="en"?en:ar;
 const locale=()=>lang()==="he"?"he-IL":lang();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-if(!sb)$("setupWarn").classList.remove("hidden");
 async function load(){
  const [{data:r,error:e1},{data:p,error:e2},{data:st,error:e3},{data:pr,error:e4},{data:wl,error:e5}]=await Promise.all([
   sb.from("registrations").select("*,students(full_name,phone,email),slots(starts_at,ends_at)").order("created_at",{ascending:false}),
@@ -77,14 +77,16 @@ function showSetPassword(){
  $("loginCard").classList.add("hidden");
  $("setPasswordCard").classList.remove("hidden");
  $("newPassword").focus();}
-if(sb&&authLinkMode)showSetPassword();
-if(sb&&authLinkError&&!authLinkMode){
+sbReady.then(()=>{if(!sb){$("setupWarn").classList.remove("hidden");$("loginMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل صفحة الإدارة. حدّثي الصفحة وحاولي مرة تانية.","Could not load the admin page. Refresh and try again.","לא ניתן היה לטעון את עמוד הניהול. רענני ונסי שוב.")}</div>`;return;}
+if(authLinkMode)showSetPassword();
+if(authLinkError&&!authLinkMode){
  $("loginMsg").innerHTML=`<div class="msg err">${L("الرابط انتهى أو غير صالح — اطلبي رابط جديد وحاولي مرة تانية.","This link has expired or is invalid — request a new link and try again.","הקישור פג או אינו תקין — בקשי קישור חדש ונסי שוב.")}</div>`;}
-if(sb)sb.auth.onAuthStateChange(event=>{
+sb.auth.onAuthStateChange(event=>{
  if(event==="PASSWORD_RECOVERY"){authLinkMode=true;showSetPassword();}});
+if(!authLinkMode)show();});
 $("changePasswordBtn").onclick=()=>{showSetPassword();
  $("setPasswordCard").scrollIntoView({behavior:"smooth"});};
-$("setPasswordForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;
+$("setPasswordForm").addEventListener("submit",async e=>{e.preventDefault();await sbReady;if(!sb)return;
  const pw=$("newPassword").value;
  if(pw!==$("confirmPassword").value){
   $("setPasswordMsg").innerHTML=`<div class="msg err">${L("كلمتا المرور مش متطابقتين.","The passwords do not match.","הסיסמאות אינן תואמות.")}</div>`;return;}
@@ -99,10 +101,10 @@ $("setPasswordForm").addEventListener("submit",async e=>{e.preventDefault();if(!
  $("setPasswordCard").classList.add("hidden");
  $("loginMsg").innerHTML=`<div class="msg ok">${L("انحفظت كلمة المرور ✓","Password saved ✓","הסיסמה נשמרה ✓")}</div>`;
  show();});
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();await sbReady;if(!sb)return;
  const{error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});
  if(error){$("loginMsg").innerHTML=`<div class="msg err">${L("بيانات الدخول غير صحيحة.","Incorrect login details.","פרטי ההתחברות שגויים.")}</div>`;return;}show();});
-async function show(){const{data:{user}}=await sb.auth.getUser();if(!user)return;
+async function show(){await sbReady;if(!sb)return;const{data:{user}}=await sb.auth.getUser();if(!user)return;
  const{data:prof}=await sb.from("profiles").select("role").eq("id",user.id).single();
  if(prof?.role!=="admin"){$("loginMsg").innerHTML=`<div class="msg err">${L("هذا الحساب ليس حساب إدارة.","This account is not an admin account.","חשבון זה אינו חשבון ניהול.")}</div>`;
   await sb.auth.signOut();return;}
@@ -115,7 +117,6 @@ $("progForm").addEventListener("submit",async e=>{e.preventDefault();
   lesson_date:$("progDate").value,focus:$("progFocus").value||null,
   notes:$("progNotes").value,practice_goal:$("progGoal").value||null});
  if(error)alert(L("صار خطأ. حاولي مرة تانية.","Something went wrong. Please try again.","אירעה שגיאה. נסי שוב."));else{e.target.reset();load();}});
-if(sb&&!authLinkMode)show();
 
 function renderStats(payments,waitlist){
  const pending=regs.filter(r=>r.status==="pending_approval").length;

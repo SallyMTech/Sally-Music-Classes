@@ -37,7 +37,7 @@ test('QA 2026-12-25: exact-text narration excludes dynamic state', () => {
   assert.match(listen, /harmony-feedback/);
   assert.match(listen, /notation-status/);
   assert.match(listen, /harmony-path-game/);
-  assert.match(listen, /var exactOnly = pageName\(\) === "harmony\.html";/);
+  assert.match(listen, /var exactOnly = true;/); // strengthened 2026-12-31: exact on every page
   // Parallel part fetches; re-hold before play; hold kept while hidden.
   assert.match(listen, /Promise\.all\(partNums\.map/);
   assert.match(bg, /document\.hidden/);

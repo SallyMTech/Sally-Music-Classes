@@ -73,6 +73,11 @@
         // exact-text recording stale (or read a question not shown).
         node.classList.contains("harmony-feedback") ||
         node.classList.contains("notation-status"))) return;
+    // Dynamic registration state (chosen month, live slots, status,
+    // form messages, opened agreement) is not the section's written
+    // text; excluding it keeps the exact recording exact.
+    if (["paymentSummary","slots","statusBox","formMsg","agreementViewer",
+         "setupWarn","fallbackActions"].includes(node.id)) return;
     if (node.id === "harmony-path-game") return;
     if (node.hidden || node.getAttribute("aria-hidden") === "true") return;
     var style = window.getComputedStyle ? getComputedStyle(node) : null;
@@ -385,10 +390,11 @@
   // --- Embedded female Arabic recordings -----------------------------------
   // One recording per listen section, reading its exact written Arabic
   // text, generated ahead of time so no visitor's phone voice matters.
-  // Matched by a hash of the exact text at click time. In Harmony,
-  // never read an outdated theory explanation: if the text has changed,
-  // wait for its replacement recording. Other pages keep their existing
-  // dynamic-section fallback. Audio files are base64 text assets, like the
+  // Matched by a hash of the exact text at click time on every page:
+  // never read outdated wording. If the visible text has changed (or a
+  // closed answer was opened), say the recording is being updated
+  // instead of playing words that are no longer on screen. Audio files
+  // are base64 text assets, like the
   // Bach recording, because binary files cannot travel in a snapshot.
   var manifestPromise = null;
   function pageName() {
@@ -425,18 +431,18 @@
       current = null; stopPiano(0.6);
       if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
       if (st) st.textContent = error && error.message === "narration-needs-update"
-        ? "التسجيل الصوتي لهذا الشرح قيد التحديث. يمكنكم قراءة النص المصحّح والاستماع إلى الأمثلة الموسيقية."
+        ? "التسجيل الصوتي لهذا الجزء قيد التحديث. يمكنكم قراءة النص المكتوب هسا."
         : LABELS.ar.noVoice;
       refresh();
     }
     loadManifest().then(function (manifest) {
       var entries = manifest[pageName()] || [];
       var hash = textHash(text);
-      // Exact match is mandatory on the Harmony page; do not teach
-      // a superseded lesson via the old section-index recording. The
-      // length may be stored in code points while text.length counts
-      // UTF-16 units, so accept either for the same exact hash.
-      var exactOnly = pageName() === "harmony.html";
+      // Exact match is mandatory everywhere (Sally: read exactly what
+      // is written). The length may be stored in code points while
+      // text.length counts UTF-16 units, so accept either for the
+      // same exact hash.
+      var exactOnly = true;
       var entry = findEmbeddedEntry(entries, hash,
         [text.length, [...text].length],
         Number(bar.getAttribute("data-narration-index")), exactOnly);

@@ -1,4 +1,3 @@
-import {getSupabase} from "./supabase-client.js";
 import {SLOTS,nextStartMonths,validateRegistration,validateWaitlist,canShowBit,paymentSummary,TERMS_VERSION} from "./logic.mjs";
 import {AGREEMENT_TEXT} from "./agreement-text.mjs";
 const $=id=>document.getElementById(id);let selectedSlot=null;
@@ -365,12 +364,17 @@ $("sendShareBtn").addEventListener("click",async()=>{
   fallbackMsg("جهازكم لا يدعم إرسال صورة التوقيع مباشرة — نزّلنا صورة التوقيع ونسخنا نص الطلب؛ أرفقوا الصورة مع إيميل الطلب أو رسالة إنستغرام.",
    "Your device does not support sending the signature image directly — we downloaded the signature image and copied the request text; attach the image to the request email or Instagram message.",
    "המכשיר שלכם אינו תומך בשליחת תמונת החתימה ישירות — הורדנו את תמונת החתימה והעתקנו את נוסח הבקשה; צרפו את התמונה לאימייל הבקשה או להודעת האינסטגרם.");}});
-window.__sallyBookingReady=true;const sb=getSupabase();
-if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;
+window.__sallyBookingReady=true;
+// Load the registration service separately: if its library cannot load,
+// the agreement gate, signature and email/Instagram fallback above must
+// still work instead of the whole form going dead.
+let sb=null;
+const sbReady=import("./supabase-client.js").then(m=>{sb=m.getSupabase();return sb;}).catch(()=>null);
+sbReady.then(()=>{if(!sb){$("setupWarn").classList.remove("hidden");$("submitBtn").disabled=true;
  $("submitBtn").classList.add("hidden");$("fallbackActions").classList.remove("hidden");}
 else{sb.rpc("get_slot_availability").then(({data,error})=>{
  if(error){renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;}
- else renderSlots(data);}).catch(()=>{renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;});}
+ else renderSlots(data);}).catch(()=>{renderSlots([]);$("formMsg").innerHTML=`<div class="msg err">${L("تعذّر تحميل المواعيد. حاولوا لاحقًا.","Could not load times. Please try later.","לא ניתן היה לטעון את המועדים. נסו מאוחר יותר.")}</div>`;});}});
 // Approval-before-Bit: after registering, the student gets a private status
 // link (registration id + one-time token; DB stores only the token hash).
 // Bit is rendered ONLY when the token-verified status RPC says Sally
@@ -387,13 +391,17 @@ function scheduleStatusPoll(ref,ms){clearTimeout(statusPoll);
 const fmtDT=v=>new Date(v).toLocaleString(locale(),{dateStyle:"medium",timeStyle:"short"});
 function statusUrl(reg){return `${location.origin}${location.pathname}?reg=${reg.registration_id}&token=${reg.status_token}#register`;}
 async function checkStatus(ref,quiet=false){
- if(!sb||!ref)return;
+ await sbReady;if(!sb||!ref)return;
  let data,error;try{({data,error}=await sb.rpc("get_registration_status",
   {p_registration_id:ref.registration_id,p_status_token:ref.status_token}));}catch(e){error=e;}
  const st=Array.isArray(data)?data[0]:data;
  const box=$("statusBox");box.classList.remove("hidden");
  if(error||!st){box.innerHTML=`<div class="msg err">${L("تعذّر العثور على طلب التسجيل. تحققوا من الرابط الخاص بكم.","Could not find the registration request. Check your private link.","לא ניתן היה למצוא את בקשת ההרשמה. בדקו את הקישור הפרטי שלכם.")}</div>`;return;}
  statusRef=ref;
+ const statusKey=[st.status,st.payment_submitted_at||"",st.bit_payment_url||""].join("|");
+ if(quiet&&statusKey===checkStatus._key&&box.contains(document.activeElement)){
+  scheduleStatusPoll(ref,st.status==="pending_approval"?10000:st.status==="approved_pending_payment"?(st.payment_submitted_at?15000:30000):0);return;}
+ checkStatus._key=statusKey;
  const slot=`${L("الجمعة","Friday","יום שישי")} ${String(st.starts_at).slice(0,5)}–${String(st.ends_at).slice(0,5)}`;
  if(st.status==="pending_approval"){
   box.innerHTML=`<div class="msg warn">${L(
@@ -403,14 +411,14 @@ async function checkStatus(ref,quiet=false){
    <button type="button" id="recheckBtn">${L("تحديث الحالة","Refresh status","רענון סטטוס")}</button>`;
  }else if(st.status==="approved_pending_payment"&&canShowBit(st)){
   const pay=paymentSummary(st.start_month);
+  const bitHtml=bitButton(st.bit_payment_url);
   box.innerHTML=`<div class="msg ok">${L(
-   `<strong>وافقت سالي على تسجيلكم ✓</strong><br>الموعد ${slot} محجوز لكم. ادفعوا أول دفعة <strong>450 شيكل عن شهر ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل ${fmtDT(st.payment_expires_at)} من الزر تحت، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ حتى نهاية يونيو 2027.`,
-   `<strong>Sally approved your registration ✓</strong><br>The time ${slot} is held for you. Pay the first <strong>₪450 for ${monthName(pay.firstDueMonth)}</strong> (your start month) by Bit before ${fmtDT(st.payment_expires_at)} using the button below, and write the student's name and Friday time in the payment note if available. Then ₪450 on the 1st of each following month through June 2027.`,
-   `<strong>סאלי אישרה את הרשמתכם ✓</strong><br>המועד ${slot} שמור עבורכם. שלמו את התשלום הראשון <strong>₪450 עבור ${monthName(pay.firstDueMonth)}</strong> (חודש ההתחלה) ב-Bit לפני ${fmtDT(st.payment_expires_at)} באמצעות הכפתור למטה, וכתבו את שם התלמיד/ה ומועד יום שישי בהערת התשלום אם אפשר. לאחר מכן ₪450 ב-1 בכל חודש הבא עד סוף יוני 2027.`)}</div>
-   ${bitButton(st.bit_payment_url)}
-   <button type="button" id="paidBtn">${L("دفعت عبر Bit","I paid by Bit","שילמתי ב-Bit")}</button>
-   <div id="paidMsg" aria-live="polite"></div>`;
-  $("paidBtn").onclick=async()=>{
+   `<strong>وافقت سالي على تسجيلكم ✓</strong><br>الموعد ${slot} محجوز لكم.${bitHtml?` ادفعوا أول دفعة <strong>450 شيكل عن شهر ${monthName(pay.firstDueMonth)}</strong> (شهر البدء) عبر Bit قبل ${fmtDT(st.payment_expires_at)} من الزر تحت، واكتبوا اسم الطالب وموعد الجمعة في ملاحظة الدفع إن توفّرت. بعدها 450 شيكل في الأول من كل شهر تالٍ حتى نهاية يونيو 2027.`:" زر Bit مش جاهز هسا — تواصلوا مع سالي وما تدفعوا قبل ما يظهر الزر هون."}`,
+   `<strong>Sally approved your registration ✓</strong><br>The time ${slot} is held for you.${bitHtml?` Pay the first <strong>₪450 for ${monthName(pay.firstDueMonth)}</strong> (your start month) by Bit before ${fmtDT(st.payment_expires_at)} using the button below, and write the student's name and Friday time in the payment note if available. Then ₪450 on the 1st of each following month through June 2027.`:" The Bit button is not ready yet — contact Sally and do not pay until the button appears here."}`,
+   `<strong>סאלי אישרה את הרשמתכם ✓</strong><br>המועד ${slot} שמור עבורכם.${bitHtml?` שלמו את התשלום הראשון <strong>₪450 עבור ${monthName(pay.firstDueMonth)}</strong> (חודש ההתחלה) ב-Bit לפני ${fmtDT(st.payment_expires_at)} באמצעות הכפתור למטה, וכתבו את שם התלמיד/ה ומועד יום שישי בהערת התשלום אם אפשר. לאחר מכן ₪450 ב-1 בכל חודש הבא עד סוף יוני 2027.`:" כפתור ה-Bit עדיין לא מוכן — פנו לסאלי ואל תשלמו עד שהכפתור יופיע כאן."}`)}</div>
+   ${bitHtml}
+   ${bitHtml?`<button type="button" id="paidBtn">${L("دفعت عبر Bit","I paid by Bit","שילמתי ב-Bit")}</button><div id="paidMsg" aria-live="polite"></div>`:""}`;
+  if($("paidBtn"))$("paidBtn").onclick=async()=>{
    let e2;try{({error:e2}=await sb.rpc("mark_payment_submitted",
     {p_registration_id:ref.registration_id,p_status_token:ref.status_token}));}catch(e){e2=e;}
    $("paidMsg").innerHTML=e2?`<div class="msg err">${L("تعذّر تسجيل الدفع. حاولوا مجددًا.","Could not record the payment. Please try again.","לא ניתן היה לרשום את התשלום. נסו שוב.")}</div>`
@@ -431,12 +439,12 @@ async function checkStatus(ref,quiet=false){
    st.status==="approved_pending_payment"?(st.payment_submitted_at?15000:30000):0);
  if(!quiet)box.scrollIntoView({behavior:"smooth"});}
 const qs=new URLSearchParams(location.search);
-if(sb&&qs.get("reg")&&qs.get("token")){
+if(qs.get("reg")&&qs.get("token")){
  checkStatus({registration_id:qs.get("reg"),status_token:qs.get("token")});
  // Scrub the private token from the address bar/history after reading it.
  try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
 $("regForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!sb)return;
+ e.preventDefault();await sbReady;if(!sb)return;
  const input={fullName:$("fullName").value,phone:$("phone").value,email:$("email").value,
   slotId:selectedSlot,startMonth:$("startMonth").value,consent:$("consent").checked,
   termsAgreed:agreementOpened,termsVersion:TERMS_VERSION,...agreementInput()};
