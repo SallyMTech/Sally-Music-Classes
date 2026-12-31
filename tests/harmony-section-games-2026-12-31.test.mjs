@@ -186,3 +186,51 @@ test("every section has a classical example: score+audio+explanation, original/p
     assert.match(block, /data-he="[^"]{40,}"/);
   }
 });
+
+test("section-game click delegation only toggles from its explicit button", () => {
+  // Run the actual delegated handler with DOM-like closest() results.
+  // The container itself has data-section-game; choosing an answer,
+  // retrying, or playing a sample must never toggle that container.
+  const start = js.indexOf('document.addEventListener("click", function (e) {\n    // The panel also has data-section-game.');
+  assert.ok(start >= 0);
+  const end = js.indexOf("\n  });", start);
+  assert.ok(end > start);
+  let listener;
+  const toggles = [];
+  const doc = { addEventListener(type, handler) {
+    assert.equal(type, "click");
+    listener = handler;
+  } };
+  new Function("document", "toggleSectionGame", js.slice(start, end + 6))(
+    doc, (button) => toggles.push(button)
+  );
+  const panel = { tag: "DIV" };
+  const open = { tag: "BUTTON" };
+  for (const action of ["choice", "retry", "audio", "panel"]) {
+    listener({ target: { closest(selector) {
+      if (selector === "[data-section-game]") return panel;
+      return null;
+    } } });
+    assert.equal(toggles.length, 0, action);
+  }
+  listener({ target: { closest(selector) {
+    if (selector === "[data-section-game]" ||
+        selector === "button.section-game-btn[data-section-game]") return open;
+    return null;
+  } } });
+  assert.deepEqual(toggles, [open]);
+  // A completed game's reset is routed to its reset logic, not toggle.
+  const resetPanel = { dataset: {}, querySelectorAll: () => [], querySelector: () => null };
+  const reset = { closest(selector) { return selector === ".section-game" ? resetPanel : null; } };
+  // The real handler invokes updateSectionGame after resetting, so provide it.
+  new Function("document", "toggleSectionGame", "updateSectionGame", js.slice(start, end + 6))(
+    doc, (button) => toggles.push(button), (p) => assert.equal(p, resetPanel)
+  );
+  listener({ target: { closest(selector) {
+    if (selector === "[data-section-game]") return panel;
+    if (selector === "[data-section-game-reset]") return reset;
+    return null;
+  } } });
+  assert.equal(resetPanel.dataset.wrongStreak, "0");
+  assert.deepEqual(toggles, [open]);
+});
