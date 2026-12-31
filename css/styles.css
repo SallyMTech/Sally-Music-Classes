@@ -1000,7 +1000,10 @@ body.harmony-page .section-lede{font-size:.96rem;margin:.35rem 0}
  body.harmony-page .lesson-detail,body.harmony-page .harmony-q{padding:.8rem .85rem}
  body.harmony-page .listen-bar{gap:.35rem}
  body.harmony-page .listen-bar .listen-btn{flex:1 1 auto;padding:.35rem .45rem;font-size:.88rem}
+ body.harmony-page .notation-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
  body.harmony-page .notation-scroll svg{min-width:0;width:100%;height:auto}
+ /* Generated scores retain their natural width; long examples scroll rather than shrinking note labels. */
+ body.harmony-page .notation-scroll svg[style*="width:"]{max-width:none!important}
  body.harmony-page .example-notation{padding:.25rem}
 }
 @media(prefers-reduced-motion:reduce){.harmony-map-btn,.harmony-map-panel{transition:none}}
