@@ -34,3 +34,49 @@ Sally: «افحص مثال مثال» — each example checked individually. Com
 | lesson-other-chromatic | Frederic Chopin — Prelude in E minor, Op. 28 No. 4; Bars 1-3, exact left-hand chords G-B-E / F#-A-E / F#-A-Eb / F-A-Eb under melody B-B-B-C; equal columns simplify the repeated chords | Preludes Op.28, first French edition (Catelin, Paris, c.1839), IMSLP PD scan (Catelin, Paris, c.1839) | Composition public domain (Chopin d.1849); first edition public domain on IMSLP https://imslp.org/wiki/Preludes_Op.28_(Chopin,_Frederic) |
 | lesson-chromatic-large | Ludwig van Beethoven — Piano Sonata No. 23 in F minor, Op. 57 (Appassionata), I. Allegro assai; I, key areas: opening F minor, semitone-higher Gb major restatement, Ab major second theme, return to F minor. One chord per area, simplification | First edition (Bureau des Arts et d'Industrie, Vienna, 1807, plate 521), IMSLP PD scan (Bureau des Arts et d'Industrie, Vienna, 1807) | Composition public domain (Beethoven d.1827); first edition public domain on IMSLP https://imslp.org/wiki/Piano_Sonata_No.23,_Op.57_(Beethoven,_Ludwig_van) |
 | lesson-keyboard-reduction | George Frideric Handel — Water Music, HWV 348-350: Alla Hornpipe; Alla Hornpipe opening (melody A-D-E-F#), orchestral texture reduced to bass/tenor/alto/soprano keyboard spacing | Georg Friedrich Haendels Werke, Band 47, ed. Friedrich Chrysander (Deutsche Haendelgesellschaft, Leipzig, 1886), IMSLP PD scan (Deutsche Haendelgesellschaft, Leipzig, 1886) | Composition public domain (Handel d.1759); 1886 edition public domain on IMSLP https://imslp.org/wiki/Water_Music,_HWV_348-350_(Handel,_George_Frideric) |
+
+## Section examples — sourced classical excerpts (2026-12-31)
+
+Sally: «تقلش مثال اصلي احكي من اي مقطوعة ماخوذ» + «واشرح» + «خلي اللغة professional». All 39 section examples now name composer, piece and location, with professional trilingual explanation (context, score, listening, concept, voice leading, purpose). Notation engraved originally from exact pitches; audio synthesized from same pitches. Reductions/comparisons disclosed in copy. The parallel-fifths fault is a training fault only, not attributed to any composer; its repair is Petzold.
+
+| Section | Composer — piece — location |
+|---|---|
+| Lesson 1 | Wolfgang Amadeus Mozart — Piano Sonata in C major, K 545, Movement I — bars 1–2 |
+| Lesson 2 | Johann Sebastian Bach — Prelude in C major, BWV 846, The Well-Tempered Clavier I — bars 1–4 |
+| Lesson 3 | Johann Sebastian Bach — Chorale BWV 269 — pickup to bar 1 |
+| Lesson 4 | Johann Sebastian Bach — St John Passion, BWV 245, No. 17 (chorale) — bar 1 |
+| Lesson 5 | Johann Sebastian Bach — Prelude in C major, BWV 846, The Well-Tempered Clavier I — bars 17–19 |
+| Lesson 6 | Johann Pachelbel — Canon in D major — bars 1–4 |
+| Standalone 1 | Clementi — Sonatina Op. 36 No. 6 — First movement, opening |
+| Standalone 2 | Schubert — Death and the Maiden, D 531 — D minor opening compared with D major coda |
+| Standalone 3 | Mozart — Requiem: Lacrimosa — Bars 3-4 |
+| Standalone 4 | Tchaikovsky — Symphony No. 5 — E minor/E major comparison, non-consecutive |
+| Standalone 5 | Handel — Messiah: Hallelujah — Opening |
+| Standalone 6 | Beethoven — Symphony No. 1 — First movement, opening |
+| Standalone 7 | Haydn — Piano Sonata Hob. XVI:32 — First movement |
+| Standalone 8 | Petzold — Minuet in G minor, BWV Anh. 115 — Repair; training fault kept separate |
+| Lesson 7 | Johann Sebastian Bach — Air, Orchestral Suite No. 3 in D major, BWV 1068, Movement II — bars 1–2 |
+| Lesson 8 | Wolfgang Amadeus Mozart — Eine kleine Nachtmusik, K 525, Movement I — bars 1–4 |
+| Lesson 9 | Johann Sebastian Bach — Prelude in C major, BWV 846, The Well-Tempered Clavier I — bars 9–11 |
+| Lesson 10 | Wolfgang Amadeus Mozart — Piano Sonata in C major, K 545, Movement I — bars 11–15 |
+| Lesson 11 | Franz Schubert — Der Neugierige, Die schöne Müllerin, D 795 No. 6 — bar 25 |
+| Lesson 12 | Ludwig van Beethoven — Piano Sonata in C sharp minor, Op. 27 No. 2 (Moonlight), Movement I — bars 3–4 |
+| Lesson 13 | Ludwig van Beethoven — Bagatelle in G minor, Op. 119 No. 1 — bars 1–4 |
+| Lesson 14 | Frédéric Chopin — Prelude in E minor, Op. 28 No. 4 — bars 1–4 |
+| Lesson 15 | Ludwig van Beethoven — Symphony No. 9 in D minor, Op. 125, Movement IV, Ode theme — Ode theme, bars 1–8 |
+| Lesson 16 | Ludwig van Beethoven — Piano Sonata No. 8 in C minor, Op. 13, Pathétique — I, mm. 133–137 |
+| Lesson 17 | Wolfgang Amadeus Mozart — Piano Sonata in C major, K. 545 — I, mm. 1–2 compared with mm. 42–43 |
+| Lesson 18 | Johann Sebastian Bach — Bourrée from Lute Suite in E minor, BWV 996 — Bourrée |
+| Lesson 19 | Ludwig van Beethoven — Symphony No. 5 in C minor, Op. 67 — I, mm. 1–5 |
+| Lesson 20 | Johann Sebastian Bach — Invention No. 1 in C major, BWV 772 — mm. 1–2 |
+| Lesson 21 | Wolfgang Amadeus Mozart — Eine kleine Nachtmusik, K. 525 — I, mm. 1–4 |
+| Lesson 22 | Ludwig van Beethoven — Symphony No. 1 in C major, Op. 21 — I, mm. 1–4 |
+| Lesson 23 | Johann Sebastian Bach — Prelude in C major, BWV 846 — mm. 16–19 |
+| Lesson 24 | Johann Pachelbel — Canon in D major — ground-bass harmonic cycle |
+| Lesson 25 | Ludwig van Beethoven — Für Elise, WoO 59 — opening |
+| Lesson 26 | Johann Sebastian Bach — Prelude in C major, BWV 846 — mm. 12–15 |
+| Lesson 27 | Frédéric Chopin — Prelude in E minor, Op. 28 No. 4 — mm. 4–5 |
+| Lesson 28 | Ludwig van Beethoven — Piano Sonata No. 14 in C-sharp minor, Op. 27 No. 2, Moonlight — I, mm. 1–4 |
+| Lesson 29 | Frédéric Chopin — Prelude in E minor, Op. 28 No. 4 — mm. 1–12, window mm. 1–4 |
+| Lesson 30 | Johann Sebastian Bach — Prelude in C major, BWV 846 — mm. 1–4 |
+| Guided listening | Mozart — Piano Sonata K. 283 — First movement, bars 8-10 |

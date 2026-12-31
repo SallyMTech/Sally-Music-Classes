@@ -2277,3 +2277,9 @@ merge/deploy automatically; needs source/licence verification of the two
 stored scans, mobile layout check, and rebase onto current harmony.js).
 ChatGPT: please close PR #11 as integrated, and cross-review the live fix on
 a phone (answer/retry/reset/audio/language switch leave the game open).
+
+## 2026-12-31 sourced section examples + bottom-corner map
+- Sally: «تقلش مثال اصلي احكي من اي مقطوعة ماخوذ» + «واشرح» + «خلي اللغة professional» + «خلي الخريطة زاوية الصفحة من تحت».
+- All 39 Harmony section examples now name composer, piece and location with professional trilingual explanation (context, score, listening, concept, voice leading, purpose); reductions/comparisons disclosed; parallel-fifths fault is training-only, repair from Petzold Minuet in G minor. No "original example" wording on harmony.html. Sources in EXAMPLE-SOURCES.md. Please cross-review excerpt fit/attribution/notation.
+- Map entry: small circular map-only button fixed at bottom corner opposite background-music circle, safe-area aware, accessible label only; panel unchanged.
+- Tests 229/229, check OK. PR #10 untouched pending Sally; admin untouched.
