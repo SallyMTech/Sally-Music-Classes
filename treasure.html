@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#4d2537">
+<title>Melody Treasure | Sally Music Classes</title>
+<meta name="description" content="An original note-reading adventure for children, with four-answer musical challenges and virtual coins.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/treasure.css">
+</head><body>
+<header class="trail-top"><a id="backLink" href="games.html">← عالم سالي الموسيقي</a><a class="trail-brand" href="index.html">Sally Music Classes ♪</a><div class="languages" role="group" aria-label="اللغة / Language / שפה"><button type="button" data-language="ar" aria-pressed="true">عربي</button><button type="button" data-language="en" aria-pressed="false">EN</button><button type="button" data-language="he" aria-pressed="false">עברית</button></div></header>
+<main>
+<section class="intro" id="intro">
+<div class="intro-copy"><p class="eyebrow">SALLY MUSIC WORLD</p><h1 id="title">كنز النغمات</h1><p id="subtitle">مغامرة موسيقية تجمع فيها العملات، وتفتح صناديق الألغاز بالنغمات!</p></div>
+<div class="character-panel" id="characterPanel"><h2 id="chooseTitle">اختاروا شخصيتكم</h2><div class="character-choices">
+<button type="button" class="character-choice" data-character="girl"><span class="person girl large" aria-hidden="true"><i class="hair"></i><i class="head"></i><i class="shirt"></i></span><strong id="girlLabel">بنت</strong></button>
+<button type="button" class="character-choice" data-character="boy"><span class="person boy large" aria-hidden="true"><i class="hair"></i><i class="head"></i><i class="shirt"></i></span><strong id="boyLabel">ولد</strong></button>
+</div><p class="privacy" id="privacy">لا أسماء ولا تسجيل. العملات افتراضية داخل المغامرة.</p></div>
+</section>
+<section class="game-shell" id="gameShell" hidden>
+<div class="game-top"><div><span id="levelLabel" class="eyebrow"></span><h2 id="levelName"></h2></div><div class="score-pill"><span class="coin-icon" aria-hidden="true">♪</span><span id="coinsLabel">عملات</span><strong id="coinCount">0</strong></div><div class="score-pill"><span aria-hidden="true">🔑</span><strong id="chestCount">0/3</strong><span id="chestsLabel">صناديق</span></div></div>
+<p id="walkHint" class="walk-hint">تحرّكوا بالأسهم أو المسوا مربّعًا مجاورًا.</p>
+<div id="board" class="board garden" role="group" tabindex="0" aria-label="خريطة المغامرة"></div>
+<div class="controls-row"><p id="status" class="status" aria-live="polite"></p><div id="dpad" class="dpad" dir="ltr" role="group" aria-label="Move"><button type="button" data-dx="0" data-dy="-1" class="up" aria-label="Up">↑</button><button type="button" data-dx="-1" data-dy="0" class="left" aria-label="Left">←</button><button type="button" data-dx="0" data-dy="1" class="down" aria-label="Down">↓</button><button type="button" data-dx="1" data-dy="0" class="right" aria-label="Right">→</button></div><button type="button" id="changeCharacter" class="subtle">تغيير الشخصية</button></div>
+<section id="challenge" class="challenge" hidden aria-labelledby="questionTitle">
+<div class="guide"><span class="owl" aria-hidden="true"><i></i></span><div><span id="guideName" class="eyebrow">المعلّم نغمة</span><h2 id="questionTitle">ما اسم هذه النغمة؟</h2></div></div>
+<div id="staff" class="staff" role="img"><span aria-hidden="true" class="clef">𝄞</span><div class="stafflines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div id="ledger" class="ledger" aria-hidden="true" hidden></div><div id="note" class="notehead" aria-hidden="true"><i></i></div></div>
+<button type="button" id="hearNote" class="listen">♪ اسمعوا النغمة</button>
+<div class="answers" id="answers" role="group" aria-label="الإجابات"></div>
+<p id="feedback" class="feedback" aria-live="polite"></p>
+<button type="button" id="nextAfterAnswer" class="primary" hidden>تابعوا المغامرة</button>
+</section>
+<section class="victory" id="victory" hidden><span class="star" aria-hidden="true">★</span><h2 id="victoryTitle"></h2><p id="victoryText"></p><button type="button" id="nextLevel" class="primary"></button></section>
+</section>
+</main>
+<footer>© Sally Gharzuzi · Sally Music Classes</footer>
+<script type="module" src="js/treasure.js"></script>
+</body></html>
