@@ -410,7 +410,7 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   assert.match(js, /Math\.abs\(nb\.d - nt\.d\) <= 2/);
   assert.match(js, /nx\.midi !== nt\.midi/);
   // Tied voices sustain in playback, not re-struck.
-  assert.match(js, /groups\[i - 1\]\[v\] === n\) return; \/\/ tied: hold/);
+  assert.match(js, /tieCommonTone\(groups, i, v, opts\)\) return; \/\/ tied: hold/);
   // Key signatures: F major one flat, G major one sharp, and every
   // C-minor example three flats (B♭ E♭ A♭, in that order) at the start
   // of both staves — not E♭/A♭ accidentals chord by chord.
@@ -621,3 +621,4 @@ test("key/time signature games with notation examples", () => {
   assert.ok(time.includes('data-key="Bb"')); // order: clef, key, time
   assert.match(time, /الوحدة الزمنية \(Time Signature\)/);
 });
+
