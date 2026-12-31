@@ -79,20 +79,20 @@ test("public heads: manifest + theme-color + share image", () => {
     const h = read(f);
     assert.match(h, /rel="manifest" href="[^"]*manifest\.webmanifest"/, f);
     assert.match(h, /name="theme-color" content="#5c1f2e"/, f);
-    assert.match(h, /property="og:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og\.svg"/, f);
-    assert.match(h, /name="twitter:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og\.svg"/, f);
+    assert.match(h, /property="og:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og-20261231.svg"/, f);
+    assert.match(h, /name="twitter:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og-20261231.svg"/, f);
   }
 });
 
 test("share card: burgundy/cream/gold SVG, no deleted phrases", () => {
-  const og = read("assets/og.svg");
+  const og = read("assets/og-20261231.svg");
   assert.match(og, /width="1200" height="630"/);
   assert.match(og, /#5c1f2e/); assert.match(og, /#f8f1e5/); assert.match(og, /#b98a4b/);
   assert.match(og, /Sally Music Classes/);
   assert.match(og, /Piano · Singing · Music Theory/);
   const deleted = ["بيت " + "الموسيقى", "الموسيقى تُعلَّم " + "بابتسامة", "بالقلب " + "أولًا"];
   for (const phrase of deleted) {
-    assert.ok(!og.includes(phrase), "og.svg clean");
+    assert.ok(!og.includes(phrase), "og-20261231.svg clean");
     assert.ok(!read("js/site.js").includes(phrase), "site.js clean");
     assert.ok(!read("manifest.webmanifest").includes(phrase), "manifest clean");
   }
