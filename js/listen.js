@@ -66,6 +66,8 @@
     if (SKIP_TAGS[tag]) return;
     if (node.classList && (node.classList.contains("listen-bar") ||
         node.classList.contains("continue-hub") ||
+        node.classList.contains("section-game-ui") ||
+        node.classList.contains("section-game-added") ||
         node.classList.contains("harmony-choices") ||
         // Dynamic state is not the written lesson text: the random
         // path-game question/XP, answer feedback and notation step
@@ -79,9 +81,10 @@
     if (["paymentSummary","slots","statusBox","formMsg","agreementViewer",
          "setupWarn","fallbackActions"].includes(node.id)) return;
     if (node.id === "harmony-path-game") return;
-    if (node.hidden || node.getAttribute("aria-hidden") === "true") return;
+    var inSectionGame = node.classList && node.classList.contains("section-game");
+    if (!inSectionGame && (node.hidden || node.getAttribute("aria-hidden") === "true")) return;
     var style = window.getComputedStyle ? getComputedStyle(node) : null;
-    if (style && (style.display === "none" || style.visibility === "hidden")) return;
+    if (!inSectionGame && style && (style.display === "none" || style.visibility === "hidden")) return;
     if (tag === "BR") { parts.push("\n"); return; }
     var block = BLOCK_TAGS[tag];
     if (block) parts.push("\n");

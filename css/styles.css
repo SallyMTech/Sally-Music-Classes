@@ -912,3 +912,23 @@ footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible
 .site-search-option:hover,.site-search-option.active{background:rgba(232,211,174,.22)}
 .site-drawer :focus-visible{outline:3px solid #f3d9a4;outline-offset:2px}
 @media print{.site-search{display:none}}
+
+/* One «أكمل الأسئلة» button per Harmony section (Sally, 2026-12-31):
+   opens that section's 3-question understanding game in place. */
+.section-game-btn{display:block;width:100%;margin:1.2rem 0 .4rem;padding:.9rem 1.2rem;
+  border:0;border-radius:999px;background:var(--burgundy);color:var(--cream);
+  font:inherit;font-size:1.08rem;font-weight:800;cursor:pointer;min-height:52px}
+.section-game-btn:hover,.section-game-btn:focus-visible{background:#4a1825}
+.section-game{border:2px solid var(--gold-soft);border-radius:18px;background:#fffaf1;
+  padding:1rem 1.1rem;margin:1rem 0}
+.section-game[hidden]{display:none}
+.section-game-head{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between}
+.section-game-title{margin:.1rem 0;color:var(--burgundy);font-size:1.2rem}
+.section-game-score{font-weight:800;color:var(--burgundy)}
+.section-game-progress{height:.65rem;border-radius:999px;background:#eadfc8;overflow:hidden;margin:.6rem 0}
+.section-game-progress>span{display:block;height:100%;width:0;background:var(--burgundy);transition:width .25s}
+.section-game-summary{background:#f8f3e8;border-inline-start:4px solid var(--gold);
+  border-radius:10px;padding:.8rem 1rem;margin:.8rem 0}
+.section-game-level{font-weight:800;color:var(--burgundy);margin:.2rem 0}
+@media (prefers-reduced-motion:reduce){.section-game-progress>span{transition:none}}
+@media print{.section-game-btn,.section-game{display:none!important}}

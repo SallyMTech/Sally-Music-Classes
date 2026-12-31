@@ -231,7 +231,7 @@ test("worked-example lessons: sequence, notation, audio, feedback + retry", () =
   const count = (re) => (section.match(re) || []).length;
   assert.equal(count(/data-ar=/g), count(/data-en=/g));
   assert.equal(count(/data-ar=/g), count(/data-he=/g));
-  assert.equal(count(/data-why-ar=/g), 8);
+  assert.equal(count(/data-why-ar=/g), 12); // 4 worked examples x 3 section-game questions
   assert.equal(count(/data-why-ar=/g), count(/data-why-he=/g));
   for (const topic of WORKED_EXAMPLES) {
     const start = section.indexOf(`id="${topic.id}"`);
@@ -244,10 +244,11 @@ test("worked-example lessons: sequence, notation, audio, feedback + retry", () =
     const stages = [...art.matchAll(/data-stage="([a-z]+)"/g)].map((m) => m[1]);
     assert.deepEqual(stages, ["objective", "explanation", "example", "example",
       "mistake", "guided", "independent"], topic.id);
-    // Two guided/independent questions, each with feedback and retry.
-    assert.equal((art.match(/class="harmony-q"/g) || []).length, 2, topic.id);
-    assert.equal((art.match(/data-retry/g) || []).length, 2, topic.id);
-    assert.equal((art.match(/harmony-feedback/g) || []).length, 2, topic.id);
+    // Guided + independent + challenge: the 3-question section game,
+    // each question with feedback and retry.
+    assert.equal((art.match(/class="harmony-q(?:\s|")/g) || []).length, 3, topic.id);
+    assert.equal((art.match(/data-retry/g) || []).length, 3, topic.id);
+    assert.equal((art.match(/harmony-feedback/g) || []).length, 3, topic.id);
     // Staff-like SATB notation: key + Roman numerals caption, voice labels.
     for (const label of ["Soprano (S)", "Alto (A)", "Tenor (T)", "Bass (B)", "𝄞", "𝄢"])
       assert.ok(art.includes(label), `${topic.id} ${label}`);
@@ -296,8 +297,9 @@ test("major/minor lab: glosses, original images, music, expanded questions", () 
   assert.match(harmonyJs, /onStep/);
   assert.match(read("css/styles.css"), /notation-column\.is-current/);
   assert.ok((section.match(/data-play=/g) || []).length >= 8);
-  assert.equal((section.match(/class="harmony-q"/g) || []).length, 6);
-  assert.equal((section.match(/data-why-ar=/g) || []).length, 6);
+  // Notation lab + 3 major/minor subsections, 3 game questions each.
+  assert.equal((section.match(/class="harmony-q(?:\s|")/g) || []).length, 12);
+  assert.equal((section.match(/data-why-ar=/g) || []).length, 12);
   assert.equal((section.match(/data-ar=/g) || []).length, (section.match(/data-en=/g) || []).length);
   assert.equal((section.match(/data-ar=/g) || []).length, (section.match(/data-he=/g) || []).length);
   assert.doesNotMatch(section, /دو الكبير(?!\s*\()/);
@@ -322,9 +324,10 @@ test("advanced harmony lessons 7-17: trilingual, audible, explained practice", (
   const count = (re) => (section.match(re) || []).length;
   assert.equal(count(/data-ar=/g), count(/data-en=/g));
   assert.equal(count(/data-ar=/g), count(/data-he=/g));
-  assert.equal(count(/class="harmony-q"/g), 48);
-  assert.equal(count(/data-why-ar=/g), 48);
-  assert.equal(count(/data-play=/g), 49); // + French augmented sixth, lessons 15-17, book topics 18-30
+  // Lessons 7-30 (3 game questions each) + YouTube guided listening (3).
+  assert.equal(count(/class="harmony-q(?:\s|")/g), 75);
+  assert.equal(count(/data-why-ar=/g), 75);
+  assert.equal(count(/data-play=/g), 70); // incl. section-game notation/audio examples
   assert.equal(count(/data-check="lesson-/g), 24);
   for (const id of ["lesson-nonchord","lesson-sevenths","lesson-secondary","lesson-modulation","lesson-mixture","lesson-neapolitan","lesson-augmented-sixth","lesson-sequences","lesson-phrase","lesson-enharmonic","lesson-large-form"])
     assert.ok(section.includes(`id="${id}"`), id);
@@ -413,7 +416,7 @@ test("notation audit: ties, filled heads, key signatures, sustained ties", () =>
   // C-minor example three flats (B♭ E♭ A♭, in that order) at the start
   // of both staves — not E♭/A♭ accidentals chord by chord.
   assert.ok(html.includes('data-key="Bb"'));
-  assert.equal((html.match(/data-key="F#"/g) || []).length, 4);
+  assert.equal((html.match(/data-key="F#"/g) || []).length, 13); // incl. section-game examples in G major / E minor
   assert.equal((html.match(/data-key="Bb,Eb,Ab"/g) || []).length, 7);
   // Fixed sign positions: treble line/space, bass one octave lower.
   for (const pos of ['"Bb": [34, 20]', '"Eb": [37, 23]', '"Ab": [33, 19]',

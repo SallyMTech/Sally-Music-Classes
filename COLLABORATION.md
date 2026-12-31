@@ -2174,3 +2174,57 @@ Still open, unchanged: Sally's PR #10 decision (do not re-ask), admin
 sign-in baseline (Sally trying herself first; no reset/retry by Muse),
 TEST registration cleanup, instant notifications, captcha/rate-limiting,
 server minor-fix, Sally's iPhone audio/visual check, Muse-copy lag.
+
+## 2026-12-31 — Harmony section games: one «أكمل الأسئلة» button per section
+
+Sally: «طيب بدي نبدأ نعمل العاب على كل قسم في harmony عشان اتاكد انه الي
+قرا فهم», then clarified the exact UX: «بدي بعد كل قسم كباس واحد اكمل
+الاسئلة ويطب لعبة عن القسم نتاكد اذا الشخص فهم» — after every Harmony
+section, ONE button («أكمل الأسئلة» / "Complete the questions" /
+"השלימו את השאלות") opens that section's own game in place.
+
+Coverage audit before this round: lessons 1–6 had 1 question each,
+lessons 7–30, the 3 Major/Minor subsections and the 4 worked examples
+had 2 each, and the notation lab and YouTube guided-listening section
+had none (78 static questions total, scattered inline with no single
+entry point and no score/summary).
+
+After: **39 learning sections, each with exactly one end-of-section
+button opening a 3-question game about that exact section** (117
+questions; 49 new original trilingual questions added):
+lessons 1–30, notation lab, Major/Minor third / voice-leading /
+cadences, worked progression / V7 / cadences / parallels, and YouTube
+guided listening. The standalone Key Signature, Time Signature,
+cadence, Roman-numeral, repair, SATB and adaptive path games remain.
+
+Game behaviour: questions rise warm-up → apply → challenge; choices
+shuffle (answer key travels with the button); a wrong answer explains
+the exact mistake and the correct rule in Arabic/English/Hebrew and
+can be retried with no penalty; progress bar, first-try score, stars
+summary, play-again reset, gentle review hint after 2 wrong in a row,
+and a saved best per section in localStorage (guest progress only).
+39 of the 49 new questions carry notation drawn from the exact pitches
+with matching audio (key/time signatures, accidentals/naturals and
+barlines checked; SATB voicings checked for ranges/spacing/parallels —
+the only faulty examples are the two deliberate spot-the-mistake ones).
+Examples: leading-tone resolution in F major, vii°6 figured bass,
+pivot chord into D major, borrowed iv in G major, French augmented
+sixth, cadential 6/4 over dominant bass, Picardy third, passing 6/4,
+escape tone, notation-lab key/time-signature reading, and guided
+listening on the Pachelbel / Mozart K.331 / Wagner external links
+(links only, label "YouTube Referral" unchanged).
+
+Narration: new game prompts/UI are dynamic game text and are skipped
+by Listen, exactly like choices/feedback, so the embedded female
+Arabic recordings still read each lesson's exact written text —
+verified hash-exact for all 55 Harmony listen sections against the
+manifest, no regeneration needed, never a male voice or summary.
+PR #10 long registration copy untouched pending Sally's decision;
+admin sign-in not retried/reset; no payment/marketing changes.
+
+Tests: 216/216 (`npm test`), `npm run check` OK. New coverage test
+`tests/harmony-section-games-2026-12-31.test.mjs` proves exactly one
+button and 3 trilingual explained questions in each of the 39
+sections. Still open: Sally's iPhone check of the button/game/audio,
+and ChatGPT cross-review of theory/notation/game fit (requested on
+Issue #6).

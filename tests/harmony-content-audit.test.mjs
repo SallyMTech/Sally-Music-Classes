@@ -34,6 +34,7 @@ test("check every static audible SATB example for ranges, spacing and unintended
     "67,64,60,48;69,65,62,50", // demo of faulty I–ii
     "72,64,60,48;77,69,65,53", // demo of faulty I–IV
     "72,64,55,48;74,65,57,50", // practice: identify the fault
+    "79,64,60,48", // section game: identify the spacing fault
   ]);
   const played = [...html.matchAll(/<button[^>]*data-play="([^"]*)"[^>]*>/g)];
   assert.ok(played.length >= 53, "examples should not disappear");
@@ -42,7 +43,8 @@ test("check every static audible SATB example for ranges, spacing and unintended
     for(const chord of notes) assert.ok(chord.length && chord.every(n => Number.isInteger(n) && n >= 21 && n <= 108), raw);
     if (!notes.every(g => g.length === 4 && g[0] >= g[3])) continue; // piano-mode example
     let faults = notes.flatMap((g,i) => checkVoicing(g,i ? notes[i-1] : null));
-    if (intentionalFaults.has(raw)) assert.ok(faults.some(f => f.startsWith("parallel-")), raw);
+    if (intentionalFaults.has(raw))
+      assert.ok(faults.some(f => f.startsWith("parallel-") || f === "spacing"), raw);
     else assert.deepEqual(faults, [], raw);
   }
 });
