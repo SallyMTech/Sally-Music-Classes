@@ -1034,3 +1034,7 @@ article.lesson{content-visibility:auto;contain-intrinsic-size:auto 800px}
  padding:0;border-radius:50%;writing-mode:horizontal-tb}
 .harmony-map-panel{inset-inline-start:0;top:0;bottom:0}
 @media(max-width:560px){.harmony-map-btn{width:54px;min-width:54px;max-width:54px;height:54px;min-height:54px}}
+
+/* Logo visible from outside (Sally, 2026-12-31): clear top-bar logo. */
+.brand-logo{width:54px;height:54px;flex:none}
+@media(max-width:560px){.brand-logo{width:50px;height:50px}}
