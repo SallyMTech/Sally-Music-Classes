@@ -1199,3 +1199,108 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   }
 
 })();
+
+
+// Historical public-domain score scans, separate from the audible teaching reductions.
+(function () {
+  "use strict";
+  var scans = [
+    {
+      id: "lesson-sevenths",
+      path: "assets/scores/bach-bwv846-autograph-1722.jpg.b64",
+      mime: "image/jpeg",
+      source: "https://commons.wikimedia.org/wiki/File:Bach-wtc1-prelude1-ms.jpg",
+      caption: {
+        ar: "النوتة الأصلية: الصفحة الأولى من مخطوطة باخ بخط يده (1722)، BWV 846. التسجيل التعليمي أعلاه اختزال هارموني وليس أداءً للنوتة الكاملة.",
+        en: "Original score: first page of Bach’s autograph manuscript (1722), BWV 846. The playback above is a harmonic reduction, not a performance of the complete score.",
+        he: "התווים המקוריים: העמוד הראשון של כתב היד של באך (1722), BWV 846. ההשמעה לעיל היא רדוקציה הרמונית, ולא ביצוע של התווים המלאים."
+      }
+    },
+    {
+      id: "lesson-triads",
+      path: "assets/scores/mozart-k545-1878.png.b64",
+      mime: "image/png",
+      source: "https://imslp.org/wiki/Sonate_f%C3%BCr_Klavier_No.15_%28Mozart%2C_Wolfgang_Amadeus%29",
+      caption: {
+        ar: "النوتة التاريخية: موتسارت K.545، الصفحة الأولى من طبعة Breitkopf & Härtel (1878)، IMSLP #56442. التسجيل التعليمي أعلاه اختزال هارموني وليس أداءً للنوتة الكاملة.",
+        en: "Historical score: Mozart K.545, first page of the Breitkopf & Härtel edition (1878), IMSLP #56442. The playback above is a harmonic reduction, not a performance of the complete score.",
+        he: "תווים היסטוריים: מוצרט K.545, העמוד הראשון של מהדורת Breitkopf & Härtel (1878), IMSLP #56442. ההשמעה לעיל היא רדוקציה הרמונית, ולא ביצוע של התווים המלאים."
+      }
+    },
+    {
+      id: "lesson-neapolitan",
+      source: "https://imslp.org/wiki/Piano_Sonata_No.8_%28Beethoven%29",
+      caption: {
+        ar: "النوتة التاريخية الكاملة: بيتهوفن، سوناتا الباتيتيك، إعادة طباعة الطبعة الأولى (1800)، IMSLP #50958. التسجيل أعلاه اختزال تعليمي.",
+        en: "Complete historical score: Beethoven, Pathétique sonata, first-edition reprint (1800), IMSLP #50958. The playback above is a teaching reduction.",
+        he: "התווים ההיסטוריים המלאים: בטהובן, סונטה פתטית, הדפסה חוזרת של המהדורה הראשונה (1800), IMSLP #50958. ההשמעה לעיל היא רדוקציה לימודית."
+      }
+    }
+  ];
+  var sourceText = {ar: "المصدر التاريخي والنوتة", en: "Historical score and source", he: "התווים ההיסטוריים והמקור"};
+  var playText = {ar: "▶ استمعوا للاختزال الهارموني", en: "▶ Hear the harmonic reduction", he: "▶ האזינו לרדוקציה ההרמונית"};
+  var localized = [];
+  function localize(el, values, attr) {
+    localized.push(function (lang) {
+      if (attr) el.setAttribute(attr, values[lang]);
+      else el.textContent = values[lang];
+    });
+    if (!attr) Object.keys(values).forEach(function (lang) { el.setAttribute("data-" + lang, values[lang]); });
+  }
+  function translate() {
+    var lang = ["en", "he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar";
+    localized.forEach(function (fn) { fn(lang); });
+  }
+  function init() {
+    scans.forEach(function (score) {
+      var block = document.querySelector('.pd-example[data-pd-example="' + score.id + '"]');
+      if (!block || block.querySelector(".pd-score-scan")) return;
+      var figure = document.createElement("figure");
+      figure.className = "pd-score-scan section-game-added";
+      figure.style.cssText = "margin:1rem 0 0;padding:0;max-width:100%;";
+      if (score.path) {
+        var img = document.createElement("img");
+        img.style.cssText = "display:block;max-width:100%;width:min(100%,640px);height:auto;border-radius:4px;margin:0 auto .75rem;background:#fff;";
+        img.decoding = "async";
+        localize(img, score.caption, "alt");
+        figure.appendChild(img);
+        var fetchScore = function () {
+          fetch(score.path).then(function (response) {
+            if (!response.ok) throw new Error("Score unavailable");
+            return response.text();
+          }).then(function (data) {
+            if (!/^[A-Za-z0-9+/=]+$/.test(data.trim())) throw new Error("Invalid image asset");
+            img.src = "data:" + score.mime + ";base64," + data.trim();
+          }).catch(function () { img.style.display = "none"; });
+        };
+        if ("IntersectionObserver" in window) {
+          var observer = new IntersectionObserver(function (entries) {
+            if (entries.some(function (entry) { return entry.isIntersecting; })) {
+              observer.disconnect();
+              fetchScore();
+            }
+          }, {rootMargin: "300px"});
+          observer.observe(figure);
+        } else fetchScore();
+        img.addEventListener("error", function () { img.style.display = "none"; });
+      }
+      var caption = document.createElement("figcaption");
+      var copy = document.createElement("p");
+      localize(copy, score.caption);
+      var link = document.createElement("a");
+      link.href = score.source;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      localize(link, sourceText);
+      caption.append(copy, link);
+      figure.appendChild(caption);
+      block.appendChild(figure);
+      var play = block.querySelector("[data-notation-play]:not([data-notation-slow])");
+      if (play) localize(play, playText);
+    });
+    translate();
+    document.addEventListener("sally-lang", translate);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
