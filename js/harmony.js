@@ -956,7 +956,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     body.removeAttribute("id");
     body.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
     body.querySelectorAll("[aria-controls]").forEach(function (n) { n.removeAttribute("aria-controls"); });
-    body.querySelectorAll(".listen-bar").forEach(function (n) { n.remove(); });
+    body.querySelectorAll(".listen-bar, .harmony-open-btn, .lesson-nav").forEach(function (n) { n.remove(); });
     card.append(close, body); wrap.append(card);
     wrap.addEventListener("click", function (e) { if (e.target === wrap) closeModal(); });
     wrap.addEventListener("keydown", function (e) {
@@ -1158,11 +1158,16 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
           var fab = document.querySelector(".bg-music-fab");
           if (fab) fab.setAttribute("aria-expanded", "false");
         }
+        var currentLink = mapPanel.querySelector('[aria-current="true"]');
+        if (currentLink) currentLink.scrollIntoView({ block: "center" });
         if (focus !== false && mapClose) mapClose.focus();
       }
       if (!open && focus !== false) mapBtn.focus();
     }
     mapBtn.addEventListener("click", function () { setMap(mapPanel.hidden); });
+    document.addEventListener("click", function (e) {
+      if (!mapPanel.hidden && e.target.closest(".bg-music-fab")) setMap(false, false);
+    });
     if (mapClose) mapClose.addEventListener("click", function () { setMap(false); });
     mapPanel.querySelectorAll("a[href^='#']").forEach(function (a) {
       a.addEventListener("click", function () {

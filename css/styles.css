@@ -948,3 +948,59 @@ footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible
 .pd-example{border:2px solid var(--gold-soft);border-radius:18px;background:#fffaf1;padding:1rem 1.2rem;margin:1.2rem 0}
 .pd-example h4{margin:.2rem 0;color:var(--burgundy)}
 .pd-source{font-size:.9rem;opacity:.85}
+
+/* Side tab + clean top (Sally, 2026-12-31): headings and the lesson
+   map live in one לשונית on the side; the page opens clean and
+   comfortable like the homepage instead of big stacked headings. */
+.harmony-map-btn,.harmony-map-panel{z-index:50}
+.harmony-map-btn{inset-inline-start:0;bottom:auto;top:42%;transform:translateY(-50%);
+ width:48px;min-height:168px;padding:.8rem .35rem;border-radius:0 14px 14px 0;
+ writing-mode:vertical-rl;font-size:.98rem;line-height:1.25}
+[dir="rtl"] .harmony-map-btn{border-radius:14px 0 0 14px}
+.harmony-map-panel{inset-inline-start:0;bottom:0;top:0;width:min(340px,86vw);
+ max-height:none;border-radius:0;padding:0 1rem 1.2rem;
+ background:linear-gradient(180deg,#5c1f2e,#431423);color:var(--cream);
+ border:0;border-inline-end:2px solid var(--gold)}
+.harmony-map-head{position:sticky;top:0;z-index:2;padding:1rem 0 .7rem;
+ background:linear-gradient(180deg,#5c1f2e,#55202f);border-bottom:1px solid rgba(232,211,174,.35)}
+.harmony-map-title{color:#f3d9a4}
+.harmony-map-close{background:transparent;color:var(--cream);border-color:var(--gold)}
+.harmony-map-group{color:#f3d9a4}
+.harmony-map-links{position:relative;margin-inline-start:.55rem;padding-inline-start:1.15rem}
+.harmony-map-links::before{content:"";position:absolute;inset-inline-start:.32rem;top:.6rem;bottom:.6rem;
+ width:2px;background:rgba(232,211,174,.45);border-radius:2px}
+.harmony-map-links a{position:relative;color:var(--cream)}
+.harmony-map-links a::before{content:"♪";position:absolute;inset-inline-start:-1.32rem;top:50%;
+ transform:translateY(-50%);width:1.05rem;height:1.05rem;border-radius:50%;
+ display:grid;place-items:center;font-size:.62rem;color:#5c1f2e;
+ background:var(--cream);border:2px solid var(--gold)}
+.harmony-map-links a:hover,.harmony-map-links a:focus-visible{background:rgba(232,211,174,.16)}
+.harmony-map-links a[aria-current="true"]{background:rgba(232,211,174,.28);color:#fff}
+.harmony-map-links a[aria-current="true"]::before{background:var(--gold);color:#fff}
+@media(max-width:560px){
+ .harmony-map-btn{width:46px;max-width:46px;min-height:156px;padding:.7rem .3rem}
+ .harmony-map-panel{width:min(320px,86vw);bottom:0;max-height:none}
+}
+/* Clean compact top: title clear, not huge/stacked. Text itself is
+   unchanged, so exact-text female narration hashes still match. */
+body.harmony-page .page-hero-inner{padding:1.1rem 1rem .9rem}
+body.harmony-page .page-icon{width:40px;height:40px;font-size:1.25rem;margin-bottom:.3rem}
+body.harmony-page .page-hero .eyebrow{font-size:.72rem;margin:.2rem 0}
+body.harmony-page .page-hero h1{font-size:clamp(1.3rem,4.6vw,1.8rem);margin:.25rem 0 .45rem;line-height:1.45}
+body.harmony-page .page-hero .lede{font-size:.98rem;margin:.35rem auto;max-width:640px}
+body.harmony-page .hero-cta{margin:.55rem 0}
+body.harmony-page .page-hero .small{font-size:.8rem;line-height:1.65;max-width:680px;margin:.4rem auto 0}
+body.harmony-page .section{padding:1.6rem 1rem}
+body.harmony-page .section-head{margin-bottom:1rem}
+body.harmony-page .section-head h2{font-size:clamp(1.18rem,3.4vw,1.5rem);margin:.25rem 0}
+body.harmony-page .section-head .eyebrow{font-size:.72rem}
+body.harmony-page .section-lede{font-size:.96rem;margin:.35rem 0}
+@media(max-width:560px){
+ body.harmony-page .lesson{padding:1.05rem .85rem;margin:.9rem auto}
+ body.harmony-page .lesson-detail,body.harmony-page .harmony-q{padding:.8rem .85rem}
+ body.harmony-page .listen-bar{gap:.35rem}
+ body.harmony-page .listen-bar .listen-btn{flex:1 1 auto;padding:.35rem .45rem;font-size:.88rem}
+ body.harmony-page .notation-scroll svg{min-width:0;width:100%;height:auto}
+ body.harmony-page .example-notation{padding:.25rem}
+}
+@media(prefers-reduced-motion:reduce){.harmony-map-btn,.harmony-map-panel{transition:none}}
