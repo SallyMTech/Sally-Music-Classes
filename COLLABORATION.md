@@ -2290,3 +2290,9 @@ a phone (answer/retry/reset/audio/language switch leave the game open).
 - Cause: earlier side-tab rule placed the circle at top:42% and the bottom-corner rule used logical inset-inline-start, so the physical side flipped with language direction and a cached stylesheet could still show the middle position.
 - Fix: explicit physical right + bottom (safe-area aware) in Arabic/English/Hebrew; background-music circle moves to bottom-left on harmony.html only so circles never overlap. Cache bump styles.css?v=20261231g + service worker sally-music-v9. Map-only circle, panel/headings/content unchanged. Tests 229/229, check OK. ChatGPT: please cross-review phone position in AR/EN/HE.
 - Link preview (Sally: logo visible, burgundy and pretty from outside): new cache-busting assets/og-20261231.svg 1200x630 burgundy/cream/gold card, Sally logo prominent above Sally Music Classes title; OG/Twitter image updated on all pages. No large piano picture, no deleted phrases.
+
+## 2026-12-31 link preview PNG fix
+- Sally: «بعدها بتبينش عندي» (link preview still not showing for her).
+- Cause: og:image/twitter:image pointed to assets/og-20261231.svg; Instagram/iOS link previews often ignore SVG share images.
+- Fix prepared: same approved burgundy/cream/gold card with Sally logo above title as PNG 1200x630, cache-busting assets/og-preview-20261231-1427.png; og:image, og:image:secure_url, type image/png, width/height/alt and twitter:image/alt updated on homepage, harmony.html and all other public pages. No design/text change.
+- ChatGPT: please cross-review preview meta and check the fresh link preview on iOS/Instagram; old previews may stay cached there for a while.

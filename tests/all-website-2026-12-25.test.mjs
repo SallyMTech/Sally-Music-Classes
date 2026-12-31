@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const PUBLIC = ["index.html", "arabic-music.html", "classical-music.html",
   "piano-education.html", "knowledge.html", "bagrut.html", "games.html",
-  "shop.html", "privacy.html", "404.html"];
+  "shop.html", "privacy.html", "404.html", "harmony.html"];
 
 test("drawer search: trilingual, keyboard accessible, admin excluded", () => {
   const s = read("js/site.js");
@@ -79,20 +79,26 @@ test("public heads: manifest + theme-color + share image", () => {
     const h = read(f);
     assert.match(h, /rel="manifest" href="[^"]*manifest\.webmanifest"/, f);
     assert.match(h, /name="theme-color" content="#5c1f2e"/, f);
-    assert.match(h, /property="og:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og-20261231.svg"/, f);
-    assert.match(h, /name="twitter:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og-20261231.svg"/, f);
+    assert.match(h, /property="og:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og-preview-20261231-1427.png"/, f);
+    assert.match(h, /name="twitter:image" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og-preview-20261231-1427.png"/, f);
+    assert.match(h, /property="og:image:secure_url" content="https:\/\/sallymtech\.github\.io\/Sally-Music-Classes\/assets\/og-preview-20261231-1427.png"/, f);
+    assert.match(h, /property="og:image:type" content="image\/png"/, f);
+    assert.match(h, /property="og:image:width" content="1200"/, f);
+    assert.match(h, /property="og:image:height" content="630"/, f);
+    assert.match(h, /property="og:image:alt" content="Sally Music Classes/, f);
+    assert.match(h, /name="twitter:image:alt" content="Sally Music Classes/, f);
+    assert.doesNotMatch(h, /og:image" content="[^"]+\.svg"/, f);
   }
 });
 
-test("share card: burgundy/cream/gold SVG, no deleted phrases", () => {
-  const og = read("assets/og-20261231.svg");
-  assert.match(og, /width="1200" height="630"/);
-  assert.match(og, /#5c1f2e/); assert.match(og, /#f8f1e5/); assert.match(og, /#b98a4b/);
-  assert.match(og, /Sally Music Classes/);
-  assert.match(og, /Piano · Singing · Music Theory/);
+test("share card: burgundy logo PNG for iOS/Instagram, no deleted phrases", () => {
+  const og = readFileSync(new URL("../assets/og-preview-20261231-1427.png", import.meta.url));
+  assert.deepEqual([...og.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(og.readUInt32BE(16), 1200);
+  assert.equal(og.readUInt32BE(20), 630);
   const deleted = ["بيت " + "الموسيقى", "الموسيقى تُعلَّم " + "بابتسامة", "بالقلب " + "أولًا"];
   for (const phrase of deleted) {
-    assert.ok(!og.includes(phrase), "og-20261231.svg clean");
+    assert.ok(!og.includes(Buffer.from(phrase)), "og-preview-20261231-1427.png clean");
     assert.ok(!read("js/site.js").includes(phrase), "site.js clean");
     assert.ok(!read("manifest.webmanifest").includes(phrase), "manifest clean");
   }
