@@ -7,7 +7,7 @@ const html = fs.readFileSync(new URL('../harmony.html', import.meta.url), 'utf8'
 const snippet = (from, to) => js.slice(js.indexOf(from), js.indexOf(to));
 const api = runInNewContext(snippet('  function columnDurations(', '  function scheduleGroups(') +
   snippet('  var SHARP_SPELL', '  function highlightColumn(') +
-  '\n({columnDurations, spellNote, parseSpell, notationSVG});', {lang: () => 'en'});
+  '\n({columnDurations, tieCommonTone, spellNote, parseSpell, notationSVG});', {lang: () => 'en'});
 const values = (n, meter, pickup = 0) => {
   const plan = api.columnDurations(n, meter, pickup);
   return Array.from(plan.durs, v => v * plan.quarterPerBeat);
@@ -44,7 +44,7 @@ test('accidental on one staff cannot cancel an accidental in another', () => {
   assert.equal(count(svg, />♯<\/text>/g),2);
 });
 test('same written pitch tied over a barline needs no repeated accidental', () => {
-  const svg = api.notationSVG([[60],[61],[61],[62]], {}, '', '2/4');
+  const svg = api.notationSVG([[60,48],[61,48],[61,50],[62,50]], {}, '', '2/4');
   assert.equal(count(svg, />♯<\/text>/g),1);
 });
 test('all existing listening buttons use representable written note values and preserve pitches', () => {
@@ -66,5 +66,47 @@ test('all existing listening buttons use representable written note values and p
       const n = api.spellNote(midi,overrides,i,(signs||'').split(',').filter(Boolean));
       assert.equal((n.octave+1)*12+pcs[n.letter]+(n.acc==='♭'?-1:n.acc==='♯'?1:0),midi);
     }
+  }
+});
+
+
+test('repeated melody notes and complete chords are rearticulated; common tones and explicit respellings stay tied', () => {
+  assert.equal(api.tieCommonTone([[60],[60]],1,0,{}),false);
+  assert.equal(api.tieCommonTone([[60,64],[60,64]],1,0,{}),false);
+  assert.equal(api.tieCommonTone([[60,64],[60,65]],1,0,{}),true);
+  assert.equal(api.tieCommonTone([[61,65],[61,65]],1,0,{spell:{"0:61":"C#","1:61":"Db"}}),true);
+  const repeated = api.notationSVG([[60],[60],[60],[64]], {}, '', '2/4');
+  assert.equal(count(repeated, /<path d="M/g),0);
+  const sustained = api.notationSVG([[60,64],[60,65]], {}, '', '2/4');
+  assert.equal(count(sustained, /<path d="M/g),1);
+  // A newly attacked altered pitch across a barline requires another sign.
+  const repeatedSharp = api.notationSVG([[60],[61],[61],[62]], {}, '', '2/4');
+  assert.equal(count(repeatedSharp, />♯<\/text>/g),2);
+  assert.match(js,/tieCommonTone\(groups, i, v, opts\)/);
+  assert.match(js,/tieCommonTone\(groups, i \+ hold, v, opts\)/);
+});
+test('slow and normal buttons share one figure only when notation inputs match', () => {
+  const same = runInNewContext(snippet('  function sameNotation(', '  document.querySelectorAll("[data-play]') + '\nsameNotation;');
+  const attr = values => ({ getAttribute: key => values[key] ?? null });
+  const a = attr({'data-notation-play':'60;62','data-time':'2/4','data-key':'Bb'});
+  assert.ok(same(a,attr({'data-notation-play':'60;62','data-time':'2/4','data-key':'Bb','data-notation-slow':'1'})));
+  assert.ok(!same(a,attr({'data-notation-play':'60;62','data-time':'3/4','data-key':'Bb'})));
+  assert.match(js,/slowButtons\.forEach/);
+  assert.match(js,/wrap\.append\(document\.createTextNode\(" "\), slow\)/);
+  assert.match(js,/playGroups\(current\.notes, e\.currentTarget,\s*\{ time: current\.time/);
+});
+
+test('all 30 sourced normal/slow pairs have identical engraving inputs', () => {
+  const same = runInNewContext(snippet('  function sameNotation(', '  document.querySelectorAll("[data-play]') + '\nsameNotation;');
+  const blocks = [...html.matchAll(/<div class="pd-example[^"]*"[^>]*>[\s\S]*?<\/div>/g)];
+  assert.equal(blocks.length,30);
+  for (const [block] of blocks) {
+    const tags = [...block.matchAll(/<button[^>]*data-notation-play="[^"]+"[^>]*>/g)].map(m => m[0]);
+    assert.equal(tags.length,2);
+    const normal = tags.find(s => !s.includes('data-notation-slow'));
+    const slow = tags.find(s => s.includes('data-notation-slow'));
+    assert.ok(normal && slow);
+    const fake = tag => ({getAttribute:key => tag.match(new RegExp(key+'="([^"]*)"'))?.[1] ?? null});
+    assert.ok(same(fake(normal),fake(slow)), 'normal and slow must share one identical score');
   }
 });
