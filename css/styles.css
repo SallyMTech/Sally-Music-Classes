@@ -882,7 +882,7 @@ table{display:table;overflow:visible}
 .table-scroll{overflow-x:auto}
 .table-scroll:focus-visible{outline:3px solid var(--gold-text);outline-offset:2px}
 /* Focus ring stays visible on burgundy/dark surfaces. */
-.topbar :focus-visible,.hero :focus-visible,.page-hero :focus-visible,
+.topbar :focus-visible,.hero :focus-visible,
 footer :focus-visible,.harmony-map-btn:focus-visible,.bg-music-fab:focus-visible{
  outline:3px solid #f3d9a4;outline-offset:2px}
 /* Real button beside each lesson heading (heading stays a heading). */
