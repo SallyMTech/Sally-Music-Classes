@@ -83,7 +83,7 @@ const T={
   scalePrompt:"استمعوا إلى السلم (Scale) كاملًا. هل هو ماجور (Major) أم مينور (Minor)؟",
   buildPrompt:k=>`ابنوا السلم (Scale) ${k==="major"?"الماجور (Major)":"المينور (Minor)"}: اختاروا خطوة «كاملة» (Whole Step) أو «نصف» (Half Step) بالترتيب.`,
   major:"ماجور (Major)",minor:"مينور (Minor)",whole:"خطوة كاملة (Whole Step)",half:"نصف خطوة (Half Step)",
-  right:(c,x)=>`أحسنتم! ✓ +${c} عملة، +${x} نقطة خبرة.`,
+  right:(c,x)=>`أحسنت! ✓ +${c} عملة، +${x} نقطة خبرة.`,
   wrong:a=>`محاولة جميلة! الإجابة الصحيحة: ${a}. استمعوا إليها مجددًا، وستحسنون في السؤال التالي.`,
   newBadge:b=>`شارة جديدة: ${b} 🏅`,
   composerPrompt:a=>a==="composer"?"استمعوا إلى المقطوعة المشهورة. من هو الملحن (Composer)؟":
@@ -177,8 +177,39 @@ const audioPrefs=(()=>{try{const a={muted:false,prompt:70,sfx:60,
  for(const k of ["prompt","sfx"])a[k]=Number.isFinite(a[k])?Math.min(100,Math.max(0,a[k])):k==="prompt"?70:60;
  return a;}catch{return {muted:false,prompt:70,sfx:60};}})();
 let muted=!!audioPrefs.muted,earPromptUntil=0,promptNodes=[],promptTimers=[];
+let feedbackGeneration=0,feedbackSource=null,feedbackGain=null;
+const feedbackBuffers=new Map();
+function stopFeedbackVoice(){
+ feedbackGeneration++;
+ if(feedbackSource){try{feedbackSource.stop();}catch{} try{feedbackSource.disconnect();}catch{}}
+ if(feedbackGain)try{feedbackGain.disconnect();}catch{}
+ feedbackSource=null;feedbackGain=null;
+}
+function feedbackBuffer(ac,ok){
+ const key=ok?"correct":"retry";
+ if(!feedbackBuffers.has(key)){
+  const url=new URL("../assets/audio/feedback-ar-"+key+".mp3",import.meta.url);
+  feedbackBuffers.set(key,fetch(url).then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer();}).then(b=>ac.decodeAudioData(b)).catch(()=>{feedbackBuffers.delete(key);return null;}));
+ }
+ return feedbackBuffers.get(key);
+}
+function playFeedbackVoice(ok,delay){
+ stopFeedbackVoice();
+ if(lang!=="ar"||muted||Number($("sfxVol").value)===0)return;
+ const generation=feedbackGeneration,ac=audio(),startAt=ac.currentTime+delay;
+ feedbackBuffer(ac,ok).then(buffer=>{
+  if(!buffer||generation!==feedbackGeneration||muted||lang!=="ar"||Number($("sfxVol").value)===0)return;
+  const start=Math.max(ac.currentTime,startAt);
+  const source=ac.createBufferSource(),gain=ac.createGain();
+  source.buffer=buffer;gain.gain.value=Number($("sfxVol").value)/100;
+  source.connect(gain).connect(master);feedbackSource=source;feedbackGain=gain;
+  holdBg((start-ac.currentTime+buffer.duration)*1000+150);
+  source.onended=()=>{try{source.disconnect();gain.disconnect();}catch{}if(feedbackSource===source){feedbackSource=null;feedbackGain=null;}};
+  source.start(start);
+ });
+}
 document.addEventListener("sally-audio-start",e=>{if(e.detail!=="games")stopPrompt();});
-function stopPrompt(){promptTimers.forEach(clearTimeout);promptTimers=[];promptNodes.forEach(n=>{try{n.stop();}catch{}try{n.disconnect();}catch{}});promptNodes=[];earPromptUntil=0;}
+function stopPrompt(){stopFeedbackVoice();promptTimers.forEach(clearTimeout);promptTimers=[];promptNodes.forEach(n=>{try{n.stop();}catch{}try{n.disconnect();}catch{}});promptNodes=[];earPromptUntil=0;}
 const saveAudioPrefs=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(
  {muted,prompt:Number($("vol").value),sfx:Number($("sfxVol").value)}));}catch{}};
 let master=null;
@@ -275,15 +306,15 @@ function renderLang(){
  if(currentGame&&question)renderQuestion(false);
  if(lastFeedback)showFeedback(lastFeedback);}
 document.addEventListener("sally-lang",e=>{
- lang=["ar","en","he"].includes(e.detail.lang)?e.detail.lang:"ar";
+ stopFeedbackVoice();lang=["ar","en","he"].includes(e.detail.lang)?e.detail.lang:"ar";
  try{localStorage.setItem("sally-music-world-lang",lang);}catch{}
  renderLang();renderChordLang();
  if(currentGame==="note_runner"){renderQuestMap();drawRunner();}});
 $("vol").value=audioPrefs.prompt;$("sfxVol").value=audioPrefs.sfx;
 $("soundBtn").setAttribute("aria-pressed",String(!muted));
 $("vol").addEventListener("input",saveAudioPrefs);
-$("sfxVol").addEventListener("input",saveAudioPrefs);
-$("soundBtn").onclick=()=>{muted=!muted;saveAudioPrefs();
+$("sfxVol").addEventListener("input",()=>{saveAudioPrefs();if(feedbackGain)feedbackGain.gain.value=Number($("sfxVol").value)/100;});
+$("soundBtn").onclick=()=>{muted=!muted;if(muted)stopFeedbackVoice();saveAudioPrefs();
  $("soundBtn").setAttribute("aria-pressed",String(!muted));renderLang();};
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{
  progress.avatar={...progress.avatar,color:b.dataset.color};save();renderProfile();});
@@ -358,7 +389,7 @@ function renderSession(){
    aria-valuenow="${session.answered}" aria-label="${t().session(session.index,SESSION_TOTAL,session.correct)}">
   <span style="width:${Math.round(session.answered/SESSION_TOTAL*100)}%"></span></div>`;}
 function startGame(id){
- clearTimeout(rhythmTimer); // a pending rhythm score must not fire in another game
+ stopFeedbackVoice();clearTimeout(rhythmTimer); // a pending rhythm score must not fire in another game
  if(id==="guess_chord")return startChordGame();
  $("chordCard").classList.add("hidden");
  if(id==="note_runner"){currentGame=id;session=null;renderSession();
@@ -504,10 +535,10 @@ $("hintBtn").onclick=()=>{if(question?.hint)
  $("feedback").innerHTML=`<div class="msg warn">💡 ${(question.hint[lang]||question.hint.en)} (${(question.era[lang]||question.era.en)})</div>`;};
 function showFeedback(f){
  lastFeedback=f;
- $("feedback").innerHTML=`<div class="msg ${f.correct?"ok":"err"}"><strong>${f.correct?t().right(f.coins,f.xp):t().mistake+": "+(f.chosen||"")}</strong><br>
+ $("feedback").innerHTML=`<div class="msg ${f.correct?"ok":"err"}"><strong>${f.correct?t().right(f.coins,f.xp):(lang==="ar"?"حاول مجددًا":t().mistake)+": "+(f.chosen||"")}</strong><br>
  <strong>${t().correct}:</strong> ${f.correctLabel}<br><strong>${t().why}:</strong> ${f.why||""}</div>${f.extra||""}
  ${!f.correct?`<button type="button" id="retryBtn">${t().retry}</button>`:""}`;
- const rb=$("retryBtn");if(rb)rb.onclick=()=>{answered=false;lastFeedback=null;$("feedback").innerHTML="";
+ const rb=$("retryBtn");if(rb)rb.onclick=()=>{stopFeedbackVoice();answered=false;lastFeedback=null;$("feedback").innerHTML="";
   document.querySelectorAll(".choice,.piano-key").forEach(c=>{c.removeAttribute("aria-disabled");c.disabled=false;c.classList.remove("locked","wrong");});
   $("nextBtn").classList.add("hidden");};}
 function finish(correct,correctLabel,btn,detail){
@@ -535,6 +566,7 @@ function finishInPlace(correct,correctLabel,btn,detail){
  if(correct){fanfare();setTimeout(()=>sfx("coin"),380);}
  else sfx("gentleWrong");
  if(r.newBadges.length)setTimeout(()=>sfx("checkpoint"),650);
+ playFeedbackVoice(correct,r.newBadges.length?1.45:currentGame==="note_detective"?1.12:correct?0.94:0.65);
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(b[lang]||b.en)}</div>`;}).join("");
  showFeedback({correct,correctLabel,coins:r.award.coins,xp:r.award.xp,
