@@ -4,19 +4,19 @@
 <title>Melody Treasure | Sally Music Classes</title>
 <meta name="description" content="An original note-reading adventure for children, with four-answer musical challenges and virtual coins.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/treasure.css?v=20270101-rewards">
+<link rel="stylesheet" href="css/treasure.css?v=20270101-clefs-mixed">
 </head><body>
 <header class="trail-top"><a id="backLink" href="games.html">← عالم سالي الموسيقي</a><a class="trail-brand" href="index.html">Sally Music Classes ♪</a><div class="languages" role="group" aria-label="اللغة / Language / שפה"><button type="button" data-language="ar" aria-pressed="true">عربي</button><button type="button" data-language="en" aria-pressed="false">EN</button><button type="button" data-language="he" aria-pressed="false">עברית</button></div></header>
 <main>
 <section class="intro" id="intro">
 <div class="intro-copy"><p class="eyebrow">SALLY MUSIC WORLD</p><h1 id="title">كنز النغمات</h1><p id="subtitle">استكشفوا ثلاثة عوالم موسيقية، واجمعوا العملات الافتراضية، وافتحوا صناديق التحديات من خلال قراءة النغمات (Notes).</p></div>
-<div class="character-panel" id="characterPanel"><h2 id="chooseTitle">اختاروا الشخصية التي تفضّلونها</h2><div class="character-choices">
+<div class="character-panel" id="characterPanel"><div class="clef-picker"><label id="clefChoiceLabel" for="clefChoice">المفتاح الموسيقي</label><select id="clefChoice"><option value="treble">مفتاح صول (Treble Clef)</option><option value="bass">مفتاح فا (Bass Clef)</option><option value="mixed">صول وفا (مختلط)</option></select></div><h2 id="chooseTitle">اختاروا الشخصية التي تفضّلونها</h2><div class="character-choices">
 <button type="button" class="character-choice" data-character="girl"><span class="person girl large" aria-hidden="true"><i class="hair"></i><i class="head"></i><i class="shirt"></i></span><strong id="girlLabel">فتاة</strong></button>
 <button type="button" class="character-choice" data-character="boy"><span class="person boy large" aria-hidden="true"><i class="hair"></i><i class="head"></i><i class="shirt"></i></span><strong id="boyLabel">فتى</strong></button>
 </div><p class="privacy" id="privacy">لا يتطلّب اللعب إنشاء حساب أو إدخال بيانات شخصية. العملات افتراضية ومخصّصة للعبة فقط.</p></div>
 </section>
 <section class="game-shell" id="gameShell" hidden>
-<div class="game-top"><div><span id="levelLabel" class="eyebrow"></span><h2 id="levelName"></h2></div><div class="score-pill"><span class="coin-icon" aria-hidden="true">♪</span><span id="coinsLabel">عملات</span><strong id="coinCount">0</strong></div><div class="score-pill"><span aria-hidden="true">🔑</span><strong id="chestCount">0/3</strong><span id="chestsLabel">صناديق</span></div></div>
+<div class="game-top"><div><span id="levelLabel" class="eyebrow"></span><h2 id="levelName"></h2><p class="difficulty-meta"><span id="difficultyLabel">مبتدئ</span><span id="difficultyRange" dir="auto"></span></p></div><div class="score-pill"><span class="coin-icon" aria-hidden="true">♪</span><span id="coinsLabel">عملات</span><strong id="coinCount">0</strong></div><div class="score-pill"><span aria-hidden="true">🔑</span><strong id="chestCount">0/3</strong><span id="chestsLabel">صناديق</span></div></div>
 <p id="walkHint" class="walk-hint">استخدموا مفاتيح الأسهم، أو اضغطوا على مربّع مجاور. أجيبوا عن أسئلة الصناديق جميعها لفتح البوابة.</p>
 <div id="board" class="board garden" role="group" tabindex="0" aria-label="خريطة المغامرة"></div>
 <div class="controls-row"><p id="status" class="status" aria-live="polite"></p><div id="dpad" class="dpad" dir="ltr" role="group" aria-label="Move"><button type="button" data-dx="0" data-dy="-1" class="up" aria-label="Up">↑</button><button type="button" data-dx="-1" data-dy="0" class="left" aria-label="Left">←</button><button type="button" data-dx="0" data-dy="1" class="down" aria-label="Down">↓</button><button type="button" data-dx="1" data-dy="0" class="right" aria-label="Right">→</button></div><button type="button" id="changeCharacter" class="subtle">إعادة البدء أو تغيير الشخصية</button><button type="button" id="feedbackSound" class="subtle" aria-pressed="true">🔊 أصوات اللعبة</button></div>
@@ -24,7 +24,7 @@
 <div class="guide"><span class="owl" aria-hidden="true"><i></i></span><div><span id="guideName" class="eyebrow">لحن، المرشد الموسيقي</span><h2 id="questionTitle">ما اسم النغمة (Note) الظاهرة؟</h2></div></div>
 <p id="questionHelp" class="question-help">تأمّلوا موضع النغمة على المدرّج الموسيقي (Staff)، ثم اختاروا إجابة واحدة.</p>
 <p id="clefLabel" class="clef-label">مفتاح صول (Treble Clef)</p>
-<div id="staff" class="staff" role="img"><span aria-hidden="true" class="clef">𝄞</span><div class="stafflines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div id="ledger" class="ledger" aria-hidden="true" hidden></div><div id="note" class="notehead" aria-hidden="true"><i></i></div></div>
+<div id="staff" class="staff" role="img" data-clef="treble"><span id="staffClef" aria-hidden="true" class="clef">𝄞</span><div class="stafflines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div id="ledger" class="ledger" aria-hidden="true" hidden></div><div id="note" class="notehead" aria-hidden="true"><i></i></div></div>
 <button type="button" id="hearNote" class="listen">♪ استمعوا إلى النغمة</button>
 <p id="audioStatus" class="audio-status" aria-live="polite"></p>
 <div class="answers" id="answers" role="group" aria-label="خيارات الإجابة الأربعة"></div>
@@ -35,5 +35,5 @@
 </section>
 </main>
 <footer>© Sally Gharzuzi · Sally Music Classes</footer>
-<script type="module" src="js/treasure.js?v=20270101-game-sfx-qa"></script>
+<script type="module" src="js/treasure.js?v=20270101-clefs-mixed"></script>
 </body></html>

@@ -237,3 +237,69 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom));color:#665460}
  .answer.wrong,.answer.correct::before,.tile.solved .chest-art::before{animation:none!important}
  /* Static open chest, check mark, answer colors and explanatory panel remain. */
 }
+
+/* Use the unmodified, bundled OFL Noto Music font for reliable clefs. */
+@font-face{font-family:"Sally Notation";src:url("../assets/fonts/NotoMusic-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+
+/* Expanded staff geometry. Coordinates match staffPosition():
+   E4 146px, F4 136px, G4 126px, A4 116px, B4 106px,
+   C5 96px, D5 86px, E5 76px, F5 66px. */
+.staff{
+ height:224px;min-height:224px;max-width:100%;
+ position:relative;direction:ltr;overflow:hidden;
+}
+.stafflines{top:66px;gap:19px;left:15px;right:15px}
+.stafflines i{display:block;height:1px;background:#352536}
+.clef{
+ position:absolute;top:35px;left:15px;
+ font-family:"Sally Notation","Noto Music","Bravura","Segoe UI Symbol",serif;
+ color:#352536;font-size:80px;line-height:143px;
+ font-weight:400;font-style:normal;
+ /* Noto Music ascent 1389 / descent 398 per em; baseline aligns to y146. */
+}
+/* Bass clef center between its dots is on the second staff line. */
+.staff[data-clef="bass"] .clef{top:27px}
+/* The ledger element holds one child per required line; all are tied to
+   the note's horizontal center, with vertical top set by the logic. */
+.ledger{
+ position:absolute;inset:0;width:auto;height:auto;
+ z-index:1;background:transparent;pointer-events:none;
+}
+.ledger > *{
+ position:absolute;display:block;left:calc(57% - 20px);
+ width:40px;height:2px;background:#423442;
+ transform:translateY(-50%);
+}
+.notehead{left:57%;z-index:2}
+@media(max-width:600px){
+ .staff{height:224px;min-height:224px;margin-top:8px}
+ .stafflines{left:12px;right:12px}
+ .clef{left:12px;font-size:80px}
+}
+
+/* Native clef selection is accessible on mobile and does not imitate game controls. */
+.clef-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:0 0 20px}
+.clef-picker label{font-size:.95rem;font-weight:800;color:var(--plum)}
+.clef-picker select{
+ width:100%;min-height:50px;max-width:100%;padding:10px 12px;
+ border:2px solid #dac7b9;border-radius:12px;background:#fffdf8;
+ font:inherit;font-weight:700;color:var(--plum);cursor:pointer;
+}
+.clef-picker select:focus-visible{outline:3px solid #126a83;outline-offset:3px}
+.difficulty-meta{
+ display:flex;align-items:baseline;gap:5px 8px;flex-wrap:wrap;
+ margin-block-start:5px;line-height:1.3;font-size:.86rem;color:#665460;
+}
+#difficultyLabel{
+ min-width:0;display:inline-block;font-weight:800;color:var(--plum);
+ border:1px solid #e2cbb3;background:#fff4db;border-radius:7px;padding:4px 8px;
+}
+#difficultyRange{font-weight:650;unicode-bidi:isolate;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .clef-picker{margin-bottom:16px}
+ .difficulty-meta{font-size:.82rem;margin-bottom:2px}
+}
+
+/* Mixed-clef mode: range text may describe two clefs, without overflowing. */
+#difficultyRange{min-width:0;max-width:100%}
+@media(max-width:340px){.clef-picker select{padding-inline:8px;font-size:.94rem}}

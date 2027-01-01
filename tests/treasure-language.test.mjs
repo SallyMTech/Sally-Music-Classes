@@ -13,7 +13,9 @@ test("all three languages expose the same complete UI, note names and feedback",
   assert.equal(keys(lang[k]),keys(lang.en));
   assert.equal(keys(lang[k].notes),"A,B,C,D,E,F,G");
   assert.equal(keys(lang[k].events),keys(lang.en.events));
-  assert.equal(lang[k].positions.length,12);
+  assert.equal(Object.keys(lang[k].positions).length,17);for(let i=-2;i<=14;i++)assert(lang[k].positions[i]);
+  assert.equal(lang[k].difficulties.length,3);assert.equal(lang[k].ranges.treble.length,3);assert.equal(lang[k].ranges.bass.length,3);assert.equal(lang[k].ranges.mixed.length,3);assert(lang[k].clefChoices.mixed);assert(lang[k].nextQuestion);assert(lang[k].questionProgress.includes("{part}"));
+  assert(lang[k].hint(lang[k].positions[0],"bass").includes("G2"));assert(lang[k].hint(lang[k].positions[0],"treble").includes("E4"));
   assert.equal(lang[k].levels.length,3);
   assert(lang[k].questionHelp.length>20);
   assert(lang[k].right(lang[k].notes.C,5,lang[k].positions[0]).includes(lang[k].positions[0]));
@@ -42,4 +44,14 @@ test("right movement control has a localized accessible direction, not a feedbac
  assert.equal(lang.ar.rightDirection,"يمين");assert.equal(lang.en.rightDirection,"Right");assert.equal(lang.he.rightDirection,"ימינה");
  assert(script.includes('["right",l.rightDirection]'));
  for(const k of ["ar","en","he"]) assert.equal(typeof lang[k].right,"function");
+});
+
+test("mixed UI uses each actual question clef for glyph, staff label, hint, feedback and multi-part continuation",()=>{
+ assert(html.includes('value="mixed"'));
+ assert(script.includes('staff.dataset.clef=q.clef'));
+ assert(script.includes('q.clef==="bass"?"𝄢":"𝄞"'));
+ assert(script.includes('l.hint(l.positions[q.pitch.step],q.clef)'));
+ assert(script.includes('q.part+1<q.total?l.nextQuestion:l.next'));
+ assert(script.includes('q.pitch.id+(state.clef==="mixed"'));
+ for(const k of ["ar","en","he"]){assert(lang[k].events.correctPart);assert(lang[k].events.chestPart);assert(lang[k].questionProgress.includes("{total}"));}
 });

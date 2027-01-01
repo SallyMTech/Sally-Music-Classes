@@ -98,12 +98,12 @@ test("only earned coins, new question chests and completed gates generate moveme
  state=answer(state,state.question.pitch.letter);state=continueAdventure(state);
  go(1,0,null);go(-1,0,null); // solved chest remains silent
  const gate={...state,x:5,y:4};assert.equal(movementEffect(gate,move(gate,1,0)),null);
- const ready={...gate,solved:["3,0","4,2","2,4"]};
+ const ready={...gate,solved:["3,0","6,0","5,2","2,2","0,2"]};
  const won=move(ready,1,0);assert.equal(won.phase,"stageWon");assert.equal(movementEffect(ready,won),"complete");
 });
 test("game event routing is synchronous and master toggle remains shared",()=>{
  const source=fs.readFileSync(new URL("../js/treasure.js",import.meta.url),"utf8");
- assert.match(source,/state=newAdventure\(character\);voice\.playEffect\("start"\)/);
+ assert.match(source,/state=newAdventure\(character,0,0,clefMode\);voice\.playEffect\("start"\)/);
  assert.match(source,/if\(next===previous\)return;state=next;\s*const effect=movementEffect\(previous,next\);if\(effect\)\{stopTone\(\);voice\.playEffect\(effect\);\}/);
  assert.match(source,/if\(state.stage!==previous.stage\)voice\.playEffect\("start"\)/);
  assert.match(source,/voice\.setLanguage\(lang\);voice\.setEnabled\(!voiceMuted\)/);
