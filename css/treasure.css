@@ -158,3 +158,82 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom));color:#665460}
 #feedbackSound{grid-column:2;justify-self:end;width:100%;max-width:100%;align-self:start}
 #feedbackSound[aria-pressed=false]{background:#f4eee8;color:#665460}
 @media(max-width:600px){#feedbackSound{grid-column:1/-1;width:100%;justify-self:stretch}}
+
+/* Melody Treasure visual feedback: calm, readable, reward-focused and CSS only. */
+.feedback:empty{min-height:0;margin:0}
+.feedback:not(:empty){
+ position:relative;margin:14px 0 12px;padding:12px 14px;
+ border:1px solid #d8c7ad;border-inline-start:4px solid #a97534;
+ border-radius:12px;background:#fff4de;color:#533b26;
+ line-height:1.62;overflow-wrap:anywhere;scroll-margin-block:14px;
+}
+.answer{position:relative}
+/* Keep an unsuccessful choice legible and gently distinguish it from active choices. */
+.answer.wrong{
+ background:#f8f3ea;color:#5e5348;border:2px dashed #a18e77;
+ box-shadow:none;text-decoration:none;opacity:1;
+}
+.answer.correct{
+ color:#164a33;background:#e6f4e9;border-color:#38825a;
+ box-shadow:0 0 0 2px #d1e9da;
+ padding-inline:23px;
+}
+/* Decorative, direction-aware check without duplicate text in the live region. */
+.answer.correct::after{
+ content:"";position:absolute;inset-inline-end:8px;inset-block-start:9px;
+ width:7px;height:12px;border:solid #1d6843;border-width:0 3px 3px 0;
+ transform:rotate(45deg);pointer-events:none;
+}
+.answer.correct::before{
+ content:"";position:absolute;inset:-5px;border:2px solid #b38a2b;
+ border-radius:17px;opacity:0;pointer-events:none;
+ background:radial-gradient(circle at 5% 12%,#d4aa31 0 2px,transparent 3px),
+  radial-gradient(circle at 96% 14%,#c6a242 0 2px,transparent 3px),
+  radial-gradient(circle at 7% 88%,#d4aa31 0 2px,transparent 3px),
+  radial-gradient(circle at 94% 85%,#c6a242 0 2px,transparent 3px);
+}
+/* The default panel above is retained for browsers without :has(). */
+@supports selector(.challenge:has(.answer.correct)){
+ .challenge:has(.answer.correct) .feedback:not(:empty){
+  background:#e8f5eb;color:#164a33;border-color:#a6cdb2;border-inline-start-color:#38825a;
+ }
+ .challenge:has(.answer.wrong):not(:has(.answer.correct)) .feedback:not(:empty){
+  background:#fff4de;color:#533b26;border-color:#e5c991;border-inline-start-color:#a97534;
+ }
+ .challenge:has(.answer.correct) .guide{
+  background:linear-gradient(135deg,#f5ecce,#e8f5eb);color:#35593d;
+  box-shadow:inset 0 0 0 1px #d0d9bf;
+ }
+}
+/* A solved chest is visibly open, not merely a dimmed chest. */
+.tile.solved .chest-art{
+ opacity:1;background:linear-gradient(180deg,#ffe1a1 0 19%,#ba8050 20% 100%);
+ box-shadow:inset 0 -6px 0 #795037,0 2px 0 #553523,0 3px 4px #3025372a;
+}
+.tile.solved .chest-art::before{
+ transform:translateY(-5px) rotate(-20deg);transform-origin:3% 100%;
+ background:linear-gradient(145deg,#edc17d,#b47745);
+}
+.tile.solved .chest-art::after{background:#ffe197}
+/* Single short movement after a response; never shake or flash the UI.
+   Since the board is re-rendered on every move, only animate a chest while its
+   corresponding question remains in the solved phase. */
+@keyframes treasure-soft-retry{from{box-shadow:inset 0 0 0 2px #cbbda7}to{box-shadow:none}}
+@keyframes treasure-reward{0%{opacity:0;transform:scale(.99)}30%{opacity:.65}100%{opacity:0;transform:scale(1.04)}}
+@keyframes treasure-open-lid{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-5px) rotate(-20deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .answer.wrong{animation:treasure-soft-retry .24s ease-out 1}
+ .answer.correct::before{animation:treasure-reward .52s ease-out 1}
+ @supports selector(.game-shell:has(.answer.correct)){
+  .game-shell:has(.challenge:not([hidden]) .answer.correct) .tile.solved.player .chest-art::before{animation:treasure-open-lid .35s ease-out 1}
+ }
+}
+@media(max-width:600px){
+ .feedback:not(:empty){padding:11px 12px;margin-block:12px;font-size:.94rem;line-height:1.55}
+ .answer.correct{padding-inline:17px}
+ .answer.correct::after{inset-inline-end:6px;inset-block-start:6px;width:6px;height:10px;border-width:0 2px 2px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .answer.wrong,.answer.correct::before,.tile.solved .chest-art::before{animation:none!important}
+ /* Static open chest, check mark, answer colors and explanatory panel remain. */
+}

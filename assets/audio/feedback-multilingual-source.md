@@ -1,0 +1,3 @@
+# Melody Treasure multilingual feedback
+
+Original fictional cartoon character voice: Arabic, English and Hebrew feedback phrases generated with the same previously authorized synthetic voice (OpenAI Sound). Arabic: «أحسنت!» / «حاول مجددًا». English: “Well done!” / “Try again!”. Hebrew: “כל הכבוד!” / “נסו שוב!”. The correct and retry UI effects are original generated sound effects, not samples from an existing game. Each effect and voice phrase is mixed into one local MP3 cue for reliable answer-click playback, including on mobile. No external runtime service, no paid API, no real-child recording. Timing/decoding checked; audible pronunciation/character consistency and actual-device playback still require human review.
