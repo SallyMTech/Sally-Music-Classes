@@ -36,3 +36,10 @@ test("initial Arabic markup matches the JS labels, and audio errors cannot repla
  assert(html.includes('id="audioStatus" class="audio-status" aria-live="polite"'));
  assert(script.includes('catch{text("audioStatus",t().soundError);}'));
 });
+
+
+test("right movement control has a localized accessible direction, not a feedback callback",()=>{
+ assert.equal(lang.ar.rightDirection,"يمين");assert.equal(lang.en.rightDirection,"Right");assert.equal(lang.he.rightDirection,"ימינה");
+ assert(script.includes('["right",l.rightDirection]'));
+ for(const k of ["ar","en","he"]) assert.equal(typeof lang[k].right,"function");
+});
