@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {createFeedbackVoice} from "../js/treasure-feedback.mjs";
+import {createFeedbackVoice,movementEffect} from "../js/treasure-feedback.mjs";
+import {newAdventure,move,answer,continueAdventure} from "../js/treasure-logic.mjs";
 function harness(){
  const clips=[];
  const voice=createFeedbackVoice({createAudio:src=>{
@@ -27,12 +28,12 @@ test("all languages and outcomes use their own premixed sound effect then spoken
    assert(!current.paused);assert(clips.filter(c=>c!==current).every(c=>c.paused));
   }
  }
- assert.equal(clips.length,6);voice.stop();assert(clips.every(c=>c.paused));
+ assert.equal(clips.length,10);voice.stop();assert(clips.every(c=>c.paused));
 });
 test("preparing clips never plays them and caching avoids extra media objects",()=>{
- const {clips,voice}=harness();voice.prepare();voice.prepare();assert.equal(clips.length,2);
+ const {clips,voice}=harness();voice.prepare();voice.prepare();assert.equal(clips.length,6);
  assert(clips.every(c=>c.plays===0));voice.play("correct");voice.play("retry");voice.play("retry");
- assert.equal(clips.length,2);assert.equal(clips[0].plays,1);assert.equal(clips[1].plays,2);
+ assert.equal(clips.length,6);assert.equal(clips[0].plays,1);assert.equal(clips[1].plays,2);
  assert(clips[0].paused);voice.stop();assert(clips[1].paused);
 });
 test("language switch, mute, and explicit stop cancel even a late playing event",()=>{
@@ -66,4 +67,45 @@ test("app plays only on accepted answers; all languages expose mute; stopping no
  assert.match(source,/function restart\(\)\{stopTone\(\);voice\.stop\(\)/);
  assert.match(source,/voice\.stop\(\);stopTone\(\);const generation=toneGeneration/);
  assert.match(source,/pagehide.*voice\.stop/);assert.match(source,/visibilitychange.*voice\.stop/);
+});
+
+test("the four gameplay effects use shared, localized-independent files and never overlap voice",()=>{
+ const {clips,voice}=harness();voice.prepare();
+ for(const kind of ["start","coin","chest","complete"]){
+  assert(voice.playEffect(kind));
+  const cue=clips.find(c=>c.src.endsWith("game-sfx-"+kind+".mp3"));
+  assert(cue&&!cue.paused);assert.equal(cue.plays,1);
+  assert(clips.filter(c=>c!==cue).every(c=>c.paused));
+ }
+ voice.setLanguage("he");assert(clips.every(c=>c.paused));voice.prepare();
+ assert.equal(clips.filter(c=>c.src.includes("/game-sfx-")).length,4);
+ voice.playEffect("chest");const chest=clips.find(c=>c.src.endsWith("game-sfx-chest.mp3"));
+ voice.play("correct");assert(chest.paused);
+ const spoken=clips.find(c=>c.src.endsWith("feedback-he-correct-mixed.mp3"));
+ assert(!spoken.paused);
+ voice.playEffect("coin");assert(spoken.paused);
+ voice.setEnabled(false);assert(clips.every(c=>c.paused));assert.equal(voice.playEffect("coin"),false);
+ assert.equal(voice.play("retry"),false);voice.setEnabled(true);
+ assert.equal(voice.playEffect("wall"),false);assert.equal(voice.playEffect("move"),false);
+});
+test("only earned coins, new question chests and completed gates generate movement effects",()=>{
+ let state=newAdventure("girl");
+ function go(dx,dy,expected){const next=move(state,dx,dy);assert.equal(movementEffect(state,next),expected);state=next;}
+ go(0,1,null); // blocked wall
+ go(1,0,"coin");go(-1,0,null);go(1,0,null); // collected coin cannot trigger again
+ go(1,0,"coin");go(1,0,"chest"); // new chest
+ go(1,0,null); // movement disabled on question
+ state=answer(state,state.question.pitch.letter);state=continueAdventure(state);
+ go(1,0,null);go(-1,0,null); // solved chest remains silent
+ const gate={...state,x:5,y:4};assert.equal(movementEffect(gate,move(gate,1,0)),null);
+ const ready={...gate,solved:["3,0","4,2","2,4"]};
+ const won=move(ready,1,0);assert.equal(won.phase,"stageWon");assert.equal(movementEffect(ready,won),"complete");
+});
+test("game event routing is synchronous and master toggle remains shared",()=>{
+ const source=fs.readFileSync(new URL("../js/treasure.js",import.meta.url),"utf8");
+ assert.match(source,/state=newAdventure\(character\);voice\.playEffect\("start"\)/);
+ assert.match(source,/if\(next===previous\)return;state=next;\s*const effect=movementEffect\(previous,next\);if\(effect\)\{stopTone\(\);voice\.playEffect\(effect\);\}/);
+ assert.match(source,/if\(state.stage!==previous.stage\)voice\.playEffect\("start"\)/);
+ assert.match(source,/voice\.setLanguage\(lang\);voice\.setEnabled\(!voiceMuted\)/);
+ assert(source.includes('feedbackSound:"أصوات اللعبة"'));assert(source.includes('feedbackSound:"Game sounds"'));assert(source.includes('feedbackSound:"צלילי המשחק"'));
 });
