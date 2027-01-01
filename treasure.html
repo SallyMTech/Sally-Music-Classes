@@ -4,7 +4,7 @@
 <title>Melody Treasure | Sally Music Classes</title>
 <meta name="description" content="An original note-reading adventure for children, with four-answer musical challenges and virtual coins.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/treasure.css">
+<link rel="stylesheet" href="css/treasure.css?v=20270101-mobile">
 </head><body>
 <header class="trail-top"><a id="backLink" href="games.html">← عالم سالي الموسيقي</a><a class="trail-brand" href="index.html">Sally Music Classes ♪</a><div class="languages" role="group" aria-label="اللغة / Language / שפה"><button type="button" data-language="ar" aria-pressed="true">عربي</button><button type="button" data-language="en" aria-pressed="false">EN</button><button type="button" data-language="he" aria-pressed="false">עברית</button></div></header>
 <main>
@@ -19,7 +19,7 @@
 <div class="game-top"><div><span id="levelLabel" class="eyebrow"></span><h2 id="levelName"></h2></div><div class="score-pill"><span class="coin-icon" aria-hidden="true">♪</span><span id="coinsLabel">عملات</span><strong id="coinCount">0</strong></div><div class="score-pill"><span aria-hidden="true">🔑</span><strong id="chestCount">0/3</strong><span id="chestsLabel">صناديق</span></div></div>
 <p id="walkHint" class="walk-hint">استخدموا مفاتيح الأسهم، أو اضغطوا على مربّع مجاور. أجيبوا عن أسئلة الصناديق جميعها لفتح البوابة.</p>
 <div id="board" class="board garden" role="group" tabindex="0" aria-label="خريطة المغامرة"></div>
-<div class="controls-row"><p id="status" class="status" aria-live="polite"></p><div id="dpad" class="dpad" dir="ltr" role="group" aria-label="Move"><button type="button" data-dx="0" data-dy="-1" class="up" aria-label="Up">↑</button><button type="button" data-dx="-1" data-dy="0" class="left" aria-label="Left">←</button><button type="button" data-dx="0" data-dy="1" class="down" aria-label="Down">↓</button><button type="button" data-dx="1" data-dy="0" class="right" aria-label="Right">→</button></div><button type="button" id="changeCharacter" class="subtle">إعادة البدء أو تغيير الشخصية</button></div>
+<div class="controls-row"><p id="status" class="status" aria-live="polite"></p><div id="dpad" class="dpad" dir="ltr" role="group" aria-label="Move"><button type="button" data-dx="0" data-dy="-1" class="up" aria-label="Up">↑</button><button type="button" data-dx="-1" data-dy="0" class="left" aria-label="Left">←</button><button type="button" data-dx="0" data-dy="1" class="down" aria-label="Down">↓</button><button type="button" data-dx="1" data-dy="0" class="right" aria-label="Right">→</button></div><button type="button" id="changeCharacter" class="subtle">إعادة البدء أو تغيير الشخصية</button><button type="button" id="feedbackSound" class="subtle" aria-pressed="true">🔊 صوت التشجيع</button></div>
 <section id="challenge" class="challenge" hidden aria-labelledby="questionTitle">
 <div class="guide"><span class="owl" aria-hidden="true"><i></i></span><div><span id="guideName" class="eyebrow">لحن، المرشد الموسيقي</span><h2 id="questionTitle">ما اسم النغمة (Note) الظاهرة؟</h2></div></div>
 <p id="questionHelp" class="question-help">تأمّلوا موضع النغمة على المدرّج الموسيقي (Staff)، ثم اختاروا إجابة واحدة.</p>
@@ -35,5 +35,5 @@
 </section>
 </main>
 <footer>© Sally Gharzuzi · Sally Music Classes</footer>
-<script type="module" src="js/treasure.js"></script>
+<script type="module" src="js/treasure.js?v=20270101-voice"></script>
 </body></html>
