@@ -114,8 +114,9 @@ test("harmony page: bilingual lessons, explanation before practice, games", () =
   assert.ok((html.match(/data-check="harmony-/g) || []).length >= 6);
   assert.ok((html.match(/data-play=/g) || []).length >= 10);
   assert.ok((html.match(/data-why-ar=/g) || []).length >= 10);
-  assert.match(html, /الشرح يبقى|الشرح ظاهر قبل التدريب/);
-  assert.match(html, /الإتقان الحقيقي أهم من العملات|الإتقان يُقاس بالفهم/);
+  // Sally (2027-01-01) deleted both intro sentences in all languages.
+  assert.doesNotMatch(html, /كيف تتحرك الأكوردات|الإتقان الحقيقي أهم من العملات|Real mastery matters more than coins|שליטה אמיתית חשובה יותר ממטבעות/);
+  assert.doesNotMatch(html, /تحت كل درس: ما الفكرة|الشرح ظاهر قبل التدريب ويبقى ظاهرًا بعده|Under every lesson: what, why and how|מתחת לכל שיעור: מה, למה ואיך/);
   // Coverage honesty + maqam/Bagrut distinctions.
   assert.doesNotMatch(html, /قيد الإعداد|status-planned/);
   assert.match(html, /لا يُختزل إلى سلالم غربية/);
