@@ -46,12 +46,13 @@ test("right movement control has a localized accessible direction, not a feedbac
  for(const k of ["ar","en","he"]) assert.equal(typeof lang[k].right,"function");
 });
 
-test("mixed UI uses each actual question clef for glyph, staff label, hint, feedback and multi-part continuation",()=>{
+test("mixed UI uses each actual question clef and shows five-question level progress",()=>{
  assert(html.includes('value="mixed"'));
  assert(script.includes('staff.dataset.clef=q.clef'));
  assert(script.includes('q.clef==="bass"?"𝄢":"𝄞"'));
  assert(script.includes('l.hint(l.positions[q.pitch.step],q.clef)'));
- assert(script.includes('q.part+1<q.total?l.nextQuestion:l.next'));
+ assert(script.includes('state.solved.length<q.totalQuestions?l.nextQuestion:l.next'));
+ assert(script.includes('q.number'));assert(script.includes('q.totalQuestions'));
  assert(script.includes('q.pitch.id+(state.clef==="mixed"'));
  for(const k of ["ar","en","he"]){assert(lang[k].events.correctPart);assert(lang[k].events.chestPart);assert(lang[k].questionProgress.includes("{total}"));}
 });
