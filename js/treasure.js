@@ -1,4 +1,4 @@
-import {levelsFor,CHEST_REWARD,chestCount,newAdventure,move,answer,continueAdventure,staffPosition,pitchFrequency,firstStageOfGame,STAGES_PER_GAME,GAME_COUNT} from "./treasure-logic.mjs?v=20270102-full-note-coverage";
+import {levelsFor,CHEST_REWARD,chestCount,newAdventure,move,answer,continueAdventure,staffPosition,pitchFrequency,firstStageOfGame,STAGES_PER_GAME,GAME_COUNT} from "./treasure-logic.mjs?v=20270102-coin-qa";
 import {createFeedbackVoice,movementEffect} from "./treasure-feedback.mjs?v=20270101-game-sfx";
 const $=id=>document.getElementById(id);
 const T={
