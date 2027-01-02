@@ -87,5 +87,6 @@ test('harmony intro: no false all-original claim, narration entry updated',()=>{
  assert.ok(h.includes('public-domain compositions'));
  assert.ok(h.includes('בנחלת הכלל'));
  const man=JSON.parse(read('assets/audio/narration-ar/manifest.json'));
- assert.equal(man['harmony.html'][0].n,726);
+ assert.equal(man['harmony.html'][0].n,548); // Sally deleted the hero lede 2027-01-01
+ assert.equal(man['harmony.html'][1].n,19305);
 });
