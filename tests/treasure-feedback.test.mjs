@@ -103,7 +103,7 @@ test("only earned coins, new question chests and completed gates generate moveme
 });
 test("game event routing is synchronous and master toggle remains shared",()=>{
  const source=fs.readFileSync(new URL("../js/treasure.js",import.meta.url),"utf8");
- assert.match(source,/state=newAdventure\(character,0,0,clefMode\);voice\.playEffect\("start"\)/);
+ assert.match(source,/state=newAdventure\(character,firstStageOfGame\(game\),0,clefMode\);voice\.playEffect\("start"\)/);
  assert.match(source,/if\(next===previous\)return;state=next;\s*const effect=movementEffect\(previous,next\);if\(effect\)\{stopTone\(\);voice\.playEffect\(effect\);\}/);
  assert.match(source,/if\(state.stage!==previous.stage\)voice\.playEffect\("start"\)/);
  assert.match(source,/voice\.setLanguage\(lang\);voice\.setEnabled\(!voiceMuted\)/);

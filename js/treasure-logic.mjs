@@ -32,7 +32,8 @@ function corridor(count,variant=0){
   const k=Math.floor((i+(variant?.75:.25))*slots.length/count);
   const [x,y]=slots[k];grid[y][x]="T";
  }
- for(let i=0;i<slots.length;i++){const [x,y]=slots[i];if(grid[y][x]==="."&&i%2===variant)grid[y][x]="o";}
+ let freeIndex=0;
+ for(const [x,y] of slots)if(grid[y][x]==="."&&(freeIndex++%2===variant))grid[y][x]="o";
  return grid.map(row=>row.join(""));
 }
 export const QUESTIONS_PER_LEVEL=5;
