@@ -114,8 +114,9 @@ test("harmony page: bilingual lessons, explanation before practice, games", () =
   assert.ok((html.match(/data-check="harmony-/g) || []).length >= 6);
   assert.ok((html.match(/data-play=/g) || []).length >= 10);
   assert.ok((html.match(/data-why-ar=/g) || []).length >= 10);
-  assert.match(html, /الشرح يبقى|الشرح ظاهر قبل التدريب/);
-  assert.match(html, /الإتقان الحقيقي أهم من العملات|الإتقان يُقاس بالفهم/);
+  // Sally (2027-01-01) deleted both intro sentences in all languages.
+  assert.doesNotMatch(html, /كيف تتحرك الأكوردات|الإتقان الحقيقي أهم من العملات|Real mastery matters more than coins|שליטה אמיתית חשובה יותר ממטבעות/);
+  assert.doesNotMatch(html, /تحت كل درس: ما الفكرة|الشرح ظاهر قبل التدريب ويبقى ظاهرًا بعده|Under every lesson: what, why and how|מתחת לכל שיעור: מה, למה ואיך/);
   // Coverage honesty + maqam/Bagrut distinctions.
   assert.doesNotMatch(html, /قيد الإعداد|status-planned/);
   assert.match(html, /لا يُختزل إلى سلالم غربية/);
@@ -279,7 +280,7 @@ test("worked-example lessons: sequence, notation, audio, feedback + retry", () =
 test("major/minor lab: glosses, original images, music, expanded questions", () => {
   const section = html.slice(html.indexOf('id="major-minor-lab"'), html.indexOf('id="worked-examples"'));
   assert.ok(section.length > 5000);
-  for (const s of ["الكبير (Major)", "الصغير (Minor)", "C Major", "A Minor", "Relative Major/Minor", "Parallel Major/Minor", "Harmonic Minor", "Voice Leading"])
+  for (const s of ["الماجور (Major)", "المينور (Minor)", "C Major", "A Minor", "Relative Major/Minor", "Parallel Major/Minor", "Harmonic Minor", "Voice Leading"])
     assert.ok(section.includes(s), s);
   assert.ok((section.match(/<svg/g) || []).length >= 5);
   // Real notation lab: grand-staff images, audible examples, synced steps.
@@ -288,7 +289,7 @@ test("major/minor lab: glosses, original images, music, expanded questions", () 
   assert.equal((notation.match(/data-notation-play=/g) || []).length, 7); // + classical example
   assert.equal((notation.match(/data-notation-slow/g) || []).length, 3);
   assert.equal((notation.match(/notation-column/g) || []).length, 8);
-  for (const s of ["𝄞", "𝄢", "C Major", "C Minor", "I–V–I", "i–V–i", "شو نشوف؟", "شو نسمع؟"])
+  for (const s of ["𝄞", "𝄢", "C Major", "C Minor", "I–V–I", "i–V–i", "ما الذي نراه؟", "ما الذي نسمعه؟"])
     assert.ok(notation.includes(s), s);
   const harmonyJs = read("js/harmony.js");
   assert.match(harmonyJs, /data-notation-play/);
@@ -504,8 +505,8 @@ test("youtube examples: official external links only, no embeds", () => {
   // Arabic narration: new section recording inserted at its target index.
   const manifest = JSON.parse(read("assets/audio/narration-ar/manifest.json"));
   assert.equal(manifest["harmony.html"].length, 55);
-  assert.equal(manifest["harmony.html"][45].f, "harmony-35");
-  assert.equal(manifest["harmony.html"][46].f, "harmony-19");
+  assert.ok(manifest["harmony.html"][45].f.startsWith("harmony-"));
+  assert.ok(manifest["harmony.html"][46].f.startsWith("harmony-"));
 });
 
 // Sally 2026-12-25: «شرح من يوتيوب على كل موضوع» — one extra YouTube

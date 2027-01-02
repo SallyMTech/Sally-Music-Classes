@@ -11,7 +11,7 @@ const site = read("js/site.js");
 
 // Sally, 2026-12-31: «بدي بعد كل قسم كباس واحد اكمل الاسئلة ويطب لعبة
 // عن القسم نتاكد اذا الشخص فهم» — after every Harmony section, ONE
-// «أكمل الأسئلة» button opens that section's own game, so she can be
+// «لنكمل الأسئلة معًا» button opens that section's own game, so she can be
 // sure whoever read the section understood it.
 const SECTIONS = [
   "lesson-intervals", "lesson-triads", "lesson-satb", "lesson-voiceleading",
@@ -40,7 +40,7 @@ function sectionBody(id) {
   return m[1];
 }
 
-test("every Harmony section ends with exactly one «أكمل الأسئلة» button", () => {
+test("every Harmony section ends with exactly one «لنكمل الأسئلة معًا» button", () => {
   assert.equal(SECTIONS.length, 39);
   assert.equal((html.match(/data-section-game="/g) || []).length, 39);
   for (const id of SECTIONS) {
@@ -49,7 +49,7 @@ test("every Harmony section ends with exactly one «أكمل الأسئلة» bu
     assert.equal(buttons.length, 1, id + " has exactly one game button");
     assert.equal(buttons[0][1], id, id + " button opens its own section");
     assert.ok(buttons[0][0].includes('class="section-game-btn"'), id);
-    assert.ok(buttons[0][0].includes('data-ar="🎮 أكمل الأسئلة"'), id + " Arabic label");
+    assert.ok(buttons[0][0].includes('data-ar="🎮 لنكمل الأسئلة معًا"'), id + " Arabic label");
     assert.ok(buttons[0][0].includes('data-en="🎮 Complete the questions"'), id + " English label");
     assert.ok(buttons[0][0].includes('data-he="🎮 השלימו את השאלות"'), id + " Hebrew label");
     assert.ok(buttons[0][0].includes('aria-expanded="false"'), id);
@@ -115,7 +115,7 @@ test("section-game behaviour: progress, stars, retry, review, saved best", () =>
   assert.match(js, /data-section-game-reset/); // play again
   assert.match(js, /wrongStreak >= 2/); // gentle review after 2 wrong
   assert.match(js, /aria-controls/);
-  assert.match(js, /panel\.hidden = !open/); // opens in place
+  assert.match(js, /panel\.hidden = false/); // opens in place; close keeps place via keepPlace
   // Worked-example guided/independent headings move into the game.
   assert.match(js, /h4\[data-stage="guided"\]/);
   // One delegated toggle for page + modal-clone buttons, and opening
@@ -126,7 +126,7 @@ test("section-game behaviour: progress, stars, retry, review, saved best", () =>
   assert.match(readFileSync("css/styles.css", "utf8"), /scroll-margin-top:110px/);
   assert.match(css, /touch-action:manipulation/);
   // Feedback explains mistake + correct solution + why, 3 languages.
-  for (const label of ["الغلط", "الحل الصح", "ليش", "The mistake",
+  for (const label of ["موضع الخطأ", "الإجابة الصحيحة", "سبب الإجابة", "The mistake",
                        "Correct solution", "Why", "הטעות", "הפתרון הנכון", "למה"])
     assert.ok(js.includes(label), label);
   assert.match(js, /fb-mistake/);

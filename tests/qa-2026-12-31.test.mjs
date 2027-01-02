@@ -25,7 +25,7 @@ test('QA 2026-12-31: registration survives service-library failure', () => {
   assert.match(admin, /import\("\.\/supabase-client\.js"\)/);
   // Approval-before-Bit and honest approved-without-button state.
   assert.match(booking, /canShowBit\(st\)/);
-  assert.match(booking, /زر Bit مش جاهز هسا/);
+  assert.match(booking, /زر Bit ليس جاهزًا بعد/);
   assert.match(booking, /checkStatus\._key/);
 });
 
@@ -38,8 +38,8 @@ test('QA 2026-12-31: exact Arabic narration everywhere', () => {
 
 test('QA 2026-12-31: service worker never stores private links or stale code', () => {
   const sw = read('sw.js');
-  assert.match(sw, /sally-music-v11/);
-  assert.ok(sw.includes("lang|v")); assert.ok(sw.includes("private status links: never stored"));
+  assert.match(sw, /sally-music-v15/);
+  assert.ok(sw.includes("searchParams.keys()")); assert.ok(sw.includes("Private status links: never stored"));
   assert.match(sw, /narration-ar\\\/manifest\\\.json/);
   assert.ok(!sw.includes('ignoreSearch'));
 });

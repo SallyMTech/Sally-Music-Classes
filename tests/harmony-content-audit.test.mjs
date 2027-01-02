@@ -103,5 +103,5 @@ test("Harmony Arabic narration must match the current text before playing", () =
   assert.equal(select(entries, "mismatch", 10, 0, false).f, "old-audio");
   assert.ok(listener.includes("var exactOnly = true;")); // exact on every page since 2026-12-31
   assert.ok(listener.includes('throw new Error("narration-needs-update")'));
-  assert.ok(listener.includes("التسجيل الصوتي لهذا الجزء قيد التحديث."));
+  assert.ok(listener.includes("التسجيل الصوتي لهذا الجزء قيد التحديث،"));
 });

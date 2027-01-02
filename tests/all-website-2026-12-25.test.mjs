@@ -14,7 +14,7 @@ test("drawer search: trilingual, keyboard accessible, admin excluded", () => {
   assert.match(s, /aria-activedescendant/);
   assert.match(s, /ArrowDown/); assert.match(s, /ArrowUp/);
   assert.match(s, /"Enter"/); assert.match(s, /"Escape"/);
-  assert.match(s, /ابحثوا في الموقع/);
+  assert.match(s, /البحث في الموقع/);
   assert.match(s, /Search the site/);
   assert.match(s, /חיפוש באתר/);
   // Admin never appears as a search result.

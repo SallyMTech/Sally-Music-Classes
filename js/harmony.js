@@ -667,7 +667,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     "lesson-chromatic-large","lesson-keyboard-reduction","youtube-examples"];
   var SG = {
     title:{ar:"🎮 Games of Harmony and Music Theory: هل فهمتم؟",en:"🎮 Games of Harmony and Music Theory: did you understand?",he:"🎮 Games of Harmony and Music Theory: הבנתם?"},
-    intro:{ar:"خمسة أسئلة عن هذا القسم فقط، من الأسهل إلى الأصعب. إذا أخطأتم يظهر الغلط والحل الصح وليش، ويمكنكم المحاولة مجددًا بدون عقاب.",
+    intro:{ar:"خمسة أسئلة لطيفة عن هذا القسم فقط، من الأسهل إلى الأصعب. بعد كل محاولة يظهر شرح موضع الخطأ والإجابة الصحيحة وسببها، ويمكنكم إعادة المحاولة بكل راحة ودون فقدان النقاط.",
       en:"Five questions about this section only, easiest to hardest. A mistake shows the mistake, the correct solution and why, and you can retry with no penalty.",
       he:"חמש שאלות על החלק הזה בלבד, מהקל לקשה. טעות מציגה את הטעות, הפתרון הנכון ולמה, ואפשר לנסות שוב בלי עונש."},
     levels:[{ar:"السؤال 1 · تسخين",en:"Question 1 · Warm-up",he:"שאלה 1 · חימום"},
@@ -678,8 +678,9 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     progress:{ar:"أُجيب صحيحًا",en:"answered correctly",he:"נענו נכון"},
     firstTry:{ar:"من أول محاولة",en:"first try",he:"בניסיון ראשון"},
     best:{ar:"أفضل نتيجة محفوظة",en:"saved best",he:"התוצאה הטובה ביותר"},
-    reset:{ar:"العبوا من جديد",en:"Play again",he:"שחקו שוב"},
-    review:{ar:"راجعوا شرح القسم فوق بهدوء، ثم جرّبوا مجددًا — الغلط يعلّم، لا يعاقب.",
+    reset:{ar:"البدء من جديد",en:"Play again",he:"שחקו שוב"},
+    next:{ar:"القسم التالي",en:"Next section",he:"החלק הבא"},
+    review:{ar:"يمكنكم مراجعة شرح القسم في الأعلى بهدوء، ثم المحاولة من جديد. فكل خطأ خطوة جميلة نحو الفهم.",
       en:"Review the section explanation above gently, then try again — mistakes teach, never punish.",
       he:"חזרו להסבר החלק למעלה בנחת ונסו שוב — טעויות מלמדות, לא מענישות."},
     done3:{ar:"ممتاز! فهمتم هذا القسم من أول محاولة. ⭐⭐⭐",
@@ -688,10 +689,10 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     done2:{ar:"أحسنتم! فهمتم الفكرة، ومراجعة سريعة للسؤال الذي أخطأتم فيه تثبّتها. ⭐⭐",
       en:"Well done! You understood the idea; a quick review of the missed question will fix it. ⭐⭐",
       he:"כל הכבוד! הבנתם את הרעיון; חזרה קצרה על השאלה שפספסתם תחזק אותו. ⭐⭐"},
-    done1:{ar:"وصلتم للنهاية. راجعوا الشرح فوق والعبوا مجددًا لترفعوا النجوم. ⭐",
+    done1:{ar:"وصلتم إلى النهاية، أحسنتم! يمكنكم مراجعة الشرح في الأعلى واللعب من جديد لرفع النجوم. ⭐",
       en:"You reached the end. Review the explanation above and play again to raise your stars. ⭐",
       he:"הגעתם לסוף. חזרו להסבר למעלה ושחקו שוב כדי להעלות את הכוכבים. ⭐"},
-    done0:{ar:"هذه بداية فقط. راجعوا شرح القسم خطوة بخطوة ثم العبوا مجددًا.",
+    done0:{ar:"هذه بداية جميلة. يمكنكم مراجعة شرح القسم خطوة بخطوة، ثم المحاولة من جديد بكل راحة.",
       en:"This is only a start. Review the section step by step, then play again.",
       he:"זו רק התחלה. חזרו על הסבר החלק צעד אחר צעד ושחקו שוב."}
   };
@@ -711,6 +712,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   }
   function updateSectionGame(panel) {
     if (!panel) return;
+    panel.setAttribute("aria-label", SG.title[lang()]);
     var qs = Array.from(panel.querySelectorAll(":scope > .harmony-q"));
     var correct = qs.filter(function (q) { return q.dataset.answeredRight === "1"; }).length;
     var firstTry = qs.filter(function (q) { return q.dataset.firstRight === "1"; }).length;
@@ -735,6 +737,19 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     if (summary) {
       var reset = summary.querySelector("[data-section-game-reset]");
       if (reset) reset.textContent = SG.reset[lang()];
+      var nextLink = summary.querySelector(".section-game-next");
+      if (nextLink) {
+        var idx = SECTION_GAME_IDS.indexOf(panel.dataset.sectionGame);
+        var nextId = idx >= 0 ? SECTION_GAME_IDS[idx + 1] : null;
+        var nextEl = nextId && document.getElementById(nextId);
+        var nextHead = nextEl && nextEl.querySelector("h2, h3");
+        if (nextEl && correct === qs.length && qs.length) {
+          nextLink.href = "#" + nextId;
+          nextLink.textContent = SG.next[lang()] +
+            (nextHead ? ": " + nextHead.textContent.trim() : "") + " ←";
+          nextLink.classList.remove("hidden");
+        } else nextLink.classList.add("hidden");
+      }
       var text = summary.querySelector(".section-game-summary-text");
       if (correct === qs.length && qs.length) {
         text.textContent = firstTry >= qs.length ? SG.done3[lang()]
@@ -787,7 +802,8 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     summary.className = "section-game-ui section-game-summary hidden";
     summary.setAttribute("aria-live", "polite");
     summary.innerHTML = '<p class="section-game-summary-text"></p>' +
-      '<button type="button" class="btn btn-ghost" data-section-game-reset></button>';
+      '<button type="button" class="btn btn-ghost" data-section-game-reset></button> ' +
+      '<a class="btn btn-ghost section-game-next hidden" href="#"></a>';
     panel.append(summary);
     var btn = section.querySelector('button.section-game-btn[data-section-game="' + id + '"]');
     if (btn) {
@@ -804,8 +820,16 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
       panel = document.getElementById(openBtn.getAttribute("aria-controls"));
     if (!panel) return;
     var open = panel.hidden;
-    panel.hidden = !open;
-    openBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) {
+      // Closing collapses the panel above this button; pin the
+      // button's place so the student does not lose their spot.
+      keepPlace(openBtn, function () { panel.hidden = true; });
+      openBtn.setAttribute("aria-expanded", "false");
+      focusNoScroll(openBtn);
+      return;
+    }
+    panel.hidden = false;
+    openBtn.setAttribute("aria-expanded", "true");
     if (open) {
       updateSectionGame(panel);
       // The panel lives where the questions were, far above this
@@ -856,7 +880,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
   // Practice: each .harmony-q has choice buttons; feedback explains why in
   // the current language. A wrong answer is marked without revealing the
   // correct choice, and a retry button resets the question — no penalty.
-  var RETRY = { ar: "حاولوا مجددًا", en: "Try again", he: "נסו שוב" };
+  var RETRY = { ar: "المحاولة من جديد", en: "Try again", he: "נסו שוב" };
   document.querySelectorAll(".harmony-q").forEach(function (q) {
     // Shuffle choice order so the correct answer is not predictably
     // first (45/78 were authored first); data-choice travels with
@@ -878,6 +902,43 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     retry.textContent = RETRY[lang()];
     q.append(retry);
   });
+  // Full explained feedback (mistake / correct / why), re-rendered in
+  // the new language on a switch so nothing is lost or left stale.
+  function renderFeedback(q) {
+    var fb = q.querySelector(".harmony-feedback");
+    if (!fb || q.dataset.answeredChoice == null) return;
+    var answer = Number(q.getAttribute("data-answer"));
+    var right = q.dataset.answeredRight === "1";
+    var FB = {
+      ar: { ok: "إجابة صحيحة ✅", mistake: "موضع الخطأ", correct: "الإجابة الصحيحة", why: "سبب الإجابة" },
+      en: { ok: "Correct ✅", mistake: "The mistake", correct: "Correct solution", why: "Why" },
+      he: { ok: "נכון ✅", mistake: "הטעות", correct: "הפתרון הנכון", why: "למה" }
+    }[lang()];
+    var esc = function (t) {
+      return String(t || "").replace(/[&<>"]/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+      });
+    };
+    var choiceText = function (b) {
+      return b ? (b.getAttribute("data-" + lang()) || b.textContent.trim()) : "";
+    };
+    var btns = Array.from(q.querySelectorAll("[data-choice]"));
+    var chosen = btns.find(function (b) {
+      return b.getAttribute("data-choice") === q.dataset.answeredChoice; });
+    var correctBtn = btns.find(function (b) {
+      return Number(b.getAttribute("data-choice")) === answer; });
+    var whyText = fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar");
+    fb.innerHTML =
+      (right
+        ? '<span class="fb-line fb-ok"><strong>' + esc(FB.ok) + "</strong></span>"
+        : '<span class="fb-line fb-mistake"><strong>' + esc(FB.mistake) + ":</strong> " +
+          esc(choiceText(chosen)) + "</span>") +
+      '<span class="fb-line fb-correct"><strong>' + esc(FB.correct) + ":</strong> " +
+      esc(choiceText(correctBtn)) + "</span>" +
+      '<span class="fb-line fb-why"><strong>' + esc(FB.why) + ":</strong> " +
+      esc(whyText) + "</span>";
+    fb.classList.remove("hidden");
+  }
   document.addEventListener("click", function (e) {
     var retryBtn = e.target.closest("[data-retry]");
     if (retryBtn) {
@@ -924,31 +985,7 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
         b.classList.add("choice-right");
       else if (!right && b === btn) b.classList.add("choice-wrong");
     });
-    var FB = {
-      ar: { ok: "صحيح ✅", mistake: "الغلط", correct: "الحل الصح", why: "ليش" },
-      en: { ok: "Correct ✅", mistake: "The mistake", correct: "Correct solution", why: "Why" },
-      he: { ok: "נכון ✅", mistake: "הטעות", correct: "הפתרון הנכון", why: "למה" }
-    }[lang()];
-    var esc = function (t) {
-      return String(t || "").replace(/[&<>"]/g, function (c) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-      });
-    };
-    var choiceText = function (b) {
-      return b ? (b.getAttribute("data-" + lang()) || b.textContent.trim()) : "";
-    };
-    var correctBtn = Array.from(q.querySelectorAll("[data-choice]"))
-      .find(function (b) { return Number(b.getAttribute("data-choice")) === answer; });
-    var whyText = fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar");
-    fb.innerHTML =
-      (right
-        ? '<span class="fb-line fb-ok"><strong>' + esc(FB.ok) + "</strong></span>"
-        : '<span class="fb-line fb-mistake"><strong>' + esc(FB.mistake) + ":</strong> " +
-          esc(choiceText(btn)) + "</span>") +
-      '<span class="fb-line fb-correct"><strong>' + esc(FB.correct) + ":</strong> " +
-      esc(choiceText(correctBtn)) + "</span>" +
-      '<span class="fb-line fb-why"><strong>' + esc(FB.why) + ":</strong> " +
-      esc(whyText) + "</span>";
+    renderFeedback(q);
     fb.classList.remove("hidden");
     var retry = q.querySelector("[data-retry]");
     if (retry) retry.classList.remove("hidden");
@@ -962,20 +999,15 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     setTimeout(function () { fixPlace(); revealIfNeeded(retry && !retry.classList.contains("hidden") ? retry : fb); }, 80);
   });
 
-  // Visible feedback follows a language switch instead of staying stale.
+  // Visible feedback follows a language switch, keeping the full
+  // mistake / correct solution / why explanation in the new language.
   document.addEventListener("sally-lang", function () {
     document.querySelectorAll(".section-game").forEach(updateSectionGame);
     document.querySelectorAll(".harmony-q").forEach(function (q) {
       if (q.dataset.answeredChoice == null) return;
       var fb = q.querySelector(".harmony-feedback");
       if (!fb || fb.classList.contains("hidden")) return;
-      var right = q.dataset.answeredRight === "1";
-      fb.textContent = (right
-        ? (lang() === "he" ? "נכון. " : lang() === "en" ? "Correct. " : "صحيح. ")
-        : (lang() === "he" ? "לא בדיוק — הנה ההסבר, ואז נסו שוב. "
-           : lang() === "en" ? "Not quite — here is why, then try again. "
-           : "ليس تمامًا — إليكم السبب، ثم حاولوا مجددًا. "))
-        + (fb.getAttribute("data-why-" + lang()) || fb.getAttribute("data-why-ar"));
+      renderFeedback(q);
     });
   });
   // Click a lesson/game title: explanation opens immediately in a modal,
@@ -1067,12 +1099,12 @@ import { HARMONY_LEVELS, emptyHarmonyProgress, applyHarmonyAnswer, nextHarmonyQu
     var L = function () { return ["en","he"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar"; };
     var T = {
       level: { ar: "المستوى", en: "Level", he: "רמה" },
-      hear: { ar: "اسمعوا", en: "Hear it", he: "האזינו" },
+      hear: { ar: "استمعوا إلى المثال", en: "Hear it", he: "האזינו" },
       next: { ar: "السؤال التالي ←", en: "Next question →", he: "השאלה הבאה ←" },
       correct: { ar: "صحيح! ", en: "Correct! ", he: "נכון! " },
-      wrong: { ar: "ليس تمامًا — إليكم غلطكم بالضبط. ", en: "Not quite — here is exactly your mistake. ", he: "לא בדיוק — הנה הטעות המדויקת. " },
+      wrong: { ar: "محاولة جميلة، وليست الإجابة تمامًا. إليكم موضع الخطأ بالضبط. ", en: "Not quite — here is exactly your mistake. ", he: "לא בדיוק — הנה הטעות המדויקת. " },
       up: { ar: "🎉 صعدتم مستوى! الصعوبة ترتفع بالتدريج.", en: "🎉 Level up! Difficulty rises gradually.", he: "🎉 עליתם רמה! הקושי עולה בהדרגה." },
-      down: { ar: "نرجع مستوى للمراجعة بهدوء — الغلط يعلّم، لا يعاقب.", en: "Stepping back one level for gentle review — mistakes teach, never punish.", he: "חוזרים רמה אחת לחזרה רגועה — טעויות מלמדות, לא מענישות." },
+      down: { ar: "نعود مستوى واحدًا للمراجعة بهدوء، فكل خطأ خطوة نحو الفهم.", en: "Stepping back one level for gentle review — mistakes teach, never punish.", he: "חוזרים רמה אחת לחזרה רגועה — טעויות מלמדות, לא מענישות." },
       score: { ar: "نقاط", en: "XP", he: "נקודות" },
     };
     function save() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }

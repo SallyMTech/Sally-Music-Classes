@@ -9,7 +9,7 @@
 (function () {
   var SRC = "assets/audio/bach-prelude.mp3.b64";
   var CREDIT = {
-    ar: "يوهان سيباستيان باخ — مقدمة في دو الكبير (C Major)، BWV 846 · عزف كيميكو إيشيزاكا · تسجيل حقيقي، CC0",
+    ar: "يوهان سيباستيان باخ — مقدمة في دو ماجور (C Major)، BWV 846 · عزف كيميكو إيشيزاكا · تسجيل حقيقي، CC0",
     en: "J.S. Bach — Prelude in C major, BWV 846 · performed by Kimiko Ishizaka · real recording, CC0",
     he: "יוהאן סבסטיאן באך — פרלוד בדו מז׳ור (C Major), BWV 846 · בביצוע קימיקו אישיזקה · הקלטה אמיתית, CC0"
   };
@@ -57,7 +57,7 @@
       : (L === "he" ? "▶ ניגון" : L === "en" ? "▶ Play" : "▶ تشغيل");
     btn.setAttribute("aria-label", playing
       ? (L === "he" ? "⏸ השהיית מוזיקת הרקע" : L === "en" ? "⏸ Pause background music" : "⏸ إيقاف الموسيقى الخلفية")
-      : (L === "he" ? "🎼 מוזיקה קלאסית ברקע — פסנתר — באך תחילה, יתחיל במגע הראשון" : L === "en" ? "🎼 Classical piano in the background — Bach first, starts on first tap" : "🎼 بيانو كلاسيكي في الخلفية — باخ أولًا، بيبدأ عند أول لمسة"));
+      : (L === "he" ? "🎼 מוזיקה קלאסית ברקע — פסנתר — באך תחילה, יתחיל במגע הראשון" : L === "en" ? "🎼 Classical piano in the background — Bach first, starts on first tap" : "🎼 موسيقى بيانو (Piano) كلاسيكية في الخلفية — نبدأ بباخ، وتبدأ عند أول لمسة"));
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
     muteBtn.textContent = muted
       ? (L === "he" ? "🔊 ביטול השתקה" : L === "en" ? "🔊 Unmute" : "🔊 إلغاء الكتم")

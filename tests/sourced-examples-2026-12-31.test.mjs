@@ -10,5 +10,5 @@ test("39 section examples name composer and piece, professional explanation, no 
 test("map circle fixed bottom-right in every language, music bottom-left, map image only",()=>{
  assert.match(css,/\.harmony-map-btn\{position:fixed;top:auto;left:auto;transform:none;\s*right:max\(\.85rem,env\(safe-area-inset-right,0px\)\);\s*bottom:calc\(\.85rem \+ env\(safe-area-inset-bottom/);
  assert.match(css,/body\.harmony-page \.bg-music\{[\s\S]*left:max\(1rem,env\(safe-area-inset-left,0px\)\);right:auto/);
- assert.match(html,/class="harmony-map-btn"[^>]*aria-label="[^"]+"[^>]*><span aria-hidden="true">🗺️<\/span><\/button>/);
+ assert.match(html,/class="harmony-map-btn"[^>]*aria-label="[^"]+"[^>]*><svg class="harmony-map-icon" aria-hidden="true"/);
 });

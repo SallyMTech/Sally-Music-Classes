@@ -40,7 +40,7 @@
     resume: function () {}, speak: function () {}
   };
   var LABELS = {
-    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو هادئ", preparing: "لحظة… عم نجهّز الصوت", noVoice: "تعذّر تحميل الصوت، جرّبوا مرة تانية" },
+    ar: { listen: "استمع", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", speed: "السرعة", piano: "بيانو هادئ", preparing: "لحظة من فضلكم… نجهّز الصوت", noVoice: "تعذّر تحميل الصوت حاليًا. يرجى المحاولة مرة أخرى" },
     en: { listen: "Listen", pause: "Pause", resume: "Resume", stop: "Stop", speed: "Speed", piano: "Soft piano", preparing: "One moment… preparing the voice", noVoice: "A female voice is not available on this device for this section yet" },
     he: { listen: "האזנה", pause: "השהיה", resume: "המשך", stop: "עצירה", speed: "מהירות", piano: "פסנתר רך", preparing: "רגע… מכינים את הקול", noVoice: "קול נשי אינו זמין במכשיר זה לחלק זה עדיין" }
   };
@@ -62,7 +62,7 @@
   function collectText(node, parts) {
     if (node.nodeType === 3) { parts.push(node.nodeValue); return; }
     if (node.nodeType !== 1) return;
-    var tag = node.tagName;
+    var tag = (node.tagName || "").toUpperCase(); // SVG tagName is lowercase in browsers
     if (SKIP_TAGS[tag]) return;
     if (node.classList && (node.classList.contains("listen-bar") ||
         node.classList.contains("continue-hub") ||
@@ -74,7 +74,9 @@
         // status change after load, so including them would make the
         // exact-text recording stale (or read a question not shown).
         node.classList.contains("harmony-feedback") ||
-        node.classList.contains("notation-status"))) return;
+        node.classList.contains("notation-status") ||
+        node.classList.contains("example-notation-wrap") ||
+        node.classList.contains("notation-figure"))) return;
     // Dynamic registration state (chosen month, live slots, status,
     // form messages, opened agreement) is not the section's written
     // text; excluding it keeps the exact recording exact.
@@ -146,6 +148,10 @@
     // incl. Arabic-script names as some devices report them localized.
     "maryam", "amal", "iman", "farah", "asmaa", "hana", "noorah",
     "amany", "aysha", "ghizlane", "abrar", "layan", "loubna", "zeena",
+    // Chrome's default English voice is female but carries no woman's
+    // name; without this exact known name English narration refused
+    // on ordinary Chrome. Unnamed voices of unknown gender stay out.
+    "google us english",
     "ليلى", "مريم", "أميرة", "سلمى", "هدى", "رانيا", "فاطمة", "زينة",
     "عائشة", "نورة", "أمل", "إيمان", "فرح", "أسماء"
   ];
@@ -366,7 +372,10 @@
     // Chunking only splits the exact text; it never drops or adds words.
     // Arabic chunks are shorter: long Arabic utterances stall on iOS.
     var MAX = lang() === "ar" ? 140 : 220;
-    var parts = text.match(/[^.!?؟۔\n]+[.!?؟۔]?/g) || [text];
+    // Protect decimal points (450.5, 1.2×) so a number is never read
+    // as two sentences; restored in every chunk below.
+    var guarded = text.replace(/(\d)\.(\d)/g, "$1\u0001$2");
+    var parts = guarded.match(/[^.!?؟۔\n]+[.!?؟۔]?/g) || [guarded];
     var chunks = [], buf = "";
     function pushBuf() { if (buf) { chunks.push(buf); buf = ""; } }
     parts.forEach(function (part) {
@@ -376,7 +385,11 @@
         var cut = Math.max(s.lastIndexOf("،", MAX), s.lastIndexOf(",", MAX),
           s.lastIndexOf("؛", MAX), s.lastIndexOf(";", MAX),
           s.lastIndexOf(":", MAX), s.lastIndexOf(" ", MAX));
-        if (cut < 60) cut = MAX;
+        // Never split a word in two: exact reading means every word
+        // is spoken whole. With no boundary at all, keep the whole
+        // long word as one chunk instead of cutting it at MAX.
+        if (cut < 60) cut = s.lastIndexOf(" ", MAX);
+        if (cut < 1) break;
         var head = s.slice(0, cut + 1).trim();
         if ((buf + " " + head).length > MAX + 20 && buf) pushBuf();
         buf = buf ? buf + " " + head : head;
@@ -387,7 +400,7 @@
       buf = buf ? buf + " " + s : s;
     });
     pushBuf();
-    return chunks;
+    return chunks.map(function (c) { return c.replace(/\u0001/g, "."); });
   }
 
   // --- Embedded female Arabic recordings -----------------------------------
@@ -434,7 +447,7 @@
       current = null; stopPiano(0.6);
       if (window.SallyBackgroundMusic) window.SallyBackgroundMusic.release("narration");
       if (st) st.textContent = error && error.message === "narration-needs-update"
-        ? "التسجيل الصوتي لهذا الجزء قيد التحديث. يمكنكم قراءة النص المكتوب هسا."
+        ? "التسجيل الصوتي لهذا الجزء قيد التحديث، لأن النص على الشاشة تغيّر بعد فتح جزء منه. لن نشغّل تسجيلًا لا يطابق النص تمامًا. يرجى إغلاق الجزء المفتوح والمحاولة مرة أخرى، أو قراءة النص المكتوب الآن."
         : LABELS.ar.noVoice;
       refresh();
     }
@@ -641,7 +654,10 @@
       rate = parseFloat(e.target.value) || 1.2; try { localStorage.setItem("sally-listen-rate", String(rate)); } catch (e) {} refresh();
       if (current && current.bar === bar && current.mode === "embedded" && audioEl)
         audioEl.playbackRate = rate; // recording: speed without restarting
-      else if (current && current.bar === bar) speak(bar, cleanText(el), el);
+      // Paused narration stays paused: changing speed must not
+      // restart the reading from the beginning on its own.
+      else if (current && current.bar === bar && !isPaused() && !current.loadingPaused)
+        speak(bar, cleanText(el), el);
     });
   });
   // Language switch stops narration + piano together (text is re-rendered).

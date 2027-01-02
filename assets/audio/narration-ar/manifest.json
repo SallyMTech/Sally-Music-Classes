@@ -1,39 +1,39 @@
 {
  "index.html": [
   {
-   "h": "3eac330f",
-   "n": 361,
-   "f": "index-0"
+   "h": "aab6fc23",
+   "n": 428,
+   "f": "index-lang0"
   },
   {
-   "h": "9294320e",
-   "n": 478,
-   "f": "index-1"
+   "h": "e77ed82a",
+   "n": 477,
+   "f": "index-lang1"
   },
   {
-   "h": "baa3c6d6",
-   "n": 715,
-   "f": "index-2"
+   "h": "4ff2af32",
+   "n": 714,
+   "f": "index-lang2"
   },
   {
-   "h": "fc0b5c7f",
-   "n": 479,
-   "f": "index-3"
+   "h": "c0a3487a",
+   "n": 484,
+   "f": "index-lang3"
   },
   {
-   "h": "b34d6847",
-   "n": 1089,
-   "f": "index-4"
+   "h": "33d24e47",
+   "n": 1170,
+   "f": "index-lang4"
   },
   {
-   "h": "8511cef8",
-   "n": 443,
-   "f": "index-5"
+   "h": "d8aefc94",
+   "n": 531,
+   "f": "index-lang5"
   },
   {
-   "h": "97d31074",
-   "n": 1386,
-   "f": "index-6"
+   "h": "f99ec230",
+   "n": 1391,
+   "f": "index-lang6"
   },
   {
    "h": "1b935e15",
@@ -43,39 +43,39 @@
  ],
  "arabic-music.html": [
   {
-   "h": "0da3c180",
-   "n": 257,
-   "f": "arabic-music-0"
+   "h": "9b8cb9b8",
+   "n": 267,
+   "f": "arabic-music-lang0"
   },
   {
-   "h": "3ebbd09d",
-   "n": 1383,
-   "f": "arabic-music-1"
+   "h": "2b9f30cc",
+   "n": 1391,
+   "f": "arabic-music-lang1"
   },
   {
-   "h": "4858f236",
-   "n": 1186,
-   "f": "arabic-music-2"
+   "h": "2d89332e",
+   "n": 1195,
+   "f": "arabic-music-lang2"
   },
   {
-   "h": "768ab126",
-   "n": 627,
-   "f": "arabic-music-3"
+   "h": "1c52dc69",
+   "n": 742,
+   "f": "arabic-music-lang3"
   },
   {
-   "h": "909d93c5",
-   "n": 447,
-   "f": "arabic-music-4"
+   "h": "f212497e",
+   "n": 486,
+   "f": "arabic-music-lang4"
   },
   {
-   "h": "a24fa2c2",
-   "n": 209,
-   "f": "arabic-music-5"
+   "h": "68e0510f",
+   "n": 223,
+   "f": "arabic-music-lang5"
   },
   {
-   "h": "9cc4053a",
-   "n": 191,
-   "f": "arabic-music-6"
+   "h": "1f0799b8",
+   "n": 216,
+   "f": "arabic-music-lang6"
   },
   {
    "h": "25108799",
@@ -95,9 +95,9 @@
    "f": "bagrut-1"
   },
   {
-   "h": "2d59d1b7",
-   "n": 608,
-   "f": "bagrut-2"
+   "h": "376a11d3",
+   "n": 617,
+   "f": "bagrut-lang2"
   },
   {
    "h": "71c507f3",
@@ -105,29 +105,29 @@
    "f": "bagrut-3"
   },
   {
-   "h": "2715f454",
-   "n": 935,
-   "f": "bagrut-4"
+   "h": "941f5297",
+   "n": 942,
+   "f": "bagrut-lang4"
   },
   {
-   "h": "08110cfc",
-   "n": 503,
-   "f": "bagrut-5"
+   "h": "e67123d6",
+   "n": 580,
+   "f": "bagrut-lang5"
   },
   {
-   "h": "d1371886",
-   "n": 156,
-   "f": "bagrut-6"
+   "h": "386dc6db",
+   "n": 214,
+   "f": "bagrut-lang6"
   },
   {
-   "h": "fc996008",
-   "n": 203,
-   "f": "bagrut-7"
+   "h": "7b2f16e7",
+   "n": 218,
+   "f": "bagrut-lang7"
   },
   {
-   "h": "2d9de997",
-   "n": 98,
-   "f": "bagrut-8"
+   "h": "a7175f69",
+   "n": 102,
+   "f": "bagrut-lang8"
   },
   {
    "h": "3b58e408",
@@ -142,29 +142,29 @@
  ],
  "classical-music.html": [
   {
-   "h": "77fa5fe3",
-   "n": 242,
-   "f": "classical-music-0"
+   "h": "8be99955",
+   "n": 295,
+   "f": "classical-music-lang0"
   },
   {
-   "h": "07e8ca8a",
-   "n": 941,
-   "f": "classical-music-1"
+   "h": "9c29f08c",
+   "n": 1000,
+   "f": "classical-music-lang1"
   },
   {
-   "h": "3e53f565",
-   "n": 670,
-   "f": "classical-music-2"
+   "h": "6726a6e4",
+   "n": 798,
+   "f": "classical-music-lang2"
   },
   {
-   "h": "c06d4389",
-   "n": 610,
-   "f": "classical-music-3"
+   "h": "09e56929",
+   "n": 638,
+   "f": "classical-music-lang3"
   },
   {
-   "h": "23783a1f",
-   "n": 383,
-   "f": "classical-music-4"
+   "h": "7b49f3fe",
+   "n": 413,
+   "f": "classical-music-lang4"
   },
   {
    "h": "c2e24e50",
@@ -172,9 +172,9 @@
    "f": "classical-music-5"
   },
   {
-   "h": "f8f27c2d",
-   "n": 150,
-   "f": "classical-music-6"
+   "h": "93a76860",
+   "n": 180,
+   "f": "classical-music-lang6"
   },
   {
    "h": "6e0def76",
@@ -184,12 +184,17 @@
  ],
  "games.html": [
   {
-   "h": "cc4fc442",
-   "n": 220,
-   "f": "games-0"
+   "h": "69ef9b25",
+   "n": 285,
+   "f": "games-lang0"
   },
   {
-   "h": "8c61be3c",
+   "h": "cc4fc442",
+   "n": 220,
+   "f": "games-lang1"
+  },
+  {
+   "h": "631d1528",
    "n": 82,
    "f": "games-1"
   },
@@ -199,154 +204,154 @@
    "f": "games-2"
   },
   {
+   "h": "1f26e7d3",
+   "n": 468,
+   "f": "games-lang4"
+  },
+  {
    "h": "78a44f39",
    "n": 224,
-   "f": "games-3"
+   "f": "games-lang5"
   }
  ],
  "harmony.html": [
   {
-   "h": "0294c6d7",
-   "n": 581,
-   "f": "harmony-0"
+   "h": "6bb67fc1",
+   "n": 548,
+   "f": "harmony-del0"
   },
   {
-   "h": "0440a652",
-   "n": 440,
-   "f": "harmony-1"
-  },
-  {
-   "h": "93c02bc9",
-   "n": 18714,
-   "f": "harmony-2",
+   "h": "93ebfb08",
+   "n": 19305,
+   "f": "harmony-del1",
    "parts": 5
   },
   {
-   "h": "e5b59678",
-   "n": 3413,
-   "f": "harmony-3"
+   "h": "5979604a",
+   "n": 4157,
+   "f": "harmony-mm2"
   },
   {
-   "h": "c899f3bf",
-   "n": 2834,
-   "f": "harmony-4"
+   "h": "4e9845c1",
+   "n": 2838,
+   "f": "harmony-mm3"
   },
   {
-   "h": "52178919",
-   "n": 2814,
-   "f": "harmony-5"
+   "h": "2e908f6d",
+   "n": 2812,
+   "f": "harmony-mm4"
   },
   {
-   "h": "8e028670",
-   "n": 3516,
-   "f": "harmony-6"
+   "h": "77ce57e7",
+   "n": 3515,
+   "f": "harmony-mm5"
   },
   {
-   "h": "d41032bc",
-   "n": 3201,
-   "f": "harmony-7"
+   "h": "b8d3a87c",
+   "n": 3199,
+   "f": "harmony-mm6"
   },
   {
-   "h": "030ce7fe",
-   "n": 2721,
-   "f": "harmony-8"
+   "h": "1027f10b",
+   "n": 2720,
+   "f": "harmony-mm7"
   },
   {
-   "h": "9b5f7f82",
-   "n": 4700,
-   "f": "harmony-9"
+   "h": "0a131f38",
+   "n": 3947,
+   "f": "harmony-lang8"
   },
   {
-   "h": "aaf16c7e",
-   "n": 1477,
-   "f": "harmony-10"
+   "h": "91f7be12",
+   "n": 698,
+   "f": "harmony-lang9"
   },
   {
-   "h": "4e5f8e49",
-   "n": 1435,
-   "f": "harmony-11"
+   "h": "16f33a83",
+   "n": 1447,
+   "f": "harmony-mm10"
   },
   {
-   "h": "362ac770",
-   "n": 1088,
-   "f": "harmony-12"
+   "h": "cd6dc0ba",
+   "n": 1094,
+   "f": "harmony-mm11"
   },
   {
-   "h": "64aff25a",
-   "n": 464,
-   "f": "harmony-13"
+   "h": "4b1ddf3e",
+   "n": 470,
+   "f": "harmony-mm12"
   },
   {
-   "h": "3ae9fc9b",
-   "n": 8669,
-   "f": "harmony-14",
+   "h": "aaf4adbf",
+   "n": 8639,
+   "f": "harmony-mm13",
    "parts": 3
   },
   {
-   "h": "390b21d1",
-   "n": 2228,
-   "f": "harmony-15"
+   "h": "1e073147",
+   "n": 2218,
+   "f": "harmony-mm14"
   },
   {
-   "h": "23ad7408",
+   "h": "fc8e61b9",
+   "n": 2123,
+   "f": "harmony-mm15"
+  },
+  {
+   "h": "662924f8",
+   "n": 1928,
+   "f": "harmony-mm16"
+  },
+  {
+   "h": "a4788bb8",
    "n": 2130,
-   "f": "harmony-16"
+   "f": "harmony-mm17"
   },
   {
-   "h": "d3a1b271",
-   "n": 1937,
-   "f": "harmony-17"
-  },
-  {
-   "h": "d190c1da",
-   "n": 2134,
-   "f": "harmony-18"
-  },
-  {
-   "h": "20e8cfc0",
-   "n": 36731,
-   "f": "harmony-26",
+   "h": "f40619ac",
+   "n": 36671,
+   "f": "harmony-mm18",
    "parts": 9
   },
   {
-   "h": "49fe85f5",
-   "n": 3404,
-   "f": "harmony-27"
+   "h": "7b70816e",
+   "n": 3399,
+   "f": "harmony-mm19"
   },
   {
-   "h": "ef1bcf5b",
-   "n": 3099,
-   "f": "harmony-28"
+   "h": "ecb3331e",
+   "n": 3092,
+   "f": "harmony-mm20"
   },
   {
-   "h": "249bf83d",
-   "n": 3294,
-   "f": "harmony-29"
+   "h": "fa22b188",
+   "n": 3276,
+   "f": "harmony-mm21"
   },
   {
-   "h": "482a833b",
-   "n": 3156,
-   "f": "harmony-30"
+   "h": "4b89ae32",
+   "n": 3143,
+   "f": "harmony-mm22"
   },
   {
-   "h": "e28cdf94",
-   "n": 3135,
-   "f": "harmony-31"
+   "h": "c829a2a3",
+   "n": 3136,
+   "f": "harmony-mm23"
   },
   {
-   "h": "c95563c8",
-   "n": 2978,
-   "f": "harmony-32"
+   "h": "cb87c513",
+   "n": 2976,
+   "f": "harmony-mm24"
   },
   {
-   "h": "db5c05b1",
-   "n": 3226,
-   "f": "harmony-33"
+   "h": "2ce713ec",
+   "n": 3225,
+   "f": "harmony-mm25"
   },
   {
-   "h": "e321b623",
-   "n": 3297,
-   "f": "harmony-34"
+   "h": "df2953f9",
+   "n": 3295,
+   "f": "harmony-mm26"
   },
   {
    "h": "d0433f2e",
@@ -354,25 +359,25 @@
    "f": "harmony-36"
   },
   {
-   "h": "77839f82",
-   "n": 3521,
-   "f": "harmony-37"
+   "h": "6d2eb822",
+   "n": 3517,
+   "f": "harmony-mm28"
   },
   {
-   "h": "be9977ce",
-   "n": 3886,
-   "f": "harmony-38"
+   "h": "5782fa6b",
+   "n": 3877,
+   "f": "harmony-mm29"
   },
   {
-   "h": "8b0010a4",
-   "n": 50665,
-   "f": "harmony-40",
+   "h": "b5e31314",
+   "n": 50675,
+   "f": "harmony-mm30",
    "parts": 12
   },
   {
-   "h": "3adf29cd",
-   "n": 3858,
-   "f": "harmony-41"
+   "h": "ab4f1363",
+   "n": 3860,
+   "f": "harmony-mm31"
   },
   {
    "h": "437a85e7",
@@ -380,84 +385,84 @@
    "f": "harmony-42"
   },
   {
-   "h": "b34af2b0",
-   "n": 4035,
-   "f": "harmony-43"
+   "h": "99c5a683",
+   "n": 4034,
+   "f": "harmony-mm33"
   },
   {
-   "h": "f96ec701",
-   "n": 3960,
-   "f": "harmony-44"
+   "h": "1c04c977",
+   "n": 3958,
+   "f": "harmony-mm34"
   },
   {
-   "h": "0d3d85d1",
-   "n": 3454,
-   "f": "harmony-45"
+   "h": "9c5cbc3e",
+   "n": 3463,
+   "f": "harmony-mm35"
   },
   {
-   "h": "21db4796",
-   "n": 3464,
-   "f": "harmony-46"
+   "h": "04e499c3",
+   "n": 3467,
+   "f": "harmony-mm36"
   },
   {
-   "h": "4ba2ba7d",
+   "h": "d52718ad",
    "n": 4354,
-   "f": "harmony-47"
+   "f": "harmony-mm37"
   },
   {
-   "h": "a7a7d0d5",
-   "n": 4223,
-   "f": "harmony-48"
+   "h": "bea0d090",
+   "n": 4222,
+   "f": "harmony-mm38"
   },
   {
-   "h": "e62fee68",
-   "n": 3151,
-   "f": "harmony-49"
+   "h": "347f9bab",
+   "n": 3148,
+   "f": "harmony-mm39"
   },
   {
-   "h": "102b98e6",
+   "h": "12618fd0",
    "n": 3993,
-   "f": "harmony-50"
+   "f": "harmony-mm40"
   },
   {
-   "h": "8c8134f8",
-   "n": 3827,
-   "f": "harmony-51"
+   "h": "f58f4776",
+   "n": 3829,
+   "f": "harmony-mm41"
   },
   {
-   "h": "4b783be9",
-   "n": 4302,
-   "f": "harmony-52"
+   "h": "b5a02a8b",
+   "n": 4300,
+   "f": "harmony-mm42"
   },
   {
-   "h": "bdb1fc30",
-   "n": 4131,
-   "f": "harmony-53"
+   "h": "883b8633",
+   "n": 4134,
+   "f": "harmony-mm43"
   },
   {
-   "h": "96f39144",
-   "n": 4379,
-   "f": "harmony-35"
+   "h": "3faa0962",
+   "n": 4373,
+   "f": "harmony-mm44"
   },
   {
-   "h": "030801ac",
-   "n": 2748,
-   "f": "harmony-19"
+   "h": "ff2c5592",
+   "n": 2801,
+   "f": "harmony-lang45"
   },
   {
-   "h": "2090e7a0",
-   "n": 342,
-   "f": "harmony-20"
+   "h": "beb4d3d3",
+   "n": 387,
+   "f": "harmony-lang46"
   },
   {
-   "h": "defdb075",
-   "n": 244,
-   "f": "harmony-21"
+   "h": "b7b09786",
+   "n": 243,
+   "f": "harmony-mm47"
   },
   {
-   "h": "5c9c8e95",
-   "n": 270,
-   "f": "harmony-22"
+   "h": "b361e87e",
+   "n": 271,
+   "f": "harmony-mm48"
   },
   {
    "h": "d1ff2c8f",
@@ -465,9 +470,9 @@
    "f": "harmony-23"
   },
   {
-   "h": "25eef7f2",
-   "n": 535,
-   "f": "harmony-54"
+   "h": "c2b98333",
+   "n": 536,
+   "f": "harmony-mm50"
   },
   {
    "h": "c709ccbe",
@@ -475,9 +480,14 @@
    "f": "harmony-55"
   },
   {
-   "h": "953182af",
-   "n": 300,
-   "f": "harmony-24"
+   "h": "8a39ed30",
+   "n": 299,
+   "f": "harmony-mm52"
+  },
+  {
+   "h": "69a693a4",
+   "n": 442,
+   "f": "harmony-mm53"
   },
   {
    "h": "aea7a370",
@@ -487,29 +497,29 @@
  ],
  "knowledge.html": [
   {
-   "h": "cda5df6a",
-   "n": 217,
-   "f": "knowledge-0"
+   "h": "88003b9c",
+   "n": 233,
+   "f": "knowledge-lang0"
   },
   {
-   "h": "47a8af18",
-   "n": 1928,
-   "f": "knowledge-1"
+   "h": "225dbe40",
+   "n": 2080,
+   "f": "knowledge-lang1"
   },
   {
-   "h": "c8540e1a",
-   "n": 689,
-   "f": "knowledge-2"
+   "h": "79eb6e9d",
+   "n": 688,
+   "f": "knowledge-mm2"
   },
   {
-   "h": "96117b96",
-   "n": 240,
-   "f": "knowledge-3"
+   "h": "12172b43",
+   "n": 239,
+   "f": "knowledge-mm3"
   },
   {
-   "h": "f6d0e271",
+   "h": "c50d94e9",
    "n": 211,
-   "f": "knowledge-4"
+   "f": "knowledge-mm4"
   },
   {
    "h": "241ee267",
@@ -527,16 +537,16 @@
    "f": "knowledge-7"
   },
   {
-   "h": "d6edead3",
-   "n": 232,
-   "f": "knowledge-8"
+   "h": "51533352",
+   "n": 236,
+   "f": "knowledge-lang8"
   }
  ],
  "piano-education.html": [
   {
-   "h": "86a216dd",
-   "n": 399,
-   "f": "piano-education-0"
+   "h": "2889bfc7",
+   "n": 410,
+   "f": "piano-education-lang0"
   },
   {
    "h": "4bed124e",
@@ -544,19 +554,19 @@
    "f": "piano-education-1"
   },
   {
-   "h": "af56116b",
-   "n": 1367,
-   "f": "piano-education-2"
+   "h": "97d8f8e2",
+   "n": 1369,
+   "f": "piano-education-lang2"
   },
   {
-   "h": "a17182b3",
-   "n": 1061,
-   "f": "piano-education-3"
+   "h": "ff73487d",
+   "n": 1080,
+   "f": "piano-education-lang3"
   },
   {
-   "h": "5b567e64",
-   "n": 6031,
-   "f": "piano-education-4",
+   "h": "6fbf6562",
+   "n": 6041,
+   "f": "piano-education-lang4",
    "parts": 2
   },
   {
@@ -565,21 +575,21 @@
    "f": "piano-education-5"
   },
   {
-   "h": "b1f23ae4",
-   "n": 385,
-   "f": "piano-education-6"
+   "h": "6a8ae3bf",
+   "n": 398,
+   "f": "piano-education-lang6"
   },
   {
-   "h": "cfdc9b6c",
-   "n": 348,
-   "f": "piano-education-7"
+   "h": "8a73bb9a",
+   "n": 347,
+   "f": "piano-education-lang7"
   }
  ],
  "privacy.html": [
   {
-   "h": "1e0acad9",
-   "n": 2092,
-   "f": "privacy-0"
+   "h": "33018248",
+   "n": 2126,
+   "f": "privacy-lang0"
   },
   {
    "h": "aa13c96c",
@@ -587,9 +597,9 @@
    "f": "privacy-1"
   },
   {
-   "h": "89fd076a",
-   "n": 184,
-   "f": "privacy-2"
+   "h": "607f4a61",
+   "n": 183,
+   "f": "privacy-lang2"
   },
   {
    "h": "00b533bc",
@@ -597,14 +607,14 @@
    "f": "privacy-3"
   },
   {
-   "h": "44bb714e",
-   "n": 221,
-   "f": "privacy-4"
+   "h": "9fef0c21",
+   "n": 229,
+   "f": "privacy-lang4"
   },
   {
-   "h": "5d089966",
-   "n": 519,
-   "f": "privacy-5"
+   "h": "f9b91cd5",
+   "n": 546,
+   "f": "privacy-lang5"
   },
   {
    "h": "60d5a04e",
@@ -614,14 +624,9 @@
  ],
  "shop.html": [
   {
-   "h": "4a629918",
-   "n": 550,
+   "h": "0e9ed323",
+   "n": 285,
    "f": "shop-0"
-  },
-  {
-   "h": "1e82b854",
-   "n": 264,
-   "f": "shop-1"
   }
  ]
 }

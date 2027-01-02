@@ -28,7 +28,7 @@ test("trilingual data attributes throughout",()=>{
  assert.match(html,/data-title-he=/);});
 
 test("curated, explicitly not exhaustive, in all three languages",()=>{
- assert.match(html,/مختارات منسّقة/);assert.match(html,/ليست قائمة شاملة/);
+ assert.match(html,/مختارات جميلة أعددناها لكم بعناية/);assert.match(html,/عالم أوسع بكثير بانتظاركم/);
  assert.match(html,/curated selection, not an exhaustive/i);
  assert.match(html,/לא רשימה ממצה/);});
 
@@ -60,7 +60,7 @@ test("every repertoire entry has verified IMSLP score link(s); videos marked bei
  assert.ok(scores.length>=22,"at least 22 verified score links");
  // Only verified official/authorized performance links beyond IMSLP:
  // Netherlands Bach Society, Deutsche Grammophon x2, Sony Classical.
- const perf=ext.filter(u=>!/imslp\.org/.test(u)&&!/linkedin\.com/.test(u)); // footer contact link excluded
+ const perf=ext.filter(u=>!/imslp\.org/.test(u)&&!/linkedin\.com/.test(u)&&!/instagram\.com/.test(u)&&u!=="https://www.youtube.com/@SallyMusicClasses"); // footer contact links excluded
  assert.deepEqual(perf.sort(),[
   "https://www.bachvereniging.nl/en/bwv/bwv-846",
   "https://www.youtube.com/watch?v=CSVyDfJST1M",

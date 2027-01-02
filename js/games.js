@@ -68,29 +68,29 @@ let progress=(()=>{try{const p={...emptyGuestProgress(),
  return p;}catch{return emptyGuestProgress();}})();
 const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(progress));}catch{}};
 const T={
- ar:{dir:"rtl",title:"عالم سالي الموسيقي (Sally Music World)",sub:"العبوا، اسمعوا، واجمعوا النجوم الموسيقية",
+ ar:{dir:"rtl",title:"عالم سالي الموسيقي (Sally Music World)",sub:"استمتعوا باللعب والاستماع، واجمعوا النجوم الموسيقية",
   langBtn:"English",soundOn:"الصوت يعمل",soundOff:"الصوت صامت",vol:"مستوى صوت التمارين (Voice / Exercise Volume)",sfxVol:"مستوى المؤثرات",
   guest:"وضع الضيف",guestNote:"تقدّم الضيف (النقاط والعملات والشارات) محفوظ على هذا الجهاز فقط، وليس حساب طالب. العملات افتراضية للعب فقط — لا شراء ولا جوائز حقيقية.",
   avatar:"لون الشخصية:",map:"خريطة الجزر الموسيقية",
   mapNote:"عشر جزر مفتوحة الآن. لا توجد محادثة ولا ملفات عامة للأطفال.",
-  soon:"قريبًا 🔒",play:"العبوا",back:"← العودة إلى الخريطة",diff:"المستوى",
+  soon:"قريبًا 🔒",play:"ابدأوا اللعب",back:"← العودة إلى الخريطة",diff:"المستوى",
   diffs:["مبتدئ (Beginner)","متوسط (Medium)","متقدم (Advanced)"],
   mode:"النمط",modes:["تعرّف على السلم (Scale)","ابنِ السلم (Scale)"],
-  listen:"▶ اسمعوا",replay:"↻ إعادة السماع",next:"السؤال التالي ←",
+  listen:"▶ استمعوا",replay:"↻ إعادة السماع",next:"السؤال التالي ←",
   booking:"العودة إلى صفحة التسجيل والدروس",
-  notePrompt:"اسمعوا النغمة المرجعية (Reference Note) دو (Do / C)، ثم النغمة (Note) السرية. ما هي النغمة (Note) السرية؟",
-  notePromptAdv:"اسمعوا النغمة (Note) السرية بدون مرجع. ما هي؟",
-  scalePrompt:"اسمعوا السلم (Scale) كاملًا. هل هو كبير (Major) أم صغير (Minor)؟",
-  buildPrompt:k=>`ابنوا السلم (Scale) ${k==="major"?"الكبير (Major)":"الصغير (Minor)"}: اختاروا خطوة «كاملة» (Whole Step) أو «نصف» (Half Step) بالترتيب.`,
-  major:"كبير (Major)",minor:"صغير (Minor)",whole:"خطوة كاملة (Whole Step)",half:"نصف خطوة (Half Step)",
+  notePrompt:"استمعوا إلى النغمة المرجعية (Reference Note) دو (Do / C)، ثم النغمة (Note) السرية. ما هي النغمة (Note) السرية؟",
+  notePromptAdv:"استمعوا إلى النغمة (Note) السرية بدون مرجع. ما هي؟",
+  scalePrompt:"استمعوا إلى السلم (Scale) كاملًا. هل هو ماجور (Major) أم مينور (Minor)؟",
+  buildPrompt:k=>`ابنوا السلم (Scale) ${k==="major"?"الماجور (Major)":"المينور (Minor)"}: اختاروا خطوة «كاملة» (Whole Step) أو «نصف» (Half Step) بالترتيب.`,
+  major:"ماجور (Major)",minor:"مينور (Minor)",whole:"خطوة كاملة (Whole Step)",half:"نصف خطوة (Half Step)",
   right:(c,x)=>`أحسنتم! ✓ +${c} عملة، +${x} نقطة خبرة.`,
-  wrong:a=>`محاولة جميلة! الإجابة الصحيحة: ${a}. اسمعوها مجددًا وحاولوا في السؤال التالي.`,
+  wrong:a=>`محاولة جميلة! الإجابة الصحيحة: ${a}. استمعوا إليها مجددًا، وستحسنون في السؤال التالي.`,
   newBadge:b=>`شارة جديدة: ${b} 🏅`,
-  composerPrompt:a=>a==="composer"?"اسمعوا المقطوعة المشهورة. من هو الملحن (Composer)؟":
-   a==="piece"?"اسمعوا المقطوعة المشهورة. ما اسمها؟":
-   "اسمعوا المقطوعة. من الملحن (Composer) وما اسمها؟",
+  composerPrompt:a=>a==="composer"?"استمعوا إلى المقطوعة المشهورة. من هو الملحن (Composer)؟":
+   a==="piece"?"استمعوا إلى المقطوعة المشهورة. ما اسمها؟":
+   "استمعوا إلى المقطوعة. من الملحن (Composer) وما اسمها؟",
   hint:"💡 تلميح",fact:f=>`معلومة موسيقية: ${f}`,
-  daily:"⭐ تحدي اليوم",dailyDone:"أُنجز تحدي اليوم ✓",combo:n=>n>1?`🔥 سلسلة ${n}`:"",intervalPrompt:"اسمعوا نغمتين. ما المسافة (Interval) بينهما؟",rhythmPrompt:"اسمعوا نمط الإيقاع (Rhythm)، ثم انقروا الوسادة بنفس التوقيت.",rhythmStart:"🥁 ابدأوا النقر",rhythmTap:"انقروا هنا!",rhythmResult:(h,tot,st)=>`أصبتم ${h} من ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"اسمعوا اللحن (Melody) ثم اعزفوه على مفاتيح البيانو (Piano Keys) بنفس الترتيب.",memoryPrompt:"اسمعوا اللحن (Melody) السري، ثم اسمعوا الخيارات واختاروا المطابق.",melodyOption:n=>`اللحن (Melody) ${n}`,listenOption:n=>`▶ سماع ${n}`,yourTurn:"دوركم الآن!",
+  daily:"⭐ تحدي اليوم",dailyDone:"أُنجز تحدي اليوم ✓",combo:n=>n>1?`🔥 سلسلة ${n}`:"",intervalPrompt:"استمعوا إلى نغمتين. ما المسافة (Interval) بينهما؟",rhythmPrompt:"استمعوا إلى نمط الإيقاع (Rhythm)، ثم انقروا الوسادة بنفس التوقيت.",rhythmStart:"🥁 ابدأوا النقر",rhythmTap:"انقروا هنا!",rhythmResult:(h,tot,st)=>`أصبتم ${h} من ${tot} — ${"★".repeat(st)}${"☆".repeat(3-st)}`,pianoPrompt:"استمعوا إلى اللحن (Melody) ثم اعزفوه على مفاتيح البيانو (Piano Keys) بنفس الترتيب.",memoryPrompt:"استمعوا إلى اللحن (Melody) السري، ثم استمعوا إلى الخيارات واختاروا المطابق.",melodyOption:n=>`اللحن (Melody) ${n}`,listenOption:n=>`▶ سماع ${n}`,yourTurn:"دوركم الآن!",
   accessories:["بدون إكسسوار","تاج","قبعة","نجمة"],
   session:(n,tot,c)=>`الجولة (Session): السؤال ${n} من ${tot} · إجابات صحيحة: ${c}`,
   sessionTitle:"انتهت الجولة (Session) 🎉",
@@ -98,7 +98,7 @@ const T={
   sessionMsg:c=>c>=5?"علامة كاملة! أنتم نجوم موسيقى (Music Stars) حقيقيون ⭐":
    c>=3?"عمل رائع! واصلوا العزف والاستماع 🎵":
    "محاولة جميلة! كل جولة (Session) تجعل أذنكم الموسيقية (Musical Ear) أقوى 🎧",
-  playAgain:"↻ العبوا جولة (Session) جديدة",listenFirst:"اكبسوا «اسمعوا» أولًا 🎧",retry:"حاولوا مجددًا",mistake:"الغلط",correct:"الحل الصح",why:"ليش",backMap:"العودة إلى الخريطة",nextGame:"اللعبة التالية",mutedWarn:"الصوت صامت — شغّلوه من القائمة لتسمعوا السؤال.",review:"مراجعة الجولة",
+  playAgain:"↻ جولة (Session) جديدة",listenFirst:"اضغطوا «استمعوا» أولًا 🎧",retry:"المحاولة من جديد",mistake:"موضع الخطأ",correct:"الإجابة الصحيحة",why:"سبب الإجابة",backMap:"العودة إلى الخريطة",nextGame:"اللعبة التالية",mutedWarn:"الصوت صامت حاليًا. يرجى تشغيله من القائمة للاستماع إلى السؤال.",review:"مراجعة الجولة",
   stats:(p,l)=>`المستوى ${l} · ${p.xp} نقطة خبرة · ${p.coins} عملة افتراضية · إجابات صحيحة ${p.correct}/${p.answered}`},
  en:{dir:"ltr",title:"Sally Music World",sub:"Play, listen, and collect music stars",
   langBtn:"العربية",soundOn:"Sound on",soundOff:"Sound off",vol:"Exercise volume",sfxVol:"Effects (SFX) volume",
@@ -238,7 +238,9 @@ function renderProfile(){
   const b=BADGES.find(x=>x.id===id);return b?`<span class="badge">🏅 ${b[lang]||b.en}</span>`:"";}).join("");
  const av=$("avatar");av.style.background=AVATAR_BG[progress.avatar?.color]||AVATAR_BG.burgundy;
  av.textContent=ACCESSORY[progress.avatar?.accessory]||"♪";
- $("accessory").value=progress.avatar?.accessory||"none";}
+ $("accessory").value=progress.avatar?.accessory||"none";
+ document.querySelectorAll(".swatch").forEach(b=>
+  b.setAttribute("aria-pressed",String(b.dataset.color===(progress.avatar?.color||"burgundy"))));}
 function renderMap(){
  $("map").innerHTML=ISLANDS.map(i=>`<button type="button"
   class="island${i.playable?"":" locked"}" data-island="${i.id}"
@@ -293,15 +295,16 @@ $("dailyBtn").onclick=()=>{const today=(()=>{const d=new Date();return `${d.getF
  pendingDaily=today;startGame(d.game);if(question)question.daily=today;};
 
 const GAME_HOW={
- note_detective:{ar:"أهلًا بكم في محقق النغمات! اسمعوا دو المرجعية ثم النغمة السرية، شوفوا مكانها على المدرج بعد الجواب، واختاروا اسمها.",en:"Welcome to Note Detective! Hear reference Do, then the secret note, see its staff place after answering, and choose its name.",he:"ברוכים הבאים לבלש הצלילים! האזינו לדו הייחוס ואז לצליל הסודי, ראו את מקומו בחמשה אחרי התשובה, ובחרו את שמו."},
- scale_explorer:{ar:"اسمعوا السلم كاملًا وقرّروا: كبير أم صغير؟ الثالثة هي المفتاح.",en:"Hear the whole scale and decide: major or minor? The third is the key.",he:"האזינו לסולם כולו והחליטו: מז׳ורי או מינורי? הטרצה היא המפתח."},
- composer_detective:{ar:"اسمعوا المقطوعة المشهورة واحزروا الملحن أو اسمها، مع تلميح ومعلومة بعد الجواب.",en:"Hear the famous excerpt and guess composer or title, with a hint and a fact after answering.",he:"האזינו ליצירה המפורסמת ונחשו מלחין או שם, עם רמז ועובדה אחרי התשובה."},
- music_logic:{ar:"أسئلة منطق موسيقي قصيرة مع شرح ليش بعد كل جواب.",en:"Short music-logic questions with a why after every answer.",he:"שאלות היגיון מוזיקלי קצרות עם הסבר למה אחרי כל תשובה."},
- rhythm_quest:{ar:"اسمعوا الإيقاع ثم انقروا بنفس التوقيت. النقرات الزائدة بتنقص النقاط.",en:"Hear the rhythm, then tap in time. Extra taps reduce the score.",he:"האזינו לקצב ואז הקישו באותו תזמון. הקשות מיותרות מורידות ניקוד."},
- interval_lab:{ar:"اسمعوا نغمتين وحدّدوا المسافة بينهما واتجاهها.",en:"Hear two notes and name the interval and its direction.",he:"האזינו לשני צלילים וזהו את המרווח וכיוונו."},
- piano_adventure:{ar:"اسمعوا اللحن واعزفوه على المفاتيح بنفس الترتيب.",en:"Hear the melody and play it back on the keys in order.",he:"האזינו למנגינה ונגנו אותה על הקלידים באותו סדר."},
- melodic_memory:{ar:"اسمعوا اللحن السري ثم قارنوه بالخيارات واختاروا المطابق.",en:"Hear the secret melody, compare the options, and pick the match.",he:"האזינו למנגינה הסודית, השוו לאפשרויות ובחרו את המתאימה."},
- guess_chord:{ar:"لعبة جديدة: اسمعوا الأكورد وشوفوا نوتته واحزروه معًا. بتبدأ سهلة وبتصعب مستوى بعد مستوى.",en:"New game: hear the chord, see its notation, and guess together. It starts easy and grows level by level.",he:"משחק חדש: האזינו לאקורד, ראו את תוויו ונחשו יחד. מתחיל קל ומתקשה שלב אחר שלב."}};
+ note_detective:{ar:"أهلًا وسهلًا بكم في محقق النغمات (Note Detective)! استمعوا إلى دو المرجعية ثم إلى النغمة (Note) السرية، وتأمّلوا مكانها على المدرج (Staff) بعد الإجابة، ثم اختاروا اسمها.",en:"Welcome to Note Detective! Hear reference Do, then the secret note, see its staff place after answering, and choose its name.",he:"ברוכים הבאים לבלש הצלילים! האזינו לדו הייחוס ואז לצליל הסודי, ראו את מקומו בחמשה אחרי התשובה, ובחרו את שמו."},
+ scale_explorer:{ar:"استمعوا إلى السلم (Scale) كاملًا، ثم حدّدوا: هل هو ماجور (Major) أم مينور (Minor)؟ النغمة الثالثة هي المفتاح.",en:"Hear the whole scale and decide: major or minor? The third is the key.",he:"האזינו לסולם כולו והחליטו: מז׳ורי או מינורי? הטרצה היא המפתח."},
+ composer_detective:{ar:"استمعوا إلى المقطوعة المشهورة، وخمّنوا الملحن (Composer) أو اسمها، مع تلميح لطيف ومعلومة جميلة بعد الإجابة.",en:"Hear the famous excerpt and guess composer or title, with a hint and a fact after answering.",he:"האזינו ליצירה המפורסמת ונחשו מלחין או שם, עם רמז ועובדה אחרי התשובה."},
+ music_logic:{ar:"أسئلة قصيرة في المنطق الموسيقي (Music Logic)، مع شرح سبب الإجابة بعد كل سؤال.",en:"Short music-logic questions with a why after every answer.",he:"שאלות היגיון מוזיקלי קצרות עם הסבר למה אחרי כל תשובה."},
+ rhythm_quest:{ar:"استمعوا إلى الإيقاع (Rhythm)، ثم انقروا بالتوقيت نفسه. النقرات الزائدة تُنقص النقاط.",en:"Hear the rhythm, then tap in time. Extra taps reduce the score.",he:"האזינו לקצב ואז הקישו באותו תזמון. הקשות מיותרות מורידות ניקוד."},
+ interval_lab:{ar:"استمعوا إلى نغمتين، وحدّدوا المسافة (Interval) بينهما واتجاهها.",en:"Hear two notes and name the interval and its direction.",he:"האזינו לשני צלילים וזהו את המרווח וכיוונו."},
+ piano_adventure:{ar:"استمعوا إلى اللحن (Melody)، ثم اعزفوه على المفاتيح بالترتيب نفسه.",en:"Hear the melody and play it back on the keys in order.",he:"האזינו למנגינה ונגנו אותה על הקלידים באותו סדר."},
+ melodic_memory:{ar:"استمعوا إلى اللحن (Melody) السري، ثم قارنوه بالخيارات واختاروا المطابق.",en:"Hear the secret melody, compare the options, and pick the match.",he:"האזינו למנגינה הסודית, השוו לאפשרויות ובחרו את המתאימה."},
+ note_runner:{ar:"تقدّموا في ثلاث حارات، واجمعوا النغمات (Notes)، وتجاوزوا علامات السكوت (Rests). تنتهي كل مرحلة بملخص ونقاط.",en:"Run in three lanes, collect notes and leap over the rests. Each stage ends with a summary and score.",he:"רוצו בשלושה נתיבים, אספו צלילים וקפצו מעל סימני השתיקה. כל שלב מסתיים בסיכום ובניקוד."},
+ guess_chord:{ar:"لعبة جديدة: استمعوا إلى الأكورد (Chord)، وتأمّلوا تدوينه الموسيقي (Notation)، وخمّنوه معًا. تبدأ بمستوى سهل، ثم تتدرّج الصعوبة مستوى بعد مستوى.",en:"New game: hear the chord, see its notation, and guess together. It starts easy and grows level by level.",he:"משחק חדש: האזינו לאקורד, ראו את תוויו ונחשו יחד. מתחיל קל ומתקשה שלב אחר שלב."}};
 // --- Games ---
 let currentGame=null,question=null,pendingDaily=null,answered=false,buildStep=0,pianoStep=0,rhythmTaps=[],rhythmStartAt=0,rhythmTimer=null,listened=false,sessionCounted=false,lastFeedback=null,lastNoteId=null;
 // 5-question session mode for every quiz-style game (all except the Note
@@ -320,6 +323,12 @@ sessionBar.id="sessionBar";sessionBar.className="harmony-feedback games-session 
 sessionBar.style.cssText="margin:.8rem 0";
 sessionBar.setAttribute("aria-live","polite");
 $("prompt").before(sessionBar);
+const listenHint=document.createElement("p");
+listenHint.id="listenHint";listenHint.className="harmony-feedback small hidden";
+listenHint.setAttribute("aria-live","polite");
+$("choices").before(listenHint);
+const nextIslandName=from=>{const ids=ISLANDS.map(i=>i.id);
+ const n=ISLANDS[(ids.indexOf(from)+1)%ids.length];return n[lang]||n.en;};
 function startSession(){
  session={game:currentGame,index:1,answered:0,correct:0,coins:0,xp:0,results:[],done:false};
  renderSession();}
@@ -335,10 +344,10 @@ function renderSession(){
    <span aria-hidden="true">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span><br>
    ${t().sessionSummary(session.correct,SESSION_TOTAL,session.coins,session.xp)}<br>
    ${t().sessionMsg(session.correct)}<br>
-   <span aria-hidden="true">${dots}</span><br><strong>${t().review}:</strong> ${session.results.map((r,i)=>(i+1)+". "+(r.correct?"✓":"✗")+" "+r.label).join(" · ")}<br>
+   <span aria-hidden="true">${dots}</span><br><strong>${t().review}:</strong> ${session.results.map((r,i)=>(i+1)+". "+(r.correct?"✓ "+r.label:"✗ "+(r.chosen||"")+" → "+r.label)).join(" · ")}<br>
    <button type="button" id="sessionAgainBtn" style="margin-inline-start:.6rem">${t().playAgain}</button>
    <button type="button" id="sessionMapBtn">${t().backMap}</button>
-   <button type="button" id="sessionNextBtn">${t().nextGame}</button>`;
+   <button type="button" id="sessionNextBtn">${t().nextGame}: ${nextIslandName(currentGame)}</button>`;
   $("sessionAgainBtn").onclick=()=>keepPlace($("prompt"),()=>{startSession();newQuestion();});
   $("sessionMapBtn").onclick=()=>$("backBtn").click();
   $("sessionNextBtn").onclick=()=>{const ids=ISLANDS.map(i=>i.id);startGame(ids[(ids.indexOf(currentGame)+1)%ids.length]);};
@@ -366,7 +375,7 @@ function startGame(id){
 $("backBtn").onclick=()=>{stopPrompt();clearTimeout(rhythmTimer);
  $("gameCard").classList.add("hidden");currentGame=null;pendingDaily=null;session=null;renderSession();
  $("mapTitle").scrollIntoView();focusNoScroll($("mapTitle"));};
-$("runnerBackBtn").onclick=()=>{stopRunner();$("runnerCard").classList.add("hidden");currentGame=null;};
+$("runnerBackBtn").onclick=()=>{stopRunner();$("runnerCard").classList.add("hidden");currentGame=null;$("mapTitle").scrollIntoView();focusNoScroll($("mapTitle"));};
 // Changing difficulty/mode by hand starts a fresh session (and cancels a
 // pending daily challenge, which has its own fixed difficulty).
 $("difficulty").onchange=()=>{if(currentGame&&currentGame!=="note_runner"){
@@ -397,14 +406,14 @@ function newQuestion(){
  renderQuestion(false);}
 function choiceButtons(list){return list.map(c=>
  `<button type="button" class="choice" data-answer="${c.id}" ${answered||!listened?"disabled":""}>${c.label}</button>`).join("");}
-function staffSVG(midis,labels){
+function staffSVG(midis,labels,ariaLabel){
  const pos={C:28,D:29,E:30,F:31,G:32,A:33,B:34};
  const y=d=>150-d*4.5+126;
  const notes=midis.map((m,i)=>{const names=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
   const name=names[((m%12)+12)%12],letter=name[0],oct=Math.floor(m/12)-1;
   const d=oct*7+({C:0,D:1,E:2,F:3,G:4,A:5,B:6}[letter]);
   return {m,name,letter,oct,d,x:150+i*70,y:y(d)};});
- let out='<svg viewBox="0 0 420 190" role="img" aria-label="'+notes.map(n=>n.name+n.oct).join(" ")+'">';
+ let out='<svg viewBox="0 0 420 190" role="img" aria-label="'+(ariaLabel||notes.map(n=>n.name+n.oct).join(" "))+'">';
  out+='<rect x="4" y="4" width="412" height="182" rx="14" fill="#fffdf7"/>';
  [30,32,34,36,38].forEach(d=>{out+='<line x1="30" x2="390" y1="'+y(d)+'" y2="'+y(d)+'" class="notation-line"/>';});
  out+='<text x="36" y="92" font-size="44" class="notation-clef">𝄞</text>';
@@ -456,6 +465,10 @@ function renderQuestion(){
   $("choices").innerHTML=["W","H"].map(k=>
    `<button type="button" class="choice" data-step="${k}" ${answered?"disabled":""}>${k==="W"?t().whole:t().half}</button>`).join("");
  }
+ const needsListen=!listened&&!answered&&
+  ["note_detective","scale_explorer","composer_detective","interval_lab","melodic_memory"].includes(currentGame);
+ listenHint.textContent=needsListen?t().listenFirst:"";
+ listenHint.classList.toggle("hidden",!needsListen);
  document.querySelectorAll("[data-answer]").forEach(b=>
   b.onclick=()=>answer(b.dataset.answer,b));
  document.querySelectorAll("[data-step]").forEach(b=>
@@ -510,7 +523,7 @@ function finishInPlace(correct,correctLabel,btn,detail){
  if(session&&session.game===currentGame&&!session.done&&!sessionCounted){
   sessionCounted=true;
   session.answered++;if(correct)session.correct++;
-  session.results.push({correct:!!correct,label:correctLabel});
+  session.results.push({correct:!!correct,label:correctLabel,chosen:detail?detail.chosen:""});
   session.coins+=r.award.coins;session.xp+=r.award.xp;
   if(session.answered>=SESSION_TOTAL)session.done=true;}
  if(question.daily&&correct){progress.dailyDone=[...new Set([...(progress.dailyDone||[]),question.daily])];pendingDaily=null;}
@@ -603,11 +616,11 @@ function buildAnswer(step,btn){
 renderLang();
 
 // --- Guess the Chord: new social harmony game (Sally 2026-12-31) ---
-let chord={level:1,round:0,scores:[0,0],duo:false,turn:0,q:null,answered:false,listened:false,avoid:null};
+let chord={level:1,round:0,scores:[0,0],duo:false,turn:0,q:null,answered:false,listened:false,avoid:null,history:[]};
 const CT={
- ar:{title:"احزروا الأكورد (Guess the Chord) 🎼",how:"أهلًا وسهلًا! العبوا لحالكم أو مع صديق/عائلة على نفس الجهاز: اسمعوا الأكورد، شوفوا نوتته، وخدوا دوركم بالحزر. بنبدأ بثلاثيات كبيرة وصغيرة سهلة وبنصعب لانقلابات وأكوردات سابعة وهارموني كروماتي. بدون محادثة وبدون معلومات شخصية.",solo:"لاعب واحد",duo:"لاعبان معًا",listen:"▶ اسمعوا الأكورد (Chord)",next:"الأكورد التالي ←",turn:(p,l,r)=>`دور اللاعب ${p} · المستوى ${l} من 5 · الجولة ${r} من 10`,score:(a,b,duo)=>duo?`اللاعب ١: ${a} · اللاعب ٢: ${b}`:`النقاط: ${a}`,done:(a,b,duo)=>duo?(a===b?"تعادل جميل! 🎉":`فاز اللاعب ${a>b?1:2}! 🎉`):"خلصتوا اللعبة! 🎉"},
- en:{title:"Guess the Chord 🎼",how:"Welcome! Play solo or with a friend/family on the same device: hear the chord, see its notation, and take turns guessing. We start with easy major/minor triads and grow to inversions, seventh chords and chromatic harmony. No chat, no personal data.",solo:"One player",duo:"Two players together",listen:"▶ Hear the chord",next:"Next chord →",turn:(p,l,r)=>`Player ${p}'s turn · Level ${l} of 5 · Round ${r} of 10`,score:(a,b,duo)=>duo?`Player 1: ${a} · Player 2: ${b}`:`Score: ${a}`,done:(a,b,duo)=>duo?(a===b?"A lovely tie! 🎉":`Player ${a>b?1:2} wins! 🎉`):"Game complete! 🎉"},
- he:{title:"נחשו את האקורד (Guess the Chord) 🎼",how:"ברוכים הבאים! שחקו לבד או עם חבר/משפחה על אותו מכשיר: האזינו לאקורד, ראו את תוויו וקחו תורות בניחוש. מתחילים בשלישיות מז׳וריות ומינוריות קלות ומתקדמים להיפוכים, אקורדי ספטימה והרמוניה כרומטית. בלי צ׳אט ובלי מידע אישי.",solo:"שחקן אחד",duo:"שני שחקנים יחד",listen:"▶ האזינו לאקורד (Chord)",next:"האקורד הבא ←",turn:(p,l,r)=>`תור שחקן ${p} · שלב ${l} מתוך 5 · סבב ${r} מתוך 10`,score:(a,b,duo)=>duo?`שחקן 1: ${a} · שחקן 2: ${b}`:`ניקוד: ${a}`,done:(a,b,duo)=>duo?(a===b?"תיקו נהדר! 🎉":`שחקן ${a>b?1:2} ניצח! 🎉`):"המשחק הושלם! 🎉"}};
+ ar:{title:"تخمين الأكورد (Guess the Chord) 🎼",how:"أهلًا وسهلًا بكم! يمكنكم اللعب منفردين أو مع صديق أو أحد أفراد العائلة على الجهاز نفسه: استمعوا إلى الأكورد (Chord)، وتأمّلوا تدوينه الموسيقي (Notation)، وتبادلوا الأدوار في التخمين. يبدأ المستوى بثلاثيات (Triads) ماجور (Major) ومينور (Minor) سهلة، ثم تتدرّج الصعوبة إلى الانقلابات (Inversions) والأكوردات السابعة (Seventh Chords) والهارموني الكروماتي (Chromatic Harmony). كل جولة خمسة أسئلة لكل لاعب، من دون محادثة أو معلومات شخصية.",solo:"لاعب واحد",duo:"لاعبان معًا",listen:"▶ استمعوا إلى الأكورد (Chord)",next:"الأكورد التالي ←",turn:(p,l,r,tot)=>`دور اللاعب ${p} · المستوى ${l} من 5 · السؤال ${r} من ${tot}`,score:(a,b,duo)=>duo?`اللاعب ١: ${a} · اللاعب ٢: ${b}`:`النقاط: ${a}`,done:(a,b,duo)=>duo?(a===b?"تعادل جميل! 🎉":`أحسنتم! فاز اللاعب ${a>b?1:2} 🎉`):"أحسنتم! أنهيتم اللعبة 🎉"},
+ en:{title:"Guess the Chord 🎼",how:"Welcome! Play solo or with a friend/family on the same device: hear the chord, see its notation, and take turns guessing. We start with easy major/minor triads and grow to inversions, seventh chords and chromatic harmony. Each session is 5 questions per player. No chat, no personal data.",solo:"One player",duo:"Two players together",listen:"▶ Hear the chord",next:"Next chord →",turn:(p,l,r,tot)=>`Player ${p}'s turn · Level ${l} of 5 · Question ${r} of ${tot}`,score:(a,b,duo)=>duo?`Player 1: ${a} · Player 2: ${b}`:`Score: ${a}`,done:(a,b,duo)=>duo?(a===b?"A lovely tie! 🎉":`Player ${a>b?1:2} wins! 🎉`):"Game complete! 🎉"},
+ he:{title:"נחשו את האקורד (Guess the Chord) 🎼",how:"ברוכים הבאים! שחקו לבד או עם חבר/משפחה על אותו מכשיר: האזינו לאקורד, ראו את תוויו וקחו תורות בניחוש. מתחילים בשלישיות מז׳וריות ומינוריות קלות ומתקדמים להיפוכים, אקורדי ספטימה והרמוניה כרומטית. כל סבב הוא 5 שאלות לכל שחקן. בלי צ׳אט ובלי מידע אישי.",solo:"שחקן אחד",duo:"שני שחקנים יחד",listen:"▶ האזינו לאקורד (Chord)",next:"האקורד הבא ←",turn:(p,l,r,tot)=>`תור שחקן ${p} · שלב ${l} מתוך 5 · שאלה ${r} מתוך ${tot}`,score:(a,b,duo)=>duo?`שחקן 1: ${a} · שחקן 2: ${b}`:`ניקוד: ${a}`,done:(a,b,duo)=>duo?(a===b?"תיקו נהדר! 🎉":`שחקן ${a>b?1:2} ניצח! 🎉`):"המשחק הושלם! 🎉"}};
 const ct=()=>CT[lang];
 function renderChordLang(){if(!$("chordTitle")||typeof CT==="undefined")return;
  $("chordTitle").textContent=ct().title;$("chordHow").textContent=ct().how;
@@ -618,41 +631,153 @@ function renderChordLang(){if(!$("chordTitle")||typeof CT==="undefined")return;
 function startChordGame(){currentGame="guess_chord";session=null;
  $("gameCard").classList.add("hidden");$("runnerCard").classList.add("hidden");
  $("chordCard").classList.remove("hidden");
- chord={level:1,round:0,scores:[0,0],duo:chord.duo,turn:0,q:null,answered:false,listened:false,avoid:null};
+ chord={level:1,round:0,scores:[0,0],duo:chord.duo,turn:0,q:null,answered:false,listened:false,avoid:null,history:[]};
  renderChordLang();newChord();
  landOnQuestion($("chordTurn"),$("chordChoices"));}
-function newChord(){chord.round++;chord.level=Math.min(5,1+Math.floor((chord.round-1)/2));
+const CHORD_PER_PLAYER=5;
+const chordTotal=()=>chord.duo?CHORD_PER_PLAYER*2:CHORD_PER_PLAYER;
+function newChord(){chord.round++;
+ chord.level=Math.min(5,chord.duo?1+Math.floor((chord.round-1)/2):chord.round);
  chord.q=makeChordQuestion(chord.level,Math.random,chord.avoid);
  chord.avoid=chord.q.root+chord.q.quality;chord.answered=false;chord.listened=false;
  $("chordFeedback").innerHTML="";$("chordSummary").innerHTML="";renderChord();}
+// Grand-staff chord notation: one vertical chord, bass note in the
+// bass clef and the rest in treble, drawn from the spelled tones the
+// logic produced (enharmonic spelling is never re-derived from pitch
+// classes here). Level 5 adds the key signature and a second column:
+// the resolution chord. Big geometry (12-unit staff spacing in a
+// 380-wide viewBox) so noteheads and accidentals stay clear on a phone.
+function chordStaffSVG(q,answered){
+ const y=d=>300-d*6;
+ const FLAT_ORDER=["B","E","A","D","G","C","F"];
+ const keyAlt={};FLAT_ORDER.slice(0,q.keyFlats||0).forEach(l=>keyAlt[l]=-1);
+ const KEY_POS={B:[34,20],E:[37,23],A:[33,19],D:[36,22],G:[32,18],C:[35,21],F:[31,24]};
+ const ACC={"-2":"𝄫","-1":"♭","0":"♮","1":"♯","2":"𝄪"};
+ const cols=q.resolution
+  ?[{tones:q.spelledNotes,x:188},{tones:q.resolution.spelledNotes,x:300}]
+  :[{tones:q.spelledNotes,x:218}];
+ const spelled=q.spelledNotes.map(t=>t.name+t.octave).join(" ");
+ const aria=answered
+  ?spelled+(q.resolution?" → "+q.resolution.spelledNotes.map(t=>t.name+t.octave).join(" "):"")
+  :{ar:"تدوين الأكورد (Chord Notation) على المدرج الكبير (Grand Staff) — استمعوا إلى المثال واعرضوا النوتة",
+    en:"Chord notation on the grand staff — listen and guess",
+    he:"תווי האקורד (Chord) על החמשה הכפולה (Grand Staff) — האזינו ונחשו"}[lang]||"Chord notation";
+ let out='<svg viewBox="0 0 380 252" role="img" aria-label="'+aria+'">';
+ out+='<rect x="4" y="4" width="372" height="244" rx="14" fill="#fffdf7"/>';
+ [30,32,34,36,38,18,20,22,24,26].forEach(d=>{
+  out+='<line x1="32" x2="356" y1="'+y(d)+'" y2="'+y(d)+'" class="notation-line"/>';});
+ out+='<line x1="32" x2="32" y1="'+y(38)+'" y2="'+y(18)+'" class="notation-bar"/>';
+ out+='<path d="M30 '+y(38)+' C16 '+(y(38)+24)+', 24 '+(y(28)-10)+', 12 '+y(28)+
+  ' C24 '+(y(28)+10)+', 16 '+(y(18)-24)+', 30 '+y(18)+
+  '" fill="none" class="notation-brace"/>';
+ if(q.resolution)out+='<line x1="244" x2="244" y1="'+y(38)+'" y2="'+y(18)+'" class="notation-line"/>';
+ out+='<line x1="349" x2="349" y1="'+y(38)+'" y2="'+y(18)+'" class="notation-line"/>';
+ out+='<rect x="353" y="'+y(38)+'" width="5" height="'+(y(18)-y(38))+'" class="notation-final-bar"/>';
+ out+='<text x="36" y="124" font-size="60" class="notation-clef">𝄞</text>';
+ out+='<text x="38" y="186" font-size="52" class="notation-clef bass">𝄢</text>';
+ FLAT_ORDER.slice(0,q.keyFlats||0).forEach((letter,i)=>{
+  KEY_POS[letter].forEach(d=>{
+   out+='<text x="'+(74+i*15)+'" y="'+(y(d)+7)+'" font-size="29" class="notation-accidental">♭</text>';});});
+ cols.forEach((col,ci)=>{
+  const bass=[col.tones[0]],treble=col.tones.slice(1);
+  [[bass,18,26],[treble,30,38]].forEach(([tones,lo,hi])=>{
+   const sorted=[...tones].sort((a,b)=>a.diatonic-b.diatonic);
+   // Seconds (e.g. C–D in a French augmented sixth): the upper
+   // notehead steps right so both notes stay readable.
+   const dx=new Map();sorted.forEach((t,i)=>{
+    dx.set(t,i>0&&t.diatonic-sorted[i-1].diatonic===1?17:0);});
+   // Accidentals: shown only when they differ from the key
+   // signature (so B♮ appears in C minor, A♭ does not repeat),
+   // staggered left when two would collide.
+   let lastAccD=99,accCol=0;
+   [...sorted].reverse().forEach(t=>{
+    if(t.accidental===(keyAlt[t.letter]||0))return;
+    accCol=(lastAccD-t.diatonic<4)?accCol+1:0;lastAccD=t.diatonic;
+    out+='<text x="'+(col.x+dx.get(t)-26-accCol*16)+'" y="'+(y(t.diatonic)+8)+
+     '" font-size="30" class="notation-accidental">'+ACC[t.accidental]+'</text>';});
+   sorted.forEach(t=>{
+    for(let d=hi+2;d<=t.diatonic;d+=2)
+     out+='<line x1="'+(col.x+dx.get(t)-13)+'" x2="'+(col.x+dx.get(t)+13)+'" y1="'+y(d)+'" y2="'+y(d)+'" class="notation-line"/>';
+    for(let d=lo-2;d>=t.diatonic;d-=2)
+     out+='<line x1="'+(col.x+dx.get(t)-13)+'" x2="'+(col.x+dx.get(t)+13)+'" y1="'+y(d)+'" y2="'+y(d)+'" class="notation-line"/>';
+    out+='<ellipse cx="'+(col.x+dx.get(t))+'" cy="'+y(t.diatonic)+
+     '" rx="8.6" ry="5.8" transform="rotate(-18 '+(col.x+dx.get(t))+' '+y(t.diatonic)+
+     ')" class="chord-note"/>';});
+   if(sorted.length){
+    const top=sorted[sorted.length-1],bottom=sorted[0];
+    if(lo===30)out+='<line x1="'+(col.x+8.4)+'" x2="'+(col.x+8.4)+'" y1="'+y(bottom.diatonic)+
+     '" y2="'+(y(top.diatonic)-38)+'" class="notation-stem"/>';
+    else out+='<line x1="'+(col.x-8.4)+'" x2="'+(col.x-8.4)+'" y1="'+y(top.diatonic)+
+     '" y2="'+(y(bottom.diatonic)+38)+'" class="notation-stem"/>';}});
+  const label=ci===0
+   ?(answered?(q.roman||q.spelledNotes.slice(1).map(t=>t.name).join("–")):"?")
+   :(answered?"→ "+q.resolution.roman:"→ ?");
+  out+='<text x="'+col.x+'" y="234" text-anchor="middle" class="chord-label">'+label+'</text>';});
+ return out+'</svg>';}
+function renderChordFeedback(){
+ const q=chord.q,ok=chord.lastOk;
+ const chosen=q.choices.find(c=>c.id===chord.chosenId);
+ const notesLabel={ar:"النغمات (Notes)",en:"Notes",he:"הצלילים (Notes)"}[lang]||"Notes";
+ const spelled=q.spelledNotes.map(t=>t.name).join("–");
+ const resolution=q.resolution
+  ?' → <span dir="ltr">'+q.resolution.spelledNotes.map(t=>t.name).join("–")+
+   '</span> ('+q.resolution.roman+')':"";
+ $("chordFeedback").innerHTML=`<div class="msg ${ok?"ok":"err"}"><strong>${ok?t().right(chord.lastAward.coins,chord.lastAward.xp):t().mistake+": "+(chosen?chosen[lang]||chosen.en:"")}</strong><br><strong>${t().correct}:</strong> ${q.answer[lang]||q.answer.en}<br><strong>${notesLabel}:</strong> <span dir="ltr">${spelled}</span>${resolution}<br><strong>${t().why}:</strong> ${q.why[lang]||q.why.en}</div>`;}
 function renderChord(){if(!chord.q)return;
- $("chordTurn").textContent=ct().turn(chord.turn+1,chord.level,chord.round)+" · "+ct().score(chord.scores[0],chord.scores[1],chord.duo);
- $("chordStaff").innerHTML=chord.answered?staffSVG(chord.q.notes):staffSVG(chord.q.notes,"? ? ?");
+ $("chordTurn").textContent=ct().turn(chord.turn+1,chord.level,chord.round,chordTotal())+" · "+ct().score(chord.scores[0],chord.scores[1],chord.duo);
+ const dots=Array.from({length:chordTotal()},(_,i)=>
+  i<chord.history.length?(chord.history[i].ok?"✓":"✗"):"○").join(" ");
+ $("chordProgress").innerHTML=`<span aria-hidden="true">${dots}</span>
+  <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${chordTotal()}"
+   aria-valuenow="${chord.history.length}"
+   aria-label="${ct().turn(chord.turn+1,chord.level,chord.round,chordTotal())}">
+  <span style="width:${Math.round(chord.history.length/chordTotal()*100)}%"></span></div>`;
+ const ch=$("chordHint");ch.textContent=!chord.listened&&!chord.answered?t().listenFirst:"";
+ ch.classList.toggle("hidden",chord.listened||chord.answered);
+ const cx=$("chordContext");
+ if(cx)cx.textContent=chord.q.context?(chord.q.context[lang]||chord.q.context.en):"";
+ // Before answering, screen readers get a generic label only —
+ // never the note names that would leak the answer.
+ $("chordStaff").innerHTML=chordStaffSVG(chord.q,chord.answered);
  $("chordChoices").innerHTML=chord.q.choices.map(c=>
-  `<button type="button" class="choice" data-chord="${c.id}" ${chord.answered||!chord.listened?"disabled":""}>${c[lang]||c.en}</button>`).join("");
+  `<button type="button" class="choice${chord.answered&&c.id===chord.q.answerId?" right":chord.answered&&c.id===chord.chosenId?" wrong":""}" data-chord="${c.id}" ${chord.answered||!chord.listened?"disabled":""}>${c[lang]||c.en}</button>`).join("");
+ if(chord.answered)renderChordFeedback();
  document.querySelectorAll("[data-chord]").forEach(b=>b.onclick=()=>answerChord(b.dataset.chord,b));
- $("chordNextBtn").classList.toggle("hidden",!chord.answered||chord.round>=10);}
+ $("chordNextBtn").classList.toggle("hidden",!chord.answered||chord.round>=chordTotal());}
 function answerChord(value,btn){if(chord.answered||!chord.listened)return;
  chord.answered=true;const ok=value===chord.q.answerId;
+ chord.chosenId=value;chord.lastOk=ok;
+ const chosenChoice=chord.q.choices.find(c=>c.id===value);
+ chord.history.push({ok,answer:chord.q.answer,chosen:chosenChoice||{en:""}});
  if(ok)chord.scores[chord.turn]+=chord.level*10;
  const r=applyAnswer(progress,chord.q,ok);progress=r.progress;save();renderProfile();renderMap();
- document.querySelectorAll("[data-chord]").forEach(c=>{c.disabled=true;
-  if(c.dataset.chord===chord.q.answerId)c.classList.add("right");});
- if(btn&&!ok)btn.classList.add("wrong");
+ chord.lastAward=r.award;
  if(ok)fanfare();else sfx("gentleWrong");
- $("chordFeedback").innerHTML=`<div class="msg ${ok?"ok":"err"}"><strong>${ok?t().right(r.award.coins,r.award.xp):t().mistake+": "+btn.textContent.trim()}</strong><br><strong>${t().correct}:</strong> ${chord.q.answer[lang]||chord.q.answer.en}<br><strong>${t().why}:</strong> ${chord.q.why[lang]||chord.q.why.en}</div>`;
  if(chord.duo)chord.turn=1-chord.turn;
- renderChord();
- if(chord.round>=10){const stars=chord.scores[0]+chord.scores[1]>=150?3:chord.scores[0]+chord.scores[1]>=80?2:1;
-  $("chordSummary").innerHTML=`<div class="msg ok"><strong>${ct().done(chord.scores[0],chord.scores[1],chord.duo)}</strong> ${"★".repeat(stars)}${"☆".repeat(3-stars)}<br>${ct().score(chord.scores[0],chord.scores[1],chord.duo)}<br><button type="button" id="chordAgain">${t().playAgain}</button></div>`;
-  $("chordAgain").onclick=startChordGame;}}
+ keepPlace(btn&&btn.isConnected?btn:$("chordCard"),()=>renderChord());
+ revealIfNeeded($("chordFeedback"));
+ if(chord.round<chordTotal())focusNoScroll($("chordNextBtn"));
+ if(chord.round>=chordTotal()){
+  const rightCount=chord.history.filter(h=>h.ok).length;
+  const stars=rightCount>=chordTotal()?3:rightCount>=Math.ceil(chordTotal()*0.6)?2:rightCount>=1?1:0;
+  const review=chord.history.map((h,i)=>(i+1)+". "+(h.ok?"✓ "+(h.answer[lang]||h.answer.en):"✗ "+((h.chosen&&(h.chosen[lang]||h.chosen.en))||"")+" → "+(h.answer[lang]||h.answer.en))).join(" · ");
+  $("chordSummary").innerHTML=`<div class="msg ok"><strong>${ct().done(chord.scores[0],chord.scores[1],chord.duo)}</strong> <span aria-hidden="true">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span><br>${t().sessionSummary(rightCount,chordTotal(),0,0).split(" · ")[0]} · ${ct().score(chord.scores[0],chord.scores[1],chord.duo)}<br><strong>${t().review}:</strong> ${review}<br><button type="button" id="chordAgain">${t().playAgain}</button> <button type="button" id="chordMapBtn">${t().backMap}</button> <button type="button" id="chordNextGame">${t().nextGame}: ${nextIslandName("guess_chord")}</button></div>`;
+  $("chordAgain").onclick=startChordGame;
+  $("chordMapBtn").onclick=()=>$("chordBackBtn").click();
+  $("chordNextGame").onclick=()=>{const ids=ISLANDS.map(i=>i.id);startGame(ids[(ids.indexOf("guess_chord")+1)%ids.length]);};
+  focusNoScroll($("chordAgain"));revealIfNeeded($("chordSummary"));}}
 $("chordPlayBtn").onclick=()=>{if(!chord.q)return;chord.listened=true;audio();stopPrompt();
- chord.q.notes.forEach((m,i)=>playMidi(m,i*.22,1.1));
- chord.q.notes.forEach(m=>playMidi(m,.95,1.4));renderChord();};
-$("chordNextBtn").onclick=()=>{if(chord.round<10)newChord();};
-$("chordSoloBtn").onclick=()=>{chord.duo=false;$("chordSoloBtn").setAttribute("aria-pressed","true");$("chordDuoBtn").setAttribute("aria-pressed","false");renderChord();};
-$("chordDuoBtn").onclick=()=>{chord.duo=true;$("chordDuoBtn").setAttribute("aria-pressed","true");$("chordSoloBtn").setAttribute("aria-pressed","false");renderChord();};
-$("chordBackBtn").onclick=()=>{$("chordCard").classList.add("hidden");currentGame=null;$("mapTitle").scrollIntoView();};
+ chord.q.notes.forEach((m,i)=>playMidi(m,i*.22,1.05));
+ chord.q.notes.forEach(m=>playMidi(m,.95,1.3));
+ if(chord.q.resolution)chord.q.resolution.notes.forEach(m=>playMidi(m,2.45,1.6));
+ renderChord();};
+$("chordNextBtn").onclick=()=>{if(chord.round<chordTotal())newChord();};
+function setChordDuo(duo){if(chord.duo===duo&&chord.q)return;chord.duo=duo;
+ $("chordSoloBtn").setAttribute("aria-pressed",String(!duo));
+ $("chordDuoBtn").setAttribute("aria-pressed",String(duo));startChordGame();}
+$("chordSoloBtn").onclick=()=>setChordDuo(false);
+$("chordDuoBtn").onclick=()=>setChordDuo(true);
+$("chordBackBtn").onclick=()=>{stopPrompt();$("chordCard").classList.add("hidden");currentGame=null;$("mapTitle").scrollIntoView();focusNoScroll($("mapTitle"));};
 // --- Note Runner: original 3-lane musical adventure (canvas) ---
 let run=null,runStage=0,runRaf=null,runPaused=false,pendingMove=null,scaleClimb=0;
 const RT={
@@ -662,21 +787,24 @@ const RT={
   hearts:h=>"❤️".repeat(h),score:s=>`النقاط: ${s}`,notes:n=>`النغمات (Notes): ♪ ${n}`,
   locked:"🔒 أكملوا المرحلة السابقة",done:"✓ أُكملت",
   win:(c,x)=>`وصلتم إلى نهاية المرحلة! 🎉 +${c} عملة افتراضية، +${x} نقطة خبرة.`,
-  lose:"انتهت القلوب هذه المرة — محاولة جميلة! العبوا مجددًا، فالموسيقى تحب المحاولة الثانية. ♪"},
+  lose:"انتهت القلوب هذه المرة، وكانت محاولة جميلة! يمكنكم اللعب من جديد، فالموسيقى تحب المحاولة الثانية. ♪",
+  again:"↻ إعادة المرحلة",nextStage:"المرحلة التالية"},
  en:{title:"Note Runner Adventure 🏃♪",back:"← Back to the map",
   how:"Run in three lanes, collect notes to climb the musical scale, and leap over the rests! Swipe, or use arrow keys: left/right to switch lanes, up to jump, down to slide.",
   start:"▶ Start the adventure",pause:"⏸ Pause",resume:"▶ Resume",
   hearts:h=>"❤️".repeat(h),score:s=>`Score: ${s}`,notes:n=>`Notes: ♪ ${n}`,
   locked:"🔒 Finish the previous stage",done:"✓ Completed",
   win:(c,x)=>`You reached the end of the stage! 🎉 +${c} virtual coins, +${x} XP.`,
-  lose:"Out of hearts this time — lovely try! Play again; music loves a second attempt. ♪"},
+  lose:"Out of hearts this time — lovely try! Play again; music loves a second attempt. ♪",
+  again:"↻ Play this stage again",nextStage:"Next stage"},
  he:{title:"הרפתקת רץ הצלילים (Note Runner Adventure) 🏃♪",back:"← חזרה למפה",
   how:"רוצו בשלושה נתיבים, אספו צלילים (Notes) כדי לטפס בסולם (Scale) המוזיקלי, וקפצו מעל סימני השתיקה (Rest)! החליקו על המסך או השתמשו במקשי החצים: ימינה/שמאלה להחלפה, למעלה לקפיצה, למטה להחלקה.",
   start:"▶ התחילו את ההרפתקה",pause:"⏸ השהיה",resume:"▶ המשיכו",
   hearts:h=>"❤️".repeat(h),score:s=>`ניקוד: ${s}`,notes:n=>`צלילים (Notes): ♪ ${n}`,
   locked:"🔒 השלימו את השלב הקודם",done:"✓ הושלם",
   win:(c,x)=>`הגעתם לסוף השלב! 🎉 +${c} מטבעות וירטואליים, +${x} נקודות ניסיון.`,
-  lose:"נגמרו הלבבות הפעם — ניסיון יפה! שחקו שוב; המוזיקה אוהבת ניסיון שני. ♪"}};
+  lose:"נגמרו הלבבות הפעם — ניסיון יפה! שחקו שוב; המוזיקה אוהבת ניסיון שני. ♪",
+  again:"↻ שחקו את השלב שוב",nextStage:"השלב הבא"}};
 const rt=()=>RT[lang];
 function renderQuestMap(){
  $("runnerTitle").textContent=rt().title;$("runnerHow").textContent=rt().how;
@@ -764,10 +892,18 @@ function endRunInPlace(){
  renderProfile();renderQuestMap();
  const badgeMsg=r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);
   return `<div class="msg warn">${t().newBadge(b[lang]||b.en)}</div>`;}).join("");
- $("runnerFeedback").innerHTML=`<div class="msg ${run.finished?"ok":"warn"}">${
+ const stage=RUNNER_STAGES[runStage];
+ $("runnerFeedback").innerHTML=`<div class="msg ${run.finished?"ok":"warn"}"><strong>${stage[lang]||stage.en}</strong><br>${
   run.finished?rt().win(r.award.coins,r.award.xp):rt().lose}<br>${rt().score(run.score)} · ${rt().notes(run.notes)} · ${rt().hearts(run.hearts)}</div>${badgeMsg}
-  ${run.finished&&runStage<2?`<button type="button" id="runnerNextStage">${t().nextGame}</button>`:""}`;
- const ns=$("runnerNextStage");if(ns)ns.onclick=()=>{runStage++;run=null;renderQuestMap();drawRunner();};}
+  <button type="button" id="runnerAgain">${rt().again}</button>
+  ${run.finished&&runStage<2?`<button type="button" id="runnerNextStage">${rt().nextStage}: ${RUNNER_STAGES[runStage+1][lang]||RUNNER_STAGES[runStage+1].en}</button>`:""}
+  <button type="button" id="runnerNextGame">${t().nextGame}: ${nextIslandName("note_runner")}</button>
+  <button type="button" id="runnerMapBtn">${t().backMap}</button>`;
+ $("runnerAgain").onclick=()=>$("runnerStartBtn").click();
+ const ns=$("runnerNextStage");if(ns)ns.onclick=()=>{runStage++;run=null;$("runnerFeedback").innerHTML="";renderQuestMap();drawRunner();focusNoScroll($("runnerStartBtn"));};
+ $("runnerNextGame").onclick=()=>{const ids=ISLANDS.map(i=>i.id);startGame(ids[(ids.indexOf("note_runner")+1)%ids.length]);};
+ $("runnerMapBtn").onclick=()=>$("runnerBackBtn").click();
+ focusNoScroll($("runnerAgain"));revealIfNeeded($("runnerFeedback"));}
 $("runnerStartBtn").onclick=()=>{audio(); // user gesture: audio allowed
  run=makeRunnerRun(runStage);scaleClimb=0;runPaused=false;
  $("runnerFeedback").innerHTML="";$("runnerPauseBtn").disabled=false;

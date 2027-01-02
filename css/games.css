@@ -113,3 +113,36 @@ button:active{transform:translateY(1px) scale(.99)}
 #bookingLink{display:inline-block;max-width:100%;overflow-wrap:break-word;
  padding-inline:.25rem}
 main p.small:has(> #bookingLink){padding-inline:1rem;overflow-wrap:break-word}
+
+/* Unified sessions (2026-12-31): chord progress + end-of-game actions
+   match the 5-question session bar; visible selected avatar colour;
+   reduced motion removes press/hover movement. */
+#chordProgress{margin:.4rem 0}
+#sessionBar button,#chordSummary button,#runnerFeedback button{min-height:48px;margin:.35rem .2rem 0}
+.swatch[aria-pressed=true]{outline:3px solid var(--burgundy,#5c1f2e);outline-offset:2px}
+#listenHint,#chordHint{font-weight:700;color:var(--burgundy,#5c1f2e)}
+@media(prefers-reduced-motion:reduce){
+ button:active{transform:none}
+ .island,.choice,.quest-stage{transition:none}
+}
+@media(forced-colors:active){
+ .swatch[aria-pressed=true]{outline:3px solid Highlight}
+ .xpbar span{background:Highlight}
+}
+
+/* Guess the Chord grand staff (2026-12-31): one vertical chord on a
+   grand staff, big enough to read on a phone; context line above the
+   staff; two-column choices with tall tap targets on small screens. */
+#chordStaff svg{width:100%;max-width:430px;height:auto;display:block;margin:.6rem auto}
+.chord-note{fill:#fffdf7;stroke:#2b2118;stroke-width:2.3}
+.chord-label{font:700 19px Georgia,serif;fill:#5c1f2e}
+.chord-context{font-weight:700;color:var(--burgundy,#5c1f2e);line-height:1.65;margin:.4rem 0}
+#chordFeedback .msg{line-height:1.75}
+#chordChoices .choice{overflow-wrap:break-word}
+@media(max-width:560px){
+ .guess-chord-card{padding-inline:.8rem}
+ #chordChoices{grid-template-columns:1fr 1fr;gap:.55rem}
+ #chordChoices .choice{min-height:62px;font-size:1.02rem;padding:.8rem .35rem}
+ .chord-context{font-size:.98rem}
+}
+@media(forced-colors:active){.chord-note{fill:Canvas;stroke:ButtonText}}

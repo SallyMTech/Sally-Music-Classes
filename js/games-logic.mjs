@@ -229,14 +229,14 @@ export const COMPOSER_EXCERPTS=[
   notes:[[79,1],[74,.5],[79,.5],[74,.5],[79,.5],[83,1],[86,2],
          [84,1],[83,.5],[81,.5],[79,.5],[76,.5],[78,1],[74,2]]},
  {id:"minuet_g",composer:{ar: "كريستيان بيتزولد (Christian Petzold)", en: "Christian Petzold", he: "כריסטיאן פצולד (Christian Petzold)"},
-  piece:{ar: "مينويت في صول الكبير (Minuet in G major)", en: "Minuet in G major", he: "מינואט בסול מז'ור (Minuet in G major)"},
+  piece:{ar: "مينويت في صول ماجور (Minuet in G major)", en: "Minuet in G major", he: "מינואט בסול מז'ור (Minuet in G major)"},
   era:{ar: "عصر الباروك (Baroque Era)", en: "Baroque era", he: "תקופת הבארוק (Baroque Era)"},
   hint:{ar: "قطعة مشهورة من دفتر آنا ماغدالينا باخ، لكن ملحّنها ليس باخ نفسه.", en: "A famous piece from Anna Magdalena Bach's notebook — but not by Bach himself.", he: "יצירה מפורסמת מתוך מחברת אנה מגדלנה באך — אך לא מאת באך עצמו."},
-  fact:{ar: "مينويت في صول الكبير (Major) (BWV Anh. 114) من تأليف كريستيان بيتزولد، وحُفظت في دفتر آنا ماغدالينا باخ.", en: "Minuet in G major (BWV Anh. 114) was composed by Christian Petzold and preserved in Anna Magdalena Bach's notebook.", he: "המינואט בסול מז'ור (BWV Anh. 114) הולחן בידי כריסטיאן פצולד ונשמר במחברת אנה מגדלנה באך."},
+  fact:{ar: "مينويت في صول ماجور (Major) (BWV Anh. 114) من تأليف كريستيان بيتزولد، وحُفظت في دفتر آنا ماغدالينا باخ.", en: "Minuet in G major (BWV Anh. 114) was composed by Christian Petzold and preserved in Anna Magdalena Bach's notebook.", he: "המינואט בסול מז'ור (BWV Anh. 114) הולחן בידי כריסטיאן פצולד ונשמר במחברת אנה מגדלנה באך."},
   notes:[[74,1],[67,.5],[69,.5],[71,.5],[72,.5],[74,1],[67,1],[67,1],
          [76,1],[72,.5],[74,.5],[76,.5],[78,.5],[79,1],[67,1],[67,1]]},
  {id:"canon",composer:{ar: "باخيلبل (Pachelbel)", en: "Pachelbel", he: "פכלבל (Pachelbel)"},
-  piece:{ar: "كانون في ري الكبير (Canon in D major)", en: "Canon in D major", he: "קנון ברה מז'ור (Canon in D major)"},
+  piece:{ar: "كانون في ري ماجور (Canon in D major)", en: "Canon in D major", he: "קנון ברה מז'ור (Canon in D major)"},
   era:{ar: "عصر الباروك (Baroque Era)", en: "Baroque era", he: "תקופת הבארוק (Baroque Era)"},
   hint:{ar: "لحن هادئ يمشي خطوة خطوة إلى الأسفل، يُعزف كثيرًا في الأعراس.", en: "A calm melody stepping downwards, often played at weddings.", he: "מנגינה רגועה היורדת בצעדים, המנוגנת לעיתים קרובות בחתונות."},
   fact:{ar: "في الكانون، تعزف الآلات اللحن نفسه لكن كل واحدة تبدأ بعد الأخرى.", en: "In a canon, instruments play the same melody, each starting after the last.", he: "בקנון, הכלים מנגנים את אותה מנגינה, וכל כלי מתחיל אחרי קודמו."},
@@ -480,43 +480,197 @@ export const SFX_CUES={
  levelComplete:{notes:[72,76,79,84,88],step:.11,dur:.70,gain:.12}};
 export const SFX_NAMES=Object.keys(SFX_CUES);
 
-// Guess the Chord (Sally 2026-12-31): new from-scratch social harmony
-// game. Easy first (major/minor triads, root position), then harder:
-// all triads, inversions, seventh chords, chromatic harmony labels.
+// Guess the Chord (Sally 2026-12-31): social harmony game, easy first
+// (major/minor triads, root position), then all triads, inversions,
+// seventh chords, and finally chromatic harmony IN A KEY: a Neapolitan
+// or augmented-sixth chord cannot be identified from an isolated
+// sonority, so level 5 states the minor key, writes the key signature,
+// and plays/draws the usual resolution chord after it.
+//
+// Spelling is enharmonically correct by construction: chord tones are
+// stacked in thirds, so the letter of every tone is fixed by its place
+// in the stack and the accidental follows from the pitch (D augmented
+// is D–F♯–A♯, never D–F♯–B♭; F diminished is F–A♭–C♭, never F–A♭–B).
+// The staff renderer draws exactly these spelled tones, so what the
+// student sees, hears and is told in the feedback always agree.
 export const CHORD_QUALITIES={
- major:{steps:[0,4,7],ar:"كبير (Major)",en:"Major",he:"מז׳ורי (Major)",why:{ar:"الثالثة كبيرة: أربع أنصاف درجات فوق الأساس.",en:"The third is major: four semitones above the root.",he:"הטרצה גדולה: ארבעה חצאי טונים מעל היסוד."}},
- minor:{steps:[0,3,7],ar:"صغير (Minor)",en:"Minor",he:"מינורי (Minor)",why:{ar:"الثالثة صغيرة: ثلاث أنصاف درجات فوق الأساس.",en:"The third is minor: three semitones above the root.",he:"הטרצה קטנה: שלושה חצאי טונים מעל היסוד."}},
- diminished:{steps:[0,3,6],ar:"ناقص (Diminished)",en:"Diminished",he:"מוקטן (Diminished)",why:{ar:"الثالثة صغيرة والخامسة ناقصة: ست أنصاف درجات.",en:"Minor third and diminished fifth: six semitones.",he:"טרצה קטנה וקווינטה מוקטנת: שישה חצאי טונים."}},
- augmented:{steps:[0,4,8],ar:"زائد (Augmented)",en:"Augmented",he:"מוגדל (Augmented)",why:{ar:"الثالثة كبيرة والخامسة زائدة: ثماني أنصاف درجات.",en:"Major third and augmented fifth: eight semitones.",he:"טרצה גדולה וקווינטה מוגדלת: שמונה חצאי טונים."}},
- dom7:{steps:[0,4,7,10],ar:"سابع مسيطر (Dominant Seventh)",en:"Dominant Seventh",he:"ספטימה דומיננטית (Dominant Seventh)",why:{ar:"ثلاثية كبيرة مع سابعة صغيرة تشد نحو التونيك.",en:"Major triad with a minor seventh pulling to tonic.",he:"שלישייה מז׳ורית עם ספטימה קטנה המושכת לטוניקה."}},
- maj7:{steps:[0,4,7,11],ar:"سابع كبير (Major Seventh)",en:"Major Seventh",he:"ספטימה גדולה (Major Seventh)",why:{ar:"ثلاثية كبيرة مع سابعة كبيرة لامعة.",en:"Major triad with a bright major seventh.",he:"שלישייה מז׳ורית עם ספטימה גדולה בהירה."}},
- min7:{steps:[0,3,7,10],ar:"سابع صغير (Minor Seventh)",en:"Minor Seventh",he:"ספטימה קטנה (Minor Seventh)",why:{ar:"ثلاثية صغيرة مع سابعة صغيرة ناعمة.",en:"Minor triad with a soft minor seventh.",he:"שלישייה מינורית עם ספטימה קטנה רכה."}},
- halfdim7:{steps:[0,3,6,10],ar:"نصف ناقص سابع (Half-Diminished Seventh)",en:"Half-Diminished Seventh",he:"חצי־מוקטן (Half-Diminished Seventh)",why:{ar:"ثلاثية ناقصة مع سابعة صغيرة.",en:"Diminished triad with a minor seventh.",he:"שלישייה מוקטנת עם ספטימה קטנה."}},
- neapolitan:{steps:[0,4,7],ar:"نابوليتان (Neapolitan, ♭II)",en:"Neapolitan (♭II)",he:"נפוליטני (Neapolitan, ♭II)",why:{ar:"ثلاثية كبيرة على الدرجة الثانية المنخفضة قبل المسيطر.",en:"Major triad on lowered scale degree two, before the dominant.",he:"שלישייה מז׳ורית על הדרגה השנייה המונמכת, לפני הדומיננטה."}},
- aug6:{steps:[0,4,6,10],ar:"سادسة زائدة (Augmented Sixth)",en:"Augmented Sixth",he:"סקסטה מוגדלת (Augmented Sixth)",why:{ar:"المسافة الزائدة تنفتح نحو المسيطر.",en:"The augmented sixth opens outward to the dominant.",he:"הסקסטה המוגדלת נפתחת החוצה אל הדומיננטה."}}};
-const CHORD_ROOTS={1:["C","F","G"],2:["C","D","E","F","G","A"],3:["C","D","F","G","A"],4:["C","D","F","G"],5:["C","D","F","G"]};
+ major:{steps:[0,4,7],ar:"ماجور (Major)",en:"Major",he:"מז׳ורי (Major)",why:{ar:"الثالثة (Third) كبيرة: أربع أنصاف درجات (Semitones) فوق الأساس (Root).",en:"The third is major: four semitones above the root.",he:"הטרצה (Third) גדולה: ארבעה חצאי טונים (Semitones) מעל היסוד (Root)."}},
+ minor:{steps:[0,3,7],ar:"مينور (Minor)",en:"Minor",he:"מינורי (Minor)",why:{ar:"الثالثة (Third) صغيرة: ثلاث أنصاف درجات (Semitones) فوق الأساس (Root).",en:"The third is minor: three semitones above the root.",he:"הטרצה (Third) קטנה: שלושה חצאי טונים (Semitones) מעל היסוד (Root)."}},
+ diminished:{steps:[0,3,6],ar:"ناقص (Diminished)",en:"Diminished",he:"מוקטן (Diminished)",why:{ar:"الثالثة (Third) صغيرة والخامسة (Fifth) ناقصة: ست أنصاف درجات (Semitones).",en:"Minor third and diminished fifth: six semitones.",he:"טרצה (Third) קטנה וקווינטה (Fifth) מוקטנת: שישה חצאי טונים (Semitones)."}},
+ augmented:{steps:[0,4,8],ar:"زائد (Augmented)",en:"Augmented",he:"מוגדל (Augmented)",why:{ar:"الثالثة (Third) كبيرة والخامسة (Fifth) زائدة: ثماني أنصاف درجات (Semitones).",en:"Major third and augmented fifth: eight semitones.",he:"טרצה (Third) גדולה וקווינטה (Fifth) מוגדלת: שמונה חצאי טונים (Semitones)."}},
+ dom7:{steps:[0,4,7,10],ar:"سابع مسيطر (Dominant Seventh)",en:"Dominant Seventh",he:"ספטימה דומיננטית (Dominant Seventh)",why:{ar:"ثلاثية ماجور (Major Triad) مع سابعة صغيرة (Minor Seventh) تشدّ نحو التونيك (Tonic).",en:"Major triad with a minor seventh pulling to the tonic.",he:"שלישייה מז׳ורית (Major Triad) עם ספטימה קטנה (Minor Seventh) המושכת לטוניקה (Tonic)."}},
+ maj7:{steps:[0,4,7,11],ar:"سابع ماجور (Major Seventh)",en:"Major Seventh",he:"ספטימה גדולה (Major Seventh)",why:{ar:"ثلاثية ماجور (Major Triad) مع سابعة كبيرة (Major Seventh) لامعة.",en:"Major triad with a bright major seventh.",he:"שלישייה מז׳ורית (Major Triad) עם ספטימה גדולה (Major Seventh) בהירה."}},
+ min7:{steps:[0,3,7,10],ar:"سابع مينور (Minor Seventh)",en:"Minor Seventh",he:"ספטימה קטנה (Minor Seventh)",why:{ar:"ثلاثية مينور (Minor Triad) مع سابعة صغيرة (Minor Seventh) ناعمة.",en:"Minor triad with a soft minor seventh.",he:"שלישייה מינורית (Minor Triad) עם ספטימה קטנה (Minor Seventh) רכה."}},
+ halfdim7:{steps:[0,3,6,10],ar:"نصف ناقص سابع (Half-Diminished Seventh)",en:"Half-Diminished Seventh",he:"חצי־מוקטן (Half-Diminished Seventh)",why:{ar:"ثلاثية ناقصة (Diminished Triad) مع سابعة صغيرة (Minor Seventh).",en:"Diminished triad with a minor seventh.",he:"שלישייה מוקטנת (Diminished Triad) עם ספטימה קטנה (Minor Seventh)."}}};
+const LETTER_ORDER=["C","D","E","F","G","A","B"];
+const LETTER_SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const ACC_SYMBOL={"-2":"𝄫","-1":"♭","0":"","1":"♯","2":"𝄪"};
+// One spelled tone: the letter is given (by the stack of thirds or by
+// the scale degree), the accidental is whatever the pitch requires.
+export function spellTone(letter,midi){
+ for(let octave=1;octave<=7;octave++){
+  const acc=midi-(12*(octave+1)+LETTER_SEMI[letter]);
+  if(Math.abs(acc)<=2)return{letter,accidental:acc,octave,midi,
+   name:letter+ACC_SYMBOL[acc],
+   diatonic:octave*7+LETTER_ORDER.indexOf(letter)};}
+ throw new Error("unspellable_tone");}
+export function spellChordNotes(rootLetter,rootMidi,steps){
+ const start=LETTER_ORDER.indexOf(rootLetter);
+ return steps.map((st,i)=>spellTone(
+  LETTER_ORDER[(start+2*i)%7],rootMidi+st));}
+function enharmonicName(tone){
+ if(!tone.accidental)return null;
+ const dir=tone.accidental>0?1:-1;
+ const letter=LETTER_ORDER[(LETTER_ORDER.indexOf(tone.letter)+dir+7)%7];
+ return spellTone(letter,tone.midi).name;}
+// Feedback spelling line: the written notes, and — when a tone carries
+// an accidental — why it is written that way and not enharmonically.
+function spellingWhy(tones,byDegree=false){
+ const list=tones.map(t=>t.name).join("–");
+ const acc=[...tones].reverse().find(t=>t.accidental);
+ if(!acc)return{
+  ar:`الكتابة (Spelling): ${list}. حروف الأكورد (Chord) تتراكب بثالثات (Thirds).`,
+  en:`Spelling: ${list}. Chord letters stack in thirds.`,
+  he:`הכתיבה (Spelling): ${list}. אותיות האקורד (Chord) נערמות בטרצות (Thirds).`};
+ const alt=enharmonicName(acc);
+ if(byDegree)return{
+  ar:`الكتابة (Spelling): ${list}. نكتب ${acc.name} وليس ${alt}، لأن الحرف يتبع درجة السلّم (Scale Degree).`,
+  en:`Spelling: ${list}. Write ${acc.name}, not ${alt}: the letter follows its scale degree.`,
+  he:`הכתיבה (Spelling): ${list}. כותבים ${acc.name} ולא ${alt}: האות עוקבת אחר דרגת הסולם (Scale Degree).`};
+ return{
+  ar:`الكتابة (Spelling): ${list}. نكتب ${acc.name} وليس ${alt}، لأن حروف الأكورد (Chord) تتراكب بثالثات (Thirds).`,
+  en:`Spelling: ${list}. Write ${acc.name}, not ${alt}: chord letters stack in thirds.`,
+  he:`הכתיבה (Spelling): ${list}. כותבים ${acc.name} ולא ${alt}: אותיות האקורד (Chord) נערמות בטרצות (Thirds).`};}
+const CHORD_CONTEXT={
+ 1:{ar:"وضع الأساس (Root Position): النغمة الأوطى في مفتاح فا (Bass Clef) هي الأساس (Root). اسمعوا: الثالثة (Third) كبيرة (Major) أم صغيرة (Minor)؟",
+    en:"Root position: the lowest note, in the bass clef, is the root. Listen: is the third major or minor?",
+    he:"מצב יסוד (Root Position): הצליל הנמוך ביותר, במפתח פה (Bass Clef), הוא היסוד (Root). האזינו: הטרצה (Third) גדולה (Major) או קטנה (Minor)?"},
+ 2:{ar:"وضع الأساس (Root Position): النغمة الأوطى في مفتاح فا (Bass Clef) هي الأساس (Root). قارنوا الثالثة (Third) والخامسة (Fifth).",
+    en:"Root position: the lowest note, in the bass clef, is the root. Compare the third and the fifth.",
+    he:"מצב יסוד (Root Position): הצליל הנמוך ביותר, במפתח פה (Bass Clef), הוא היסוד (Root). השוו את הטרצה (Third) והקווינטה (Fifth)."},
+ 3:{ar:"انتبهوا للباس (Bass) في مفتاح فا (Bass Clef): هو الذي يخبرنا بالانقلاب (Inversion).",
+    en:"Watch the bass, in the bass clef: it tells you the inversion.",
+    he:"שימו לב לבס (Bass) במפתח פה (Bass Clef): הוא מספר על ההיפוך (Inversion)."},
+ 4:{ar:"أربعة أصوات: ثلاثية (Triad) وفوقها سابعة (Seventh). اسمعوا لون السابعة.",
+    en:"Four notes: a triad with a seventh on top. Listen to the colour of the seventh.",
+    he:"ארבעה צלילים: שלישייה (Triad) ומעליה ספטימה (Seventh). האזינו לצבע הספטימה."}};
+// Level 5: chromatic harmony inside a stated minor key. Tones are
+// scale degrees [degree, semitones from the tonic], bass first, so
+// spelling follows the degree (♭2 is D♭ in C minor, #4 is F♯).
+const CHORD_KEYS=[
+ {tonic:"C",midi:60,flats:3,ar:"دو مينور (C Minor)",en:"C minor",he:"דו מינור (C Minor)"},
+ {tonic:"D",midi:62,flats:1,ar:"ري مينور (D Minor)",en:"D minor",he:"רה מינור (D Minor)"},
+ {tonic:"G",midi:55,flats:2,ar:"صول مينور (G Minor)",en:"G minor",he:"סול מינור (G Minor)"},
+ {tonic:"A",midi:57,flats:0,ar:"لا مينور (A Minor)",en:"A minor",he:"לה מינור (A Minor)"}];
+const RESOLVE_TO_V=[[5,-5],[7,-1],[2,2],[5,7]];
+const RESOLVE_TO_I=[[1,-12],[1,0],[3,3],[5,7]];
+const CHORD_FUNCTIONS={
+ neapolitan:{roman:"N⁶",tones:[[4,-7],[6,-4],[2,1]],resolution:RESOLVE_TO_V,resolutionRoman:"V",
+  label:{ar:"نابوليتان سادس (Neapolitan Sixth, N⁶)",en:"Neapolitan Sixth (N⁶)",he:"נפוליטני שישי (Neapolitan Sixth, N⁶)"},
+  why:k=>({ar:`ثلاثية ماجور (Major Triad) مبنية على الدرجة الثانية المنخفضة (♭2) في ${k.ar}، بالانقلاب الأول (1st Inversion): الباس (Bass) هو الدرجة الرابعة. هي هارموني ما قبل المسيطر (Predominant) وتتحرك عادةً إلى المسيطر (Dominant, V) — الأكورد الثاني الذي سمعتموه — غالبًا عبر الكادنس السداسي الرباعي (Cadential 6/4). قارنوها مع ii°⁶: هناك الدرجة الثانية طبيعية، وهنا منخفضة.`,
+   en:`A major triad built on lowered scale degree 2 (♭2) in ${k.en}, in first inversion with scale degree 4 in the bass. It is predominant harmony and normally moves to the dominant (V) — the second chord you heard — often through a cadential 6/4. Compare ii°⁶: there degree 2 is natural, here it is lowered.`,
+   he:`שלישייה מז׳ורית (Major Triad) על הדרגה השנייה המונמכת (♭2) ב${k.he}, בהיפוך ראשון (1st Inversion): הבס (Bass) הוא הדרגה הרביעית. זו הרמוניה קדם־דומיננטית (Predominant) והיא עוברת בדרך כלל לדומיננטה (Dominant, V) — האקורד השני ששמעתם — לעיתים דרך קדנצה 6/4 (Cadential 6/4). השוו ל־ii°⁶: שם הדרגה השנייה טבעית, וכאן מונמכת.`})},
+ supertonic:{roman:"ii°⁶",tones:[[4,-7],[6,-4],[2,2]],resolution:RESOLVE_TO_V,resolutionRoman:"V",
+  label:{ar:"ثانية ناقصة (Supertonic Diminished, ii°⁶)",en:"Supertonic Diminished (ii°⁶)",he:"דרגה שנייה מוקטנת (Supertonic Diminished, ii°⁶)"},
+  why:k=>({ar:`ثلاثية ناقصة (Diminished Triad) على الدرجة الثانية في ${k.ar}، بالانقلاب الأول (1st Inversion) والباس (Bass) هو الدرجة الرابعة. هارموني ما قبل المسيطر (Predominant) تتحرك إلى المسيطر (Dominant, V). الفرق عن النابوليتان (Neapolitan): الدرجة الثانية هنا طبيعية، لا منخفضة.`,
+   en:`A diminished triad on scale degree 2 in ${k.en}, in first inversion with scale degree 4 in the bass. Predominant harmony moving to the dominant (V). The difference from the Neapolitan: degree 2 here is natural, not lowered.`,
+   he:`שלישייה מוקטנת (Diminished Triad) על הדרגה השנייה ב${k.he}, בהיפוך ראשון (1st Inversion) והבס (Bass) הוא הדרגה הרביעית. הרמוניה קדם־דומיננטית (Predominant) העוברת לדומיננטה (Dominant, V). ההבדל מהנפוליטני (Neapolitan): הדרגה השנייה כאן טבעית, לא מונמכת.`})},
+ german6:{roman:"Ger+6",tones:[[6,-4],[1,0],[3,3],[4,6]],resolution:RESOLVE_TO_V,resolutionRoman:"V",
+  label:{ar:"سادسة زائدة ألمانية (German Augmented Sixth, Ger+6)",en:"German Augmented Sixth (Ger+6)",he:"סקסטה מוגדלת גרמנית (German Augmented Sixth, Ger+6)"},
+  why:k=>({ar:`في ${k.ar}: الدرجات ♭6 و1 و♭3 و#4. المسافة بين الباس (Bass) ♭6 والصوت الأعلى #4 هي سادسة زائدة (Augmented Sixth) — عشر أنصاف درجات (Semitones) وستة حروف — وتنفتح للخارج بنصف درجة من كل جهة إلى أوكتاف (Octave) على الدرجة الخامسة، أي المسيطر (Dominant, V). وجود ♭3 هو ما يميّز الألمانية عن الفرنسية.`,
+   en:`In ${k.en}: scale degrees ♭6, 1, ♭3 and #4. The interval from the bass ♭6 up to #4 is an augmented sixth — ten semitones spanning six letter names — and it expands outward by semitone on both sides to an octave on scale degree 5, the dominant (V). The ♭3 is what makes it German rather than French.`,
+   he:`ב${k.he}: הדרגות ♭6, 1, ♭3 ו־#4. המרווח מהבס (Bass) ♭6 עד #4 הוא סקסטה מוגדלת (Augmented Sixth) — עשרה חצאי טונים (Semitones) על פני שש אותיות — והוא נפתח החוצה בחצי טון מכל צד לאוקטבה (Octave) על הדרגה החמישית, הדומיננטה (Dominant, V). ה־♭3 הוא מה שמבדיל את הגרמנית מהצרפתית.`})},
+ french6:{roman:"Fr+6",tones:[[6,-4],[1,0],[2,2],[4,6]],resolution:RESOLVE_TO_V,resolutionRoman:"V",
+  label:{ar:"سادسة زائدة فرنسية (French Augmented Sixth, Fr+6)",en:"French Augmented Sixth (Fr+6)",he:"סקסטה מוגדלת צרפתית (French Augmented Sixth, Fr+6)"},
+  why:k=>({ar:`في ${k.ar}: الدرجات ♭6 و1 و#2 و#4. السادسة الزائدة (Augmented Sixth) بين ♭6 و#4 تنفتح للخارج إلى أوكتاف (Octave) على الدرجة الخامسة، المسيطر (Dominant, V). وجود #2 بدل ♭3 هو ما يميّز الفرنسية عن الألمانية.`,
+   en:`In ${k.en}: scale degrees ♭6, 1, #2 and #4. The augmented sixth between ♭6 and #4 expands outward to an octave on scale degree 5, the dominant (V). The #2 instead of ♭3 is what makes it French rather than German.`,
+   he:`ב${k.he}: הדרגות ♭6, 1, #2 ו־#4. הסקסטה המוגדלת (Augmented Sixth) בין ♭6 ל־#4 נפתחת החוצה לאוקטבה (Octave) על הדרגה החמישית, הדומיננטה (Dominant, V). ה־#2 במקום ♭3 הוא מה שמבדיל את הצרפתית מהגרמנית.`})},
+ italian6:{roman:"It+6",tones:[[6,-4],[1,0],[4,6]],resolution:RESOLVE_TO_V,resolutionRoman:"V",
+  label:{ar:"سادسة زائدة إيطالية (Italian Augmented Sixth, It+6)",en:"Italian Augmented Sixth (It+6)",he:"סקסטה מוגדלת איטלקית (Italian Augmented Sixth, It+6)"},
+  why:k=>({ar:`في ${k.ar}: ثلاث درجات فقط — ♭6 و1 و#4 (في أربعة أصوات تُضاعَف الدرجة الأولى عادةً). السادسة الزائدة (Augmented Sixth) بين ♭6 و#4 تنفتح للخارج إلى أوكتاف (Octave) على الدرجة الخامسة، المسيطر (Dominant, V).`,
+   en:`In ${k.en}: only three pitch classes — ♭6, 1 and #4 (in four voices the tonic is usually doubled). The augmented sixth between ♭6 and #4 expands outward to an octave on scale degree 5, the dominant (V).`,
+   he:`ב${k.he}: שלוש דרגות בלבד — ♭6, 1 ו־#4 (בארבעה קולות מכפילים בדרך כלל את הטוניקה). הסקסטה המוגדלת (Augmented Sixth) בין ♭6 ל־#4 נפתחת החוצה לאוקטבה (Octave) על הדרגה החמישית, הדומיננטה (Dominant, V).`})},
+ dom7:{roman:"V⁷",tones:[[5,-5],[7,-1],[2,2],[4,5]],resolution:RESOLVE_TO_I,resolutionRoman:"i",
+  label:{ar:"مسيطر سابع (Dominant Seventh, V⁷)",en:"Dominant Seventh (V⁷)",he:"דומיננטה ספטימה (Dominant Seventh, V⁷)"},
+  why:k=>({ar:`في ${k.ar}: الدرجات 5 و7 و2 و4. الدرجة السابعة هي النغمة القائدة (Leading Tone) وتصعد إلى التونيك (Tonic)، وسابعة الأكورد (Chord Seventh) وهي الدرجة الرابعة تنزل إلى ♭3 — لذلك يتحرك هذا الأكورد إلى التونيك (i)، لا إلى المسيطر.`,
+   en:`In ${k.en}: scale degrees 5, 7, 2 and 4. Degree 7 is the leading tone and rises to the tonic, while the chord seventh, degree 4, falls to ♭3 — so this chord moves to the tonic (i), not to the dominant.`,
+   he:`ב${k.he}: הדרגות 5, 7, 2 ו־4. הדרגה השביעית היא הצליל המוביל (Leading Tone) והיא עולה לטוניקה (Tonic), וספטימת האקורד (Chord Seventh), הדרגה הרביעית, יורדת ל־♭3 — לכן האקורד הזה עובר לטוניקה (i), לא לדומיננטה.`})}};
+function degreeTones(key,spec){
+ const start=LETTER_ORDER.indexOf(key.tonic);
+ return spec.map(([degree,semi])=>spellTone(
+  LETTER_ORDER[(start+degree-1)%7],key.midi+semi));}
+function makeContextChordQuestion(rng,avoid){
+ let fnId=pick(rng,Object.keys(CHORD_FUNCTIONS)),key=pick(rng,CHORD_KEYS);
+ for(let i=0;i<8&&avoid===key.tonic+fnId;i++){
+  fnId=pick(rng,Object.keys(CHORD_FUNCTIONS));key=pick(rng,CHORD_KEYS);}
+ const fn=CHORD_FUNCTIONS[fnId];
+ const spelledNotes=degreeTones(key,fn.tones);
+ const resolutionNotes=degreeTones(key,fn.resolution);
+ const others=shuffle(rng,Object.keys(CHORD_FUNCTIONS).filter(id=>id!==fnId)).slice(0,3);
+ const choices=shuffle(rng,[fnId,...others].map(id=>({id,
+  ar:CHORD_FUNCTIONS[id].label.ar,en:CHORD_FUNCTIONS[id].label.en,
+  he:CHORD_FUNCTIONS[id].label.he})));
+ const spell=spellingWhy(spelledNotes,true),base=fn.why(key);
+ return{id:`chord-${Date.now()}-${++qCounter}`,game:"guess_chord",
+  difficulty:"advanced",level:5,root:key.tonic,quality:fnId,inversion:0,
+  notes:spelledNotes.map(t=>t.midi),spelledNotes,bass:spelledNotes[0].name,
+  keyFlats:key.flats,roman:fn.roman,
+  resolution:{notes:resolutionNotes.map(t=>t.midi),
+   spelledNotes:resolutionNotes,roman:fn.resolutionRoman},
+  context:{ar:`نحن في ${key.ar}. دليل السلّم (Key Signature) مكتوب في أول المدرج (Staff). اسمعوا الأكورد (Chord) والأكورد الذي يتحرك إليه عادةً، ثم احزروا وظيفته.`,
+   en:`We are in ${key.en}. The key signature is written at the start of the staff. Hear the chord and the chord it normally moves to, then guess its function.`,
+   he:`אנחנו ב${key.he}. סימן הסולם (Key Signature) כתוב בתחילת החמשה (Staff). האזינו לאקורד (Chord) ולאקורד שאליו הוא עובר בדרך כלל, ואז נחשו את תפקידו.`},
+  choices,answerId:fnId,
+  answer:{ar:fn.label.ar,en:fn.label.en,he:fn.label.he},
+  why:{ar:`${base.ar} ${spell.ar}`,en:`${base.en} ${spell.en}`,he:`${base.he} ${spell.he}`}};}
+const CHORD_ROOTS={1:["C","F","G"],2:["C","D","E","F","G","A"],3:["C","D","F","G","A"],4:["C","D","F","G"]};
 const CHORD_POOL={1:["major","minor"],2:["major","minor","diminished","augmented"],
- 3:["major","minor"],4:["dom7","maj7","min7","halfdim7"],5:["neapolitan","aug6","dom7"]};
+ 3:["major","minor"],4:["dom7","maj7","min7","halfdim7"]};
 export function makeChordQuestion(level=1,rng=Math.random,avoid=null){
  const lv=Math.min(5,Math.max(1,level));
+ if(lv===5)return makeContextChordQuestion(rng,avoid);
  let quality=pick(rng,CHORD_POOL[lv]),rootId=pick(rng,CHORD_ROOTS[lv]);
  for(let i=0;i<8&&avoid===rootId+quality;i++){quality=pick(rng,CHORD_POOL[lv]);rootId=pick(rng,CHORD_ROOTS[lv]);}
  const root=NOTES.find(n=>n.id===rootId),q=CHORD_QUALITIES[quality];
  const inversion=lv===3?Math.floor(rng()*3):0;
- let notes=q.steps.map(st=>60+root.semitone+st);
- if(inversion)notes=[...notes.slice(inversion),...notes.slice(0,inversion).map(n=>n+12)];
- const bass=NOTES.find(n=>n.semitone===((notes[0]%12)+12)%12);
- const label=lang=>`${root[lang]||root.en} ${q[lang]||q.en}`+(inversion?` — ${["","1st inversion","2nd inversion"][inversion]}`:"");
+ const rootTones=spellChordNotes(rootId,60+root.semitone,q.steps);
+ let upper=inversion
+  ?[...rootTones.slice(inversion),
+    ...rootTones.slice(0,inversion).map(t=>spellTone(t.letter,t.midi+12))]
+  :rootTones;
+ if(upper[upper.length-1].midi>79)
+  upper=upper.map(t=>spellTone(t.letter,t.midi-12));
+ // Piano voicing: the bass note (root, or the inversion bass) sounds
+ // an octave below in the bass clef; the chord itself sits in treble.
+ const bassTone=spellTone(upper[0].letter,upper[0].midi-12);
+ const spelledNotes=[bassTone,...upper];
+ const INV={ar:["","الانقلاب الأول (1st Inversion)","الانقلاب الثاني (2nd Inversion)"],en:["","1st inversion","2nd inversion"],he:["","היפוך ראשון (1st Inversion)","היפוך שני (2nd Inversion)"]};
+ const label=lang=>`${root[lang]||root.en} ${q[lang]||q.en}`+(inversion?` — ${INV[lang]?INV[lang][inversion]:INV.en[inversion]}`:"");
  const choicesSet=new Set([rootId+quality+inversion]);
  const choices=[{id:rootId+quality+inversion,ar:label("ar"),en:label("en"),he:label("he")}];
  while(choices.length<4){
   const cq=pick(rng,CHORD_POOL[lv]),cr=pick(rng,CHORD_ROOTS[lv]),ci=lv===3?Math.floor(rng()*3):0;
   const id=cr+cq+ci;if(choicesSet.has(id))continue;choicesSet.add(id);
   const r2=NOTES.find(n=>n.id===cr),q2=CHORD_QUALITIES[cq];
-  const lab=lang=>`${r2[lang]||r2.en} ${q2[lang]||q2.en}`+(ci?` — ${["","1st inversion","2nd inversion"][ci]}`:"");
+  const lab=lang=>`${r2[lang]||r2.en} ${q2[lang]||q2.en}`+(ci?` — ${INV[lang]?INV[lang][ci]:INV.en[ci]}`:"");
   choices.push({id,ar:lab("ar"),en:lab("en"),he:lab("he")});}
- return {id:`chord-${Date.now()}-${++qCounter}`,game:"guess_chord",
-  difficulty:lv<=2?"beginner":lv<=4?"medium":"advanced",level:lv,
-  root:rootId,quality,inversion,notes,bass:bass?bass.id:rootId,
+ const spell=spellingWhy(rootTones);
+ const invWhy=inversion===1
+  ?{ar:" الباس (Bass) هو الثالثة (Third)، لذلك هذا الانقلاب الأول (1st Inversion).",
+    en:" The bass is the third, so this is first inversion.",
+    he:" הבס (Bass) הוא הטרצה (Third), לכן זה היפוך ראשון (1st Inversion)."}
+  :inversion===2
+  ?{ar:" الباس (Bass) هو الخامسة (Fifth)، لذلك هذا الانقلاب الثاني (2nd Inversion).",
+    en:" The bass is the fifth, so this is second inversion.",
+    he:" הבס (Bass) הוא הקווינטה (Fifth), לכן זה היפוך שני (2nd Inversion)."}
+  :{ar:"",en:"",he:""};
+ return{id:`chord-${Date.now()}-${++qCounter}`,game:"guess_chord",
+  difficulty:lv<=2?"beginner":"medium",level:lv,
+  root:rootId,quality,inversion,
+  notes:spelledNotes.map(t=>t.midi),spelledNotes,bass:bassTone.name,
+  keyFlats:0,roman:null,resolution:null,context:CHORD_CONTEXT[lv],
   choices:shuffle(rng,choices),answerId:rootId+quality+inversion,
-  answer:{ar:label("ar"),en:label("en"),he:label("he")},why:q.why};}
+  answer:{ar:label("ar"),en:label("en"),he:label("he")},
+  why:{ar:`${q.why.ar}${invWhy.ar} ${spell.ar}`,
+       en:`${q.why.en}${invWhy.en} ${spell.en}`,
+       he:`${q.why.he}${invWhy.he} ${spell.he}`}};}

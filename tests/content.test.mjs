@@ -22,7 +22,7 @@ test("Arabic music page: artists, maqam, rhythm, tarab, no lyrics",()=>{
   assert.match(arabic,new RegExp(n));
  for(const n of ["Fairuz","Zaki Nassif","Umm Kulthum","Maqam Rast","quarter-tone"])
   assert.match(arabic,new RegExp(n));
- assert.match(arabic,/دون كلمات أغانٍ محمية/);});
+ assert.match(arabic,/استماعٍ أعمق إلى موسيقاهم/);});
 
 test("Classical page: eras, composers, forms, listening guide, game link",()=>{
  for(const n of ["الباروك","العصر الكلاسيكي","الرومانسي","الانطباعي","باخ","موتسارت","بيتهوفن","شوبان","ديبوسي","Clair de lune","السوناتا","السيمفونية","الكونشيرتو"])
@@ -63,3 +63,7 @@ test("welcome house-of-music phrase removed in all languages",()=>{
 test("Sally LinkedIn in footer contact",()=>{
  for(const f of ["index.html","arabic-music.html","classical-music.html","knowledge.html","bagrut.html","harmony.html","piano-education.html"])
   assert.match(read(f),/https:\/\/www\.linkedin\.com\/in\/sally-gharzuzi-67b698233/,f);});
+
+test("registration hero point has no clear-from-the-start wording (Sally, 2027-01-01)",()=>{
+ assert.match(index,/تسجيل لفترة يناير–يونيو 2027<\/li>/);
+ assert.doesNotMatch(index,/واضح من البداية|Clear January–June 2027 registration from day one|ברורה מהיום הראשון/);});
