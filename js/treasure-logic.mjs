@@ -11,27 +11,48 @@ export const BASS_PITCHES=makePitches(
 );
 const MAP_FIVE=["SooT.oT","######.","ToT.oT.",".######","oo....E"];
 const MAP_FIVE_B=["S.T.oT.","######.","ToT.oT.",".######","oo....E"];
+const MAP_SEVEN=["SToToT.","######.","ToToTo.",".######",".Tooo.E"];
+const MAP_SEVEN_B=["SoToToT","######.","oToToT.",".######",".oToo.E"];
+const MAP_NINE=["STToTT.","######.","TToTTo.",".######",".TooooE"];
+const MAP_NINE_B=["SoTToTT","######.","oTToTTo",".######",".ooTooE"];
+const MAPS={5:[MAP_FIVE,MAP_FIVE_B],7:[MAP_SEVEN,MAP_SEVEN_B],9:[MAP_NINE,MAP_NINE_B]};
 export const QUESTIONS_PER_LEVEL=5;
-// Sally's progression, five shuffled questions in every level:
-// level 1 Do-Sol, level 2 Sol-Fa, level 3 hard ledger-line notes.
-// targets lists the candidate notes for the level; five are drawn without
-// repetition and shuffled so no two neighbouring questions are scale steps.
-const LEVELS_BY_CLEF=Object.freeze({
+export const STAGES_PER_RANGE=5;
+export const RANGE_COUNT=3;
+export const TOTAL_STAGES=STAGES_PER_RANGE*RANGE_COUNT;
+// Sally's progression: FIVE stages (rounds) in each section, fifteen
+// stages from the beginning of the game to its end. Stages 1-5 Do-Sol,
+// stages 6-10 Sol-Fa, stages 11-15 hard ledger-line notes. Every stage
+// passes through the FULL note set of its range, shuffled with no
+// scale-step neighbours, so the order is never Do then Re then Mi, and
+// it is different on every stage and every play.
+const RANGES_BY_CLEF=Object.freeze({
  treble:Object.freeze([
-  {id:"garden",grid:MAP_FIVE,targets:["C4","D4","E4","F4","G4"],pool:["C","D","E","F","G"]},
-  {id:"lagoon",grid:MAP_FIVE,targets:["G4","A4","B4","C5","D5","E5","F5"],pool:["G","A","B","C","D","E","F"]},
-  {id:"observatory",grid:MAP_FIVE_B,targets:["A3","B3","C4","G5","A5","B5","C6"],pool:["C","D","E","F","G","A","B"]}
+  {id:"garden",targets:["C4","D4","E4","F4","G4"],pool:["C","D","E","F","G"]},
+  {id:"lagoon",targets:["G4","A4","B4","C5","D5","E5","F5"],pool:["G","A","B","C","D","E","F"]},
+  {id:"observatory",targets:["A3","B3","C4","G5","A5","B5","C6"],pool:["C","D","E","F","G","A","B"]}
  ]),
  bass:Object.freeze([
-  {id:"garden",grid:MAP_FIVE,targets:["F3","G3","A3","B3","C4"],pool:["F","G","A","B","C"]},
-  {id:"lagoon",grid:MAP_FIVE,targets:["G3","F3","E3","D3","C3","B2","A2","G2","F2"],pool:["G","F","E","D","C","B","A"]},
-  {id:"observatory",grid:MAP_FIVE_B,targets:["C2","D2","E2","F2","C4","D4","E4"],pool:["C","D","E","F","G","A","B"]}
+  {id:"garden",targets:["F3","G3","A3","B3","C4"],pool:["F","G","A","B","C"]},
+  {id:"lagoon",targets:["G3","F3","E3","D3","C3","B2","A2","G2","F2"],pool:["G","F","E","D","C","B","A"]},
+  {id:"observatory",targets:["C2","D2","E2","F2","C4","D4","E4"],pool:["C","D","E","F","G","A","B"]}
  ])
 });
+export const rangeOfStage=stage=>Math.floor(stage/STAGES_PER_RANGE);
+export const stageInRange=stage=>stage%STAGES_PER_RANGE;
+// Alternate the two corridor maps inside a range so the five stages of a
+// range do not all walk the identical path.
+const expandRanges=ranges=>Object.freeze(ranges.flatMap((range,rangeIndex)=>
+ Array.from({length:STAGES_PER_RANGE},(_,i)=>Object.freeze({
+  id:range.id,range:rangeIndex,stageInRange:i,
+  grid:MAPS[range.targets.length][(rangeIndex+i)%2],
+  targets:range.targets,pool:range.pool
+ }))));
+const LEVELS_BY_CLEF=Object.freeze({treble:expandRanges(RANGES_BY_CLEF.treble),bass:expandRanges(RANGES_BY_CLEF.bass)});
 // Mixed mode: five questions alternating actual clefs, drawn from the same
-// level ranges in each clef.
-const MIXED_LEVELS=Object.freeze(LEVELS_BY_CLEF.treble.map((treble,stage)=>(
- {id:treble.id,grid:treble.grid,targets:[],pool:[]}
+// range in each clef, across the same fifteen stages.
+const MIXED_LEVELS=Object.freeze(LEVELS_BY_CLEF.treble.map(level=>(
+ {id:level.id,range:level.range,stageInRange:level.stageInRange,grid:level.grid,targets:[],pool:[]}
 )));
 export const LEVELS=LEVELS_BY_CLEF.treble;
 export const levelsFor=(clef="treble")=>clef==="mixed"?MIXED_LEVELS:LEVELS_BY_CLEF[clef];
@@ -52,24 +73,33 @@ function shuffle(list,rng){
 }
 const LETTER_ORDER="CDEFGAB";
 const isScaleStep=(a,b)=>{const d=Math.abs(LETTER_ORDER.indexOf(a[0])-LETTER_ORDER.indexOf(b[0]));return d===1||d===6;};
-// Draw QUESTIONS_PER_LEVEL distinct notes, shuffled, with no scale-step
-// neighbours (never Do then Re then Mi in a predictable run).
-function drawShuffled(candidates,rng){
- for(let attempt=0;attempt<300;attempt++){
-  const drawn=shuffle(candidates,rng).slice(0,QUESTIONS_PER_LEVEL);
-  if(drawn.every((id,i)=>i===0||!isScaleStep(drawn[i-1],id)))return drawn;
- }
- const sorted=[...candidates];
- return [0,2,4,1,3].map(i=>sorted[i%sorted.length]);
+// Shuffle the FULL note set of the range, with no scale-step neighbours
+// (never Do then Re then Mi in a predictable run). Randomized backtracking
+// so a valid order is always found, even for the nine-note bass range.
+function drawShuffled(candidates,rng,count=candidates.length){
+ const pool=shuffle(candidates,rng).slice(0,count),used=new Array(pool.length).fill(false),order=[];
+ const place=()=>{
+  if(order.length===pool.length)return true;
+  for(const i of shuffle(pool.map((_,j)=>j),rng)){
+   if(used[i]||(order.length&&isScaleStep(order[order.length-1],pool[i])))continue;
+   used[i]=true;order.push(pool[i]);
+   if(place())return true;
+   used[i]=false;order.pop();
+  }
+  return false;
+ };
+ if(place())return order;
+ return pool;
 }
 export function shuffledQuestionOrder(stage,clef="treble",rng=Math.random){
  if(clef!=="mixed")return drawShuffled(levelsFor(clef)[stage].targets,rng).map(id=>({clef,id}));
+ const count=levelsFor("treble")[stage].targets.length;
  for(let attempt=0;attempt<300;attempt++){
   const first=rng()<.5?"treble":"bass",second=first==="treble"?"bass":"treble";
   const drawn={treble:drawShuffled(levelsFor("treble")[stage].targets,rng),bass:drawShuffled(levelsFor("bass")[stage].targets,rng)};
   const order=[];let ti=0,bi=0;
-  for(let i=0;i<QUESTIONS_PER_LEVEL;i++){const c=i%2===0?first:second;order.push({clef:c,id:c==="treble"?drawn.treble[ti++]:drawn.bass[bi++]});}
-  if(new Set(order.map(q=>q.id)).size===QUESTIONS_PER_LEVEL&&order.every((q,i)=>i===0||!isScaleStep(order[i-1].id,q.id)))return order;
+  for(let i=0;i<count;i++){const c=i%2===0?first:second;order.push({clef:c,id:c==="treble"?drawn.treble[ti++]:drawn.bass[bi++]});}
+  if(new Set(order.map(q=>q.id)).size===count&&order.every((q,i)=>i===0||!isScaleStep(order[i-1].id,q.id)))return order;
  }
  return shuffledQuestionOrder(stage,"treble",rng).map((q,i)=>i%2?{clef:"bass",id:levelsFor("bass")[stage].targets[i]}:q);
 }
@@ -81,7 +111,7 @@ export function questionFor(stage,x,y,rng=Math.random,clef="treble",part=0,order
  const pitch=(target.clef==="bass"?BASS_PITCHES:PITCHES).find(p=>p.id===target.id);
  if(!pitch)throw Error("unknown pitch");
  const pool=levelsFor(target.clef)[stage].pool,wrong=shuffle(pool.filter(n=>n!==pitch.letter),rng).slice(0,3);
- return {id:key(x,y),clef:target.clef,part:0,total:1,number:index+1,totalQuestions:QUESTIONS_PER_LEVEL,pitch,choices:shuffle([pitch.letter,...wrong],rng),wrong:[],attempts:0,lastWrong:null};
+ return {id:key(x,y),clef:target.clef,part:0,total:1,number:index+1,totalQuestions:(order||[]).length||QUESTIONS_PER_LEVEL,pitch,choices:shuffle([pitch.letter,...wrong],rng),wrong:[],attempts:0,lastWrong:null};
 }
 export function move(state,dx,dy,rng=Math.random){
  if(state.phase!=="walk"||![[1,0],[-1,0],[0,1],[0,-1]].some(a=>a[0]===dx&&a[1]===dy))return state;

@@ -46,7 +46,8 @@ test("right movement control has a localized accessible direction, not a feedbac
  for(const k of ["ar","en","he"]) assert.equal(typeof lang[k].right,"function");
 });
 
-test("mixed UI uses each actual question clef and shows five-question level progress",()=>{
+test("mixed UI uses each actual question clef and shows fifteen-stage progress",()=>{
+ assert(script.includes("stageProgress"));assert(script.includes("Math.floor(state.stage/5)"));
  assert(html.includes('value="mixed"'));
  assert(script.includes('staff.dataset.clef=q.clef'));
  assert(script.includes('q.clef==="bass"?"𝄢":"𝄞"'));

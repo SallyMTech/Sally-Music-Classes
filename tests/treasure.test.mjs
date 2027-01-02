@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {CLEFS,LEVELS,PITCHES,BASS_PITCHES,QUESTIONS_PER_LEVEL,levelsFor,CHEST_REWARD,chestCount,newAdventure,tileAt,questionFor,shuffledQuestionOrder,move,answer,continueAdventure,staffPosition,pitchFrequency} from "../js/treasure-logic.mjs";
+import {CLEFS,LEVELS,PITCHES,BASS_PITCHES,QUESTIONS_PER_LEVEL,STAGES_PER_RANGE,TOTAL_STAGES,rangeOfStage,levelsFor,CHEST_REWARD,chestCount,newAdventure,tileAt,questionFor,shuffledQuestionOrder,move,answer,continueAdventure,staffPosition,pitchFrequency} from "../js/treasure-logic.mjs";
 // deterministic rng so shuffled orders are reproducible in tests
 const seeded=seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
 const rng=seeded(42);
@@ -16,7 +16,8 @@ function route(state,to){
  throw new Error("unreachable "+to+" in "+stage);
 }
 function go(s,to){for(const [dx,dy] of route(s,to))s=move(s,dx,dy,rng);return s;}
-// Sally's progression: level 1 Do-Sol, level 2 Sol-Fa, level 3 ledger lines.
+// Sally's progression: five stages per range, fifteen stages in all:
+// stages 1-5 Do-Sol, 6-10 Sol-Fa, 11-15 ledger lines.
 const candidates={
  treble:[["C4","D4","E4","F4","G4"],["G4","A4","B4","C5","D5","E5","F5"],["A3","B3","C4","G5","A5","B5","C6"]],
  bass:[["F3","G3","A3","B3","C4"],["G3","F3","E3","D3","C3","B2","A2","G2","F2"],["C2","D2","E2","F2","C4","D4","E4"]]
@@ -24,35 +25,40 @@ const candidates={
 const LETTERS="CDEFGAB";
 const isStep=(a,b)=>{const d=Math.abs(LETTERS.indexOf(a[0])-LETTERS.indexOf(b[0]));return d===1||d===6;};
 function assertShuffledFive(order,clef,stage){
- assert.equal(order.length,QUESTIONS_PER_LEVEL);
- assert.equal(new Set(order.map(q=>q.id)).size,QUESTIONS_PER_LEVEL,"no repeated note");
+ const expected=clef==="mixed"?candidates.treble[rangeOfStage(stage)].length:candidates[clef][rangeOfStage(stage)].length;
+ assert.equal(order.length,expected,"full note set of the range");
+ assert.equal(new Set(order.map(q=>q.id)).size,expected,"no repeated note");
+ if(clef!=="mixed")assert.deepEqual([...order.map(q=>q.id)].sort(),[...candidates[clef][rangeOfStage(stage)]].sort(),"every note of the range appears");
  for(let i=1;i<order.length;i++)assert(!isStep(order[i-1].id,order[i].id),"no scale-step neighbours: "+order.map(q=>q.id));
  for(const q of order){
   const source=clef==="mixed"?q.clef:clef;
-  assert(candidates[source][stage].includes(q.id),q.id+" in level range");
+  assert(candidates[source][rangeOfStage(stage)].includes(q.id),q.id+" in range of stage "+(stage+1));
  }
 }
-test("every level in every clef mode has exactly five shuffled questions, never sequential",()=>{
+test("fifteen stages: five per section, each the full shuffled note set, never sequential",()=>{
  assert.equal(LEVELS,levelsFor("treble"));assert.equal(QUESTIONS_PER_LEVEL,5);
- for(const clef of CLEFS)for(let stage=0;stage<3;stage++){
-  assert.equal(chestCount(stage,clef),5);
+ assert.equal(STAGES_PER_RANGE,5);assert.equal(TOTAL_STAGES,15);
+ for(const clef of CLEFS){assert.equal(levelsFor(clef).length,15);
+  for(let stage=0;stage<15;stage++){assert.equal(levelsFor(clef)[stage].range,Math.floor(stage/5));assert.equal(levelsFor(clef)[stage].stageInRange,stage%5);}} 
+ for(const clef of CLEFS)for(let stage=0;stage<15;stage++){
+  assert.equal(chestCount(stage,clef),clef==="mixed"?candidates.treble[rangeOfStage(stage)].length:candidates[clef][rangeOfStage(stage)].length);
   const level=levelsFor(clef)[stage];
   assert.equal(level.grid.length,5);assert(level.grid.every(r=>r.length===7));
   assert.equal(coords(stage,"S",clef).length,1);assert.equal(coords(stage,"E",clef).length,1);
-  if(clef!=="mixed")assert.deepEqual(level.targets,candidates[clef][stage]);
+  if(clef!=="mixed")assert.deepEqual(level.targets,candidates[clef][rangeOfStage(stage)]);
   const orders=new Set();
   for(let seed=1;seed<=60;seed++){
    const order=shuffledQuestionOrder(stage,clef,seeded(seed*97+stage));
    assertShuffledFive(order,clef,stage);
    orders.add(order.map(q=>q.clef+q.id).join(","));
-   if(clef==="mixed")for(let i=1;i<5;i++)assert.notEqual(order[i].clef,order[i-1].clef,"clefs alternate");
+   if(clef==="mixed")for(let i=1;i<order.length;i++)assert.notEqual(order[i].clef,order[i-1].clef,"clefs alternate");
   }
   assert(orders.size>10,"order really varies between games");
  }
 });
-for(const clef of CLEFS)for(const character of ["girl","boy"])test(character+" completes "+clef+": five shuffled questions per level, then the gate",()=>{
+for(const clef of CLEFS)for(const character of ["girl","boy"])test(character+" completes "+clef+": all fifteen stages, full shuffled set each",()=>{
  let state=newAdventure(character,0,0,clef,seeded(7));
- for(let stage=0;stage<3;stage++){
+ for(let stage=0;stage<15;stage++){
   assert.equal(state.stage,stage);assertShuffledFive(state.questionOrder,clef,stage);
   const sequence=[];
   while(state.solved.length<chestCount(stage,clef)){
@@ -61,7 +67,7 @@ for(const clef of CLEFS)for(const character of ["girl","boy"])test(character+" c
    assert.equal(available.length,1,"exactly next chest is reachable until answered");
    state=go(state,available[0]);assert.equal(state.phase,"question");
    const q=state.question,before=state.coins,wrong=q.choices.filter(x=>x!==q.pitch.letter);
-   assert.equal(q.number,sequence.length+1);assert.equal(q.totalQuestions,5);
+   assert.equal(q.number,sequence.length+1);assert.equal(q.totalQuestions,state.questionOrder.length);
    assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);
    assert(q.choices.every(c=>levelsFor(q.clef)[stage].pool.includes(c)));
    sequence.push(q.pitch.id);assert.equal(move(state,1,0),state);
@@ -69,10 +75,10 @@ for(const clef of CLEFS)for(const character of ["girl","boy"])test(character+" c
    state=answer(state,q.pitch.letter);assert.equal(state.phase,"solved");assert.equal(state.coins,before+CHEST_REWARD);
    state=continueAdventure(state,rng);assert.equal(state.phase,"walk");
   }
-  assert.equal(sequence.length,5);
+  assert.equal(sequence.length,state.questionOrder.length);
   assert.deepEqual(sequence,state.questionOrder.map(q=>q.id));
-  state=go(state,coords(stage,"E",clef)[0]);assert.equal(state.phase,stage===2?"finished":"stageWon");
-  if(stage<2){const coins=state.coins;state=continueAdventure(state,seeded(11+stage));assert.equal(state.coins,coins);}
+  state=go(state,coords(stage,"E",clef)[0]);assert.equal(state.phase,stage===14?"finished":"stageWon");
+  if(stage<14){const coins=state.coins;state=continueAdventure(state,seeded(11+stage));assert.equal(state.coins,coins);assert.equal(state.stage,stage+1);}
  }
 });
 test("coins cannot be collected twice; wall, gate and incorrect movement are guarded",()=>{
