@@ -47,7 +47,7 @@ test("five separate games, each with three stages and the full shuffled note set
   assert.equal(chestCount(stage,clef),clef==="mixed"?candidates.treble[gameOfStage(stage)].length+candidates.bass[gameOfStage(stage)].length:candidates[clef][gameOfStage(stage)].length);
   const level=levelsFor(clef)[stage];
   assert([5,7].includes(level.grid.length));assert(level.grid.every(r=>r.length===7));
-  assert.equal(coords(stage,"S",clef).length,1);assert.equal(coords(stage,"E",clef).length,1);
+  assert(coords(stage,"o",clef).length>=1,"every stage has collectible path coins");assert.equal(coords(stage,"S",clef).length,1);assert.equal(coords(stage,"E",clef).length,1);
   if(clef!=="mixed")assert.deepEqual(level.targets,candidates[clef][gameOfStage(stage)]);
   const orders=new Set();
   for(let seed=1;seed<=60;seed++){
@@ -64,7 +64,7 @@ for(const clef of CLEFS)for(const character of ["girl","boy"])for(let game=0;gam
  assert.equal(state.game,game);
  for(let stage=firstStageOfGame(game);stage<=lastStageOfGame(game);stage++){
   assert.equal(state.stage,stage);assertShuffledFive(state.questionOrder,clef,stage);
-  const sequence=[];
+  const sequence=[],startCoins=state.coins;
   while(state.solved.length<chestCount(stage,clef)){
    const pending=coords(stage,"T",clef).filter(([x,y])=>!state.solved.includes(x+","+y));
    const available=pending.filter(to=>{try{route(state,to);return true;}catch{return false;}});
@@ -81,7 +81,7 @@ for(const clef of CLEFS)for(const character of ["girl","boy"])for(let game=0;gam
   }
   assert.equal(sequence.length,state.questionOrder.length);
   assert.deepEqual(sequence,state.questionOrder.map(q=>q.id));
-  state=go(state,coords(stage,"E",clef)[0]);assert.equal(state.phase,stage===lastStageOfGame(game)?"finished":"stageWon");
+  state=go(state,coords(stage,"E",clef)[0]);assert.equal(state.coins,startCoins+state.collected.length+chestCount(stage,clef)*CHEST_REWARD,"coins awarded exactly once");assert.equal(state.collected.length,coords(stage,"o",clef).length,"all path coins collected");assert.equal(state.phase,stage===lastStageOfGame(game)?"finished":"stageWon");
   if(stage<lastStageOfGame(game)){const coins=state.coins;state=continueAdventure(state,seeded(11+stage));assert.equal(state.coins,coins);assert.equal(state.stage,stage+1);assert.equal(state.game,game);assert.notEqual(sequence.at(-1),state.questionOrder[0].id);assert(!isStep(sequence.at(-1),state.questionOrder[0].id));}
  }
 });
