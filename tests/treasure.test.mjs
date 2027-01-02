@@ -19,16 +19,17 @@ function go(s,to){for(const [dx,dy] of route(s,to))s=move(s,dx,dy,rng);return s;
 // Sally's correction: five separate games, each with its own stages:
 // Do-Sol, Do-La bridge, Sol-Fa, ledger introduction, hard ledger lines.
 const candidates={
- treble:[["C4","D4","E4","F4","G4"],["C4","D4","E4","F4","G4","A4"],["G4","A4","B4","C5","D5","E5","F5"],["A3","B3","C4","G5","A5"],["A3","B3","C4","G5","A5","B5","C6"]],
- bass:[["F3","G3","A3","B3","C4"],["D3","E3","F3","G3","A3","B3","C4"],["G3","F3","E3","D3","C3","B2","A2","G2","F2"],["C2","D2","E2","C4","E4"],["C2","D2","E2","F2","C4","D4","E4"]]
+ treble:[["C4","D4","E4","F4","G4"],["C4","D4","E4","F4","G4","A4"],["G4","A4","B4","C5","D5","E5","F5"],["A3","B3","C4","G5","A5"],["F3","G3","A3","B3","C4","G5","A5","B5","C6","D6","E6"]],
+ bass:[["F3","G3","A3","B3","C4"],["D3","E3","F3","G3","A3","B3","C4"],["G3","F3","E3","D3","C3","B2","A2","G2","F2"],["C2","D2","E2","C4","E4"],["A1","B1","C2","D2","E2","F2","C4","D4","E4","F4","G4"]]
 };
 const LETTERS="CDEFGAB";
 const pitchStep=id=>Number(id.slice(1))*7+LETTERS.indexOf(id[0]);
 const isStep=(a,b)=>Math.abs(pitchStep(a)-pitchStep(b))===1;
 function assertShuffledFive(order,clef,stage){
- const expected=clef==="mixed"?candidates.treble[gameOfStage(stage)].length:candidates[clef][gameOfStage(stage)].length;
+ const expected=clef==="mixed"?candidates.treble[gameOfStage(stage)].length+candidates.bass[gameOfStage(stage)].length:candidates[clef][gameOfStage(stage)].length;
  assert.equal(order.length,expected,"full note set of the range");
- assert.equal(new Set(order.map(q=>q.id)).size,expected,"no repeated note");
+ assert.equal(new Set(order.map(q=>q.clef+":"+q.id)).size,expected,"no repeated note");
+ if(clef==="mixed"){for(const c of ["treble","bass"])assert.deepEqual(order.filter(q=>q.clef===c).map(q=>q.id).sort(),[...candidates[c][gameOfStage(stage)]].sort(),"full mixed range for "+c);}
  if(clef!=="mixed")assert.deepEqual([...order.map(q=>q.id)].sort(),[...candidates[clef][gameOfStage(stage)]].sort(),"every note of the range appears");
  for(let i=1;i<order.length;i++)assert(!isStep(order[i-1].id,order[i].id),"no scale-step neighbours: "+order.map(q=>q.id));
  for(const q of order){
@@ -43,9 +44,9 @@ test("five separate games, each with three stages and the full shuffled note set
  for(const clef of CLEFS){assert.equal(levelsFor(clef).length,15);
   for(let stage=0;stage<15;stage++){assert.equal(levelsFor(clef)[stage].game,Math.floor(stage/3));assert.equal(levelsFor(clef)[stage].stageInGame,stage%3);}} 
  for(const clef of CLEFS)for(let stage=0;stage<15;stage++){
-  assert.equal(chestCount(stage,clef),clef==="mixed"?candidates.treble[gameOfStage(stage)].length:candidates[clef][gameOfStage(stage)].length);
+  assert.equal(chestCount(stage,clef),clef==="mixed"?candidates.treble[gameOfStage(stage)].length+candidates.bass[gameOfStage(stage)].length:candidates[clef][gameOfStage(stage)].length);
   const level=levelsFor(clef)[stage];
-  assert.equal(level.grid.length,5);assert(level.grid.every(r=>r.length===7));
+  assert([5,7].includes(level.grid.length));assert(level.grid.every(r=>r.length===7));
   assert.equal(coords(stage,"S",clef).length,1);assert.equal(coords(stage,"E",clef).length,1);
   if(clef!=="mixed")assert.deepEqual(level.targets,candidates[clef][gameOfStage(stage)]);
   const orders=new Set();
@@ -53,7 +54,7 @@ test("five separate games, each with three stages and the full shuffled note set
    const order=shuffledQuestionOrder(stage,clef,seeded(seed*97+stage));
    assertShuffledFive(order,clef,stage);
    orders.add(order.map(q=>q.clef+q.id).join(","));
-   if(clef==="mixed")for(let i=1;i<order.length;i++)assert.notEqual(order[i].clef,order[i-1].clef,"clefs alternate");
+   if(clef==="mixed"){const same=order.slice(1).filter((q,i)=>q.clef===order[i].clef).length;assert(same<=Math.max(0,Math.abs(candidates.treble[gameOfStage(stage)].length-candidates.bass[gameOfStage(stage)].length)-1),"alternate whenever possible");assert(order.slice(1).every((q,i)=>q.id!==order[i].id),"no adjacent identical pitch");}
   }
   assert(orders.size>10,"order really varies between games");
  }
@@ -81,7 +82,7 @@ for(const clef of CLEFS)for(const character of ["girl","boy"])for(let game=0;gam
   assert.equal(sequence.length,state.questionOrder.length);
   assert.deepEqual(sequence,state.questionOrder.map(q=>q.id));
   state=go(state,coords(stage,"E",clef)[0]);assert.equal(state.phase,stage===lastStageOfGame(game)?"finished":"stageWon");
-  if(stage<lastStageOfGame(game)){const coins=state.coins;state=continueAdventure(state,seeded(11+stage));assert.equal(state.coins,coins);assert.equal(state.stage,stage+1);assert.equal(state.game,game);}
+  if(stage<lastStageOfGame(game)){const coins=state.coins;state=continueAdventure(state,seeded(11+stage));assert.equal(state.coins,coins);assert.equal(state.stage,stage+1);assert.equal(state.game,game);assert.notEqual(sequence.at(-1),state.questionOrder[0].id);assert(!isStep(sequence.at(-1),state.questionOrder[0].id));}
  }
 });
 test("coins cannot be collected twice; wall, gate and incorrect movement are guarded",()=>{
@@ -92,8 +93,8 @@ test("coins cannot be collected twice; wall, gate and incorrect movement are gua
 const pitch=(mode,id)=>(mode==="bass"?BASS_PITCHES:PITCHES).find(p=>p.id===id);
 test("both clefs use accurate 5-line staff geometry and every required intervening ledger",()=>{
  for(const [mode,ids] of Object.entries({treble:["A3","B3","C4","D4","E4","G4","B4","D5","F5","G5","A5","B5","C6"],bass:["C2","D2","E2","F2","G2","B2","D3","F3","A3","B3","C4","D4","E4"]})){
-  const ys=[186,176,166,156,146,126,106,86,66,56,46,36,26];
-  const ledgers=[[166,186],[166],[166],[],[],[],[],[],[],[],[46],[46],[46,26]];
+  const ys=[206,196,186,176,166,146,126,106,86,76,66,56,46];
+  const ledgers=[[186,206],[186],[186],[],[],[],[],[],[],[],[66],[66],[66,46]];
   ids.forEach((id,i)=>{const pos=staffPosition(pitch(mode,id));assert.equal(pos.y,ys[i],id);assert.deepEqual(pos.ledgerLines,ledgers[i],id);assert.equal(pos.ledger,ledgers[i].length>0);assert.equal(pos.stemUp,i<6,id);});
  }
 });
@@ -110,4 +111,15 @@ test("invalid character/clef rejected and treble is backward-compatible default"
  assert.throws(()=>newAdventure("other"));assert.throws(()=>newAdventure("girl",0,0,"other"));
  assert.equal(newAdventure("girl").clef,"treble");
  const q=questionFor(0,3,0,seeded(5));assert(candidates.treble[0].includes(q.pitch.id));assert.equal(q.totalQuestions,5);
+});
+
+test("all natural notes from the third ledger line below to the third ledger line above are covered in the five games",()=>{
+ for(const clef of ["treble","bass"]){
+  const bank=clef==="treble"?PITCHES:BASS_PITCHES;
+  const all=new Set(candidates[clef].flat());assert.equal(all.size,21);assert.deepEqual([...all].sort(),bank.map(p=>p.id).sort());
+  for(const p of bank){const pos=staffPosition(p);assert(pos.y>=26&&pos.y<=226);assert(pos.ledgerLines.length<=3);}
+  const hard=levelsFor(clef)[lastStageOfGame(4)].targets;
+  for(const p of [bank[0],bank[1],bank.at(-2),bank.at(-1)])assert(hard.includes(p.id));
+  assert.deepEqual(staffPosition(bank[0]).ledgerLines,[186,206,226]);assert.deepEqual(staffPosition(bank.at(-1)).ledgerLines,[66,46,26]);
+ }
 });
