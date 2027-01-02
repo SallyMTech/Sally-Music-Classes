@@ -242,23 +242,23 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom));color:#665460}
 @font-face{font-family:"Sally Notation";src:url("../assets/fonts/NotoMusic-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 
 /* Expanded staff geometry. Coordinates match staffPosition():
-   E4 146px, F4 136px, G4 126px, A4 116px, B4 106px,
-   C5 96px, D5 86px, E5 76px, F5 66px. */
+   E4 166px, F4 156px, G4 146px, A4 136px, B4 126px,
+   C5 116px, D5 106px, E5 96px, F5 86px. */
 .staff{
- height:224px;min-height:224px;max-width:100%;
+ height:264px;min-height:264px;max-width:100%;
  position:relative;direction:ltr;overflow:hidden;
 }
-.stafflines{top:66px;gap:19px;left:15px;right:15px}
+.stafflines{top:86px;gap:19px;left:15px;right:15px}
 .stafflines i{display:block;height:1px;background:#352536}
 .clef{
- position:absolute;top:35px;left:15px;
+ position:absolute;top:55px;left:15px;
  font-family:"Sally Notation","Noto Music","Bravura","Segoe UI Symbol",serif;
  color:#352536;font-size:80px;line-height:143px;
  font-weight:400;font-style:normal;
- /* Noto Music ascent 1389 / descent 398 per em; baseline aligns to y146. */
+ /* Noto Music ascent 1389 / descent 398 per em; baseline aligns to y166. */
 }
 /* Bass clef center between its dots is on the second staff line. */
-.staff[data-clef="bass"] .clef{top:27px}
+.staff[data-clef="bass"] .clef{top:47px}
 /* The ledger element holds one child per required line; all are tied to
    the note's horizontal center, with vertical top set by the logic. */
 .ledger{
@@ -272,7 +272,7 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom));color:#665460}
 }
 .notehead{left:57%;z-index:2}
 @media(max-width:600px){
- .staff{height:224px;min-height:224px;margin-top:8px}
+ .staff{height:264px;min-height:264px;margin-top:8px}
  .stafflines{left:12px;right:12px}
  .clef{left:12px;font-size:80px}
 }

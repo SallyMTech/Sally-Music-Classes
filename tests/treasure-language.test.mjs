@@ -13,7 +13,7 @@ test("all three languages expose the same complete UI, note names and feedback",
   assert.equal(keys(lang[k]),keys(lang.en));
   assert.equal(keys(lang[k].notes),"A,B,C,D,E,F,G");
   assert.equal(keys(lang[k].events),keys(lang.en.events));
-  assert.equal(Object.keys(lang[k].positions).length,17);for(let i=-2;i<=14;i++)assert(lang[k].positions[i]);
+  assert.equal(Object.keys(lang[k].positions).length,21);for(let i=-4;i<=16;i++)assert(lang[k].positions[i]);
   assert.equal(lang[k].difficulties.length,5);assert.equal(lang[k].ranges.treble.length,5);assert.equal(lang[k].ranges.bass.length,5);assert.equal(lang[k].ranges.mixed.length,5);assert.equal(lang[k].gameDescriptions.length,5);assert(lang[k].clefChoices.mixed);assert(lang[k].nextQuestion);assert(lang[k].questionProgress.includes("{part}"));
   assert(lang[k].hint(lang[k].positions[0],"bass").includes("G2"));assert(lang[k].hint(lang[k].positions[0],"treble").includes("E4"));
   assert.equal(lang[k].levels.length,5);assert.equal(new Set(lang[k].levels).size,5);
