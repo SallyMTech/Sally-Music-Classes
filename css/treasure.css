@@ -303,3 +303,20 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom));color:#665460}
 /* Mixed-clef mode: range text may describe two clefs, without overflowing. */
 #difficultyRange{min-width:0;max-width:100%}
 @media(max-width:340px){.clef-picker select{padding-inline:8px;font-size:.94rem}}
+
+/* Five separate games, each with its own stages. */
+.game-picker h2{margin:0 0 12px;color:var(--plum)}
+.game-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.game-choice{min-height:132px;padding:14px 10px;border:2px solid #e2cbb3;border-radius:18px;background:#fffdf8;color:var(--ink);display:grid;align-content:start;gap:6px;text-align:center;box-shadow:0 5px 14px #53364a12}
+.game-choice:hover{border-color:var(--gold)}
+.game-choice[aria-pressed="true"]{border-color:var(--wine);background:#fff3df;box-shadow:0 0 0 3px #c18a3933}
+.game-number{width:34px;height:34px;margin:auto;display:grid;place-items:center;border-radius:50%;background:var(--wine);color:white;font-weight:900}
+.game-choice strong{color:var(--plum);line-height:1.3}
+.game-description{font-size:.9rem;line-height:1.4}
+.game-meta{font-size:.78rem;color:#665460;line-height:1.4;overflow-wrap:anywhere}
+.game-choice.game-1 .game-number{background:#537f6d}.game-choice.game-2 .game-number{background:#40798c}.game-choice.game-3 .game-number{background:#8a5a2b}.game-choice.game-4 .game-number{background:#54486e}
+.board.bridge{--board-edge:#4f7a68;--board-bg:#8db7a4;--tile-top:#eef7e9;--tile-bottom:#c9e2cf;background:var(--board-bg);border-color:var(--board-edge)}
+.board.gate{--board-edge:#8a5a2b;--board-bg:#c9a86a;--tile-top:#fff4d6;--tile-bottom:#ead49c;background:var(--board-bg);border-color:var(--board-edge)}
+.victory-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:760px){.game-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.game-choice:last-child{grid-column:1/-1}.game-choice{min-height:118px}}
+@media(max-width:380px){.game-choices{grid-template-columns:1fr}.game-choice{min-height:0}}

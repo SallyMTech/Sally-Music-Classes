@@ -14,9 +14,9 @@ test("all three languages expose the same complete UI, note names and feedback",
   assert.equal(keys(lang[k].notes),"A,B,C,D,E,F,G");
   assert.equal(keys(lang[k].events),keys(lang.en.events));
   assert.equal(Object.keys(lang[k].positions).length,17);for(let i=-2;i<=14;i++)assert(lang[k].positions[i]);
-  assert.equal(lang[k].difficulties.length,3);assert.equal(lang[k].ranges.treble.length,3);assert.equal(lang[k].ranges.bass.length,3);assert.equal(lang[k].ranges.mixed.length,3);assert(lang[k].clefChoices.mixed);assert(lang[k].nextQuestion);assert(lang[k].questionProgress.includes("{part}"));
+  assert.equal(lang[k].difficulties.length,5);assert.equal(lang[k].ranges.treble.length,5);assert.equal(lang[k].ranges.bass.length,5);assert.equal(lang[k].ranges.mixed.length,5);assert.equal(lang[k].gameDescriptions.length,5);assert(lang[k].clefChoices.mixed);assert(lang[k].nextQuestion);assert(lang[k].questionProgress.includes("{part}"));
   assert(lang[k].hint(lang[k].positions[0],"bass").includes("G2"));assert(lang[k].hint(lang[k].positions[0],"treble").includes("E4"));
-  assert.equal(lang[k].levels.length,3);
+  assert.equal(lang[k].levels.length,5);assert.equal(new Set(lang[k].levels).size,5);
   assert(lang[k].questionHelp.length>20);
   assert(lang[k].right(lang[k].notes.C,5,lang[k].positions[0]).includes(lang[k].positions[0]));
   assert(lang[k].hint(lang[k].positions[0]).includes(lang[k].positions[0]));
@@ -31,7 +31,7 @@ test("Arabic reader-facing text is clear, standard and bilingual for musical con
  assert(!/(?:اكبسوا|شوفوا|بتقدروا|ليش|الحل الصح|الغلط|نورتكم|هيك|تجمعوا فيها|تفتحوا صناديق)/u.test(copy));
 });
 test("initial Arabic markup matches the JS labels, and audio errors cannot replace answer feedback",()=>{
- for(const [id,key] of [["subtitle","sub"],["chooseTitle","choose"],["girlLabel","girl"],["boyLabel","boy"],["privacy","privacy"],["walkHint","walk"],["changeCharacter","change"],["guideName","guide"],["questionTitle","question"],["questionHelp","questionHelp"],["clefLabel","clef"],["hearNote","hear"]]){
+ for(const [id,key] of [["subtitle","sub"],["chooseGameTitle","chooseGame"],["chooseTitle","choose"],["girlLabel","girl"],["boyLabel","boy"],["privacy","privacy"],["walkHint","walk"],["changeCharacter","change"],["chooseAnotherGame","chooseAnotherGame"],["guideName","guide"],["questionTitle","question"],["questionHelp","questionHelp"],["clefLabel","clef"],["hearNote","hear"]]){
   const m=html.match(new RegExp('id="'+id+'"[^>]*>([^<]*)<'));
   assert(m,id);assert.equal(m[1],lang.ar[key],id);
  }
@@ -46,8 +46,8 @@ test("right movement control has a localized accessible direction, not a feedbac
  for(const k of ["ar","en","he"]) assert.equal(typeof lang[k].right,"function");
 });
 
-test("mixed UI uses each actual question clef and shows fifteen-stage progress",()=>{
- assert(script.includes("stageProgress"));assert(script.includes("Math.floor(state.stage/5)"));
+test("mixed UI uses each actual question clef and shows five separate games with stages",()=>{
+ assert(script.includes("stageProgress"));assert(script.includes("state.game"));assert(script.includes("renderGameChoices"));assert(script.includes("firstStageOfGame(game)"));assert(html.includes('id="gameChoices"'));assert(!script.includes("fifteen"));assert(!html.includes("fifteen"));
  assert(html.includes('value="mixed"'));
  assert(script.includes('staff.dataset.clef=q.clef'));
  assert(script.includes('q.clef==="bass"?"𝄢":"𝄞"'));

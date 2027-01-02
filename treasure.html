@@ -7,12 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Frank+Ruhl+Libre:wght@400;600;700&family=Heebo:wght@400;600;700&family=Lora:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/treasure.css?v=20270102-fifteen-stages">
+<link rel="stylesheet" href="css/treasure.css?v=20270102-five-games">
 </head><body>
 <header class="trail-top"><a id="backLink" href="games.html">← عالم سالي الموسيقي</a><a class="trail-brand" href="index.html">Sally Music Classes ♪</a><div class="languages" role="group" aria-label="اللغة / Language / שפה"><button type="button" data-language="ar" aria-pressed="true">عربي</button><button type="button" data-language="en" aria-pressed="false">EN</button><button type="button" data-language="he" aria-pressed="false">עברית</button></div></header>
 <main>
 <section class="intro" id="intro">
-<div class="intro-copy"><p class="eyebrow">SALLY MUSIC WORLD</p><h1 id="title">كنز النغمات</h1><p id="subtitle">خمس عشرة مرحلة من البداية إلى النهاية: خمس مراحل من دو إلى صول، ثم خمس من صول إلى فا، ثم خمس للخطوط الإضافية (Ledger Lines). في كل مرحلة تمرّون على كل نوتات النطاق مخلوطة بترتيب مختلف في قراءة النغمات (Notes)، واجمعوا العملات الافتراضية وافتحوا الصناديق.</p></div>
+<div class="intro-copy"><p class="eyebrow">SALLY MUSIC WORLD</p><h1 id="title">كنز النغمات</h1><p id="subtitle">خمس ألعاب منفصلة، ولكل لعبة مراحلها: من دو إلى صول، ثم جسر النغمات، ثم من صول إلى فا، ثم مدخل الخطوط الإضافية (Ledger Lines)، وأخيرًا الخطوط الإضافية الصعبة. في كل مرحلة تمرّون على كل نوتات اللعبة مخلوطة بترتيب مختلف في قراءة النغمات (Notes).</p></div>
+<div class="game-picker" id="gamePicker"><h2 id="chooseGameTitle">اختاروا لعبة من الألعاب الخمس</h2><div class="game-choices" id="gameChoices" role="group" aria-labelledby="chooseGameTitle"></div></div>
 <div class="character-panel" id="characterPanel"><div class="clef-picker"><label id="clefChoiceLabel" for="clefChoice">المفتاح الموسيقي</label><select id="clefChoice"><option value="treble">مفتاح صول (Treble Clef)</option><option value="bass">مفتاح فا (Bass Clef)</option><option value="mixed">صول وفا (مختلط)</option></select></div><h2 id="chooseTitle">اختاروا الشخصية التي تفضّلونها</h2><div class="character-choices">
 <button type="button" class="character-choice" data-character="girl"><span class="person girl large" aria-hidden="true"><i class="hair"></i><i class="head"></i><i class="shirt"></i></span><strong id="girlLabel">فتاة</strong></button>
 <button type="button" class="character-choice" data-character="boy"><span class="person boy large" aria-hidden="true"><i class="hair"></i><i class="head"></i><i class="shirt"></i></span><strong id="boyLabel">فتى</strong></button>
@@ -20,9 +21,9 @@
 </section>
 <section class="game-shell" id="gameShell" hidden>
 <div class="game-top"><div><span id="levelLabel" class="eyebrow"></span><h2 id="levelName"></h2><p class="difficulty-meta"><span id="difficultyLabel">مبتدئ</span><span id="difficultyRange" dir="auto"></span></p></div><div class="score-pill"><span class="coin-icon" aria-hidden="true">♪</span><span id="coinsLabel">عملات</span><strong id="coinCount">0</strong></div><div class="score-pill"><span aria-hidden="true">🔑</span><strong id="chestCount">0/3</strong><span id="chestsLabel">صناديق</span></div></div>
-<p id="walkHint" class="walk-hint">استخدموا مفاتيح الأسهم، أو اضغطوا على مربّع مجاور. في كل مرحلة كل نوتات النطاق مخلوطة؛ أجيبوا عنها جميعها لفتح البوابة والانتقال إلى المرحلة التالية.</p>
+<p id="walkHint" class="walk-hint">استخدموا مفاتيح الأسهم، أو اضغطوا على مربّع مجاور. في كل مرحلة كل نوتات اللعبة مخلوطة؛ أجيبوا عنها جميعها لفتح البوابة والانتقال إلى المرحلة التالية داخل اللعبة نفسها.</p>
 <div id="board" class="board garden" role="group" tabindex="0" aria-label="خريطة المغامرة"></div>
-<div class="controls-row"><p id="status" class="status" aria-live="polite"></p><div id="dpad" class="dpad" dir="ltr" role="group" aria-label="Move"><button type="button" data-dx="0" data-dy="-1" class="up" aria-label="Up">↑</button><button type="button" data-dx="-1" data-dy="0" class="left" aria-label="Left">←</button><button type="button" data-dx="0" data-dy="1" class="down" aria-label="Down">↓</button><button type="button" data-dx="1" data-dy="0" class="right" aria-label="Right">→</button></div><button type="button" id="changeCharacter" class="subtle">إعادة البدء أو تغيير الشخصية</button><button type="button" id="feedbackSound" class="subtle" aria-pressed="true">🔊 أصوات اللعبة</button></div>
+<div class="controls-row"><p id="status" class="status" aria-live="polite"></p><div id="dpad" class="dpad" dir="ltr" role="group" aria-label="Move"><button type="button" data-dx="0" data-dy="-1" class="up" aria-label="Up">↑</button><button type="button" data-dx="-1" data-dy="0" class="left" aria-label="Left">←</button><button type="button" data-dx="0" data-dy="1" class="down" aria-label="Down">↓</button><button type="button" data-dx="1" data-dy="0" class="right" aria-label="Right">→</button></div><button type="button" id="chooseAnotherGame" class="subtle">اختيار لعبة أخرى</button><button type="button" id="changeCharacter" class="subtle">إعادة البدء أو تغيير الشخصية</button><button type="button" id="feedbackSound" class="subtle" aria-pressed="true">🔊 أصوات اللعبة</button></div>
 <section id="challenge" class="challenge" hidden aria-labelledby="questionTitle">
 <div class="guide"><span class="owl" aria-hidden="true"><i></i></span><div><span id="guideName" class="eyebrow">لحن، المرشد الموسيقي</span><h2 id="questionTitle">ما اسم النغمة (Note) الظاهرة؟</h2></div></div>
 <p id="questionHelp" class="question-help">تأمّلوا موضع النغمة على المدرّج الموسيقي (Staff)، ثم اختاروا إجابة واحدة.</p>
@@ -34,9 +35,9 @@
 <p id="feedback" class="feedback" aria-live="polite"></p>
 <button type="button" id="nextAfterAnswer" class="primary" hidden>تابعوا المغامرة</button>
 </section>
-<section class="victory" id="victory" hidden><span class="star" aria-hidden="true">★</span><h2 id="victoryTitle"></h2><p id="victoryText"></p><button type="button" id="nextLevel" class="primary"></button></section>
+<section class="victory" id="victory" hidden><span class="star" aria-hidden="true">★</span><h2 id="victoryTitle"></h2><p id="victoryText"></p><div class="victory-actions"><button type="button" id="nextLevel" class="primary"></button><button type="button" id="nextGame" class="primary" hidden></button><button type="button" id="backToGames" class="subtle" hidden></button></div></section>
 </section>
 </main>
 <footer>© Sally Gharzuzi · Sally Music Classes</footer>
-<script type="module" src="js/treasure.js?v=20270102-fifteen-stages"></script>
+<script type="module" src="js/treasure.js?v=20270102-five-games"></script>
 </body></html>
