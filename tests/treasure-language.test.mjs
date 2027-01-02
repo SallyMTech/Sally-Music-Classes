@@ -31,10 +31,11 @@ test("Arabic reader-facing text is clear, standard and bilingual for musical con
  assert(!/(?:اكبسوا|شوفوا|بتقدروا|ليش|الحل الصح|الغلط|نورتكم|هيك|تجمعوا فيها|تفتحوا صناديق)/u.test(copy));
 });
 test("initial Arabic markup matches the JS labels, and audio errors cannot replace answer feedback",()=>{
- for(const [id,key] of [["subtitle","sub"],["chooseGameTitle","chooseGame"],["chooseTitle","choose"],["girlLabel","girl"],["boyLabel","boy"],["privacy","privacy"],["walkHint","walk"],["changeCharacter","change"],["chooseAnotherGame","chooseAnotherGame"],["guideName","guide"],["questionTitle","question"],["questionHelp","questionHelp"],["clefLabel","clef"],["hearNote","hear"]]){
+ for(const [id,key] of [["chooseGameTitle","chooseGame"],["chooseTitle","choose"],["girlLabel","girl"],["boyLabel","boy"],["privacy","privacy"],["walkHint","walk"],["changeCharacter","change"],["chooseAnotherGame","chooseAnotherGame"],["guideName","guide"],["questionTitle","question"],["questionHelp","questionHelp"],["clefLabel","clef"],["hearNote","hear"]]){
   const m=html.match(new RegExp('id="'+id+'"[^>]*>([^<]*)<'));
   assert(m,id);assert.equal(m[1],lang.ar[key],id);
  }
+ assert(!html.includes('id="subtitle"'));assert(!script.includes("sub:"));
  assert(html.includes('id="audioStatus" class="audio-status" aria-live="polite"'));
  assert(script.includes('catch{text("audioStatus",t().soundError);}'));
 });
